@@ -1,0 +1,14 @@
+[
+ {"name": "Skydive Mag", "url": "https://www.skydivemag.com/new/feed/", "group": "sky", "max": 10},
+ {"name": "CYPRES", "url": "https://www.cypres.aero/feed/", "group": "sky", "max": 5},
+ {"name": "UPT", "url": "https://uptvector.com/feed/", "group": "sky", "max": 5},
+ {"name": "Federal Register (Part 105)", "url": "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bcfr%5D%5Btitle%5D=14&conditions%5Bcfr%5D%5Bpart%5D=105", "group": "sky", "max": 5},
+ {"name": "Federal Register", "url": "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bterm%5D=parachute", "group": "sky", "max": 5, "exclude": "golden|compensation|executive|securities|exchange|bank|pension"},
+ {"name": "Federal Register (FAA rules)", "url": "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bagencies%5D%5B%5D=federal-aviation-administration&conditions%5Btype%5D%5B%5D=RULE", "group": "av", "max": 6, "include": "Pilatus|Textron|Cessna|Viking|Havilland|Twin Otter|Caravan|King Air|Beech|Lycoming|Pratt|Continental|parachute|Part 105"},
+ {"name": "FAA", "url": "https://www.faa.gov/rss.xml", "group": "av", "max": 6},
+ {"name": "AOPA", "url": "https://www.aopa.org/rss", "group": "av", "max": 8},
+ {"name": "AVweb", "url": "https://avweb.com/feed/", "group": "av", "max": 8},
+ {"name": "FLYING", "url": "https://www.flyingmag.com/feed/", "group": "av", "max": 6},
+ {"name": "General Aviation News", "url": "https://generalaviationnews.com/feed/atom", "group": "av", "max": 6},
+ {"name": "Plane & Pilot", "url": "https://www.planeandpilotmag.com/feed/", "group": "av", "max": 4}
+]

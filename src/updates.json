@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-12-09",
+    "text": "New: interactive map of all 172 USPA dropzones in the US",
+    "url": "/dropzones/"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "New: Start Skydiving guide, from first tandem to A license",
+    "url": "/start/"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "New: News section with live skydiving and aviation headlines",
+    "url": "/news/"
+  },
+  {
+    "date": "2026-12-09",
     "text": "New: Preview any PDF in your browser before downloading it"
   },
   {

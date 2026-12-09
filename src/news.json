@@ -1,1 +1,133 @@
-[]
+[
+ {
+  "slug": "congress-strikes-deal-on-aviation-safety-bill-ads-b-in",
+  "date": "2026-12-07",
+  "title": "Congress strikes deal on aviation safety bill: ADS-B In required by 2031",
+  "summary": [
+   "House and Senate negotiators announced a final deal combining the ROTOR and ALERT Acts after the January 2025 midair collision near Reagan National. Aircraft that must already carry ADS-B Out would also need working ADS-B In by December 31, 2031; smaller Part 91 aircraft under 12,500 lb could comply with a portable receiver shown on an EFB. The deal also bars airports from using ADS-B data to charge pilots fees through September 2029, and still has to pass as part of a year-end package and be signed."
+  ],
+  "why_it_matters": "Jump planes and other GA aircraft that operate in ADS-B Out airspace will need a traffic-receiving solution within five years, though a portable unit may be enough for lighter aircraft.",
+  "sources": [
+   {
+    "name": "AVweb",
+    "url": "https://avweb.com/aviation-news/congress-reaches-deal-rotor-act-ads-b-in/"
+   },
+   {
+    "name": "AOPA",
+    "url": "https://www.aopa.org/news-and-media/all-news/2026/december/08/safety-bill-mandates-ads-b-in-bars-ads-b-based-airport-fees"
+   },
+   {
+    "name": "Anchorage Daily News (Washington Post)",
+    "url": "https://www.adn.com/nation-world/2026/12/07/nearly-two-years-since-the-dca-crash-lawmakers-reach-deal-on-an-aviation-safety-bill/"
+   }
+  ],
+  "related_manual": null
+ },
+ {
+  "slug": "women-s-head-up-formation-record-raised-to-34-in-eloy",
+  "date": "2026-11-26",
+  "title": "Women's head-up formation record raised to 34 in Eloy",
+  "summary": [
+   "An all-female group of 34 freeflyers built a head-up vertical formation over Skydive Arizona on Thanksgiving Day, topping the 32-way mark set in 2017. The jumpers exited two aircraft at roughly 18,500 feet and needed 12 attempts to complete it during the invitation-only 'Stand Together / Women's Edition' event. The record still awaits FAI ratification."
+  ],
+  "why_it_matters": "It is a new benchmark for women's vertical formation flying and a reminder of the planning, oxygen and breakoff discipline that big-way jumps demand.",
+  "sources": [
+   {
+    "name": "FOX 5 DC",
+    "url": "https://www.fox5dc.com/news/34-women-break-skydiving-world-record-thanksgiving"
+   },
+   {
+    "name": "Skydive Mag",
+    "url": "https://www.skydivemag.com/new/womens-head-up-world-record-attempts-begin-today/"
+   }
+  ],
+  "related_manual": null
+ },
+ {
+  "slug": "faa-updates-airworthiness-limitations-for-pilatus-pc-6",
+  "date": "2026-11-25",
+  "title": "FAA updates airworthiness limitations for Pilatus PC-6 Porter",
+  "summary": [
+   "AD 2026-24-02 supersedes AD 2021-11-08 for all Pilatus PC-6 variants. Owners must revise the airworthiness limitations section of the maintenance manual or ICA to include newer, more restrictive limits. The earlier AD had also required extra eddy-current inspections of the wing and fuselage fittings. The AD takes effect December 30, 2026."
+  ],
+  "why_it_matters": "The PC-6 Porter is a common jump plane, so drop zones that run one need to update its maintenance program before the effective date.",
+  "sources": [
+   {
+    "name": "Federal Register",
+    "url": "https://www.federalregister.gov/documents/2026/11/25/2026-23963/airworthiness-directives-pilatus-aircraft-ltd-airplanes"
+   }
+  ],
+  "related_manual": null
+ },
+ {
+  "slug": "faa-final-rule-lets-single-engine-turbine-owners-use",
+  "date": "2026-11-10",
+  "title": "FAA final rule lets single-engine turbine owners use alternative inspection programs",
+  "summary": [
+   "A final rule amending 14 CFR 91.409 and related parts allows owners of single-engine turbine airplanes, such as the Cessna Caravan and Pilatus PC-12, to choose a manufacturer's or other approved inspection program instead of annual or 100-hour inspections. Aircraft on such a program are also exempt from the 100-hour rule for carrying people for hire. Textron Aviation petitioned for the change, and it takes effect January 11, 2027."
+  ],
+  "why_it_matters": "Drop zones flying turbine Caravans may be able to move to a manufacturer inspection program that fits high-utilization jump operations better than the 100-hour cycle.",
+  "sources": [
+   {
+    "name": "Federal Register",
+    "url": "https://www.federalregister.gov/documents/2026/11/10/2026-22953/inspection-programs-for-single-engine-turbine-powered-airplanes-and-unmanned-aircraft-and"
+   },
+   {
+    "name": "AeroCorner",
+    "url": "https://aerocorner.com/news/faa-single-engine-turbine-inspection-program-rule-91-409/"
+   }
+  ],
+  "related_manual": null
+ },
+ {
+  "slug": "revised-lycoming-ad-widens-piston-pin-replacement-to",
+  "date": "2026-11-09",
+  "title": "Revised Lycoming AD widens piston-pin replacement to more engines",
+  "summary": [
+   "AD 2026-22-13 replaces AD 2026-17-10, which covered Lycoming O-235, O-540 and IO-540 engines with a certain piston pin. The new AD adds more engine models, clarifies what counts as an affected pin, and requires replacing it. For some engines it also requires an oil change and checks of the filter and screens for metal. It took effect November 24, 2026, and the FAA is taking comments."
+  ],
+  "why_it_matters": "O-540 and IO-540 engines power many piston jump planes and GA aircraft, so owners should check whether their engine has the affected pin.",
+  "sources": [
+   {
+    "name": "Federal Register",
+    "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22785/airworthiness-directives-lycoming-engines"
+   }
+  ],
+  "related_manual": null
+ },
+ {
+  "slug": "france-and-usa-share-top-honors-as-five-fai-world",
+  "date": "2026-10-24",
+  "title": "France and USA share top honors as five FAI world championships wrap up at Skydive Arizona",
+  "summary": [
+   "Skydive Arizona in Eloy hosted 256 competitors from 29 nations at five FAI world championships from October 18 to 24, 2026. France won 4-way Open, 4-way Female, Freefly and Freestyle, and the USA won 8-way Open. American Curt Bartholomew kept his canopy piloting overall title and also won canopy piloting freestyle, while Spain's Sebasti\u00e1n Garc\u00eda Guti\u00e9rrez won Open speed skydiving. Eighteen record claims are pending FAI ratification."
+  ],
+  "why_it_matters": "These results set the competitive standard across formation, artistic, canopy and speed disciplines for the next world-meet cycle.",
+  "sources": [
+   {
+    "name": "Skydive Mag",
+    "url": "https://www.skydivemag.com/new/world-champions-crowned-in-eloy/"
+   }
+  ],
+  "related_manual": null
+ },
+ {
+  "slug": "upt-issues-information-bulletin-and-free-pin-cover-flap",
+  "date": "2026-10-19",
+  "title": "UPT issues information bulletin and free pin-cover flap upgrade for larger Vector SE containers",
+  "summary": [
+   "After FFP reported a hesitation during a manual reserve pilot chute activation at a repack, United Parachute Technologies reviewed Vector SE containers size V3SE 364 and up made between May 1, 2013 and July 16, 2026. UPT could not reproduce the problem when systems were assembled to spec, but will supply a redesigned reserve pin cover flap for a rigger to fit at the next reserve repack. Owners should stop using a system that shows any hesitation and contact UPT."
+  ],
+  "why_it_matters": "Riggers and owners of larger Vector SE rigs should plan the flap retrofit and pay close attention to reserve closing-loop length and pack volume.",
+  "sources": [
+   {
+    "name": "United Parachute Technologies",
+    "url": "https://uptvector.com/vector-se-product-information-bulletin/"
+   }
+  ],
+  "related_manual": {
+   "name": "UPT Vector manuals and service bulletins",
+   "query": "upt"
+  }
+ }
+]
