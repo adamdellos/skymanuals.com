@@ -70,6 +70,7 @@
 
 
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
+		window.initialQuery=new URLSearchParams(window.location.search).get("q")||"";
 		window.history.pushState(null, null, "https://www.skymanuals.com");
 	</script>
 
@@ -428,6 +429,62 @@
 			}
 		}
 	</style>
+<style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
+		header{flex-direction:column;align-items:center;}
+		#nav{display:flex;justify-content:center;flex-wrap:wrap;}
+		#nav a{color:var(--tx1);font-family:Verdana,sans-serif;font-weight:bold;}
+		#nav a:hover,#nav a.on{text-decoration:underline;}
+		body.sub header{display:flex;}
+		#updates{display:none;margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}
+		body.sub #updates{display:block;}
+		#updates h2,.article h1,.article h2{font-family:caveat;color:var(--tx1);font-weight:bold;}
+		#updates ul{list-style:none;}
+		#updates li,.article{font-family:Verdana,sans-serif;line-height:1.55;}
+		#updates .d{color:var(--tx2);font-weight:bold;}
+		#updates a,.article a{color:#0057b8;text-decoration:underline;}
+		.dark #updates a,.dark .article a{color:#7fb8ff;}
+		.article{margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}
+		.article p,.article ul,.article ol{margin-bottom:1em;}
+		.article ul,.article ol{padding-left:1.4em;}
+		.article .meta{color:var(--tx2);font-size:0.85em;}
+		.article .callout{border-left:4px solid #0073e5;padding-left:1em;}
+		.article .sources{font-size:0.85em;color:var(--tx2);}
+		.newslist li{list-style:none;margin-bottom:1.2em;}
+		.newslist a{font-weight:bold;}
+		@media(min-width:1px) and (max-width:900px){
+			#nav{gap:4.445vw;padding:0 0 2.223vw;}
+			#nav a{font-size:3.334vw;}
+			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
+			#updates h2{font-size:5vw;}
+			#updates li{font-size:2.778vw;margin-top:1.112vw;}
+			.article{width:88.89vw;margin-top:5.556vw;margin-bottom:5.556vw;padding:4.445vw 5.556vw;box-sizing:border-box;font-size:3.6vw;}
+			.article h1{font-size:7.223vw;margin-bottom:2.223vw;}
+			.article h2{font-size:5.556vw;margin:4.445vw 0 1.112vw;}
+		}
+		@media(min-width:901px){
+			#nav{gap:40px;padding:0 0 12px;}
+			#nav a{font-size:19px;}
+			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
+			#updates h2{font-size:38px;}
+			#updates li{font-size:18px;margin-top:8px;}
+			.article{width:800px;margin-top:50px;margin-bottom:50px;padding:40px 60px;box-sizing:border-box;font-size:18px;}
+			.article h1{font-size:52px;margin-bottom:12px;}
+			.article h2{font-size:36px;margin:32px 0 8px;}
+		}
+	</style>
+<style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
+		.previewbtn{color:#fff;cursor:pointer;display:flex;border-radius:13px;background-color:#6b5bb5;}
+		.previewbtn:hover{background-color:#54479a;}
+		.previewsvg{background-size:cover;background-position:center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M12 5C6.5 5 2.2 8.6 1 12c1.2 3.4 5.5 7 11 7s9.8-3.6 11-7c-1.2-3.4-5.5-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'/%3E%3C/svg%3E");}
+		@media(min-width:1px) and (max-width:900px){
+			.previewbtn{width:17.779vw;height:4.223vw;font-size:2.5555vw;margin-right:1.112vw;}
+			.previewsvg{width:2.89vw;height:2.89vw;margin-top:0.6667vw;margin-left:1.1111vw;margin-right:0.5555vw;}
+		}
+		@media(min-width:901px){
+			.previewbtn{width:160px;height:38px;font-size:23px;margin-right:10px;}
+			.previewsvg{width:26px;height:26px;margin-top:6px;margin-left:10px;margin-right:5px;}
+		}
+	</style>
 
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
 		(function () {
@@ -456,6 +513,7 @@
 <b class="title" draggable="false">SkyManuals.com</b>
 <button id="toggle"><img src="media/sun.svg"></button>
 </div>
+
 </header>
 
 <section id="messagebox">
@@ -472,6 +530,15 @@ To prepare for AFF, study page 17 of </span><a href="download/The Tunnel Book.pd
 <span draggable="false"> and controlled turns.
 Additionally, read the entire </span><a href="download/uspa/Skydiver Information Manual.pdf" download=""><b>Skydiver's Information Manual</b></a><span draggable="false"> to excel.</span>
 </div>
+</section>
+
+<section id="updates">
+<h2>Recently Updated</h2>
+<ul>
+<li><span class="d">December 9, 2026:</span> New: Preview any PDF in your browser before downloading it</li>
+<li><span class="d">December 9, 2026:</span> New: search the whole library instantly with the search bar below</li>
+<li><span class="d">December 9, 2026:</span> Fixed the Forward buttons and their hover color across all service bulletin links</li>
+</ul>
 </section>
 
 <input type="search" id="search" class="hidden" placeholder="Search manuals, e.g. Vector, Cypres, SIM" aria-label="Search manuals" autocomplete="off">
@@ -494,152 +561,152 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">USPA - US Parachute Association</div>
 <div class="row box-content">
-<a href="download/uspa/Skydiver Information Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Skydiver Information Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Skydiver%20Information%20Manual.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Skydiver Information Manual</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Instructional Rating Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Instructional Rating Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Instructional%20Rating%20Manual.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Instructional Rating Manual</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Skydivers Competition Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Skydivers Competition Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Skydivers%20Competition%20Manual.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Skydivers Competition Manual</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Governance Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Governance Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Governance%20Manual.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Governance Manual</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/S&amp;TA Handbook.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/S&amp;TA Handbook.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/S%26TA%20Handbook.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">S&amp;TA Handbook</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/A License Proficiency Card.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/A License Proficiency Card.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/A%20License%20Proficiency%20Card.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">A License Proficiency Card</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/A License Proficiency Card 2-page.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/A License Proficiency Card 2-page.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/A%20License%20Proficiency%20Card%202-page.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">A License Proficiency Card 2-page</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/B Canopy Piloting Proficiency Card.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/B Canopy Piloting Proficiency Card.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/B%20Canopy%20Piloting%20Proficiency%20Card.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">B Canopy Piloting Proficiency Card</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/B-D License Application.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/B-D License Application.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/B-D%20License%20Application.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">B-D License Application</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Membership and Rating renewal Application.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Membership and Rating renewal Application.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Membership%20and%20Rating%20renewal%20Application.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Membership &amp; Rating renewal Application</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Application College Club.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Application College Club.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Application%20College%20Club.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Application College Club</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Application Foreign Affiliate.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Application Foreign Affiliate.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Application%20Foreign%20Affiliate.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Application Foreign Affiliate</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Application Group Membership.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Application Group Membership.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Application%20Group%20Membership.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Application Group Membership</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Application S&amp;TA Waiver.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Application S&amp;TA Waiver.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Application%20S%26TA%20Waiver.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Application S&amp;TA Waiver</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Application Waiver Request.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Application Waiver Request.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Application%20Waiver%20Request.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Application Waiver Request</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Award CRW.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Award CRW.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Award%20CRW.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Award CRW</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Award Record.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Award Record.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Award%20Record.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Award Record</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Award Tenure.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Award Tenure.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Award%20Tenure.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Award Tenure</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Award Wings.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Award Wings.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Award%20Wings.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Award Wings</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card AFF.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card AFF.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20AFF.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card AFF</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card Coach.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card Coach.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20Coach.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card Coach</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card Examiner.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card Examiner.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20Examiner.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card Examiner</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card IADSL.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card IADSL.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20IADSL.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card IADSL</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card IRM Evaluation.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card IRM Evaluation.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20IRM%20Evaluation.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card IRM Evaluation</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card Judge.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card Judge.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20Judge.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card Judge</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card Military Transition.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card Military Transition.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20Military%20Transition.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card Military Transition</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card PRO.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card PRO.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20PRO.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card PRO</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Proficiency Card Tandem.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Proficiency Card Tandem.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Proficiency%20Card%20Tandem.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Proficiency Card Tandem</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Demo Insurance.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Demo Insurance.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Demo%20Insurance.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Demo Insurance</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/uspa/Incident Report.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/uspa/Incident Report.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/uspa/Incident%20Report.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Incident Report</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -647,7 +714,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Parachute Rigging</div>
 <div class="row box-content">
-<a href="download/rigging/Parachute Rigger Handbook.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/rigging/Parachute Rigger Handbook.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/rigging/Parachute%20Rigger%20Handbook.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Parachute Rigger Handbook</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -657,12 +724,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/rigging/Poynter's Vol 1.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/rigging/Poynter's Vol 1.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/rigging/Poynter%27s%20Vol%201.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Poynter's Vol 1</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/rigging/Poynter's Vol 2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/rigging/Poynter's Vol 2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/rigging/Poynter%27s%20Vol%202.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Poynter's Vol 2</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -675,7 +742,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Tandem Systems</div>
 <div class="row box-content">
-<a href="download/tandem/Sigma Tandem.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/tandem/Sigma Tandem.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/tandem/Sigma%20Tandem.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Sigma Tandem</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -685,12 +752,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/tandem/Strong DHT.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/tandem/Strong DHT.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/tandem/Strong%20DHT.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Strong DHT</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/tandem/Strong TNT.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/tandem/Strong TNT.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/tandem/Strong%20TNT.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Strong TNT</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -700,12 +767,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/tandem/Wings Tandem.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/tandem/Wings Tandem.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/tandem/Wings%20Tandem.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Wings Tandem</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/tandem/Wings System.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/tandem/Wings System.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/tandem/Wings%20System.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Wings System</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -718,7 +785,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Sport Systems</div>
 <div class="row box-content">
-<a href="download/sport/Aerodyne.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Aerodyne.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Aerodyne.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Aerodyne</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -728,22 +795,22 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Dolphin.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Dolphin.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Dolphin.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Dolphin</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Glide Peregrin.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Glide Peregrin.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Glide%20Peregrin.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Glide Peregrin</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Glide ACE.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Glide ACE.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Glide%20ACE.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Glide ACE RSL</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Infinity.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Infinity.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Infinity.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Infinity</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -753,17 +820,17 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Mirage G4.1.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Mirage G4.1.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Mirage%20G4.1.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Mirage G4.1</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Mirage G3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Mirage G3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Mirage%20G3.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Mirage G3</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Mirage Trap System.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Mirage Trap System.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Mirage%20Trap%20System.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Mirage Trap System</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -773,7 +840,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Parachute Systems.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Parachute Systems.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Parachute%20Systems.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Parachute Systems</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -783,7 +850,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Racer 2k3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Racer 2k3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Racer%202k3.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Racer 2k3</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -793,12 +860,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/SunPath.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/SunPath.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/SunPath.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">SunPath</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/SunPath Split Collins Lanyard.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/SunPath Split Collins Lanyard.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/SunPath%20Split%20Collins%20Lanyard.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">SunPath Split Collins Lanyard</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -808,17 +875,17 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/UPT Vector 3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/UPT Vector 3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/UPT%20Vector%203.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">UPT Vector 3</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/UPT Mutant Harness.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/UPT Mutant Harness.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/UPT%20Mutant%20Harness.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">UPT Mutant Harness</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/UPT Reserve Packing.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/UPT Reserve Packing.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/UPT%20Reserve%20Packing.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">UPT Reserve Packing</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -828,7 +895,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/sport/Wings.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/sport/Wings.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/sport/Wings.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Wings</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -841,12 +908,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Main Parachute</div>
 <div class="row box-content">
-<a href="download/main/Packing Instructions.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/main/Packing Instructions.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/main/Packing%20Instructions.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Packing Instructions</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/main/Psycho Pack.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/main/Psycho Pack.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/main/Psycho%20Pack.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Psycho Pack</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -856,7 +923,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/main/RDS Instructions.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/main/RDS Instructions.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/main/RDS%20Instructions.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">RDS Instructions</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -864,7 +931,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Automatic Activation Devices</div>
 <div class="row box-content">
-<a href="download/aad/Cypres 2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/aad/Cypres 2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/aad/Cypres%202.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Cypres 2</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -874,12 +941,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/aad/M2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/aad/M2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/aad/M2.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">M2</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/aad/M2 Multi.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/aad/M2 Multi.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/aad/M2%20Multi.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">M2 Multi</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -889,17 +956,17 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/aad/Vigil Cuatro.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/aad/Vigil Cuatro.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/aad/Vigil%20Cuatro.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Vigil Cuatro</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/aad/Vigil 2+ Multi.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/aad/Vigil 2+ Multi.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/aad/Vigil%202%2B%20Multi.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Vigil 2+ Multi</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/aad/Vigil 2+ Xtreme.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/aad/Vigil 2+ Xtreme.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/aad/Vigil%202%2B%20Xtreme.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Vigil 2+ Xtreme</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -912,92 +979,92 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Altimeters</div>
 <div class="row box-content">
-<a href="download/altimeter/Alti2 Atlas.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/Alti2 Atlas.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/Alti2%20Atlas.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Alti2 Atlas</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/Alti2 N3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/Alti2 N3.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/Alti2%20N3.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Alti2 N3</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/Alti2 Neptune 2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/Alti2 Neptune 2.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/Alti2%20Neptune%202.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Alti2 Neptune 2</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Alfa.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Alfa.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Alfa.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Alfa</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Ares II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Ares II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Ares%20II.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Ares II</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Echo.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Echo.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Echo.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Echo</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Optima I.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Optima I.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Optima%20I.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Optima I</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Optima II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Optima II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Optima%20II.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Optima II</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Protrack I.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Protrack I.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Protrack%20I.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Protrack I</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Protrack II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Protrack II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Protrack%20II.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Protrack II</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Quattro.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Quattro.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Quattro.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Quattro</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Solo I.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Solo I.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Solo%20I.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Solo I</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Solo II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Solo II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Solo%20II.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Solo II</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/LB Viso II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/LB Viso II.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/LB%20Viso%20II.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">LB Viso II</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/Parasport  AltiXl.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/Parasport  AltiXl.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/Parasport%20%20AltiXl.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Parasport AltiXl</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/Parasport AloXsl.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/Parasport AloXsl.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/Parasport%20AloXsl.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Parasport AloXsl</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/Parasport Altitron.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/Parasport Altitron.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/Parasport%20Altitron.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Parasport Altitron</div>
 </div>
 <hr class="box-content" draggable="false">
 <div class="row box-content">
-<a href="download/altimeter/Parasport NeoXs.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/altimeter/Parasport NeoXs.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/altimeter/Parasport%20NeoXs.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Parasport NeoXs</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -1005,7 +1072,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Indoor Skydiving</div>
 <div class="row box-content">
-<a href="download/The Tunnel Book.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/The Tunnel Book.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/The%20Tunnel%20Book.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">The Tunnel Book</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -1013,7 +1080,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <div class="box expanded">
 <div class="category box-header">Advanced Canopy Piloting</div>
 <div class="row box-content">
-<a href="download/Mr. Silky &amp; Mixed Vertical Piloting Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>
+<a href="download/Mr. Silky &amp; Mixed Vertical Piloting Manual.pdf" download=""><button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a><a href="/viewer/?file=/download/Mr.%20Silky%20%26%20Mixed%20Vertical%20Piloting%20Manual.pdf"><button class="previewbtn"><div class="previewsvg"></div><div class="downloadtext" draggable="false"><b>Preview</b></div></button></a>
 <div class="filename" draggable="false">Mr. Silky &amp; Mixed Vertical Piloting Manual</div>
 </div>
 <hr class="box-content" draggable="false">
@@ -1092,10 +1159,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 			}
 			document.getElementById("noresults").classList.toggle("show",!any);
 		});
+		if(window.initialQuery){search.value=window.initialQuery;search.dispatchEvent(new Event("input"));}
 		// SHIELD
 		document.getElementById("shield").style.display="none";
 		document.getElementById("header").style.display="flex";
 		document.getElementById("messagebox").style.display="flex";
+		if(document.getElementById("updates")){document.getElementById("updates").style.display="block";}
 		document.getElementById("buttons").style.display="flex";
 		document.getElementById("downloadbox").style.display="block";
 	</script>
