@@ -1,0 +1,6 @@
+# Large manual files live only on the server (see downloads-manifest.json)
+public_html/download/
+# Builder output and local scratch
+src/out/
+__pycache__/
+.DS_Store
