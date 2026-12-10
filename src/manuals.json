@@ -1,0 +1,792 @@
+{
+ "_about": "Homepage manual library layout. Each section is a category (and a button in the category bar); groups are makers or sub-topics; 'bulletins' is the anchor on /bulletins/. Add new manuals here, then upload the file with tools/upload_downloads.py and add it to library.json.",
+ "most_used": [
+  {
+   "label": "Skydiver Information Manual",
+   "href": "download/uspa/Skydiver Information Manual.pdf",
+   "kind": "download"
+  },
+  {
+   "label": "Instructional Rating Manual",
+   "href": "download/uspa/Instructional Rating Manual.pdf",
+   "kind": "download"
+  },
+  {
+   "label": "Cypres 2",
+   "href": "download/aad/Cypres 2.pdf",
+   "kind": "download"
+  },
+  {
+   "label": "PD Reserve Owner's Manual",
+   "href": "download/main/PD Reserve Owners Manual.pdf",
+   "kind": "download"
+  },
+  {
+   "label": "UPT Vector 3",
+   "href": "download/sport/UPT Vector 3.pdf",
+   "kind": "download"
+  },
+  {
+   "label": "Parachute Rigger Handbook",
+   "href": "download/rigging/Parachute Rigger Handbook.pdf",
+   "kind": "download"
+  }
+ ],
+ "sections": [
+  {
+   "id": "uspa",
+   "title": "USPA",
+   "heading": "USPA - US Parachute Association",
+   "groups": [
+    {
+     "name": "Manuals",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Skydiver Information Manual",
+       "href": "download/uspa/Skydiver Information Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Instructional Rating Manual",
+       "href": "download/uspa/Instructional Rating Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Examiner and Evaluator Manual",
+       "href": "download/uspa/Examiner and Evaluator Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Skydivers Competition Manual",
+       "href": "download/uspa/Skydivers Competition Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Governance Manual",
+       "href": "download/uspa/Governance Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "S&TA Handbook",
+       "href": "download/uspa/S&TA Handbook.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "License cards and applications",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "A License Progression Card",
+       "href": "download/uspa/A License Proficiency Card.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "A License Proficiency Card 2-page",
+       "href": "download/uspa/A License Proficiency Card 2-page.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "B Canopy Piloting Proficiency Card",
+       "href": "download/uspa/B Canopy Piloting Proficiency Card.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "B-D License Application",
+       "href": "download/uspa/B-D License Application.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Membership & Rating renewal Application",
+       "href": "download/uspa/Membership and Rating renewal Application.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Rating proficiency cards",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Proficiency Card AFF",
+       "href": "download/uspa/Proficiency Card AFF.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card Coach",
+       "href": "download/uspa/Proficiency Card Coach.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card Examiner",
+       "href": "download/uspa/Proficiency Card Examiner.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card IADSL",
+       "href": "download/uspa/Proficiency Card IADSL.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card IRM Evaluation",
+       "href": "download/uspa/Proficiency Card IRM Evaluation.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card Judge",
+       "href": "download/uspa/Proficiency Card Judge.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card Military Transition",
+       "href": "download/uspa/Proficiency Card Military Transition.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card PRO",
+       "href": "download/uspa/Proficiency Card PRO.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proficiency Card Tandem",
+       "href": "download/uspa/Proficiency Card Tandem.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Applications, awards and reports",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Application College Club",
+       "href": "download/uspa/Application College Club.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Application Foreign Affiliate",
+       "href": "download/uspa/Application Foreign Affiliate.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Application Group Membership",
+       "href": "download/uspa/Application Group Membership.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Application S&TA Waiver",
+       "href": "download/uspa/Application S&TA Waiver.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Application Waiver Request",
+       "href": "download/uspa/Application Waiver Request.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Award CRW",
+       "href": "download/uspa/Award CRW.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Award Record",
+       "href": "download/uspa/Award Record.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Award Tenure",
+       "href": "download/uspa/Award Tenure.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Award Wings",
+       "href": "download/uspa/Award Wings.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Demo Insurance",
+       "href": "download/uspa/Demo Insurance.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Incident Report",
+       "href": "download/uspa/Incident Report.pdf",
+       "kind": "download"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rigs",
+   "title": "Rigs",
+   "heading": "Rigs (Harness and Container)",
+   "groups": [
+    {
+     "name": "Aerodyne",
+     "bulletins": "aerodyne-research",
+     "items": [
+      {
+       "label": "Aerodyne Icon",
+       "href": "download/sport/Aerodyne.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Aerodyne Smart Reserve",
+       "href": "download/sport/Aerodyne Smart Reserve.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Jump Shack",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Jump Shack Racer 2k3",
+       "href": "download/sport/Racer 2k3.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Mirage",
+     "bulletins": "mirage-systems",
+     "items": [
+      {
+       "label": "Mirage G4.1",
+       "href": "download/sport/Mirage G4.1.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Mirage G3",
+       "href": "download/sport/Mirage G3.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Mirage Trap System",
+       "href": "download/sport/Mirage Trap System.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Peregrine",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Peregrine Glide",
+       "href": "download/sport/Glide Peregrin.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Peregrine Glide ACE RSL",
+       "href": "download/sport/Glide ACE.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Peregrine Falkyn",
+       "href": "download/sport/Peregrine Falkyn.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Rigging Innovations",
+     "bulletins": "sun-path-products-and-rigging-innovations",
+     "items": [
+      {
+       "label": "Rigging Innovations Curv 2.0",
+       "href": "download/sport/Rigging Innovations Curv 2.0.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Rigging Innovations Telesis 2",
+       "href": "download/sport/Rigging Innovations Telesis 2.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Sun Path",
+     "bulletins": "sun-path-products-and-rigging-innovations",
+     "items": [
+      {
+       "label": "Sun Path Javelin Odyssey",
+       "href": "download/sport/SunPath.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sun Path Split Collins Lanyard",
+       "href": "download/sport/SunPath Split Collins Lanyard.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "UPT",
+     "bulletins": "upt-vector-sigma-micron",
+     "items": [
+      {
+       "label": "UPT Vector 3",
+       "href": "download/sport/UPT Vector 3.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "UPT Mutant Harness",
+       "href": "download/sport/UPT Mutant Harness.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "UPT Reserve Packing",
+       "href": "download/sport/UPT Reserve Packing.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Velocity",
+     "bulletins": "velocity-sports-equipment-infinity",
+     "items": [
+      {
+       "label": "Velocity Infinity",
+       "href": "download/sport/Infinity.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Wings",
+     "bulletins": "wings-sunrise-manufacturing",
+     "items": [
+      {
+       "label": "Wings (Sunrise Mfg.)",
+       "href": "download/sport/Wings.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wings Reserve Assembly, Packing and Closing",
+       "href": "download/sport/Wings Reserve Assembly and Packing.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Discontinued",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Dolphin (discontinued)",
+       "href": "download/sport/Dolphin.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Parachute Systems (no longer manufacturing)",
+       "href": "download/sport/Parachute Systems.pdf",
+       "kind": "download"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canopies",
+   "title": "Canopies",
+   "heading": "Canopies",
+   "groups": [
+    {
+     "name": "Performance Designs",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "PD Reserve Owner's Manual",
+       "href": "download/main/PD Reserve Owners Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Main Canopy Owner's Manual",
+       "href": "download/main/PD Main Owners Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Performance Designs Main Packing Instructions",
+       "href": "download/main/Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Performance Designs RDS Instructions",
+       "href": "download/main/RDS Instructions.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Aerodyne",
+     "bulletins": "aerodyne-research",
+     "items": [
+      {
+       "label": "Aerodyne Karma Canopy",
+       "href": "download/sport/Aerodyne Karma.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Aerodyne Main Canopy Packing Manual",
+       "href": "download/main/Aerodyne Main Canopy Packing.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Packing methods",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Psycho Pack",
+       "href": "download/main/Psycho Pack.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Psycho Pack Video",
+       "href": "download/main/Psycho Pack Video.mp4",
+       "kind": "download"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aads",
+   "title": "AADs",
+   "heading": "AADs (Automatic Activation Devices)",
+   "groups": [
+    {
+     "name": "Cypres",
+     "bulletins": "cypres-airtec",
+     "items": [
+      {
+       "label": "Cypres 2",
+       "href": "download/aad/Cypres 2.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Cypres 2 Expert 25",
+       "href": "download/aad/Cypres 2 Expert 25.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Cypres 2 Quick Guide",
+       "href": "download/aad/Cypres 2 Quick Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Cypres Rigging Tips",
+       "href": "download/aad/Cypres Rigging Tips.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "MarS m2",
+     "bulletins": "m2-aad-mars",
+     "items": [
+      {
+       "label": "MarS M2",
+       "href": "download/aad/M2.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MarS M2 Multi",
+       "href": "download/aad/M2 Multi.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Vigil",
+     "bulletins": "vigil-advanced-aerospace-designs",
+     "items": [
+      {
+       "label": "Vigil 2+",
+       "href": "download/aad/Vigil 2+.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil Cuatro",
+       "href": "download/aad/Vigil Cuatro.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil 2+ Multi",
+       "href": "download/aad/Vigil 2+ Multi.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil 2+ Xtreme",
+       "href": "download/aad/Vigil 2+ Xtreme.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil Reserve Closing Loop Instructions",
+       "href": "download/aad/Vigil Reserve Closing Loop.pdf",
+       "kind": "download"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "altimeters",
+   "title": "Altimeters",
+   "heading": "Altimeters",
+   "groups": [
+    {
+     "name": "Alti-2",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Alti2 Atlas",
+       "href": "download/altimeter/Alti2 Atlas.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Alti-2 Juno",
+       "href": "download/altimeter/Alti2 Juno.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Alti2 N3",
+       "href": "download/altimeter/Alti2 N3.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Alti2 Neptune 2",
+       "href": "download/altimeter/Alti2 Neptune 2.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Larsen & Brusgaard (L&B)",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "LB Alfa",
+       "href": "download/altimeter/LB Alfa.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Ares II",
+       "href": "download/altimeter/LB Ares II.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Echo",
+       "href": "download/altimeter/LB Echo.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Optima I",
+       "href": "download/altimeter/LB Optima I.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Optima II",
+       "href": "download/altimeter/LB Optima II.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Protrack I",
+       "href": "download/altimeter/LB Protrack I.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Protrack II",
+       "href": "download/altimeter/LB Protrack II.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Quattro",
+       "href": "download/altimeter/LB Quattro.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Solo I",
+       "href": "download/altimeter/LB Solo I.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Solo II",
+       "href": "download/altimeter/LB Solo II.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "LB Viso II",
+       "href": "download/altimeter/LB Viso II.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Parasport",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Parasport AltiXl",
+       "href": "download/altimeter/Parasport  AltiXl.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Parasport AloXsl",
+       "href": "download/altimeter/Parasport AloXsl.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Parasport Altitron",
+       "href": "download/altimeter/Parasport Altitron.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Parasport NeoXs",
+       "href": "download/altimeter/Parasport NeoXs.pdf",
+       "kind": "download"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tandem",
+   "title": "Tandem",
+   "heading": "Tandem Systems",
+   "groups": [
+    {
+     "name": "UPT Sigma",
+     "bulletins": "upt-vector-sigma-micron",
+     "items": [
+      {
+       "label": "UPT Sigma II Tandem Owner's Manual",
+       "href": "download/tandem/Sigma Tandem.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "UPT Sigma Tandem Operations Manual",
+       "href": "download/tandem/Sigma Tandem Operations Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "UPT Sigma Emergency Procedures",
+       "href": "download/tandem/Sigma Emergency Procedures.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Strong (Paradigm)",
+     "bulletins": "strong-enterprises",
+     "items": [
+      {
+       "label": "Strong (Paradigm) Dual Hawk Tandem",
+       "href": "download/tandem/Strong DHT.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Strong (Paradigm) TNT Tandem",
+       "href": "download/tandem/Strong TNT.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Wings",
+     "bulletins": "wings-sunrise-manufacturing",
+     "items": [
+      {
+       "label": "Wings Tandem",
+       "href": "download/tandem/Wings Tandem.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wings System",
+       "href": "download/tandem/Wings System.pdf",
+       "kind": "download"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rigging",
+   "title": "Rigging & FAA",
+   "heading": "Rigging and FAA",
+   "groups": [
+    {
+     "name": "FAA",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Parachute Rigger Handbook",
+       "href": "download/rigging/Parachute Rigger Handbook.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "FAA AC 105-2E Sport Parachuting",
+       "href": "download/rigging/AC 105-2E Sport Parachuting.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "FAA Parachute Rigger Practical Test Standards",
+       "href": "download/rigging/Parachute Rigger Practical Test Standards.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "All FAA Manuals",
+       "href": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Rigging",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "Jump Shack Racer Packing Video",
+       "href": "download/rigging/One Does Not Simply Pack a RACER.mp4",
+       "kind": "download"
+      },
+      {
+       "label": "PIA Service Bulletins",
+       "href": "https://www.pia.com/resources/service-bulletins/",
+       "kind": "forward"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "training",
+   "title": "Training",
+   "heading": "Training and Canopy Skills",
+   "groups": [
+    {
+     "name": "",
+     "bulletins": null,
+     "items": [
+      {
+       "label": "The Tunnel Book",
+       "href": "download/The Tunnel Book.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Mr. Silky & Mixed Vertical Piloting Manual",
+       "href": "download/Mr. Silky & Mixed Vertical Piloting Manual.pdf",
+       "kind": "download"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

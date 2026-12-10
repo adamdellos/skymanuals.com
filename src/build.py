@@ -263,8 +263,80 @@ def add_library_meta(h):
     return re.sub(r'(<a href="(download/[^"]+)" download="">.*?</a>\n<div class="filename" draggable="false">)(.*?)(</div>)', meta, h)
 
 
+# ---------- homepage manual library (src/manuals.json) ----------
+DL_BTN = '<button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>'
+FW_BTN = '<button class="forwardbtn"><div class="forwardsvg"></div><div class="downloadtext" draggable="false"><b>Forward</b></div></button></a>'
+
+
+def lib_row(it, maker=""):
+    h, lab = html.escape(it["href"]), html.escape(it["label"])
+    if it["kind"] == "download":
+        a = f'<a href="{h}" download="">{DL_BTN}'
+    elif it["href"].startswith("http"):
+        a = f'<a rel="me noopener" target="_blank" href="{h}">{FW_BTN}'
+    else:
+        a = f'<a href="{h}">{FW_BTN}'
+    dm = f' data-m="{html.escape(maker)}"' if maker else ""
+    return f'<div class="row box-content"{dm}>\n{a}\n<div class="filename" draggable="false">{lab}</div>\n</div>\n<hr class="box-content" draggable="false">\n'
+
+
+def library_html():
+    lib = json.loads(read("manuals.json"))
+    secs = [{"id": "most", "title": "Most used", "heading": "Most Used", "groups": [{"name": "", "items": lib["most_used"]}]}] + lib["sections"]
+    bar = "".join(f'<a href="#cat-{x["id"]}">{html.escape(x["title"])}</a>' for x in secs[1:])
+    out = [f'<nav id="catbar" aria-label="Manual categories">{bar}</nav>', '<section id="downloadbox">',
+           '<div id="noresults">No manuals match that search. Email suggestions@skymanuals.com and we\'ll add it.</div>']
+    for x in secs:
+        n = sum(len(g["items"]) for g in x["groups"])
+        out.append(f'<div class="box expanded" id="cat-{x["id"]}">\n<div class="category box-header">{html.escape(x["heading"])} <span class="cnt">({n})</span></div>')
+        for g in x["groups"]:
+            if g.get("name"):
+                sb = f'<a class="mk-sb" href="/bulletins/#{g["bulletins"]}">Service bulletins</a>' if g.get("bulletins") else ""
+                out.append(f'<div class="maker box-content"><span>{html.escape(g["name"])}</span>{sb}</div>')
+            out.append("".join(lib_row(it, g.get("name", "")) for it in g["items"]))
+        out.append("</div>")
+    out.append("</section>")
+    out.append('<a id="totop" href="#header" aria-label="Back to top">&uarr; Top</a>')
+    return "\n".join(out)
+
+
+LIBRARY_CSS = f"""<style nonce="{SNONCE}">
+		#catbar{{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background-color:var(--bg2);padding:8px 10px;margin-left:auto;margin-right:auto;box-sizing:border-box;}}
+		#catbar::-webkit-scrollbar{{display:none;}}
+		#catbar a{{flex:none;font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx1);background-color:var(--bg1);border:2px solid var(--bt1);border-radius:999px;padding:5px 12px;white-space:nowrap;}}
+		#catbar a:hover,#catbar a.on{{background-color:#0073e5;border-color:#0073e5;color:#fff;}}
+		#downloadbox .box{{scroll-margin-top:64px;}}
+		.category .cnt{{font-weight:normal;opacity:0.7;}}
+		.maker{{align-items:baseline;justify-content:space-between;font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx2);text-transform:uppercase;letter-spacing:0.04em;border-bottom:2px solid var(--bt1);}}
+		#downloadbox .category{{color:var(--tx1);}}
+		.maker .mk-sb{{font-weight:normal;color:#0057b8;text-decoration:underline;}}
+		.dark .maker .mk-sb{{color:#7fb8ff;}}
+		#cat-most{{border-bottom:3px solid var(--bt1);}}
+		#totop{{position:fixed;right:16px;bottom:18px;z-index:30;display:none;font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.3);}}
+		#totop.show{{display:block;}}
+		@media(max-width:900px){{
+			#catbar{{width:100%;}}
+			#catbar a{{font-size:3.4vw;}}
+			.maker{{font-size:3.1vw;margin:3vw 5.5556vw 0;padding:0 0 1vw;}}
+			#downloadbox .category{{font-size:4.6vw;padding-top:4vw;}}
+			#downloadbox #cat-most .category{{padding-top:0;}}
+			.maker .mk-sb{{font-size:2.8vw;}}
+		}}
+		@media(min-width:901px){{
+			#catbar{{width:800px;flex-wrap:wrap;justify-content:center;border-radius:0 0 14px 14px;}}
+			#catbar a{{font-size:15px;padding:5px 11px;}}
+			#catbar{{gap:6px;}}
+			.maker{{font-size:16px;margin:18px 50px 0;padding:0 0 4px;}}
+			#downloadbox .category{{font-size:30px;padding-top:28px;}}
+			#downloadbox #cat-most .category{{padding-top:0;}}
+			.maker .mk-sb{{font-size:13px;}}
+		}}
+	</style>"""
+
 # ---------- homepage ----------
 home = master.replace("<!-- NAV -->", nav("/")).replace("<!-- UPDATES -->", updates_box())
+assert home.count("<!-- LIBRARY -->") == 1
+home = home.replace("<!-- LIBRARY -->", library_html())
 NONCE_HOME = re.search(r"script-src 'nonce-([^']+)'", CSP).group(1)
 _tg = '<button id="toggle"><img src="media/sun.svg"></button>'
 assert home.count(_tg) == 1 and home.count("</body>") == 1
@@ -295,6 +367,7 @@ home = home.replace(FOOTER + "\n</body>", FOOTER + "\n" + KEEP_PLACE + "\n</body
 home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>\n" + LIB_CSS, 1)
 home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
+home = home.replace("</style>", "</style>\n" + LIBRARY_CSS, 1)
 write("index.html", home)
 
 # ---------- start guide ----------
