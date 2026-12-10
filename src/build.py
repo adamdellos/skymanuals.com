@@ -673,6 +673,10 @@ if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
 sm = "\n".join(f"  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
+# IndexNow key file (public by design; lets Bing, Yandex and others accept our URL pings)
+if os.path.exists(os.path.join(HERE, "indexnow-key.txt")):
+    INDEXNOW_KEY = read("indexnow-key.txt").strip()
+    write(INDEXNOW_KEY + ".txt", INDEXNOW_KEY)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}\n</urlset>\n')
 
 print("built: index.html, viewer/index.html, sitemap.xml" + (", start/" if HAS_START else "") + (", news/" if HAS_NEWS else "") + (", dropzones/" if HAS_DZ else ""))
