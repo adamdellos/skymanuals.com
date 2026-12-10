@@ -1394,6 +1394,203 @@ if HAS_PRIVACY:
     pv_title, pv_desc, pv_updated = m.group(1).strip(), m.group(2).strip(), m.group(3)
     write("privacy/index.html", page("/privacy/", pv_title, pv_desc, pv))
 
+# ---------- one page per PDF: /manuals/<maker>/<doc>/ and /bulletins/<maker>/<id>/ ----------
+# The page IS the viewer (the PDF opens right away), with an "About" section under it for search engines.
+# Each PDF also gets a Link rel="canonical" header pointing here (download/.htaccess), so Google lists
+# the page instead of the bare file, and a catalog (manuals/catalog.json) the stats job uses.
+DOC_PAGES = []      # (url, lastmod) for the sitemap
+DOCS = {}           # "uspa/S&TA Handbook.pdf" -> doc dict
+PDFMETA = json.loads(read("pdfmeta.json")) if os.path.exists(os.path.join(HERE, "pdfmeta.json")) else {}
+PDFMETA.pop("_about", None)
+if HAS_SB:
+    def _ld(obj):
+        return f'<script type="application/ld+json" nonce="{NONCE}">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    LIBFILES = json.loads(read("library.json"))["files"]
+    SB_MAKER_SLUG = {}
+    for _slug, _mk in MAKERS.items():
+        for _n in _mk.get("bulletins", []):
+            SB_MAKER_SLUG.setdefault(_n, _slug)
+    used = set()
+
+    def uniq(url):
+        base, k = url, 2
+        while url in used:
+            url = base[:-1] + f"-{k}/"; k += 1
+        used.add(url)
+        return url
+
+    def human_size(n):
+        return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{max(1, round(n / 1e3))} KB"
+
+    for sec in LIBD["sections"]:
+        for g in sec["groups"]:
+            for it in g["items"]:
+                h = it["href"]
+                if it.get("kind") != "download" or not h.lower().endswith(".pdf"):
+                    continue
+                f = h[len("download/"):]
+                if f in DOCS:
+                    continue
+                mslug = g.get("maker") or sec["id"]
+                mk = MAKERS.get(g.get("maker") or "")
+                DOCS[f] = {"file": f, "title": it["label"], "kind": "manual",
+                           "url": uniq(f"/manuals/{mslug}/{slugify(it['label'].replace('&', ''))}/"),
+                           "maker": mk["full"] if mk else "", "maker_url": f"/manuals/{g['maker']}/" if mk else "/",
+                           "maker_name": mk["name"] if mk else "", "category": sec["title"], "group": g["name"],
+                           "edition": LIBFILES.get(f, {}).get("edition", ""), "official": LIBFILES.get(f, {}).get("official", ""),
+                           "siblings": [x["href"][len("download/"):] for x in g["items"] if x.get("kind") == "download" and x["href"] != h and x["href"].lower().endswith(".pdf")]}
+    for m in SBD["makers"]:
+        mslug = SB_MAKER_SLUG.get(m["name"])
+        mk = MAKERS.get(mslug or "")
+        dslug = mslug or slugify(m["name"])
+        for b in m.get("bulletins", []):
+            if not b.get("file") or b["file"] in DOCS:
+                continue
+            t = (b.get("id") + ": " if b.get("id") and b["id"].lower() not in b["title"].lower() else "") + b["title"]
+            DOCS[b["file"]] = {"file": b["file"], "title": t, "kind": "bulletin",
+                               "url": uniq(f"/bulletins/{dslug}/{slugify(b.get('id') or b['title'])[:60].strip('-')}/"),
+                               "maker": mk["full"] if mk else m["name"], "maker_url": f"/manuals/{mslug}/" if mk else "/bulletins/",
+                               "maker_name": mk["name"] if mk else m["name"], "category": "Service bulletins", "group": m["name"],
+                               "edition": b.get("date_display", ""), "official": b.get("official", ""), "bulletin": b,
+                               "siblings": [x["file"] for x in m.get("bulletins", []) if x.get("file") and x["file"] != b["file"]][:12]}
+
+    DOC_CSS = VIEWER_CSS.replace("</style>", """
+		#pv-bar h1{{margin:0;}}
+		#pv-bar .pv-sub{{flex:1 1 100%;text-align:center;font-size:13px;color:var(--tx2);}}
+		#pv-bar .pv-sub a{{background:none;padding:0;color:var(--tx2);text-decoration:underline;font-size:13px;}}
+		.pv-about{{max-width:860px;margin:0 auto;padding:10px 20px 30px;font-family:Verdana,sans-serif;color:var(--tx1);line-height:1.55;}}
+		.pv-about h2{{font-family:merienda;font-size:22px;}}
+		.pv-about dl{{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;}}
+		.pv-about dt{{font-weight:bold;}}
+		.pv-about dd{{margin:0;}}
+		.pv-about blockquote{{margin:8px 0;padding:8px 14px;border-left:3px solid var(--bt1);color:var(--tx2);font-size:14px;}}
+		.pv-about ul{{columns:2 240px;}}
+		.pv-about .sources{{font-size:13px;color:var(--tx2);}}
+		@media(max-width:600px){{#pv-bar{{gap:6px;padding:6px;}}#pv-bar .pv-sub{{display:none;}}#pv-bar a,#pv-bar button,#pv-bar span{{font-size:13px;}}#pv-bar a,#pv-bar button{{padding:3px 8px;}}}}
+		@media print{{#pv-bar,.pv-about,#header,#site-footer{{display:none;}}}}
+	</style>""".replace("{{", "{").replace("}}", "}"))
+
+    def doc_page(d):
+        f, meta = d["file"], PDFMETA.get(d["file"], {})
+        pdf = "/download/" + urllib.parse.quote(f, safe="/")
+        b = d.get("bulletin") or {}
+        facts = []
+        if d["maker"]: facts.append(("Publisher", f'<a href="{d["maker_url"]}">{E(d["maker"])}</a>'))
+        facts.append(("Type", E(d["category"] if d["kind"] == "bulletin" else d["category"] + ", " + d["group"])))
+        if b.get("id"): facts.append(("Bulletin", E(b["id"])))
+        if b.get("type"): facts.append(("Kind", E(b["type"])))
+        if d["edition"]: facts.append(("Date" if d["kind"] == "bulletin" else "Edition", E(d["edition"])))
+        if b.get("applies_to"): facts.append(("Applies to", E(b["applies_to"])))
+        if b.get("superseded"): facts.append(("Status", E(b.get("superseded_note") or "Superseded")))
+        if meta.get("pages"): facts.append(("Pages", str(meta["pages"])))
+        if meta.get("bytes"): facts.append(("PDF size", human_size(meta["bytes"])))
+        if d["official"]: facts.append(("Official source", f'<a rel="noopener" target="_blank" href="{E(d["official"])}">{E(urllib.parse.urlparse(d["official"]).netloc)}</a>'))
+        excerpt = (meta.get("text") or "")[:600]
+        if len(meta.get("text") or "") > 600: excerpt = excerpt.rsplit(" ", 1)[0] + " ..."
+        sib = [DOCS[x] for x in d["siblings"] if x in DOCS][:12]
+        who = d["maker_name"] or "Sky Manuals"
+        kindword = "service bulletin" if d["kind"] == "bulletin" else "manual"
+        title = f'{d["title"]} PDF | {who} | Sky Manuals'
+        if len(title) > 70: title = f'{d["title"]} | Sky Manuals'
+        desc = (f'Read the {d["title"]}' + (f' ({d["maker"]})' if d["maker"] and d["maker_name"].lower() not in d["title"].lower() else "")
+                + " online, or download the PDF free." + (f' {d["edition"]}.' if d["edition"] else "")
+                + (f' {meta["pages"]} pages.' if meta.get("pages") else "") + (" " + b["summary"] if b.get("summary") else ""))
+        sub = " &middot; ".join(x for x in [E(d["maker"]) if d["maker"] else "", E(d["edition"]), f'{meta["pages"]} pages' if meta.get("pages") else "", '<a href="#about">About this ' + kindword + '</a>'] if x)
+        body = (f'<div id="pv-bar">\n<h1 id="pv-title">{E(d["title"])}</h1>\n<span class="pv-sub">{sub}</span>\n'
+                f'<a id="pv-close" href="{d["maker_url"]}" title="Back (Esc)">&#10005; Close</a>\n'
+                '<span>Page <span id="pv-page">1</span> of <span id="pv-total">' + str(meta.get("pages") or "?") + '</span></span>\n'
+                '<button id="pv-zoomout" aria-label="Zoom out">&minus;</button>\n<button id="pv-zoomin" aria-label="Zoom in">+</button>\n'
+                f'<a id="pv-print" href="{pdf}?print=1" target="_blank" rel="noopener" title="Opens the PDF in a new tab so you can print it">Print</a>\n'
+                f'<a id="pv-download" href="{pdf}?dl=1" download="">Download PDF</a>\n</div>\n'
+                f'<div id="pv-status"></div>\n<div id="pv-pages" data-file="{E("/download/" + f)}"></div>\n'
+                f'<section class="pv-about" id="about">\n<h2>About this {kindword}</h2>\n'
+                + (f'<p>{E(b["summary"])}</p>' if b.get("summary") else "")
+                + "<dl>" + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in facts) + "</dl>"
+                + (f'<p><b>From the first pages:</b></p><blockquote>{E(excerpt)}</blockquote>' if len(excerpt) > 60 else "")
+                + (f'<h2>More from {E(d["maker_name"] or d["group"])}</h2><ul>' + "".join(f'<li><a href="{x["url"]}">{E(x["title"])}</a></li>' for x in sib) + "</ul>" if sib else "")
+                + '<p><a href="' + d["maker_url"] + '">All ' + E(d["maker_name"] or "") + (' manuals and bulletins' if d["maker_name"] else 'manuals') + '</a> &middot; <a href="/">Full manual library</a> &middot; <a href="/bulletins/">Service bulletins</a> &middot; <a href="/#myrig">My Rig and repack reminders</a></p>'
+                + '<p class="sources">This document belongs to its publisher and is kept here so it is easy to find. Always check the official source for the latest version; it wins if anything here differs.</p>\n</section>')
+        dld = _ld({"@context": "https://schema.org", "@type": "DigitalDocument", "name": d["title"], "url": SITE + d["url"],
+                   "description": desc, "encodingFormat": "application/pdf", "contentUrl": SITE + pdf,
+                   **({"author": {"@type": "Organization", "name": d["maker"]}} if d["maker"] else {}),
+                   **({"numberOfPages": meta["pages"]} if meta.get("pages") else {}),
+                   "isPartOf": {"@type": "WebSite", "name": "Sky Manuals", "url": SITE + "/"}})
+        crumbs = _ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Sky Manuals", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": d["maker_name"] or d["category"], "item": SITE + d["maker_url"]},
+            {"@type": "ListItem", "position": 3, "name": d["title"], "item": SITE + d["url"]}]})
+        out = page(d["url"], title, desc, body, csp=VCSP, main_class="pv",
+                   scripts=f'<script type="module" nonce="{NONCE}">\n' + read("pages/viewer.js") + "\n</script>")
+        return out.replace("</head>", DOC_CSS + "\n" + dld + "\n" + crumbs + "\n</head>", 1)
+
+    doc_day = SBD.get("checked") or datetime.date.today().isoformat()
+    for d in DOCS.values():
+        write(d["url"].strip("/") + "/index.html", doc_page(d))
+        DOC_PAGES.append((d["url"], doc_day))
+    # Old /viewer/?file= links (bookmarks, My Rig) jump to the new page.
+    _map = {"/download/" + f: d["url"] for f, d in DOCS.items()}
+    write("manuals/catalog.json", json.dumps([{"file": f, "url": d["url"], "title": d["title"], "maker": d["maker_name"], "kind": d["kind"]} for f, d in DOCS.items()], ensure_ascii=False, indent=0))
+    _redir = (f'<script nonce="{NONCE}">(function(){{var M=' + json.dumps(_map, ensure_ascii=False).replace("</", "<\\/")
+              + ';var q=new URLSearchParams(location.search),u=M[q.get("file")||""];if(u){var p=q.get("page");location.replace(u+(p?"?page="+encodeURIComponent(p):"")+location.hash);}})();</script>')
+    vh = open(os.path.join(OUT, "viewer/index.html"), encoding="utf-8").read()
+    write("viewer/index.html", vh.replace("</head>", _redir + "\n</head>", 1))
+
+    # Point every built page's preview links at the new pages, and tag Download buttons (?dl=1) so the stats can tell them apart.
+    def _fix_links(text):
+        def rep(m):
+            fpath = urllib.parse.unquote(html.unescape(m.group(1)))
+            d = DOCS.get(fpath[len("/download/"):])
+            if not d:
+                return m.group(0)
+            pg = re.search(r"page=(\d+)", html.unescape(m.group(2) or ""))
+            return d["url"] + (f"?page={pg.group(1)}" if pg else "")
+        text = re.sub(r'/viewer/\?file=([^"&#\s]+)((?:&amp;|&)page=\d+)?', rep, text)
+        def dl(m):
+            fpath = urllib.parse.unquote(html.unescape(m.group(2)))
+            return m.group(0) if fpath not in DOCS else f'{m.group(1)}{m.group(2)}?dl=1"'
+        return re.sub(r'(href="/?download/)([^"?]+\.pdf)"(?=[^>]*download)', dl, text)
+    for root, _dirs, files in os.walk(OUT):
+        for fn in files:
+            if fn.endswith(".html") or (fn.endswith(".php") and fn.startswith("index")):
+                fp = os.path.join(root, fn)
+                if fp.endswith(os.path.join("viewer", "index.html")):
+                    continue
+                t = open(fp, encoding="utf-8").read()
+                t2 = _fix_links(t)
+                if t2 != t:
+                    open(fp, "w", encoding="utf-8").write(t2)
+
+    # Apache rules for /download/: canonical Link header per PDF, attachment for ?dl=1.
+    def _rx(fp):
+        return "^" + re.sub(r"[^A-Za-z0-9/_-]", ".", fp) + "$"
+    ht = ["# Built by src/build.py. Do not edit on the server.",
+          "RewriteEngine On",
+          "# (rewrite rules here replace the site-wide ones, so repeat the https + www redirect)",
+          "RewriteCond %{HTTPS} off [OR]", "RewriteCond %{HTTP_HOST} !^www\\. [NC]",
+          "RewriteRule ^(.*)$ https://www.skymanuals.com/download/$1 [L,R=301]",
+          "# Each PDF names its page as the canonical version, so search results lead to the page."]
+    for f, d in DOCS.items():
+        ht.append(f'RewriteRule {_rx(f)} - [E=SMDOC:{d["url"]}]')
+    ht += ['<IfModule mod_headers.c>',
+           'Header set Link "<https://www.skymanuals.com%{SMDOC}e>; rel=\\"canonical\\"" env=SMDOC',
+           '<If "%{QUERY_STRING} =~ /(^|&)dl=1/">', 'Header set Content-Disposition "attachment"', '</If>',
+           '</IfModule>']
+    write("download/.htaccess", "\n".join(ht) + "\n")
+
+# ---------- private admin page (/admin/, locked with cPanel Directory Privacy) ----------
+write("admin/index.php", read("pages/admin.php"))
+write("admin/.htaccess", """# Password set in cPanel > Directory Privacy (the password file lives outside the web root).
+# With no password file the server refuses every request, so the page is never open.
+AuthType Basic
+AuthName "SkyManuals admin"
+AuthUserFile "/home/skymanuals/.htpasswds/public_html/admin/passwd"
+Require valid-user
+Options -Indexes
+<IfModule mod_headers.c>
+Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+""")
+
 # ---------- sitemap ----------
 today = datetime.date.today().isoformat()
 newest_update = max([u["date"] for u in updates] + [today if not updates else updates[0]["date"]])
@@ -1407,6 +1604,7 @@ if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))
 if HAS_SB: urls.append(("/bulletins/", sbd.get("checked") or datetime.date.today().isoformat()))
 urls += MAKER_PAGES
+urls += DOC_PAGES
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
 sm = "\n".join(f"  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
 # IndexNow key file (public by design; lets Bing, Yandex and others accept our URL pings)

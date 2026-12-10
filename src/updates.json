@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-10",
+    "text": "Every manual and service bulletin now has its own page that opens the document right away, with its details and related manuals",
+    "url": "/manuals/"
+  },
+  {
+    "date": "2026-12-10",
     "text": "Winds aloft now opens with a quick briefing: jump altitude, deployment, pattern and final winds, plus any big change due in the next 30 minutes",
     "url": "/winds/"
   },

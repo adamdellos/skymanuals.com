@@ -1,0 +1,171 @@
+<?php
+// SkyManuals admin: traffic, manual use and repack reminder signups.
+// Locked by cPanel Directory Privacy (HTTP Basic auth, see admin/.htaccess). If the server ever
+// runs this file without a signed-in user, it refuses to show anything.
+$user = $_SERVER['REMOTE_USER'] ?? $_SERVER['REDIRECT_REMOTE_USER'] ?? $_SERVER['PHP_AUTH_USER'] ?? '';
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+$nonce = base64_encode(random_bytes(12));
+header("Content-Security-Policy: default-src 'none'; style-src 'nonce-$nonce'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+if ($user === '') { http_response_code(403); exit('Admin is locked. Set a password in cPanel under Directory Privacy for public_html/admin.'); }
+
+date_default_timezone_set('America/Phoenix');
+$home = '/home/skymanuals';
+function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function n($x) { return number_format((int)$x); }
+
+$ranges = ['7' => 'Last 7 days', '30' => 'Last 30 days', '90' => 'Last 90 days', '365' => 'Last year', 'all' => 'Everything'];
+$r = $_GET['days'] ?? '30';
+if (!isset($ranges[$r])) $r = '30';
+$from = $r === 'all' ? '0000-00-00' : date('Y-m-d', strtotime('-' . ((int)$r - 1) . ' days'));
+
+$catalog = json_decode((string)@file_get_contents($home . '/public_html/manuals/catalog.json'), true) ?: [];
+$cat = [];
+foreach ($catalog as $c) $cat[$c['file']] = $c;
+
+$st = null;
+try {
+    $st = new PDO('sqlite:' . $home . '/stats/data/stats.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $st->query('SELECT 1 FROM site_day LIMIT 1');
+} catch (Exception $e) { $st = null; }
+function q($db, $sql, $args = []) { if (!$db) return []; $s = $db->prepare($sql); $s->execute($args); return $s->fetchAll(PDO::FETCH_ASSOC); }
+
+$tot = q($st, 'SELECT SUM(pageviews) pv, SUM(visitors) vis, SUM(bot_hits) bots, MIN(day) first FROM site_day WHERE day >= ?', [$from])[0] ?? [];
+$dt = q($st, 'SELECT SUM(views) v, SUM(downloads) d, SUM(prints) p, SUM(direct) x FROM doc_day WHERE day >= ?', [$from])[0] ?? [];
+$docs = q($st, 'SELECT file, SUM(views) v, SUM(downloads) d, SUM(prints) p, SUM(direct) x, SUM(views+downloads+prints+direct) t
+                FROM doc_day WHERE day >= ? GROUP BY file ORDER BY t DESC, v DESC', [$from]);
+
+if (($_GET['csv'] ?? '') === 'manuals') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="skymanuals-manuals-' . $r . '.csv"');
+    $o = fopen('php://output', 'w');
+    fputcsv($o, ['Title', 'Maker', 'Kind', 'Page views', 'Opened directly', 'Downloads', 'Prints', 'Total', 'Page', 'File']);
+    foreach ($docs as $d) { $c = $cat[$d['file']] ?? []; fputcsv($o, [$c['title'] ?? $d['file'], $c['maker'] ?? '', $c['kind'] ?? '', $d['v'], $d['x'], $d['d'], $d['p'], $d['t'], isset($c['url']) ? 'https://www.skymanuals.com' . $c['url'] : '', $d['file']]); }
+    exit;
+}
+
+$days = q($st, 'SELECT s.day, s.pageviews pv, s.visitors vis, COALESCE((SELECT SUM(views+direct) FROM doc_day d WHERE d.day = s.day), 0) opens,
+                COALESCE((SELECT SUM(downloads+prints) FROM doc_day d WHERE d.day = s.day), 0) dls
+                FROM site_day s WHERE s.day >= ? ORDER BY s.day DESC LIMIT 90', [$from]);
+$pages = q($st, 'SELECT path, SUM(views) v FROM page_day WHERE day >= ? GROUP BY path ORDER BY v DESC LIMIT 30', [$from]);
+$refs = q($st, 'SELECT source, SUM(visits) v FROM ref_day WHERE day >= ? GROUP BY source ORDER BY v DESC LIMIT 20', [$from]);
+$miss = q($st, 'SELECT path, SUM(hits) v FROM miss_day WHERE day >= ? GROUP BY path ORDER BY v DESC LIMIT 20', [$from]);
+
+// Repack reminders (read only)
+$subs = []; $rigs = [];
+try {
+    $rm = new PDO('sqlite:' . $home . '/reminders/data/reminders.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $subs = $rm->query('SELECT id, name, email, CAST(confirmed AS INTEGER) confirmed, CAST(unsubscribed AS INTEGER) unsubscribed, created, confirmed_at FROM subs ORDER BY created DESC')->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($rm->query('SELECT sub_id, label, gear, parts, repack FROM rigs ORDER BY repack') as $g) $rigs[$g['sub_id']][] = $g;
+} catch (Exception $e) { $subs = null; }
+$active = 0; $pending = 0; $gone = 0;
+foreach ($subs ?: [] as $s) { if ($s['unsubscribed']) $gone++; elseif ($s['confirmed']) $active++; else $pending++; }
+
+function lastline($f) { $t = @file_get_contents($f); return $t === false ? 'never' : trim($t); }
+$statsRun = lastline($home . '/stats/data/cron-last.txt');
+$remRun = lastline($home . '/reminders/data/cron-last.txt');
+$deployed = substr(lastline($home . '/site-deploy/DEPLOYED_COMMIT'), 0, 8);
+
+function gear($g) {
+    $p = json_decode($g['parts'] ?? '', true);
+    if (is_array($p) && $p) return implode(', ', array_map(function ($k, $v) { return ucfirst($k) . ': ' . ucwords(str_replace('-', ' ', $v)); }, array_keys($p), $p));
+    return $g['gear'];
+}
+$maxPv = 1; foreach ($days as $d) $maxPv = max($maxPv, (int)$d['pv']);
+?><!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Admin | Sky Manuals</title>
+<style nonce="<?= $nonce ?>">
+body{font-family:Verdana,sans-serif;margin:0;background:#f4f5f7;color:#1d1d1f;font-size:15px;}
+header{background:#1d2433;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;}
+header a{color:#cfe3ff;}
+main{max-width:1150px;margin:0 auto;padding:16px;}
+h1{font-size:20px;margin:0;}
+h2{font-size:18px;margin:28px 0 8px;}
+.range a{display:inline-block;padding:4px 10px;border-radius:6px;background:#2e3a52;color:#fff;text-decoration:none;margin:2px;font-size:13px;}
+.range a.on{background:#0073e5;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
+.card{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.card b{display:block;font-size:26px;}
+.card span{font-size:13px;color:#555;}
+.box{background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow-x:auto;}
+table{border-collapse:collapse;width:100%;font-size:14px;}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e8ec;vertical-align:top;}
+th{background:#f7f8fa;position:sticky;top:0;}
+td.n,th.n{text-align:right;white-space:nowrap;}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;}
+.meta{color:#666;font-size:13px;}
+.ok{color:#1d6b2f;font-weight:bold;}.warn{color:#9a6700;font-weight:bold;}.bad{color:#b3261e;font-weight:bold;}
+svg{display:block;}
+code{font-size:12px;}
+</style></head><body>
+<header><h1>SkyManuals admin</h1>
+<div class="range"><?php foreach ($ranges as $k => $lab) echo '<a class="' . ($k === $r ? 'on' : '') . '" href="?days=' . $k . '">' . h($lab) . '</a>'; ?></div>
+<div class="meta">Signed in as <?= h($user) ?> &middot; <a href="/">Site</a></div></header>
+<main>
+<?php if (!$st): ?><p class="box warn">The stats haven't been collected yet. The hourly job fills them in; check back after it runs.</p><?php endif; ?>
+<div class="cards">
+<div class="card"><b><?= n($tot['pv'] ?? 0) ?></b><span>page views by people</span></div>
+<div class="card"><b><?= n($tot['vis'] ?? 0) ?></b><span>visitors (counted per day)</span></div>
+<div class="card"><b><?= n(($dt['v'] ?? 0) + ($dt['x'] ?? 0)) ?></b><span>manuals opened (<?= n($dt['x'] ?? 0) ?> straight from Google or a link)</span></div>
+<div class="card"><b><?= n(($dt['d'] ?? 0) + ($dt['p'] ?? 0)) ?></b><span>downloads and prints</span></div>
+<div class="card"><b><?= n($active) ?></b><span>repack reminder subscribers (<?= n($pending) ?> waiting to confirm)</span></div>
+<div class="card"><b><?= n($tot['bots'] ?? 0) ?></b><span>search engine and bot hits (not counted above)</span></div>
+</div>
+<p class="meta"><?= h($ranges[$r]) ?><?= !empty($tot['first']) ? ', data from ' . h($tot['first']) : '' ?>. Times are Arizona time. Each person counts once per manual per day for each kind of use.</p>
+
+<h2>Day by day</h2>
+<div class="box"><table><tr><th>Day</th><th class="n">Page views</th><th class="n">Visitors</th><th class="n">Manuals opened</th><th class="n">Downloads</th><th></th></tr>
+<?php foreach ($days as $d): $w = round(220 * $d['pv'] / $maxPv); ?>
+<tr><td><?= h(date('D M j', strtotime($d['day']))) ?></td><td class="n"><?= n($d['pv']) ?></td><td class="n"><?= n($d['vis']) ?></td><td class="n"><?= n($d['opens']) ?></td><td class="n"><?= n($d['dls']) ?></td>
+<td><svg width="222" height="12" aria-hidden="true"><rect x="0" y="1" width="<?= $w ?>" height="10" rx="2" fill="#0073e5"/></svg></td></tr>
+<?php endforeach; if (!$days) echo '<tr><td colspan="6" class="meta">No data yet.</td></tr>'; ?>
+</table></div>
+
+<h2>Manuals and bulletins</h2>
+<p class="meta"><b>Page</b>: opened its page on the site. <b>Direct</b>: opened the PDF file straight from Google, a bookmark or a shared link. <b>Download</b> and <b>Print</b>: the buttons. <?= n(count($catalog) - count($docs)) ?> of <?= n(count($catalog)) ?> documents had no use in this period. <a href="?days=<?= h($r) ?>&amp;csv=manuals">Download as a spreadsheet (CSV)</a></p>
+<div class="box"><table><tr><th>#</th><th>Document</th><th>Maker</th><th class="n">Page</th><th class="n">Direct</th><th class="n">Download</th><th class="n">Print</th><th class="n">Total</th></tr>
+<?php foreach ($docs as $i => $d): $c = $cat[$d['file']] ?? null; ?>
+<tr><td class="n"><?= $i + 1 ?></td><td><?= $c ? '<a href="' . h($c['url']) . '">' . h($c['title']) . '</a>' . ($c['kind'] === 'bulletin' ? ' <span class="meta">bulletin</span>' : '') : '<code>' . h($d['file']) . '</code>' ?></td>
+<td><?= h($c['maker'] ?? '') ?></td><td class="n"><?= n($d['v']) ?></td><td class="n"><?= n($d['x']) ?></td><td class="n"><?= n($d['d']) ?></td><td class="n"><?= n($d['p']) ?></td><td class="n"><b><?= n($d['t']) ?></b></td></tr>
+<?php endforeach; if (!$docs) echo '<tr><td colspan="8" class="meta">No manual use in this period yet.</td></tr>'; ?>
+</table></div>
+
+<div class="two">
+<div><h2>Most viewed pages</h2><div class="box"><table><tr><th>Page</th><th class="n">Views</th></tr>
+<?php foreach ($pages as $p) echo '<tr><td><a href="' . h($p['path']) . '">' . h($p['path']) . '</a></td><td class="n">' . n($p['v']) . '</td></tr>'; ?>
+</table></div></div>
+<div><h2>Where visitors come from</h2><div class="box"><table><tr><th>Source</th><th class="n">Visits</th></tr>
+<?php foreach ($refs as $p) echo '<tr><td>' . h($p['source']) . '</td><td class="n">' . n($p['v']) . '</td></tr>'; if (!$refs) echo '<tr><td colspan="2" class="meta">None yet (typed in or bookmarked visits are not listed).</td></tr>'; ?>
+</table></div>
+<h2>Missing pages people tried</h2><div class="box"><table><tr><th>Address</th><th class="n">Tries</th></tr>
+<?php foreach ($miss as $p) echo '<tr><td><code>' . h($p['path']) . '</code></td><td class="n">' . n($p['v']) . '</td></tr>'; if (!$miss) echo '<tr><td colspan="2" class="meta">None.</td></tr>'; ?>
+</table></div></div>
+</div>
+
+<h2>Repack reminder signups</h2>
+<p class="meta"><?= n($active) ?> active, <?= n($pending) ?> waiting to confirm (deleted after 7 days), <?= n($gone) ?> unsubscribed (deleted after 30 days). My Rig itself saves gear only in each visitor's own browser, so only people who sign up for reminders appear here.</p>
+<div class="box"><table><tr><th>Name</th><th>Email</th><th>Status</th><th>Signed up</th><th>Rigs and repack dates</th></tr>
+<?php foreach ($subs ?: [] as $s):
+    $status = $s['unsubscribed'] ? '<span class="bad">Unsubscribed</span>' : ($s['confirmed'] ? '<span class="ok">Active</span>' : '<span class="warn">Not confirmed</span>');
+    $rl = [];
+    foreach ($rigs[$s['id']] ?? [] as $g) {
+        $due = date('Y-m-d', strtotime($g['repack'] . ' +180 days'));
+        $left = (int)floor((strtotime($due) - strtotime('today')) / 86400);
+        $rl[] = '<b>' . h($g['label']) . '</b>' . (gear($g) ? ' <span class="meta">(' . h(gear($g)) . ')</span>' : '') . '<br>Packed ' . h(date('M j, Y', strtotime($g['repack']))) . ', due ' . h(date('M j, Y', strtotime($due)))
+            . ' <span class="' . ($left < 0 ? 'bad' : ($left <= 30 ? 'warn' : 'meta')) . '">(' . ($left < 0 ? abs($left) . ' days overdue' : $left . ' days left') . ')</span>';
+    } ?>
+<tr><td><?= h($s['name']) ?></td><td><a href="mailto:<?= h($s['email']) ?>"><?= h($s['email']) ?></a></td><td><?= $status ?></td><td><?= h(date('M j, Y', strtotime($s['created']))) ?></td><td><?= implode('<br>', $rl) ?: '<span class="meta">none</span>' ?></td></tr>
+<?php endforeach; if ($subs === null) echo '<tr><td colspan="5" class="bad">Could not open the reminders database.</td></tr>'; elseif (!$subs) echo '<tr><td colspan="5" class="meta">No signups yet.</td></tr>'; ?>
+</table></div>
+
+<h2>Behind the scenes</h2>
+<div class="box"><table>
+<tr><td>Stats job (hourly)</td><td><code><?= h($statsRun) ?></code></td></tr>
+<tr><td>Reminder emails job (daily)</td><td><code><?= h($remRun) ?></code></td></tr>
+<tr><td>Site version deployed</td><td><code><?= h($deployed) ?></code></td></tr>
+<tr><td>PHP version</td><td><code><?= h(PHP_VERSION) ?></code><?= version_compare(PHP_VERSION, '8.1', '<') ? ' <span class="warn">old, upgrade in cPanel MultiPHP Manager when you can</span>' : '' ?></td></tr>
+</table></div>
+<p class="meta">This page is private (cPanel Directory Privacy). Counts come from the web server's own logs, so they include people who open a PDF straight from Google. Google Analytics and Microsoft Clarity have more detail about visits.</p>
+</main></body></html>

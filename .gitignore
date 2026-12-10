@@ -1,5 +1,6 @@
 # Large manual files live only on the server (see downloads-manifest.json)
-public_html/download/
+public_html/download/*
+!public_html/download/.htaccess
 # Builder output and local scratch
 src/out/
 __pycache__/

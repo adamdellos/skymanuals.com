@@ -1,0 +1,139 @@
+<?php
+// Hourly job (cPanel cron): count site traffic and manual use from the web server's access logs.
+// It re-reads the current and previous month (monthly archive in ~/logs plus the live log) and
+// rebuilds those days, so running it again never double counts. No IP addresses are stored:
+// visitors are only told apart in memory while counting.
+//
+// Manual counts, per PDF per day:
+//   views     the manual's page (or the old /viewer/?file= link) was opened
+//   downloads the Download button (?dl=1) or an on-site download link
+//   prints    the Print button (?print=1)
+//   direct    the PDF itself was opened from outside the site (Google, a bookmark, a shared link)
+// Each kind counts once per visitor per PDF per day.
+
+require __DIR__ . '/lib.php';
+date_default_timezone_set('America/Phoenix');
+$started = microtime(true);
+$home = '/home/skymanuals';
+
+$catalog = json_decode((string)@file_get_contents($home . '/public_html/manuals/catalog.json'), true) ?: [];
+$byUrl = [];
+$byFile = [];
+foreach ($catalog as $c) { $byUrl[$c['url']] = $c['file']; $byFile['/download/' . $c['file']] = $c['file']; }
+
+$bot = '~bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|httpclient|java/|go-http|headless|lighthouse|monitor|scan|fetch|okhttp|axios|ahrefs|semrush|mj12|dotbot|petal|yandex|baidu|applebot|gpt|claude|anthropic|perplexity|bytespider|amazon|dataforseo|bing|google(?!.*chrome)|^-$|^$~i';
+$line_re = '~^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) (\S+) "([^"]*)" "([^"]*)"~';
+
+// Months to (re)build: this one and the last one.
+$now = new DateTime('now');
+$months = [(clone $now)->modify('first day of last month'), (clone $now)->modify('first day of this month')];
+$keep = [];
+foreach ($months as $m) $keep[$m->format('Y-m')] = true;
+$sources = [];
+foreach ($months as $m) $sources[] = $home . '/logs/skymanuals.com-ssl_log-' . $m->format('M-Y') . '.gz';
+$sources[] = $home . '/access-logs/skymanuals.com-ssl_log';
+
+$seen = [];
+$doc = [];      // day|file => [views, downloads, prints, direct]
+$docU = [];     // dedupe keys
+$pages = [];    // day|path => views
+$site = [];     // day => [pageviews, visitors set, bot hits]
+$refs = [];     // day|source => count
+$miss = [];     // day|path => count (404s from people)
+$lines = 0;
+
+function bump(&$a, $k, $i = null) { if ($i === null) { $a[$k] = ($a[$k] ?? 0) + 1; } else { if (!isset($a[$k])) $a[$k] = [0, 0, 0, 0]; $a[$k][$i]++; } }
+
+foreach ($sources as $src) {
+    if (!is_readable($src)) continue;
+    $fh = substr($src, -3) === '.gz' ? @gzopen($src, 'rb') : @fopen($src, 'rb');
+    if (!$fh) continue;
+    $gz = substr($src, -3) === '.gz';
+    while (($ln = $gz ? gzgets($fh, 16384) : fgets($fh, 16384)) !== false) {
+        $h = md5($ln, true);
+        if (isset($seen[$h])) continue;
+        $seen[$h] = 1;
+        if (!preg_match($line_re, $ln, $m)) continue;
+        $lines++;
+        [, $ip, $ts, $method, $target, $status, , $ref, $ua] = $m;
+        $dt = DateTime::createFromFormat('d/M/Y:H:i:s O', $ts);
+        if (!$dt) continue;
+        $dt->setTimezone(new DateTimeZone('America/Phoenix'));
+        if (!isset($keep[$dt->format('Y-m')])) continue;
+        $day = $dt->format('Y-m-d');
+        if (!isset($site[$day])) $site[$day] = [0, [], 0];
+        if (preg_match($bot, $ua)) { $site[$day][2]++; continue; }
+        if ($method !== 'GET') continue;
+        $who = md5($ip . '|' . $ua);
+        $parts = explode('?', $target, 2);
+        $path = rawurldecode($parts[0]);
+        $query = $parts[1] ?? '';
+        $st = (int)$status;
+        $refHost = strtolower((string)parse_url($ref, PHP_URL_HOST));
+        $onSite = $refHost === 'www.skymanuals.com' || $refHost === 'skymanuals.com';
+
+        // A PDF itself
+        if (preg_match('~^/download/.+\.pdf$~i', $path)) {
+            if (!in_array($st, [200, 206, 304], true)) continue;
+            $file = $byFile[$path] ?? substr($path, strlen('/download/'));
+            if (preg_match('~(^|&)dl=1~', $query)) $kind = 1;
+            elseif (preg_match('~(^|&)print=1~', $query)) $kind = 2;
+            elseif ($onSite) {
+                $rp = rawurldecode((string)parse_url($ref, PHP_URL_PATH));
+                if (isset($byUrl[$rp]) || strpos($rp, '/viewer/') === 0) continue;  // the page's own viewer loading it
+                $kind = 1;                                                           // an older on-site download link
+            } else $kind = 3;
+            $k = $day . '|' . $file . '|' . $kind . '|' . $who;
+            if (isset($docU[$k])) continue;
+            $docU[$k] = 1;
+            bump($doc, $day . '|' . $file, $kind);
+            continue;
+        }
+        // Pages people look at
+        $isPage = substr($path, -1) === '/' || preg_match('~\.(html|php)$~', $path);
+        if (!$isPage || strpos($path, '/admin/') === 0 || strpos($path, '/winds/metar.php') === 0 || strpos($path, '/reminders/') === 0) continue;
+        if ($st === 404) { bump($miss, $day . '|' . substr($path, 0, 200)); continue; }
+        if ($st !== 200 && $st !== 304) continue;
+        $site[$day][0]++;
+        $site[$day][1][$who] = 1;
+        bump($pages, $day . '|' . substr($path, 0, 200));
+        if ($refHost && !$onSite) {
+            $srcName = preg_replace('~^(www\.|m\.|l\.|lm\.)~', '', $refHost);
+            if (preg_match('~(^|\.)google\.~', $srcName)) $srcName = 'Google';
+            elseif (preg_match('~(^|\.)bing\.com$~', $srcName)) $srcName = 'Bing';
+            elseif (preg_match('~duckduckgo~', $srcName)) $srcName = 'DuckDuckGo';
+            elseif (preg_match('~facebook\.com$~', $srcName)) $srcName = 'Facebook';
+            elseif (preg_match('~instagram\.com$~', $srcName)) $srcName = 'Instagram';
+            elseif (preg_match('~(chatgpt\.com|openai\.com)$~', $srcName)) $srcName = 'ChatGPT';
+            bump($refs, $day . '|' . $srcName);
+        }
+        $vf = null;
+        if (isset($byUrl[$path])) $vf = $byUrl[$path];
+        elseif ($path === '/viewer/' && preg_match('~(^|&)file=([^&]+)~', $query, $q)) $vf = $byFile[rawurldecode($q[2])] ?? null;
+        if ($vf !== null) {
+            $k = $day . '|' . $vf . '|0|' . $who;
+            if (!isset($docU[$k])) { $docU[$k] = 1; bump($doc, $day . '|' . $vf, 0); }
+        }
+    }
+    $gz ? gzclose($fh) : fclose($fh);
+}
+
+$db = st_db();
+$db->beginTransaction();
+$first = $months[0]->format('Y-m-01');
+foreach (['doc_day', 'page_day', 'site_day', 'ref_day', 'miss_day'] as $t) $db->prepare("DELETE FROM $t WHERE day >= ?")->execute([$first]);
+$ins = $db->prepare('INSERT INTO doc_day (day, file, views, downloads, prints, direct) VALUES (?, ?, ?, ?, ?, ?)');
+foreach ($doc as $k => $v) { [$d, $f] = explode('|', $k, 2); $ins->execute([$d, $f, $v[0], $v[1], $v[2], $v[3]]); }
+$ins = $db->prepare('INSERT INTO page_day (day, path, views) VALUES (?, ?, ?)');
+foreach ($pages as $k => $v) { [$d, $p] = explode('|', $k, 2); $ins->execute([$d, $p, $v]); }
+$ins = $db->prepare('INSERT INTO site_day (day, pageviews, visitors, bot_hits) VALUES (?, ?, ?, ?)');
+foreach ($site as $d => $v) $ins->execute([$d, $v[0], count($v[1]), $v[2]]);
+$ins = $db->prepare('INSERT INTO ref_day (day, source, visits) VALUES (?, ?, ?)');
+foreach ($refs as $k => $v) { [$d, $s] = explode('|', $k, 2); $ins->execute([$d, $s, $v]); }
+$ins = $db->prepare('INSERT INTO miss_day (day, path, hits) VALUES (?, ?, ?)');
+foreach ($miss as $k => $v) { [$d, $p] = explode('|', $k, 2); $ins->execute([$d, $p, $v]); }
+$db->commit();
+
+$summary = gmdate('c') . ' lines=' . $lines . ' days=' . count($site) . ' doc_rows=' . count($doc) . ' secs=' . round(microtime(true) - $started, 1) . "\n";
+file_put_contents(__DIR__ . '/data/cron-last.txt', $summary);
+if (PHP_SAPI === 'cli' && in_array('-v', $argv ?? [], true)) echo $summary;

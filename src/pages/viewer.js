@@ -5,7 +5,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = "/viewer/pdfjs/pdf.worker.min.mjs";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const file = params.get("file") || "";
+// On a manual's own page the file is in the markup; the old /viewer/ page takes ?file=.
+const fixedFile = document.getElementById("pv-pages").dataset.file || "";
+const file = fixedFile || params.get("file") || "";
 const status = $("pv-status");
 
 function fail(msg) {
@@ -20,11 +22,15 @@ if (!/^\/download\/[^?#]+\.pdf$/i.test(file) || file.includes("..")) {
 }
 
 const url = encodeURI(file);
-const name = decodeURIComponent(file.split("/").pop()).replace(/\.pdf$/i, "");
-document.title = name + " | Preview | Sky Manuals";
-$("pv-title").textContent = name;
-$("pv-download").href = url;
+const name = fixedFile ? $("pv-title").textContent : decodeURIComponent(file.split("/").pop()).replace(/\.pdf$/i, "");
+if (!fixedFile) {
+  document.title = name + " | Preview | Sky Manuals";
+  $("pv-title").textContent = name;
+  $("pv-download").href = url;
+}
 if (typeof gtag === "function") gtag("event", "pdf_preview", { file_name: name });
+$("pv-download").addEventListener("click", () => { if (typeof gtag === "function") gtag("event", "pdf_download", { file_name: name }); });
+if ($("pv-print")) $("pv-print").addEventListener("click", () => { if (typeof gtag === "function") gtag("event", "pdf_print", { file_name: name }); });
 
 // Close: go back to the exact page (and spot) the reader came from. Browsers restore
 // the previous page from their back/forward cache, so scroll, search and open
@@ -34,7 +40,7 @@ function closePreview(ev) {
   if (ev) ev.preventDefault();
   if (typeof gtag === "function") gtag("event", "pdf_preview_close", { file_name: name });
   if (cameFromSite && history.length > 1) history.back();
-  else location.href = "/";
+  else location.href = $("pv-close").getAttribute("href") || "/";
 }
 $("pv-close").addEventListener("click", closePreview);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePreview(e); });
