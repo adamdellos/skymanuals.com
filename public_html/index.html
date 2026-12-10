@@ -451,9 +451,18 @@
 		.article .sources{font-size:0.85em;color:var(--tx2);}
 		.newslist li{list-style:none;margin-bottom:1.2em;}
 		.newslist a{font-weight:bold;}
+		.hdr-r{display:flex;align-items:center;}
+		.support-pill{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}
+		.support-pill:hover{background-color:#b02457;}
+		#site-footer{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}
+		#site-footer p{margin:4px 0;}
+		#site-footer a{color:var(--tx1);}
 		@media(max-width:600px){#nav .nl{display:none;}}
 		@media(min-width:1px) and (max-width:900px){
 			#nav{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}
+			.hdr-r{gap:2.5vw;}
+			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}
+			#site-footer{font-size:3vw;}
 			#nav a{font-size:3.2vw;}
 			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
 			#updates h2{font-size:5vw;}
@@ -464,6 +473,9 @@
 		}
 		@media(min-width:901px){
 			#nav{gap:32px;padding:0 0 12px;}
+			.hdr-r{gap:16px;}
+			.support-pill{font-size:17px;padding:8px 18px;}
+			#site-footer{font-size:14px;}
 			#nav a{font-size:19px;}
 			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
 			#updates h2{font-size:38px;}
@@ -518,7 +530,7 @@
 <header id="header">
 <div class="header">
 <b class="title" draggable="false">SkyManuals.com</b>
-<button id="toggle"><img src="media/sun.svg"></button>
+<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="media/sun.svg"></button></div>
 </div>
 <nav id="nav"><a href="/" class="on">Manuals</a><a href="/start/">Start<span class="nl"> Skydiving</span></a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a></nav>
 </header>
@@ -542,12 +554,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 <section id="updates">
 <h2>Recently Updated</h2>
 <ul>
+<li><span class="d">December 10, 2026:</span> <a href="/support/">SkyManuals.com is free, forever. If it has helped you, you can now chip in to keep it growing</a></li>
 <li><span class="d">December 10, 2026:</span> <a href="/winds/">New: Winds Aloft, an hourly forecast for every US dropzone from the ground to 18,000 ft</a></li>
 <li><span class="d">December 10, 2026:</span> <a href="/safety/">New: Load organizing, exit order and everyday DZ safety, with diagrams</a></li>
 <li><span class="d">December 10, 2026:</span> <a href="/dropzones/">Dropzone map now has Directions and Winds aloft links for every dropzone</a></li>
 <li><span class="d">December 10, 2026:</span> <a href="/dropzones/arizona/">New: a page for every state, like Skydiving in Arizona, with its own map and dropzone list</a></li>
 <li><span class="d">December 10, 2026:</span> <a href="/dropzones/arizona/">Added Skydive Buckeye in Buckeye, Arizona to the dropzone map</a></li>
-<li><span class="d">December 10, 2026:</span> <a href="/?q=uspa">Updated: USPA SIM, IRM, Competition Manual and Governance Manual to the 2026 editions</a></li>
 </ul>
 </section>
 
@@ -1198,5 +1210,6 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 		document.getElementById("buttons").style.display="flex";
 		document.getElementById("downloadbox").style.display="block";
 	</script>
+<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
 </body>
 </html>

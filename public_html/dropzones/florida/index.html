@@ -425,9 +425,18 @@
 		.article .sources{font-size:0.85em;color:var(--tx2);}
 		.newslist li{list-style:none;margin-bottom:1.2em;}
 		.newslist a{font-weight:bold;}
+		.hdr-r{display:flex;align-items:center;}
+		.support-pill{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}
+		.support-pill:hover{background-color:#b02457;}
+		#site-footer{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}
+		#site-footer p{margin:4px 0;}
+		#site-footer a{color:var(--tx1);}
 		@media(max-width:600px){#nav .nl{display:none;}}
 		@media(min-width:1px) and (max-width:900px){
 			#nav{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}
+			.hdr-r{gap:2.5vw;}
+			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}
+			#site-footer{font-size:3vw;}
 			#nav a{font-size:3.2vw;}
 			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
 			#updates h2{font-size:5vw;}
@@ -438,6 +447,9 @@
 		}
 		@media(min-width:901px){
 			#nav{gap:32px;padding:0 0 12px;}
+			.hdr-r{gap:16px;}
+			.support-pill{font-size:17px;padding:8px 18px;}
+			#site-footer{font-size:14px;}
 			#nav a{font-size:19px;}
 			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
 			#updates h2{font-size:38px;}
@@ -497,7 +509,7 @@
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button>
+<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
 <nav id="nav"><a href="/">Manuals</a><a href="/start/">Start<span class="nl"> Skydiving</span></a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a></nav>
 </header>
@@ -519,6 +531,7 @@
 <h2>Skydiving in other states</h2>
 <ul class="dz-states"><li><a href="/dropzones/alabama/">Alabama</a></li><li><a href="/dropzones/alaska/">Alaska</a></li><li><a href="/dropzones/arizona/">Arizona</a></li><li><a href="/dropzones/arkansas/">Arkansas</a></li><li><a href="/dropzones/california/">California</a></li><li><a href="/dropzones/colorado/">Colorado</a></li><li><a href="/dropzones/connecticut/">Connecticut</a></li><li><a href="/dropzones/georgia/">Georgia</a></li><li><a href="/dropzones/hawaii/">Hawaii</a></li><li><a href="/dropzones/idaho/">Idaho</a></li><li><a href="/dropzones/illinois/">Illinois</a></li><li><a href="/dropzones/indiana/">Indiana</a></li><li><a href="/dropzones/iowa/">Iowa</a></li><li><a href="/dropzones/kansas/">Kansas</a></li><li><a href="/dropzones/kentucky/">Kentucky</a></li><li><a href="/dropzones/louisiana/">Louisiana</a></li><li><a href="/dropzones/maine/">Maine</a></li><li><a href="/dropzones/maryland/">Maryland</a></li><li><a href="/dropzones/massachusetts/">Massachusetts</a></li><li><a href="/dropzones/michigan/">Michigan</a></li><li><a href="/dropzones/minnesota/">Minnesota</a></li><li><a href="/dropzones/missouri/">Missouri</a></li><li><a href="/dropzones/montana/">Montana</a></li><li><a href="/dropzones/nebraska/">Nebraska</a></li><li><a href="/dropzones/nevada/">Nevada</a></li><li><a href="/dropzones/new-jersey/">New Jersey</a></li><li><a href="/dropzones/new-mexico/">New Mexico</a></li><li><a href="/dropzones/new-york/">New York</a></li><li><a href="/dropzones/north-carolina/">North Carolina</a></li><li><a href="/dropzones/north-dakota/">North Dakota</a></li><li><a href="/dropzones/ohio/">Ohio</a></li><li><a href="/dropzones/oklahoma/">Oklahoma</a></li><li><a href="/dropzones/oregon/">Oregon</a></li><li><a href="/dropzones/pennsylvania/">Pennsylvania</a></li><li><a href="/dropzones/rhode-island/">Rhode Island</a></li><li><a href="/dropzones/south-carolina/">South Carolina</a></li><li><a href="/dropzones/south-dakota/">South Dakota</a></li><li><a href="/dropzones/tennessee/">Tennessee</a></li><li><a href="/dropzones/texas/">Texas</a></li><li><a href="/dropzones/utah/">Utah</a></li><li><a href="/dropzones/vermont/">Vermont</a></li><li><a href="/dropzones/virginia/">Virginia</a></li><li><a href="/dropzones/washington/">Washington</a></li><li><a href="/dropzones/west-virginia/">West Virginia</a></li><li><a href="/dropzones/wisconsin/">Wisconsin</a></li></ul>
 </main>
+<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
 <script src="/dropzones/leaflet/leaflet.js"></script>
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">window.DZ=[{"name":"Florida Skydive","city":"Coleman","state":"FL","lat":28.80487,"lng":-82.0678,"website":"http://www.floridaskydive.co","website_ok":true,"airport":"Central Florida Airpark","training_center":false,"uspa_id":377976},{"name":"iSkydive America \u2013 Miami","city":"Homestead","state":"FL","lat":25.49923,"lng":-80.55424,"website":"http://www.iskydive.com/miami","website_ok":true,"airport":"Homestead General Aviation Airport (X51)","training_center":true,"uspa_id":138230},{"name":"Jump Florida Skydiving","city":"Lake Wales","state":"FL","lat":27.89605,"lng":-81.61935,"website":"http://www.jumpfloridaskydiving.com","website_ok":true,"airport":"Lake Wales Airport (X07)","training_center":true,"uspa_id":101345},{"name":"Skydive Amelia Island","city":"Fernandina Beach","state":"FL","lat":30.61708,"lng":-81.46777,"website":"http://www.skydiveameliaisland.com","website_ok":true,"airport":"Fernandina Beach Municipal Airport (FHB)","training_center":false,"uspa_id":245007},{"name":"Skydive City Zephyrhills","city":"Zephyrhills","state":"FL","lat":28.22814,"lng":-82.15592,"website":"http://www.skydivecity.com","website_ok":true,"airport":"Zephyrhills Municipal Airport (ZPH)","training_center":true,"uspa_id":105454},{"name":"Skydive DeLand, Inc.","city":"DeLand","state":"FL","lat":29.06373,"lng":-81.27934,"website":"http://www.skydivedeland.com","website_ok":true,"airport":"DeLand Municipal Airport (DED)","training_center":true,"uspa_id":100546},{"name":"Skydive Emerald Coast","city":"DeFuniak Springs","state":"FL","lat":30.4693,"lng":-87.5474,"website":"https://skydiveemeraldcoast.com","website_ok":true,"airport":"Defuniak Springs Municipal Airport","training_center":true,"uspa_id":378052},{"name":"Skydive Key West","city":"Summerland Key","state":"FL","lat":24.64875,"lng":-81.57981,"website":"http://www.skydivekeywest.com","website_ok":true,"airport":"Sugar Loaf Shores (7FA1)","training_center":false,"uspa_id":255694},{"name":"Skydive Palatka","city":"Palatka","state":"FL","lat":29.66074,"lng":-81.68243,"website":"http://www.skydivepalatka.com","website_ok":false,"airport":"Kay Larkin Field","training_center":true,"uspa_id":120052},{"name":"Skydive Palm Beach","city":"Pahokee","state":"FL","lat":26.78503,"lng":-80.69336,"website":"http://www.skydivepalmbeach.com","website_ok":true,"airport":"Palm Beach County Glades Airport (PHK)","training_center":false,"uspa_id":231597},{"name":"Skydive Panama City","city":"Bonifay","state":"FL","lat":30.84948,"lng":-85.60415,"website":"http://www.skydivepanamacity.com","website_ok":true,"airport":"Tri-County Airport (KBCR)","training_center":false,"uspa_id":248202},{"name":"Skydive Sebastian","city":"Sebastian","state":"FL","lat":27.81323,"lng":-80.49558,"website":"http://www.skydiveseb.com","website_ok":true,"airport":"Sebastian Municipal Airport (X26)","training_center":true,"uspa_id":100549},{"name":"Skydive Space Center","city":"Titusville","state":"FL","lat":28.6206,"lng":-80.83207,"website":"http://www.skydivespacecenter.com","website_ok":true,"airport":"Arthur Dunn Airpark (X21)","training_center":false,"uspa_id":117482},{"name":"Skydive Spaceland-Clewiston","city":"Clewiston","state":"FL","lat":26.73563,"lng":-81.04807,"website":"http://skydivespaceland.com","website_ok":true,"airport":"Airglades Airport (2IS)","training_center":true,"uspa_id":100552},{"name":"Skydive SW Florida Club","city":"Punta Gorda","state":"FL","lat":26.96756,"lng":-81.91532,"website":"http://www.skydiveswflorida.com","website_ok":true,"airport":"Shell Creek Airport (F13)","training_center":true,"uspa_id":197696}];window.DZ_FIT=true;</script>
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">

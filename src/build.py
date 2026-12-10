@@ -76,9 +76,18 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		.article .sources{{font-size:0.85em;color:var(--tx2);}}
 		.newslist li{{list-style:none;margin-bottom:1.2em;}}
 		.newslist a{{font-weight:bold;}}
+		.hdr-r{{display:flex;align-items:center;}}
+		.support-pill{{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}}
+		.support-pill:hover{{background-color:#b02457;}}
+		#site-footer{{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}}
+		#site-footer p{{margin:4px 0;}}
+		#site-footer a{{color:var(--tx1);}}
 		@media(max-width:600px){{#nav .nl{{display:none;}}}}
 		@media(min-width:1px) and (max-width:900px){{
 			#nav{{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}}
+			.hdr-r{{gap:2.5vw;}}
+			.support-pill{{font-size:3vw;padding:1.2vw 2.8vw;}}
+			#site-footer{{font-size:3vw;}}
 			#nav a{{font-size:3.2vw;}}
 			#updates{{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}}
 			#updates h2{{font-size:5vw;}}
@@ -89,6 +98,9 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		}}
 		@media(min-width:901px){{
 			#nav{{gap:32px;padding:0 0 12px;}}
+			.hdr-r{{gap:16px;}}
+			.support-pill{{font-size:17px;padding:8px 18px;}}
+			#site-footer{{font-size:14px;}}
 			#nav a{{font-size:19px;}}
 			#updates{{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}}
 			#updates h2{{font-size:38px;}}
@@ -136,6 +148,10 @@ def updates_box(limit=6):
     return '<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n' + "\n".join(rows) + "\n</ul>\n</section>"
 
 
+FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
+
+
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
     url = SITE + path
     return f"""<!DOCTYPE html>
@@ -173,7 +189,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button>
+<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
 {nav(path if path in [u for u, _ in NAV] else "/news/" if path.startswith("/news/") else "")}
 </header>
@@ -181,6 +197,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <main class="{main_class}">
 {body}
 </main>
+{FOOTER}
 {scripts}
 
 </body>
@@ -244,6 +261,10 @@ def add_library_meta(h):
 
 # ---------- homepage ----------
 home = master.replace("<!-- NAV -->", nav("/")).replace("<!-- UPDATES -->", updates_box())
+_tg = '<button id="toggle"><img src="media/sun.svg"></button>'
+assert home.count(_tg) == 1 and home.count("</body>") == 1
+home = home.replace(_tg, '<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
+home = home.replace("</body>", FOOTER + "\n</body>")
 home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>\n" + LIB_CSS, 1)
 home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
@@ -617,6 +638,29 @@ if HAS_SAFETY:
                 "publisher": {"@type": "Organization", "name": "Sky Manuals", "url": SITE + "/"}})
     write("safety/index.html", page("/safety/", sf_title, sf_desc, sf, og_type="article").replace("</head>", SF_CSS + "\n" + sf_ld + "\n</head>", 1))
 
+# ---------- support ----------
+HAS_SUPPORT = os.path.exists(os.path.join(HERE, "pages", "support.html"))
+if HAS_SUPPORT:
+    sp = read("pages/support.html")
+    m = re.match(r"<!--\s*title:(.*?)\|\s*description:(.*?)\|\s*updated:\s*(\S+)\s*-->", sp)
+    sp_title, sp_desc, sp_updated = m.group(1).strip(), m.group(2).strip(), m.group(3)
+    for img in ("venmo-qr.svg", "paypal-qr.svg"):
+        write("support/" + img, read("pages/img/" + img))
+    SP_CSS = f"""<style nonce="{SNONCE}">
+		.article .lead{{font-size:1.15em;font-weight:bold;}}
+		.give{{display:flex;flex-wrap:wrap;gap:20px;margin:1.4em 0;}}
+		.give-card{{flex:1 1 240px;text-align:center;border:2px solid var(--bt1);border-radius:16px;padding:16px;}}
+		.article .give-card h2{{margin-top:0;}}
+		.give-card img{{width:200px;max-width:100%;height:auto;border-radius:12px;background-color:#fff;padding:8px;margin-top:12px;}}
+		.article .give-btn{{display:inline-block;font-weight:bold;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;}}
+		.article .give-btn.venmo{{background-color:#008cff;}}
+		.article .give-btn.paypal{{background-color:#003087;}}
+		.article .give-btn:hover{{filter:brightness(1.15);}}
+	</style>"""
+    sp_js = (f'<script nonce="{NONCE}">document.querySelectorAll(".give-btn").forEach(function(a){{a.addEventListener("click",function(){{'
+             'if(typeof gtag==="function")gtag("event","donate_click",{method:a.dataset.method});});});</script>')
+    write("support/index.html", page("/support/", sp_title, sp_desc, sp, scripts=sp_js).replace("</head>", SP_CSS + "\n</head>", 1))
+
 # ---------- sitemap ----------
 today = datetime.date.today().isoformat()
 newest_update = max([u["date"] for u in updates] + [today if not updates else updates[0]["date"]])
@@ -626,6 +670,7 @@ if HAS_NEWS: urls.append(("/news/", news[0]["date"] if news else today))
 if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
 if HAS_WINDS: urls.append(("/winds/", today))
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
+if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
 sm = "\n".join(f"  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}\n</urlset>\n')

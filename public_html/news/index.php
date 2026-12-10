@@ -425,9 +425,18 @@
 		.article .sources{font-size:0.85em;color:var(--tx2);}
 		.newslist li{list-style:none;margin-bottom:1.2em;}
 		.newslist a{font-weight:bold;}
+		.hdr-r{display:flex;align-items:center;}
+		.support-pill{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}
+		.support-pill:hover{background-color:#b02457;}
+		#site-footer{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}
+		#site-footer p{margin:4px 0;}
+		#site-footer a{color:var(--tx1);}
 		@media(max-width:600px){#nav .nl{display:none;}}
 		@media(min-width:1px) and (max-width:900px){
 			#nav{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}
+			.hdr-r{gap:2.5vw;}
+			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}
+			#site-footer{font-size:3vw;}
 			#nav a{font-size:3.2vw;}
 			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
 			#updates h2{font-size:5vw;}
@@ -438,6 +447,9 @@
 		}
 		@media(min-width:901px){
 			#nav{gap:32px;padding:0 0 12px;}
+			.hdr-r{gap:16px;}
+			.support-pill{font-size:17px;padding:8px 18px;}
+			#site-footer{font-size:14px;}
 			#nav a{font-size:19px;}
 			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
 			#updates h2{font-size:38px;}
@@ -474,7 +486,7 @@
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button>
+<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
 <nav id="nav"><a href="/">Manuals</a><a href="/start/">Start<span class="nl"> Skydiving</span></a><a href="/news/" class="on">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a></nav>
 </header>
@@ -596,6 +608,7 @@ foreach ($items as $it) {
 <?php endif; endforeach; ?>
 
 </main>
+<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
 
 
 </body>

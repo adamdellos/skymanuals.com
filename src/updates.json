@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-10",
+    "text": "SkyManuals.com is free, forever. If it has helped you, you can now chip in to keep it growing",
+    "url": "/support/"
+  },
+  {
+    "date": "2026-12-10",
     "text": "New: Winds Aloft, an hourly forecast for every US dropzone from the ground to 18,000 ft",
     "url": "/winds/"
   },

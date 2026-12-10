@@ -425,9 +425,18 @@
 		.article .sources{font-size:0.85em;color:var(--tx2);}
 		.newslist li{list-style:none;margin-bottom:1.2em;}
 		.newslist a{font-weight:bold;}
+		.hdr-r{display:flex;align-items:center;}
+		.support-pill{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}
+		.support-pill:hover{background-color:#b02457;}
+		#site-footer{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}
+		#site-footer p{margin:4px 0;}
+		#site-footer a{color:var(--tx1);}
 		@media(max-width:600px){#nav .nl{display:none;}}
 		@media(min-width:1px) and (max-width:900px){
 			#nav{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}
+			.hdr-r{gap:2.5vw;}
+			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}
+			#site-footer{font-size:3vw;}
 			#nav a{font-size:3.2vw;}
 			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
 			#updates h2{font-size:5vw;}
@@ -438,6 +447,9 @@
 		}
 		@media(min-width:901px){
 			#nav{gap:32px;padding:0 0 12px;}
+			.hdr-r{gap:16px;}
+			.support-pill{font-size:17px;padding:8px 18px;}
+			#site-footer{font-size:14px;}
 			#nav a{font-size:19px;}
 			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
 			#updates h2{font-size:38px;}
@@ -497,7 +509,7 @@
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button>
+<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
 <nav id="nav"><a href="/">Manuals</a><a href="/start/">Start<span class="nl"> Skydiving</span></a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a></nav>
 </header>
@@ -519,6 +531,7 @@
 <h2>Skydiving in other states</h2>
 <ul class="dz-states"><li><a href="/dropzones/alabama/">Alabama</a></li><li><a href="/dropzones/alaska/">Alaska</a></li><li><a href="/dropzones/arizona/">Arizona</a></li><li><a href="/dropzones/california/">California</a></li><li><a href="/dropzones/colorado/">Colorado</a></li><li><a href="/dropzones/connecticut/">Connecticut</a></li><li><a href="/dropzones/florida/">Florida</a></li><li><a href="/dropzones/georgia/">Georgia</a></li><li><a href="/dropzones/hawaii/">Hawaii</a></li><li><a href="/dropzones/idaho/">Idaho</a></li><li><a href="/dropzones/illinois/">Illinois</a></li><li><a href="/dropzones/indiana/">Indiana</a></li><li><a href="/dropzones/iowa/">Iowa</a></li><li><a href="/dropzones/kansas/">Kansas</a></li><li><a href="/dropzones/kentucky/">Kentucky</a></li><li><a href="/dropzones/louisiana/">Louisiana</a></li><li><a href="/dropzones/maine/">Maine</a></li><li><a href="/dropzones/maryland/">Maryland</a></li><li><a href="/dropzones/massachusetts/">Massachusetts</a></li><li><a href="/dropzones/michigan/">Michigan</a></li><li><a href="/dropzones/minnesota/">Minnesota</a></li><li><a href="/dropzones/missouri/">Missouri</a></li><li><a href="/dropzones/montana/">Montana</a></li><li><a href="/dropzones/nebraska/">Nebraska</a></li><li><a href="/dropzones/nevada/">Nevada</a></li><li><a href="/dropzones/new-jersey/">New Jersey</a></li><li><a href="/dropzones/new-mexico/">New Mexico</a></li><li><a href="/dropzones/new-york/">New York</a></li><li><a href="/dropzones/north-carolina/">North Carolina</a></li><li><a href="/dropzones/north-dakota/">North Dakota</a></li><li><a href="/dropzones/ohio/">Ohio</a></li><li><a href="/dropzones/oklahoma/">Oklahoma</a></li><li><a href="/dropzones/oregon/">Oregon</a></li><li><a href="/dropzones/pennsylvania/">Pennsylvania</a></li><li><a href="/dropzones/rhode-island/">Rhode Island</a></li><li><a href="/dropzones/south-carolina/">South Carolina</a></li><li><a href="/dropzones/south-dakota/">South Dakota</a></li><li><a href="/dropzones/tennessee/">Tennessee</a></li><li><a href="/dropzones/texas/">Texas</a></li><li><a href="/dropzones/utah/">Utah</a></li><li><a href="/dropzones/vermont/">Vermont</a></li><li><a href="/dropzones/virginia/">Virginia</a></li><li><a href="/dropzones/washington/">Washington</a></li><li><a href="/dropzones/west-virginia/">West Virginia</a></li><li><a href="/dropzones/wisconsin/">Wisconsin</a></li></ul>
 </main>
+<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
 <script src="/dropzones/leaflet/leaflet.js"></script>
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">window.DZ=[{"name":"Paradise Valley Skydiving","city":"Clarksville","state":"AR","lat":35.4698,"lng":-93.4338,"website":"https://paradisevalleyskydiving.com","website_ok":true,"airport":"Clarksville Municipal","training_center":false,"uspa_id":374075},{"name":"Skydive Fayetteville","city":"Fayetteville","state":"AR","lat":36.00508,"lng":-94.16993,"website":"http://www.fayettefall.com","website_ok":true,"airport":"Drake Field (FYV)","training_center":false,"uspa_id":301842}];window.DZ_FIT=true;</script>
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
