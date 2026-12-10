@@ -23,6 +23,17 @@ function rm_db() {
         repack TEXT NOT NULL, token TEXT NOT NULL UNIQUE, confirmed INTEGER NOT NULL DEFAULT 0,
         unsubscribed INTEGER NOT NULL DEFAULT 0, sent TEXT NOT NULL DEFAULT \'\', created TEXT NOT NULL,
         confirmed_at TEXT, updated TEXT, confirm_sends TEXT NOT NULL DEFAULT \'\')');
+    // one person (subs) can have several rigs, each with its own repack date and reminders
+    $db->exec('CREATE TABLE IF NOT EXISTS rigs (
+        id INTEGER PRIMARY KEY, sub_id INTEGER NOT NULL, label TEXT NOT NULL, gear TEXT NOT NULL DEFAULT \'\',
+        repack TEXT NOT NULL, sent TEXT NOT NULL DEFAULT \'\', created TEXT NOT NULL, updated TEXT)');
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 1) {
+        // version 1: move the single rig each person had into the rigs table
+        $db->exec("INSERT INTO rigs (sub_id, label, gear, repack, sent, created)
+                   SELECT id, 'My rig', rig, repack, sent, created FROM subs
+                   WHERE repack != '' AND id NOT IN (SELECT sub_id FROM rigs)");
+        $db->exec('PRAGMA user_version = 1');
+    }
     $db->exec('CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, ts INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS log (ts TEXT NOT NULL, sub_id INTEGER, what TEXT NOT NULL)');
     return $db;
@@ -56,8 +67,52 @@ function rm_days_left($repack) {
 
 function rm_fmt($d) { return $d->format('l, F j, Y'); }
 
-function rm_link($token, $action = '') {
-    return RM_SITE . '/reminders/?t=' . rawurlencode($token) . ($action ? '&a=' . $action : '');
+function rm_link($token, $action = '', $rig = 0) {
+    return RM_SITE . '/reminders/?t=' . rawurlencode($token) . ($action ? '&a=' . $action : '') . ($rig ? '&r=' . (int)$rig : '');
+}
+
+const RM_MAX_RIGS = 12;
+
+function rm_rigs($sub_id) {
+    $st = rm_db()->prepare('SELECT * FROM rigs WHERE sub_id = ? ORDER BY repack, id');
+    $st->execute([$sub_id]);
+    return $st->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function rm_clean_text($s, $max) {
+    $s = trim(preg_replace('/\s+/', ' ', (string)$s));
+    if (mb_strlen($s) > $max || preg_match('/[<>]|https?:/i', $s)) return '';
+    return $s;
+}
+
+// Add a rig, or update the one with the same name (case ignored). Returns the rig id or false when full.
+function rm_upsert_rig($sub_id, $label, $gear, $repack) {
+    $db = rm_db();
+    $label = $label !== '' ? $label : 'My rig';
+    $st = $db->prepare('SELECT id FROM rigs WHERE sub_id = ? AND lower(label) = lower(?)');
+    $st->execute([$sub_id, $label]);
+    $id = $st->fetchColumn();
+    if ($id) {
+        $db->prepare('UPDATE rigs SET repack = ?, gear = CASE WHEN ? != \'\' THEN ? ELSE gear END, sent = \'\', updated = ? WHERE id = ?')
+           ->execute([$repack, $gear, $gear, gmdate('c'), $id]);
+        return (int)$id;
+    }
+    if (count(rm_rigs($sub_id)) >= RM_MAX_RIGS) return false;
+    $db->prepare('INSERT INTO rigs (sub_id, label, gear, repack, created) VALUES (?, ?, ?, ?, ?)')
+       ->execute([$sub_id, $label, $gear, $repack, gmdate('c')]);
+    return (int)$db->lastInsertId();
+}
+
+function rm_rig_lines_text($rigs) {
+    $out = '';
+    foreach ($rigs as $r) $out .= '- ' . $r['label'] . ': last repack ' . $r['repack'] . ', due by ' . rm_fmt(rm_due($r['repack'])) . "\r\n";
+    return $out;
+}
+
+function rm_rig_lines_html($rigs) {
+    $out = '';
+    foreach ($rigs as $r) $out .= '<li><b>' . rm_h($r['label']) . ':</b> last repack ' . rm_h($r['repack']) . ', due by ' . rm_h(rm_fmt(rm_due($r['repack']))) . '</li>';
+    return '<ul style="padding-left:18px;">' . $out . '</ul>';
 }
 
 // Plain text plus simple HTML, with one-click unsubscribe headers.
@@ -96,64 +151,69 @@ function rm_button($url, $label, $color = '#0073e5') {
 
 function rm_footer_html($token) {
     return '<p style="font-size:12px;color:#777;margin-top:22px;">You get this because you asked SkyManuals.com for reserve repack reminders. '
-        . '<a href="' . rm_h(rm_link($token)) . '" style="color:#777;">Change your date or rig</a> &middot; '
+        . '<a href="' . rm_h(rm_link($token)) . '" style="color:#777;">Change dates or add a rig</a> &middot; '
         . '<a href="' . rm_h(rm_link($token, 'unsub')) . '" style="color:#777;">Unsubscribe</a>. '
         . 'Reminders are a courtesy: your packing data card and your rigger are the official record.</p>';
 }
 
 function rm_footer_text($token) {
     return "\r\n\r\n--\r\nYou get this because you asked SkyManuals.com for reserve repack reminders.\r\n"
-        . "Change your date or rig: " . rm_link($token) . "\r\nUnsubscribe: " . rm_link($token, 'unsub') . "\r\n"
+        . "Change dates or add a rig: " . rm_link($token) . "\r\nUnsubscribe: " . rm_link($token, 'unsub') . "\r\n"
         . "Reminders are a courtesy: your packing data card and your rigger are the official record.";
 }
 
 function rm_send_confirm($s) {
     $url = rm_link($s['token'], 'confirm');
-    $due = rm_fmt(rm_due($s['repack']));
-    $text = "Hi " . $s['name'] . ",\r\n\r\nPlease confirm you want reserve repack reminders from SkyManuals.com.\r\n\r\n"
-          . "Last repack: " . $s['repack'] . "\r\nRepack due by: $due\r\n\r\nConfirm here: $url\r\n\r\n"
-          . "Didn't ask for this? Ignore this email and you won't hear from us again.";
+    $rigs = rm_rigs($s['id']);
+    $text = "Hi " . $s['name'] . ",\r\n\r\nPlease confirm you want reserve repack reminders from SkyManuals.com for:\r\n" . rm_rig_lines_text($rigs)
+          . "\r\nConfirm here: $url\r\n\r\nDidn't ask for this? Ignore this email and you won't hear from us again.";
     $html = rm_html_wrap('Confirm your repack reminders',
-        '<p>Hi ' . rm_h($s['name']) . ',</p><p>Please confirm you want reserve repack reminders from SkyManuals.com.</p>'
-        . '<p><b>Last repack:</b> ' . rm_h($s['repack']) . '<br><b>Repack due by:</b> ' . rm_h($due) . '</p>'
-        . rm_button($url, 'Confirm my reminders')
+        '<p>Hi ' . rm_h($s['name']) . ',</p><p>Please confirm you want reserve repack reminders from SkyManuals.com for:</p>'
+        . rm_rig_lines_html($rigs) . rm_button($url, 'Confirm my reminders')
         . '<p style="font-size:13px;color:#555;">Didn\'t ask for this? Ignore this email and you won\'t hear from us again.</p>');
     return rm_mail($s['email'], 'Confirm your reserve repack reminders', $text, $html);
 }
 
-function rm_send_manage_link($s) {
-    $url = rm_link($s['token']);
-    $text = "Hi " . $s['name'] . ",\r\n\r\nSomeone (hopefully you) asked to change the repack reminders for this email address on SkyManuals.com.\r\n"
-          . "To update your repack date or rig, use this private link: $url\r\n\r\nNothing changes unless you open it.";
-    $html = rm_html_wrap('Update your repack reminders',
-        '<p>Hi ' . rm_h($s['name']) . ',</p><p>Someone (hopefully you) asked to change the repack reminders for this email address.</p>'
-        . rm_button($url, 'Update my reminders') . '<p style="font-size:13px;color:#555;">Nothing changes unless you open it.</p>');
-    return rm_mail($s['email'], 'Update your reserve repack reminders', $text, $html, $s['token']);
+// Sent when someone signs up with an address that is already confirmed. If they were adding a rig,
+// the link carries it, and it is only saved when the owner presses the button on the page.
+function rm_send_manage_link($s, $add = null) {
+    $url = rm_link($s['token']) . ($add ? '&add=' . rtrim(strtr(base64_encode(json_encode($add)), '+/', '-_'), '=') : '');
+    $what = $add ? 'add "' . $add['l'] . '" (last repack ' . $add['d'] . ') to your repack reminders' : 'change your repack reminders';
+    $text = "Hi " . $s['name'] . ",\r\n\r\nSomeone (hopefully you) asked to $what on SkyManuals.com.\r\n"
+          . "Open this private link to do it: $url\r\n\r\nNothing changes unless you open it and press the button.";
+    $html = rm_html_wrap($add ? 'Add a rig to your reminders' : 'Update your repack reminders',
+        '<p>Hi ' . rm_h($s['name']) . ',</p><p>Someone (hopefully you) asked to ' . rm_h($what) . '.</p>'
+        . rm_button($url, $add ? 'Add this rig' : 'Update my reminders')
+        . '<p style="font-size:13px;color:#555;">Nothing changes unless you open it and press the button.</p>');
+    return rm_mail($s['email'], $add ? 'Add a rig to your repack reminders' : 'Update your reserve repack reminders', $text, $html, $s['token']);
 }
 
-// The reminder itself. $stage: 30, 7, 1 or 'over'.
-function rm_send_reminder($s, $stage) {
-    $due = rm_fmt(rm_due($s['repack']));
-    $days = rm_days_left($s['repack']);
+// The reminder itself, for one rig. $stage: 30, 7, 1 or 'over'.
+function rm_send_reminder($s, $r, $stage, $many) {
+    $due = rm_fmt(rm_due($r['repack']));
+    $days = rm_days_left($r['repack']);
+    $which = $many ? ' (' . $r['label'] . ')' : '';
     if ($stage === 'over') {
-        $subject = 'Your reserve repack is overdue';
-        $lead = "Your reserve repack was due on $due. Don't jump this rig until a certificated rigger repacks the reserve.";
+        $subject = 'Your reserve repack is overdue' . $which;
+        $lead = "The reserve repack for " . $r['label'] . " was due on $due. Don't jump this rig until a certificated rigger repacks the reserve.";
     } elseif ($days <= 1) {
-        $subject = $days <= 0 ? 'Your reserve repack is due today' : 'Your reserve repack is due tomorrow';
-        $lead = "Your reserve repack is due by $due. Make sure it's with your rigger now.";
+        $subject = ($days <= 0 ? 'Your reserve repack is due today' : 'Your reserve repack is due tomorrow') . $which;
+        $lead = "The reserve repack for " . $r['label'] . " is due by $due. Make sure it's with your rigger now.";
     } else {
-        $subject = "Reserve repack due in $days days";
-        $lead = "Your reserve repack is due by $due, $days days from now. Book your rigger now so you never miss a jump.";
+        $subject = "Reserve repack due in $days days" . $which;
+        $lead = "The reserve repack for " . $r['label'] . " is due by $due, $days days from now. Book your rigger now so you never miss a jump.";
     }
-    $rig = $s['rig'] ? "Your rig: " . $s['rig'] : '';
-    $repacked = rm_link($s['token'], 'repacked');
-    $text = "Hi " . $s['name'] . ",\r\n\r\n$lead\r\n\r\n" . ($rig ? "$rig\r\n\r\n" : '')
-          . "Got repacked? Tap here so we remind you next time: $repacked\r\n"
+    $gear = $r['gear'] ? 'Gear: ' . $r['gear'] : '';
+    $repacked = rm_link($s['token'], 'repacked', $r['id']);
+    $early = 'Repacked early, rode your reserve, or had it opened for an inspection? Tap the button and enter the real date: the 180 days start over from there.';
+    $text = "Hi " . $s['name'] . ",\r\n\r\n$lead\r\n\r\n" . ($gear ? "$gear\r\n\r\n" : '')
+          . "Got repacked? Set the new date here so we remind you next time: $repacked\r\n$early\r\n\r\n"
           . "Your manuals and service bulletins: " . RM_SITE . "/#myrig\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_footer_text($s['token']);
     $html = rm_html_wrap($subject,
         '<p>Hi ' . rm_h($s['name']) . ',</p><p>' . rm_h($lead) . '</p>'
-        . ($rig ? '<p style="color:#555;">' . rm_h($rig) . '</p>' : '')
-        . rm_button($repacked, 'I got repacked: start my next 180 days', '#2ea372')
+        . ($gear ? '<p style="color:#555;">' . rm_h($gear) . '</p>' : '')
+        . rm_button($repacked, 'I got repacked: set my new date', '#2ea372')
+        . '<p style="font-size:13px;color:#555;">' . rm_h($early) . '</p>'
         . '<p>Before your rigger opens it up, check <a href="' . RM_SITE . '/#myrig">My Rig</a> for service bulletins that mention your gear.</p>'
         . '<p>Blue skies,<br>SkyManuals.com</p>' . rm_footer_html($s['token']));
     return rm_mail($s['email'], $subject, $text, $html, $s['token']);

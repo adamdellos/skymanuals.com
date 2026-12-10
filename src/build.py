@@ -382,10 +382,12 @@ def myrig_html():
 <div class="rig-grid">{"".join(selects)}
 <label class="rig-f"><span>Last reserve repack</span><input type="date" id="rp-date"></label></div>
 <div id="rp-out" class="rp-out"></div>
+<p class="rig-note rp-tip">Repacked early or rode your reserve? Just change the date: the 180 days start over.</p>
 <form id="rm-form" class="rm-box" novalidate>
 <h3>&#9993; Email me before it's due</h3>
-<p class="rig-note">We'll email you 30 days, 7 days and 1 day before your repack is due. You confirm by email first, and every email has a one-click unsubscribe. <a href="/privacy/">Privacy</a></p>
-<div class="rm-fields"><label class="rig-f"><span>First name</span><input type="text" id="rm-name" maxlength="60" autocomplete="given-name" required></label>
+<p class="rig-note">We'll email you 30 days, 7 days and 1 day before your repack is due. You confirm by email first, and every email has a one-click unsubscribe. Have more than one rig? Sign up each one with the same email and give it a name. <a href="/privacy/">Privacy</a></p>
+<div class="rm-fields"><label class="rig-f"><span>Rig name</span><input type="text" id="rm-label" maxlength="40" placeholder="Sport rig"></label>
+<label class="rig-f"><span>First name</span><input type="text" id="rm-name" maxlength="60" autocomplete="given-name" required></label>
 <label class="rig-f"><span>Email</span><input type="email" id="rm-email" maxlength="120" autocomplete="email" required></label>
 <label class="rm-hp" aria-hidden="true">Website <input type="text" id="rm-web" tabindex="-1" autocomplete="off"></label>
 <button type="submit" class="rbtn" id="rm-go">Send me reminders</button></div>
@@ -524,7 +526,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 			.rig-actions{{gap:2vw;margin-top:3.5vw;}}
 			.rbtn{{font-size:3vw;padding:2vw 3.4vw;}}
 			.rig-note{{font-size:2.4vw;margin-top:3vw;}}
-			.rm-box{{padding:3vw;margin-top:3.5vw;}}.rm-box h3{{font-size:3.6vw;}}.rm-fields{{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.2vw;margin-top:2vw;}}.rm-fields .rbtn{{grid-column:1/-1;}}.rm-msg{{font-size:2.9vw;margin-top:2vw;}}
+			.rm-box{{padding:3vw;margin-top:3.5vw;}}.rm-box h3{{font-size:3.6vw;}}.rm-fields{{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.2vw;margin-top:2vw;}}.rm-fields label:nth-of-type(3){{grid-column:1/-1;}}.rm-fields .rbtn{{grid-column:1/-1;}}.rm-msg{{font-size:2.9vw;margin-top:2vw;}}
 		}}
 		@media(min-width:901px){{
 			#catbar{{width:800px;flex-wrap:wrap;justify-content:center;border-radius:0 0 14px 14px;gap:6px;}}
@@ -553,7 +555,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 			.rig-actions{{gap:12px;margin-top:22px;}}
 			.rbtn{{font-size:15px;padding:10px 18px;}}
 			.rig-note{{font-size:13px;margin-top:18px;}}
-			.rm-box{{padding:16px 20px;margin-top:20px;}}.rm-box h3{{font-size:20px;}}.rm-box .rig-note{{margin-top:6px;}}.rm-fields{{grid-template-columns:1fr 1.4fr auto;gap:12px;margin-top:12px;}}.rm-msg{{font-size:15px;margin-top:10px;}}
+			.rm-box{{padding:16px 20px;margin-top:20px;}}.rm-box h3{{font-size:20px;}}.rm-box .rig-note{{margin-top:6px;}}.rm-fields{{grid-template-columns:1fr 1fr 1.4fr;gap:12px;margin-top:12px;}}.rm-fields .rbtn{{grid-column:1/-1;justify-self:center;}}.rm-msg{{font-size:15px;margin-top:10px;}}
 		}}
 	</style>"""
 
@@ -1198,6 +1200,13 @@ if HAS_REMINDERS:
 		.rm-btn.ok{{background-color:#2ea372;}}
 		.rm-btn.stop{{background-color:#d93025;}}
 		.rm-form label,.article form label{{display:block;margin:8px 0;font-weight:bold;}}
+		.rm-rig{{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}}
+		.rm-rig h3{{margin-top:0;}}
+		.rm-rig.rm-hl,.rm-new{{border-color:#2ea372;}}
+		.rm-due{{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}}
+		.rm-due.warn{{background-color:#c77700;}}.rm-due.over{{background-color:#d93025;}}
+		.rm-err{{border-color:#d93025;}}
+		.rm-rig summary{{cursor:pointer;margin-top:8px;color:var(--tx2);}}
 		.article form input{{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
 	</style>"""
     rm_page = page("/reminders/", "Repack Reminders | Sky Manuals", "Manage your reserve repack reminders.", "<?php echo $view; ?>",

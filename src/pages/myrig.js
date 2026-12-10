@@ -158,7 +158,7 @@
     var rig=[]; PARTS.forEach(function(p){ var o=opt(p); if(o) rig.push(NAMES[p]+": "+o.label); });
     rmGo.disabled=true; say("Sending...",true);
     fetch("/reminders/api.php",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({name:name,email:email,repack:dateIn.value,rig:rig.join(", "),website:document.getElementById("rm-web").value})})
+      body:JSON.stringify({label:document.getElementById("rm-label").value.trim(),name:name,email:email,repack:dateIn.value,rig:rig.join(", "),website:document.getElementById("rm-web").value})})
       .then(function(r){ return r.json(); })
       .then(function(j){ say(j.msg||"Something went wrong.",j.ok); if(j.ok&&typeof gtag==="function") gtag("event","reminder_signup"); })
       .catch(function(){ say("We couldn't reach the server. Please try again."); })
