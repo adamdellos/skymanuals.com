@@ -129,7 +129,7 @@ if (!$s) {
     if (!$s['unsubscribed']) {
         $view .= '<h2>Stop all reminders</h2>' . $act('unsub') . '<button class="rm-btn stop">' . ($a === 'unsub' && !$msg ? 'Yes, unsubscribe me' : 'Unsubscribe') . '</button></form>';
     }
-    $view .= '<p class="meta">Keep this page bookmarked: it is your private link. Reminders are a courtesy. Your packing data card and your rigger are the official record. See our <a href="/privacy/">privacy page</a>.</p>';
+    $view .= '<p class="meta">Keep this page bookmarked: it is your private link. Reminders are a courtesy. Your packing data card and your rigger are the official record. See our <a href="/privacy/" target="_blank" rel="noopener">privacy page</a>.</p>';
 }
 ?>
 <!DOCTYPE html>
@@ -654,7 +654,7 @@ if (!$s) {
 <main class="article">
 <?php echo $view; ?>
 </main>
-<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
+<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
 
 
 </body>

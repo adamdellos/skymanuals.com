@@ -128,7 +128,7 @@ if (!$s) {
     if (!$s['unsubscribed']) {
         $view .= '<h2>Stop all reminders</h2>' . $act('unsub') . '<button class="rm-btn stop">' . ($a === 'unsub' && !$msg ? 'Yes, unsubscribe me' : 'Unsubscribe') . '</button></form>';
     }
-    $view .= '<p class="meta">Keep this page bookmarked: it is your private link. Reminders are a courtesy. Your packing data card and your rigger are the official record. See our <a href="/privacy/">privacy page</a>.</p>';
+    $view .= '<p class="meta">Keep this page bookmarked: it is your private link. Reminders are a courtesy. Your packing data card and your rigger are the official record. See our <a href="/privacy/" target="_blank" rel="noopener">privacy page</a>.</p>';
 }
 ?>
 <!-- REMINDERS_BODY -->

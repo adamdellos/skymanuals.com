@@ -153,7 +153,7 @@ def updates_box(limit=6):
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
-          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
 
 
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
@@ -385,7 +385,7 @@ def myrig_html():
 <p class="rig-note rp-tip">Repacked early or rode your reserve? Just change the date: the 180 days start over.</p>
 <form id="rm-form" class="rm-box" novalidate>
 <h3>&#9993; Email me before it's due</h3>
-<p class="rig-note">We'll email you 30 days, 7 days and 1 day before your repack is due. You confirm by email first, and every email has a one-click unsubscribe. Have more than one rig? Sign up each one with the same email and give it a name. <a href="/privacy/">Privacy</a></p>
+<p class="rig-note">We'll email you 30 days, 7 days and 1 day before your repack is due. You confirm by email first, and every email has a one-click unsubscribe. Have more than one rig? Sign up each one with the same email and give it a name. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p>
 <div class="rm-fields"><label class="rig-f"><span>Rig name</span><input type="text" id="rm-label" maxlength="40" placeholder="Sport rig"></label>
 <label class="rig-f"><span>First name</span><input type="text" id="rm-name" maxlength="60" autocomplete="given-name" required></label>
 <label class="rig-f"><span>Email</span><input type="email" id="rm-email" maxlength="120" autocomplete="email" required></label>
