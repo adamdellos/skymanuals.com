@@ -79,7 +79,7 @@
 
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
 		window.initialQuery=new URLSearchParams(window.location.search).get("q")||"";
-		window.history.pushState(null, null, "https://www.skymanuals.com");
+		window.history.pushState(null, null, "https://www.skymanuals.com/"+window.location.hash);
 	</script>
 
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
@@ -562,13 +562,9 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 					if(hr&&hr.tagName==="HR"){hr.classList.toggle("hidden",!hit);}
 					if(hit){shown++;}
 				}
-				// maker headings: hide when none of their rows match
-				var makers=box.querySelectorAll(".maker");
-				for(var k=0;k<makers.length;k++){
-					var el=makers[k].nextElementSibling,vis=false;
-					while(el&&!el.classList.contains("maker")){if(el.classList.contains("row")&&!el.classList.contains("hidden")){vis=true;}el=el.nextElementSibling;}
-					makers[k].classList.toggle("hidden",!vis);
-				}
+				// maker cards: hide when none of their rows match
+				var cards=box.querySelectorAll(".card");
+				for(var k=0;k<cards.length;k++){cards[k].classList.toggle("hidden",!cards[k].querySelector(".row:not(.hidden)"));}
 				// "Most used" repeats other rows, so leave it out of search results
 				if(box.id==="cat-most"&&q){shown=0;}
 				box.classList.toggle("hidden",shown===0);
@@ -578,27 +574,28 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 			document.getElementById("noresults").classList.toggle("show",!any);
 		});
 		if(window.initialQuery){search.value=window.initialQuery;search.dispatchEvent(new Event("input"));}
-		// CATEGORY BAR: open the category it jumps to, highlight where you are
+		// CATEGORY LINKS (rig drawing, tiles, bar): open the category they jump to, highlight where you are
 		var bar=document.getElementById("catbar");
+		document.addEventListener("click",function(e){
+			var a=e.target.closest&&e.target.closest('a[href^="#cat-"]'); if(!a) return;
+			var t=document.querySelector(a.getAttribute("href"));
+			if(search.value){search.value="";search.dispatchEvent(new Event("input"));}
+			if(t){t.classList.add("expanded");t.classList.remove("hidden");}
+		});
 		if(bar){
-			var links=bar.querySelectorAll("a");
-			for(var c=0;c<links.length;c++){
-				links[c].addEventListener("click",function(){
-					var t=document.querySelector(this.getAttribute("href"));
-					if(t){t.classList.add("expanded");t.classList.remove("hidden");}
-					if(search.value){search.value="";search.dispatchEvent(new Event("input"));}
-				});
-			}
+			var links=bar.querySelectorAll("a"),pick=document.getElementById("rigpick");
 			var totopBtn=document.getElementById("totop");
 			var onScroll=function(){
 				if(totopBtn){totopBtn.classList.toggle("show",window.scrollY>900);}
-				var cur=null;
+				bar.classList.toggle("show",!pick||pick.getBoundingClientRect().bottom<0);
+				var cur=null,curTop=0;
 				for(var c=0;c<links.length;c++){
 					var t=document.querySelector(links[c].getAttribute("href"));
-					if(t&&t.getBoundingClientRect().top<120){cur=links[c];}
+					var tt=t&&t.offsetParent!==null?t.getBoundingClientRect().top:1e9;
+					if(tt<120&&(!cur||tt>curTop)){cur=links[c];curTop=tt;}
 				}
 				for(var c=0;c<links.length;c++){links[c].classList.toggle("on",links[c]===cur);}
-				if(cur&&cur.scrollIntoView&&bar.scrollWidth>bar.clientWidth){bar.scrollLeft=cur.offsetLeft-bar.clientWidth/2+cur.clientWidth/2;}
+				if(cur&&bar.scrollWidth>bar.clientWidth){bar.scrollLeft=cur.offsetLeft-bar.clientWidth/2+cur.clientWidth/2;}
 			};
 			window.addEventListener("scroll",onScroll,{passive:true});
 			onScroll();

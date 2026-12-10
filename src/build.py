@@ -266,6 +266,39 @@ def add_library_meta(h):
 # ---------- homepage manual library (src/manuals.json) ----------
 DL_BTN = '<button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>'
 FW_BTN = '<button class="forwardbtn"><div class="forwardsvg"></div><div class="downloadtext" draggable="false"><b>Forward</b></div></button></a>'
+LIBD = json.loads(read("manuals.json"))
+MAKERS = LIBD["makers"]
+SBD = json.loads(read("bulletins.json")) if os.path.exists(os.path.join(HERE, "bulletins.json")) else {"makers": []}
+SB_BY_NAME = {m["name"]: m for m in SBD["makers"]}
+slugify = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
+YEAR_AGO = (datetime.date.today() - datetime.timedelta(days=365)).isoformat()
+
+
+def maker_bulletins(slug):
+    """All bulletins for a maker slug, newest first, with the bulletins.json maker they came from."""
+    out = []
+    for n in MAKERS.get(slug, {}).get("bulletins", []):
+        m = SB_BY_NAME.get(n)
+        if m:
+            out += [(b, m) for b in m.get("bulletins", [])]
+    return sorted(out, key=lambda x: x[0].get("date") or "0000", reverse=True)
+
+
+def sb_badge(slug):
+    mk = MAKERS.get(slug)
+    if not mk:
+        return ""
+    bl = maker_bulletins(slug)
+    if not bl:
+        if mk["full"] in SBD.get("no_bulletins", []) or mk["name"] in SBD.get("no_bulletins", []):
+            return '<span class="sbb none">No service bulletins published</span>'
+        return ""
+    anchor = slugify(MAKERS[slug]["bulletins"][0])
+    hot = any((b.get("type") or "").lower().startswith("mand") and (b.get("date") or "") >= YEAR_AGO and not b.get("superseded") for b, _ in bl)
+    newest = bl[0][0].get("date_display") or bl[0][0].get("date") or ""
+    label = f'&#9888; {len(bl)} service bulletin{"s" if len(bl) != 1 else ""}'
+    label += " &middot; mandatory one this year" if hot else (f" &middot; newest {html.escape(newest)}" if newest else "")
+    return f'<a class="sbb{" hot" if hot else ""}" href="/bulletins/#{anchor}">{label}</a>'
 
 
 def lib_row(it, maker=""):
@@ -277,23 +310,94 @@ def lib_row(it, maker=""):
     else:
         a = f'<a href="{h}">{FW_BTN}'
     dm = f' data-m="{html.escape(maker)}"' if maker else ""
-    return f'<div class="row box-content"{dm}>\n{a}\n<div class="filename" draggable="false">{lab}</div>\n</div>\n<hr class="box-content" draggable="false">\n'
+    return f'<div class="row box-content"{dm}>\n{a}\n<div class="filename" draggable="false">{lab}</div>\n</div>\n'
+
+
+def lib_card(g):
+    slug = g.get("maker")
+    mk = MAKERS.get(slug) if slug else None
+    name = g.get("name", "")
+    head = ""
+    if name:
+        badge = sb_badge(slug) if slug else ""
+        head = f'<div class="card-h"><span class="card-name">{html.escape(name)}</span>{badge}</div>'
+    rows = '<hr class="box-content" draggable="false">\n'.join(lib_row(it, " ".join(filter(None, [name, mk and mk["full"]]))) for it in g["items"])
+    more = f'<a class="card-more" href="/manuals/{slug}/">All {html.escape(mk["name"])} manuals and bulletins &rarr;</a>' if mk else ""
+    return f'<div class="card box-content">\n{head}\n{rows}{more}</div>\n'
+
+
+# The clickable rig drawing: each part jumps to its category.
+RIG_SVG = """<svg class="rigsvg" viewBox="0 0 380 270" role="img" aria-labelledby="rigsvg-t">
+<title id="rigsvg-t">A skydiving rig: tap a part to jump to its manuals</title>
+<a href="#cat-canopies" class="hot"><path class="rs-can" d="M40 92 Q190 -14 340 92 L340 100 Q190 34 40 100 Z"/>
+<path class="rs-cell" d="M77 70 L80 77 M115 53 L117 61 M152 44 L153 52 M190 41 L190 49 M228 44 L227 52 M265 53 L263 61 M303 70 L300 77"/>
+<path class="rs-line" d="M60 98 L172 160 M110 76 L176 160 M160 64 L182 160 M220 64 L198 160 M270 76 L204 160 M320 98 L208 160"/>
+<text x="190" y="24" class="rs-lab">Main &amp; reserve canopies</text></a>
+<a href="#cat-rigs" class="hot"><rect class="rs-con" x="148" y="158" width="84" height="98" rx="16"/>
+<path class="rs-strap" d="M156 166 L140 246 M224 166 L240 246 M148 214 L232 214"/>
+<line class="rs-lead" x1="234" y1="236" x2="276" y2="236"/><text x="280" y="232" class="rs-lab rs-l">Containers</text><text x="280" y="250" class="rs-lab rs-l rs-sm">&amp; harness</text></a>
+<a href="#cat-aads" class="hot"><rect class="rs-aad" x="170" y="172" width="40" height="22" rx="5"/><circle class="rs-dot" cx="182" cy="183" r="4"/>
+<line class="rs-lead" x1="210" y1="183" x2="276" y2="183"/><text x="280" y="188" class="rs-lab rs-l">AAD</text></a>
+<a href="#cat-altimeters" class="hot"><rect class="rs-band" x="62" y="196" width="48" height="12" rx="6"/><circle class="rs-alti" cx="86" cy="202" r="21"/>
+<path class="rs-needle" d="M86 202 L98 191"/><circle class="rs-dot" cx="86" cy="202" r="3"/>
+<text x="86" y="248" class="rs-lab">Altimeters</text></a>
+</svg>"""
+
+RIG_TILES = [("#cat-most", "Most used"), ("#cat-uspa", "USPA"), ("#cat-tandem", "Tandem"), ("#cat-rigging", "Rigging &amp; FAA"), ("#cat-training", "Training"), ("#myrig", "&#9733; My Rig")]
+
+
+def rigpick_html():
+    tiles = "".join(f'<a class="tile" href="{h}">{t}</a>' for h, t in RIG_TILES)
+    return (f'<section id="rigpick" class="panel"><h2 class="ptitle">Find your manual</h2>'
+            f'<p class="psub">Tap a part of the rig, or a topic below.</p>{RIG_SVG}<div class="tiles">{tiles}</div></section>')
+
+
+def myrig_html():
+    docs_label = {i["href"]: i["label"] for s in LIBD["sections"] for g in s["groups"] for i in g["items"]}
+    parts = [("container", "Container"), ("main", "Main canopy"), ("reserve", "Reserve canopy"), ("aad", "AAD"), ("altimeter", "Altimeter")]
+    data = {"opts": {}, "sb": {}, "makers": {}}
+    selects = []
+    for p, lab in parts:
+        opts = []
+        data["opts"][p] = []
+        for c in LIBD["my_rig"][p]:
+            oid = slugify(c["label"])
+            data["opts"][p].append({"id": oid, "label": c["label"], "maker": c["maker"], "kw": c["kw"], "nx": c.get("nx", []),
+                                    "docs": [[docs_label[h], h] for h in c["docs"]]})
+            opts.append(f'<option value="{oid}">{html.escape(c["label"])}</option>')
+        selects.append(f'<label class="rig-f"><span>{lab}</span><select data-part="{p}"><option value="">Choose&hellip;</option>{"".join(opts)}</select></label>')
+    used = {c["maker"] for p in LIBD["my_rig"].values() for c in p}
+    for slug in used:
+        mk = MAKERS[slug]
+        data["makers"][slug] = {"name": mk["name"], "sb": slugify(mk["bulletins"][0]) if mk.get("bulletins") else "",
+                                "none": mk["full"] in SBD.get("no_bulletins", []) or mk["name"] in SBD.get("no_bulletins", [])}
+        data["sb"][slug] = [{"id": b.get("id", ""), "t": b["title"], "d": b.get("date") or "", "dd": b.get("date_display") or b.get("date") or "Undated",
+                             "a": b.get("applies_to", ""), "ty": (b.get("type") or "").lower()[:4], "x": bool(b.get("superseded")),
+                             "u": ("/viewer/?file=" + urllib.parse.quote("/download/" + b["file"], safe="/")) if b.get("file") else b.get("official", "")}
+                            for b, _ in maker_bulletins(slug)]
+    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    return f"""<section id="myrig" class="panel">
+<h2 class="ptitle">&#9733; My Rig</h2>
+<p class="psub">Pick your gear once. We remember it on this device and show your manuals, every service bulletin that mentions your gear, and when your reserve repack is due.</p>
+<div class="rig-grid">{"".join(selects)}
+<label class="rig-f"><span>Last reserve repack</span><input type="date" id="rp-date"></label></div>
+<div id="rp-out" class="rp-out"></div>
+<div id="rig-out"></div>
+<div class="rig-actions"><button type="button" id="rig-ics" class="rbtn">&#128197; Add repack reminder to my calendar</button><button type="button" id="rig-share" class="rbtn">&#128279; Copy link to my rig</button><button type="button" id="rig-clear" class="rbtn ghost">Clear</button></div>
+<p class="rig-note">Reserve repack: in the US a reserve must have been packed by a certificated rigger within the last 180 days (FAA 14 CFR 105.43). Other countries set their own limits, and an AAD has its own service schedule in its manual.</p>
+<script type="application/json" id="rigdata">{blob}</script>
+</section>"""
 
 
 def library_html():
-    lib = json.loads(read("manuals.json"))
-    secs = [{"id": "most", "title": "Most used", "heading": "Most Used", "groups": [{"name": "", "items": lib["most_used"]}]}] + lib["sections"]
-    bar = "".join(f'<a href="#cat-{x["id"]}">{html.escape(x["title"])}</a>' for x in secs[1:])
-    out = [f'<nav id="catbar" aria-label="Manual categories">{bar}</nav>', '<section id="downloadbox">',
+    secs = [{"id": "most", "title": "Most used", "heading": "Most Used", "groups": [{"name": "", "items": LIBD["most_used"]}]}] + LIBD["sections"]
+    bar = "".join(f'<a href="#cat-{x["id"]}">{html.escape(x["title"])}</a>' for x in secs)
+    out = [f'<nav id="catbar" aria-label="Manual categories">{bar}<a href="#myrig">&#9733; My Rig</a></nav>', '<section id="downloadbox">',
            '<div id="noresults">No manuals match that search. Email suggestions@skymanuals.com and we\'ll add it.</div>']
     for x in secs:
         n = sum(len(g["items"]) for g in x["groups"])
         out.append(f'<div class="box expanded" id="cat-{x["id"]}">\n<div class="category box-header">{html.escape(x["heading"])} <span class="cnt">({n})</span></div>')
-        for g in x["groups"]:
-            if g.get("name"):
-                sb = f'<a class="mk-sb" href="/bulletins/#{g["bulletins"]}">Service bulletins</a>' if g.get("bulletins") else ""
-                out.append(f'<div class="maker box-content"><span>{html.escape(g["name"])}</span>{sb}</div>')
-            out.append("".join(lib_row(it, g.get("name", "")) for it in g["items"]))
+        out.append("".join(lib_card(g) for g in x["groups"]))
         out.append("</div>")
     out.append("</section>")
     out.append('<a id="totop" href="#header" aria-label="Back to top">&uarr; Top</a>')
@@ -301,35 +405,137 @@ def library_html():
 
 
 LIBRARY_CSS = f"""<style nonce="{SNONCE}">
-		#catbar{{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background-color:var(--bg2);padding:8px 10px;margin-left:auto;margin-right:auto;box-sizing:border-box;}}
+		#catbar{{position:sticky;top:0;z-index:20;display:none;gap:8px;overflow-x:auto;scrollbar-width:none;background-color:var(--bg2);padding:8px 10px;margin-left:auto;margin-right:auto;box-sizing:border-box;}}
+		#catbar.show{{display:flex;}}
 		#catbar::-webkit-scrollbar{{display:none;}}
 		#catbar a{{flex:none;font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx1);background-color:var(--bg1);border:2px solid var(--bt1);border-radius:999px;padding:5px 12px;white-space:nowrap;}}
 		#catbar a:hover,#catbar a.on{{background-color:#0073e5;border-color:#0073e5;color:#fff;}}
-		#downloadbox .box{{scroll-margin-top:64px;}}
+		#downloadbox .box,#myrig,#rigpick{{scroll-margin-top:64px;}}
 		.category .cnt{{font-weight:normal;opacity:0.7;}}
-		.maker{{align-items:baseline;justify-content:space-between;font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx2);text-transform:uppercase;letter-spacing:0.04em;border-bottom:2px solid var(--bt1);}}
 		#downloadbox .category{{color:var(--tx1);}}
-		.maker .mk-sb{{font-weight:normal;color:#0057b8;text-decoration:underline;}}
-		.dark .maker .mk-sb{{color:#7fb8ff;}}
+		.box.expanded .card{{display:block;}}
+		.card{{background-color:var(--bg2);border:2px solid var(--bt1);border-radius:16px;}}
+		.card .row{{padding-left:0;}}
+		.card hr{{width:100%;}}
+		.card-h{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;border-bottom:2px solid var(--bt1);}}
+		.card-name{{font-family:merienda;font-weight:bold;color:var(--tx1);}}
+		.sbb{{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;white-space:nowrap;}}
+		.sbb.hot{{background-color:#d93025;}}
+		.sbb.none{{background-color:transparent;color:var(--tx2);border:1px solid var(--bt1);font-weight:normal;}}
+		a.sbb:hover{{filter:brightness(1.15);}}
+		.card-more{{display:block;font-family:Verdana,sans-serif;color:#0057b8;text-decoration:underline;}}
+		.dark .card-more{{color:#7fb8ff;}}
 		#cat-most{{border-bottom:3px solid var(--bt1);}}
 		#totop{{position:fixed;right:16px;bottom:18px;z-index:30;display:none;font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.3);}}
 		#totop.show{{display:block;}}
+		.panel{{display:none;box-sizing:border-box;margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}}
+		.panel.on{{display:block;}}
+		.ptitle{{font-family:caveat;color:var(--tx1);text-align:center;}}
+		.psub{{font-family:merienda;text-align:center;}}
+		.rigsvg{{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;}}
+		.rigsvg .hot{{cursor:pointer;}}
+		.rs-can{{fill:#0073e5;}}
+		.rs-cell{{stroke:#fff;stroke-width:2;opacity:0.6;fill:none;}}
+		.rs-line{{stroke:var(--tx2);stroke-width:1.2;fill:none;}}
+		.rs-con{{fill:#5f6b7a;}}
+		.rs-strap{{stroke:#2b2f36;stroke-width:7;stroke-linecap:round;fill:none;}}
+		.rs-aad{{fill:#2ea372;}}
+		.rs-dot{{fill:#fff;}}
+		.rs-band{{fill:#2b2f36;}}
+		.rs-alti{{fill:#fff;stroke:#d93025;stroke-width:5;}}
+		.rs-needle{{stroke:#2b2f36;stroke-width:3;stroke-linecap:round;}}
+		.rs-lead{{stroke:var(--tx2);stroke-width:1.5;stroke-dasharray:3 3;}}
+		.rs-lab{{font-family:Verdana,sans-serif;font-weight:bold;font-size:15px;fill:var(--tx1);text-anchor:middle;}}
+		.rs-l{{text-anchor:start;}}
+		.rs-sm{{font-size:13px;font-weight:normal;}}
+		.rigsvg .hot:hover .rs-can,.rigsvg .hot:hover .rs-con,.rigsvg .hot:hover .rs-aad,.rigsvg .hot:hover .rs-alti{{filter:brightness(1.2);}}
+		.rigsvg .hot:hover .rs-lab,.rigsvg .hot:focus .rs-lab{{fill:#0073e5;text-decoration:underline;}}
+		.tiles{{display:flex;flex-wrap:wrap;justify-content:center;}}
+		.tile{{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx1);background-color:var(--bg2);border:2px solid var(--bt1);border-radius:999px;white-space:nowrap;}}
+		.tile:hover{{background-color:#0073e5;border-color:#0073e5;color:#fff;}}
+		.rig-grid{{display:grid;}}
+		.rig-f{{display:flex;flex-direction:column;font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx2);}}
+		.rig-f select,.rig-f input{{width:100%;box-sizing:border-box;min-width:0;font-family:merienda;color:var(--tx1);background-color:var(--bg2);border:2px solid var(--bt1);border-radius:10px;outline:none;}}
+		.rig-f select:focus,.rig-f input:focus{{border-color:#0073e5;}}
+		.rp-out{{display:none;font-family:Verdana,sans-serif;border-radius:14px;color:#fff;background-color:#2ea372;text-align:center;}}
+		.rp-out.show{{display:block;}}
+		.rp-out.warn{{background-color:#c77700;}}
+		.rp-out.over{{background-color:#d93025;}}
+		.rp-out b{{display:block;}}
+		#rig-out h3{{font-family:Verdana,sans-serif;color:var(--tx1);}}
+		#rig-out ul{{list-style:none;}}
+		#rig-out li{{font-family:merienda;border-top:1px solid var(--bt1);}}
+		#rig-out li a{{color:#0057b8;text-decoration:underline;}}
+		.dark #rig-out li a{{color:#7fb8ff;}}
+		#rig-out .rk{{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx2);}}
+		#rig-out .rmeta{{display:block;font-family:Verdana,sans-serif;color:var(--tx2);}}
+		.tg{{font-family:Verdana,sans-serif;font-weight:bold;border-radius:999px;color:#fff;background-color:#5f6b7a;white-space:nowrap;}}
+		.tg.mand{{background-color:#d93025;}}.tg.adv{{background-color:#0073e5;}}.tg.new{{background-color:#c77700;}}.tg.old{{background-color:#9aa0a6;}}
+		li.sup .rt{{text-decoration:line-through;opacity:0.7;}}
+		.rig-actions{{display:flex;flex-wrap:wrap;justify-content:center;}}
+		.rbtn{{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;cursor:pointer;}}
+		.rbtn:hover{{background-color:#2f53bd;}}
+		.rbtn.ghost{{background-color:var(--bt1);color:var(--tx1);}}
+		.rbtn.hide{{display:none;}}
+		#rig-out li.more{{display:none;}}
+		#rig-out.all li.more{{display:list-item;}}
+		#rig-out .rmore{{display:block;margin:8px auto 0;}}
+		.rig-note{{font-family:Verdana,sans-serif;color:var(--tx2);}}
 		@media(max-width:900px){{
 			#catbar{{width:100%;}}
 			#catbar a{{font-size:3.4vw;}}
-			.maker{{font-size:3.1vw;margin:3vw 5.5556vw 0;padding:0 0 1vw;}}
 			#downloadbox .category{{font-size:4.6vw;padding-top:4vw;}}
 			#downloadbox #cat-most .category{{padding-top:0;}}
-			.maker .mk-sb{{font-size:2.8vw;}}
+			.card{{margin:2.5vw 3.3vw 0;padding:1.5vw 3vw 2vw;}}
+			.card-h{{padding:1vw 0 1.5vw;margin-bottom:0.5vw;}}
+			.card-name{{font-size:3.6vw;}}
+			.sbb{{font-size:2.5vw;padding:0.6vw 2.2vw;}}
+			.card-more{{font-size:2.7vw;padding-top:1.5vw;}}
+			.panel{{width:88.89vw;margin-top:5.556vw;margin-bottom:5.556vw;padding:3.8889vw 4.4vw;}}
+			.ptitle{{font-size:7vw;}}
+			.psub{{font-size:2.9vw;margin-bottom:2vw;}}
+			.tiles{{gap:1.8vw;margin-top:2vw;}}
+			.tile{{font-size:3.1vw;padding:1.2vw 3vw;}}
+			.rig-grid{{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.2vw;}}
+			.rig-f{{font-size:2.7vw;gap:0.8vw;}}
+			.rig-f select,.rig-f input{{font-size:3.2vw;padding:1.4vw 1.6vw;min-height:9vw;}}
+			.rp-out{{font-size:3.2vw;padding:2.5vw;margin-top:3vw;}}
+			.rp-out b{{font-size:4.4vw;}}
+			#rig-out h3{{font-size:3.6vw;margin-top:3.5vw;}}
+			#rig-out li{{font-size:3vw;padding:1.6vw 0;}}
+			#rig-out .rk,#rig-out .rmeta{{font-size:2.5vw;}}
+			.tg{{font-size:2.3vw;padding:0.3vw 1.6vw;margin-left:1vw;}}
+			.rig-actions{{gap:2vw;margin-top:3.5vw;}}
+			.rbtn{{font-size:3vw;padding:2vw 3.4vw;}}
+			.rig-note{{font-size:2.4vw;margin-top:3vw;}}
 		}}
 		@media(min-width:901px){{
-			#catbar{{width:800px;flex-wrap:wrap;justify-content:center;border-radius:0 0 14px 14px;}}
+			#catbar{{width:800px;flex-wrap:wrap;justify-content:center;border-radius:0 0 14px 14px;gap:6px;}}
 			#catbar a{{font-size:15px;padding:5px 11px;}}
-			#catbar{{gap:6px;}}
-			.maker{{font-size:16px;margin:18px 50px 0;padding:0 0 4px;}}
 			#downloadbox .category{{font-size:30px;padding-top:28px;}}
 			#downloadbox #cat-most .category{{padding-top:0;}}
-			.maker .mk-sb{{font-size:13px;}}
+			.card{{margin:16px 30px 0;padding:8px 22px 14px;}}
+			.card-h{{padding:6px 0 8px;margin-bottom:4px;}}
+			.card-name{{font-size:24px;}}
+			.sbb{{font-size:13px;padding:4px 12px;}}
+			.card-more{{font-size:15px;padding-top:8px;}}
+			.panel{{width:800px;margin-top:50px;margin-bottom:50px;padding:30px 50px;}}
+			.ptitle{{font-size:48px;}}
+			.psub{{font-size:19px;margin-bottom:14px;}}
+			.tiles{{gap:10px;margin-top:14px;}}
+			.tile{{font-size:17px;padding:7px 16px;}}
+			.rig-grid{{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}}
+			.rig-f{{font-size:14px;gap:5px;}}
+			.rig-f select,.rig-f input{{font-size:16px;padding:8px 10px;}}
+			.rp-out{{font-size:17px;padding:14px;margin-top:20px;}}
+			.rp-out b{{font-size:26px;}}
+			#rig-out h3{{font-size:20px;margin-top:22px;}}
+			#rig-out li{{font-size:17px;padding:9px 0;}}
+			#rig-out .rk,#rig-out .rmeta{{font-size:13px;}}
+			.tg{{font-size:12px;padding:2px 9px;margin-left:8px;}}
+			.rig-actions{{gap:12px;margin-top:22px;}}
+			.rbtn{{font-size:15px;padding:10px 18px;}}
+			.rig-note{{font-size:13px;margin-top:18px;}}
 		}}
 	</style>"""
 
@@ -337,6 +543,12 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 home = master.replace("<!-- NAV -->", nav("/")).replace("<!-- UPDATES -->", updates_box())
 assert home.count("<!-- LIBRARY -->") == 1
 home = home.replace("<!-- LIBRARY -->", library_html())
+_si = '<input type="search" id="search"'
+assert home.count(_si) == 1
+home = home.replace(_si, rigpick_html() + "\n" + _si, 1)
+_bt = '<div id="buttons">'
+assert home.count(_bt) == 1
+home = home.replace(_bt, myrig_html() + "\n" + _bt, 1)
 NONCE_HOME = re.search(r"script-src 'nonce-([^']+)'", CSP).group(1)
 _tg = '<button id="toggle"><img src="media/sun.svg"></button>'
 assert home.count(_tg) == 1 and home.count("</body>") == 1
@@ -363,7 +575,7 @@ KEEP_PLACE = """<script nonce="%s">
   window.scrollTo(0, st.y); requestAnimationFrame(function(){ window.scrollTo(0, st.y); });
 })();
 </script>""" % NONCE_HOME
-home = home.replace(FOOTER + "\n</body>", FOOTER + "\n" + KEEP_PLACE + "\n</body>")
+home = home.replace(FOOTER + "\n</body>", FOOTER + "\n" + KEEP_PLACE + "\n" + '<script nonce="%s">\n' % NONCE_HOME + read("pages/myrig.js") + "\n</script>\n</body>")
 home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>\n" + LIB_CSS, 1)
 home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
@@ -853,6 +1065,82 @@ none.classList.toggle("show",q.length>0&&!any);}});}})();
     write("bulletins/index.html", page("/bulletins/", "Skydiving Gear Service Bulletins and FAA ADs, Checked Weekly | Sky Manuals",
                                        sb_desc, sb_body, scripts=sb_js).replace("</head>", SB_CSS + "\n" + sb_ld + "\n</head>", 1))
 
+# ---------- maker pages: /manuals/<maker>/ ----------
+MAKER_PAGES = []
+if HAS_SB:
+    LIBINFO = json.loads(read("library.json"))["files"]
+    MK_CSS = f"""<style nonce="{SNONCE}">
+		.mk-list{{list-style:none;padding-left:0 !important;}}
+		.mk-list li{{border-top:1px solid var(--bt1);padding:10px 0;}}
+		.mk-list .mk-t{{font-weight:bold;}}
+		.mk-list .mk-m{{display:block;font-size:0.85em;color:var(--tx2);}}
+		.mk-list .mk-l{{font-size:0.85em;}}
+		.mk-cat{{font-size:0.8em;color:var(--tx2);font-weight:normal;}}
+		.mk-grid{{columns:2 220px;}}
+	</style>"""
+    by_maker = {}
+    for s in LIBD["sections"]:
+        for g in s["groups"]:
+            if g.get("maker"):
+                by_maker.setdefault(g["maker"], []).append((s, g))
+    for slug, mk in MAKERS.items():
+        groups = by_maker.get(slug, [])
+        items = []
+        for s, g in groups:
+            for it in g["items"]:
+                h = it["href"]
+                links, meta = [], []
+                if it["kind"] == "download":
+                    links.append(f'<a href="/viewer/?file={html.escape(urllib.parse.quote("/" + h, safe="/"))}">Read it here</a>')
+                    links.append(f'<a href="/{html.escape(urllib.parse.quote(h, safe="/"))}" download="">Download PDF</a>')
+                    info = LIBINFO.get(h[len("download/"):], {})
+                    if info.get("edition"):
+                        meta.append(html.escape(info["edition"]))
+                    if info.get("official"):
+                        links.append(f'<a rel="noopener" target="_blank" href="{html.escape(info["official"])}">check official source</a>')
+                else:
+                    ext = ' rel="noopener" target="_blank"' if h.startswith("http") else ""
+                    links.append(f'<a href="{html.escape(h)}"{ext}>Open</a>')
+                items.append(f'<li><span class="mk-t">{html.escape(it["label"])}</span> <span class="mk-cat">{html.escape(s["title"])}</span>'
+                             + (f'<span class="mk-m">{" &middot; ".join(meta)}</span>' if meta else "")
+                             + f'<div class="mk-l">{" &middot; ".join(links)}</div></li>')
+        bl = maker_bulletins(slug)
+        sbm = [SB_BY_NAME[n] for n in mk.get("bulletins", []) if n in SB_BY_NAME]
+        if bl:
+            sb_html = (f'<p>{len(bl)} bulletin{"s" if len(bl) != 1 else ""}, newest first. '
+                       + " ".join(f'<a href="/bulletins/#{sb_slug(m["name"])}">See them with every other maker\'s</a>' for m in sbm[:1]) + ".</p>"
+                       + '<ul class="sb-list">' + "".join(sb_item(b, m) for b, m in bl) + "</ul>")
+        elif mk["full"] in sbd.get("no_bulletins", []) or mk["name"] in sbd.get("no_bulletins", []):
+            sb_html = f'<p>{html.escape(mk["full"])} has no service bulletins published. We check every week.</p>'
+        else:
+            sb_html = ""
+        site = next((m.get("site") for m in sbm if m.get("site")), "")
+        cats = sorted({s["title"] for s, _ in groups})
+        n = len(items)
+        title = f'{mk["full"]} Manuals and Service Bulletins | Sky Manuals'
+        desc = (f'Free {mk["full"]} manuals' + (f' and {len(bl)} service bulletins' if bl else "") + f': {mk["about"]} Read online or download.')[:300]
+        body = (f'<p class="meta"><a href="/">All manuals</a> &middot; <a href="/manuals/">All makers</a></p>'
+                f'<h1>{html.escape(mk["full"])} Manuals' + (" and Service Bulletins" if sb_html else "") + '</h1>'
+                f'<p>{html.escape(mk["about"])}</p>'
+                + (f'<p class="meta">{n} document{"s" if n != 1 else ""} in {", ".join(html.escape(c) for c in cats)}.'
+                   + (f' Official website: <a rel="noopener" target="_blank" href="{html.escape(site)}">{html.escape(urllib.parse.urlparse(site).netloc)}</a>.' if site else "") + "</p>")
+                + f'<h2>Manuals</h2><ul class="mk-list">{"".join(items)}</ul>'
+                + (f'<h2>Service bulletins</h2>{sb_html}' if sb_html else "")
+                + '<p class="callout"><b>Save your gear:</b> pick it in <a href="/#myrig">My Rig</a> on the homepage to see your manuals, the bulletins that mention it and your reserve repack date in one place.</p>'
+                + '<p class="sources">Manuals and bulletins belong to their publishers and are kept here so they are easy to find. The official source wins if anything here differs.</p>')
+        mld = ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": f'{mk["full"]} manuals and service bulletins',
+                  "url": f"{SITE}/manuals/{slug}/", "description": desc,
+                  "about": {"@type": "Organization", "name": mk["full"], **({"url": site} if site else {})},
+                  "publisher": {"@type": "Organization", "name": "Sky Manuals", "url": SITE + "/"}})
+        write(f"manuals/{slug}/index.html", page(f"/manuals/{slug}/", title, desc, body).replace("</head>", SB_CSS + "\n" + MK_CSS + "\n" + mld + "\n</head>", 1))
+        MAKER_PAGES.append((f"/manuals/{slug}/", sbd.get("checked") or datetime.date.today().isoformat()))
+    idx = "".join(f'<li><a href="/manuals/{s}/">{html.escape(m["full"])}</a></li>' for s, m in sorted(MAKERS.items(), key=lambda x: x[1]["full"].lower()))
+    write("manuals/index.html", page("/manuals/", "Skydiving Manuals by Manufacturer | Sky Manuals",
+                                     "Every skydiving gear maker in our free library: containers, canopies, AADs, altimeters and tandem systems, each with its manuals and service bulletins.",
+                                     '<h1>Manuals by maker</h1><p>Every manufacturer in our library, each with its manuals and service bulletins on one page.</p>'
+                                     f'<ul class="mk-grid">{idx}</ul><p><a href="/">Back to all manuals</a></p>').replace("</head>", MK_CSS + "\n</head>", 1))
+    MAKER_PAGES.insert(0, ("/manuals/", sbd.get("checked") or datetime.date.today().isoformat()))
+
 # ---------- support ----------
 HAS_SUPPORT = os.path.exists(os.path.join(HERE, "pages", "support.html"))
 if HAS_SUPPORT:
@@ -887,6 +1175,7 @@ if HAS_WINDS: urls.append(("/winds/", today))
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if HAS_SB: urls.append(("/bulletins/", sbd.get("checked") or datetime.date.today().isoformat()))
+urls += MAKER_PAGES
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
 sm = "\n".join(f"  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
 # IndexNow key file (public by design; lets Bing, Yandex and others accept our URL pings)

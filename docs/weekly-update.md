@@ -32,3 +32,10 @@ This is what the Friday scheduled task does. It runs fully automatically: it pub
 9. **Verify live.** Load the same pages from the live site in fresh browser contexts. Check there are no errors, GA records a `page_view`, the new content shows, and changed PDFs open in the viewer.
 10. **Roll back on failure.** If a step from 7 to 9 fails, `git revert` the commit, run `tools/deploy.py` again, push, and restore any replaced PDFs from the day's `site-backups` folder.
 11. **Send the summary.** End with a short summary for the owner: what changed (manuals, news posts, dropzones, links), what was blocked or skipped and why, and anything that needs a human.
+
+
+## Homepage library and My Rig
+
+- Manuals live in `src/manuals.json`: `sections` (categories) hold `groups`, and each group is one maker card. A group's `maker` points to `makers`, which drives the card's bulletin badge and the page at `/manuals/<slug>/`.
+- When you add a manual for a product people choose in My Rig, add its href to that product's `docs` in `my_rig`. For a new product, add a choice with `kw` (words that mark a bulletin as mentioning it) and optional `nx` (words that rule a bulletin out, for example tandem bulletins on a sport rig).
+- A new maker needs an entry in `makers`, with `bulletins` set to its exact name in `src/bulletins.json`.

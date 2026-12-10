@@ -1,0 +1,153 @@
+// My Rig: remembers the reader's gear on this device (localStorage), shows the matching
+// manuals and service bulletins, and works out when the reserve repack is due.
+(function(){
+  var D=JSON.parse(document.getElementById("rigdata").textContent);
+  var K="sm-rig", KS="sm-rig-seen", PARTS=["container","main","reserve","aad","altimeter"];
+  var NAMES={container:"Container",main:"Main canopy",reserve:"Reserve canopy",aad:"AAD",altimeter:"Altimeter"};
+  var REPACK_DAYS=180;
+  var sels={}, dateIn=document.getElementById("rp-date"), rpOut=document.getElementById("rp-out"), out=document.getElementById("rig-out");
+  document.querySelectorAll("#myrig select").forEach(function(s){ sels[s.getAttribute("data-part")]=s; });
+  document.getElementById("myrig").classList.add("on");
+  var pick=document.getElementById("rigpick"); if(pick) pick.classList.add("on");
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(K))||{}; }catch(e){ return {}; } }
+  function save(st){ try{ localStorage.setItem(K, JSON.stringify(st)); }catch(e){} }
+  // "new since your last visit": remember the previous visit date, then move it to today
+  var seen=null; try{ seen=localStorage.getItem(KS); localStorage.setItem(KS, new Date().toISOString().slice(0,10)); }catch(e){}
+
+  // a shared link (#rig=container:id,aad:id,...) fills in the gear
+  var st=load();
+  var m=location.hash.match(/^#rig=([^&]+)/);
+  if(m){
+    st={rp:st.rp||""};
+    decodeURIComponent(m[1]).split(",").forEach(function(kv){ var p=kv.split(":"); if(PARTS.indexOf(p[0])>-1) st[p[0]]=p[1]; });
+    save(st);
+    history.replaceState(null,"",location.pathname+location.search+"#myrig");
+  }
+  PARTS.forEach(function(p){ if(st[p]) sels[p].value=st[p]; if(sels[p].value!==st[p]) sels[p].value=""; });
+  if(st.rp) dateIn.value=st.rp;
+
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function opt(p){ var v=sels[p].value; return D.opts[p].filter(function(o){ return o.id===v; })[0]; }
+  function parseDay(s){ var a=s.split("-"); return new Date(+a[0], a[1]-1, +a[2]); }
+  function fmt(d){ return d.toLocaleDateString(undefined,{weekday:"short",year:"numeric",month:"long",day:"numeric"}); }
+  function ymd(d){ return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"); }
+  function dueDate(){ if(!dateIn.value) return null; var d=parseDay(dateIn.value); d.setDate(d.getDate()+REPACK_DAYS); return d; }
+
+  function viewer(h){ return "/viewer/?file="+encodeURIComponent("/"+h).replace(/%2F/g,"/"); }
+
+  function renderRepack(){
+    var due=dueDate(); var ics=document.getElementById("rig-ics");
+    ics.classList.toggle("hide",!due);
+    if(!due){ rpOut.className="rp-out"; rpOut.innerHTML=""; return; }
+    var today=new Date(); today.setHours(0,0,0,0);
+    var days=Math.round((due-today)/864e5);
+    var cls="rp-out show"+(days<0?" over":days<=30?" warn":"");
+    var line=days<0?"Overdue by "+(-days)+" day"+(days===-1?"":"s")+". Do not jump this rig until a rigger repacks the reserve."
+            :days===0?"Due today.":days+" day"+(days===1?"":"s")+" left.";
+    rpOut.className=cls;
+    rpOut.innerHTML="Reserve repack due by<b>"+esc(fmt(due))+"</b>"+esc(line);
+  }
+
+  function renderGear(){
+    var html="", docs=[], seenDoc={}, makersShown={};
+    PARTS.forEach(function(p){
+      var o=opt(p); if(!o) return;
+      o.docs.forEach(function(d){ if(!seenDoc[d[1]]){ seenDoc[d[1]]=1; docs.push([NAMES[p],d[0],d[1]]); } });
+    });
+    if(docs.length){
+      html+="<h3>Your manuals</h3><ul>";
+      docs.forEach(function(d){
+        html+='<li><span class="rk">'+esc(d[0])+'</span><br>'+esc(d[1])+'<br><a href="'+esc(viewer(d[2]))+'">Read it here</a> &middot; <a href="/'+esc(d[2])+'" download="">Download</a></li>';
+      });
+      html+="</ul>";
+      var bl=[], notes=[];
+      PARTS.forEach(function(p){
+        var o=opt(p); if(!o) return;
+        var mk=D.makers[o.maker], list=D.sb[o.maker]||[], hits=0;
+        list.forEach(function(b){
+          var hay=(b.t+" "+b.a+" "+b.id).toLowerCase();
+          if(o.kw.some(function(k){ return hay.indexOf(k)>-1; })&&!(o.nx||[]).some(function(k){ return hay.indexOf(k)>-1; })){
+            hits++;
+            if(!bl.some(function(x){ return x.b===b; })) bl.push({b:b,p:p});
+          }
+        });
+        if(!makersShown[o.maker]){
+          makersShown[o.maker]=1;
+          if(mk.none) notes.push(esc(mk.name)+" publishes no service bulletins.");
+          else if(list.length) notes.push('<a href="/bulletins/#'+esc(mk.sb)+'">All '+list.length+" "+esc(mk.name)+" bulletins</a>");
+        }
+      });
+      bl.sort(function(x,y){ return x.b.d<y.b.d?1:x.b.d>y.b.d?-1:0; });
+      html+="<h3>Service bulletins that mention your gear ("+bl.length+")</h3><ul>";
+      if(!bl.length) html+="<li>None found for these models. Your rigger can confirm by serial number.</li>";
+      var SHOW=6;
+      bl.forEach(function(x,i){
+        var b=x.b, tags="";
+        if(seen&&b.d&&b.d>seen) tags+='<span class="tg new">New</span>';
+        if(b.ty==="mand") tags+='<span class="tg mand">Mandatory</span>'; else if(b.ty==="adv") tags+='<span class="tg adv">Advisory</span>';
+        if(b.x) tags+='<span class="tg old">Superseded</span>';
+        var t=b.u?'<a class="rt" href="'+esc(b.u)+'"'+(b.u.charAt(0)==="/"?"":' rel="noopener" target="_blank"')+">"+esc(b.t)+"</a>":'<span class="rt">'+esc(b.t)+"</span>";
+        html+='<li class="'+(b.x?"sup":"")+(i>=SHOW&&!(seen&&b.d>seen)?" more":"")+'"><span class="rk">'+esc(b.dd)+" &middot; "+esc(NAMES[x.p])+"</span><br>"+t+tags
+            +(b.a?'<span class="rmeta">Applies to: '+esc(b.a)+"</span>":"")+"</li>";
+      });
+      html+="</ul>";
+      if(bl.length>SHOW) html+='<button type="button" class="rbtn ghost rmore" id="rig-more">Show all '+bl.length+" bulletins</button>";
+      if(notes.length) html+='<p class="rig-note">'+notes.join(" &middot; ")+"</p>";
+    }
+    out.innerHTML=html; out.classList.remove("all");
+    var more=document.getElementById("rig-more");
+    if(more) more.addEventListener("click",function(){ out.classList.add("all"); more.remove(); });
+    document.getElementById("rig-share").classList.toggle("hide",!docs.length);
+    document.getElementById("rig-clear").classList.toggle("hide",!docs.length&&!dateIn.value);
+  }
+
+  function update(){
+    var s={rp:dateIn.value};
+    PARTS.forEach(function(p){ if(sels[p].value) s[p]=sels[p].value; });
+    save(s); renderRepack(); renderGear();
+  }
+  PARTS.forEach(function(p){ sels[p].addEventListener("change",function(){ update(); if(typeof gtag==="function") gtag("event","myrig_pick",{part:p,item:sels[p].value}); }); });
+  dateIn.addEventListener("change",update);
+
+  document.getElementById("rig-clear").addEventListener("click",function(){
+    PARTS.forEach(function(p){ sels[p].value=""; }); dateIn.value=""; update();
+  });
+
+  document.getElementById("rig-share").addEventListener("click",function(){
+    var bits=[]; PARTS.forEach(function(p){ if(sels[p].value) bits.push(p+":"+sels[p].value); });
+    var url=location.origin+"/#rig="+encodeURIComponent(bits.join(","));
+    var btn=this, done=function(){ btn.textContent="Link copied"; setTimeout(function(){ btn.innerHTML="&#128279; Copy link to my rig"; },2500); };
+    if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){ navigator.share({title:"My rig on SkyManuals.com",url:url}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(done,function(){ prompt("Copy this link:",url); }); }
+    else prompt("Copy this link:",url);
+    if(typeof gtag==="function") gtag("event","myrig_share");
+  });
+
+  // Calendar file: an all-day event on the due date, with alerts 14 days and 1 day before.
+  document.getElementById("rig-ics").addEventListener("click",function(){
+    var due=dueDate(); if(!due) return;
+    var end=new Date(due); end.setDate(end.getDate()+1);
+    var stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+    var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SkyManuals.com//My Rig//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+      "BEGIN:VEVENT","UID:repack-"+ymd(due)+"@skymanuals.com","DTSTAMP:"+stamp,
+      "DTSTART;VALUE=DATE:"+ymd(due),"DTEND;VALUE=DATE:"+ymd(end),
+      "SUMMARY:Reserve repack due","DESCRIPTION:Your reserve repack is due today (180 days since "+dateIn.value+"). Book your rigger. Manuals: https://skymanuals.com/#myrig",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Reserve repack due in 2 weeks","TRIGGER:-P14D","END:VALARM",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Reserve repack due tomorrow","TRIGGER:-P1D","END:VALARM",
+      "END:VEVENT","END:VCALENDAR"].join("\r\n");
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+    a.download="reserve-repack.ics"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+    if(typeof gtag==="function") gtag("event","myrig_calendar");
+  });
+
+  renderRepack(); renderGear();
+  // links like /#myrig or /#cat-aads: the sections were hidden until now, so jump once they show
+  var target=location.hash&&document.getElementById(location.hash.slice(1));
+  if(target&&/^#(myrig|rigpick|cat-)/.test(location.hash)){
+    if(target.classList.contains("box")) target.classList.add("expanded");
+    setTimeout(function(){ target.scrollIntoView(); },0);
+  }
+})();
