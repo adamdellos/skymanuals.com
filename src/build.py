@@ -1561,7 +1561,7 @@ if HAS_SB:
                     open(fp, "w", encoding="utf-8").write(t2)
 
     # Apache rules for /download/: canonical Link header per PDF, attachment for ?dl=1.
-    def _rx(fp):
+    def _rx(fp):  # dots stand in for spaces and symbols
         return "^" + re.sub(r"[^A-Za-z0-9/_-]", ".", fp) + "$"
     ht = ["# Built by src/build.py. Do not edit on the server.",
           "RewriteEngine On",
@@ -1570,7 +1570,7 @@ if HAS_SB:
           "RewriteRule ^(.*)$ https://www.skymanuals.com/download/$1 [L,R=301]",
           "# Each PDF names its page as the canonical version, so search results lead to the page."]
     for f, d in DOCS.items():
-        ht.append(f'RewriteRule {_rx(f)} - [E=SMDOC:{d["url"]}]')
+        ht.append(f'SetEnvIf Request_URI "{_rx("/download/" + f)}" SMDOC={d["url"]}')
     ht += ['<IfModule mod_headers.c>',
            'Header set Link "<https://www.skymanuals.com%{SMDOC}e>; rel=\\"canonical\\"" env=SMDOC',
            '<If "%{QUERY_STRING} =~ /(^|&)dl=1/">', 'Header set Content-Disposition "attachment"', '</If>',
