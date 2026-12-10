@@ -49,7 +49,7 @@ def grab(pattern):
     return m.group(0)
 
 CSP = grab(r'<meta http-equiv="Content-Security-Policy".*?">')
-GA = grab(r'<!-- Google tag \(gtag\.js\) -->.*?</script>\s*<script nonce="[^"]+">.*?</script>')
+GA = grab(r'<!-- Google tag \(gtag\.js\) -->.*?</script>\s*<script nonce="[^"]+">.*?</script>\s*<!-- Microsoft Clarity -->\s*<script nonce="[^"]+">.*?</script>')
 STYLE = grab(r'<style nonce="[^"]+">.*?</style>').replace("url(media/", "url(/media/")
 DARK = grab(r'<script nonce="[^"]+">\s*\(function \(\) \{.*?</script>')
 SNONCE = re.search(r'<style nonce="([^"]+)"', master).group(1)

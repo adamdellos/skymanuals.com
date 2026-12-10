@@ -21,17 +21,17 @@
 <meta http-equiv="Content-Security-Policy" content="
 		base-uri 'none';
 		child-src 'none';
-		connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;
+		connect-src https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;
 		default-src 'none';
 		font-src 'self';
 		form-action 'none';
 		frame-src 'none';
-		img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com;
+		img-src 'self' data: https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.googletagmanager.com;
 		manifest-src 'none';
 		media-src 'self';
 		object-src 'none';
-		script-src 'nonce-6deb3689-77e5-45aa-96dc-9c00b8c91cef' 'unsafe-inline' https://www.googletagmanager.com;
-		script-src-elem 'nonce-6deb3689-77e5-45aa-96dc-9c00b8c91cef' https://www.googletagmanager.com;
+		script-src 'nonce-6deb3689-77e5-45aa-96dc-9c00b8c91cef' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms;
+		script-src-elem 'nonce-6deb3689-77e5-45aa-96dc-9c00b8c91cef' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms;
 		script-src-attr 'none';
 		style-src 'nonce-8833aaad-f004-4fd9-88b6-bc3e6ded9171' 'unsafe-inline';
 		style-src-elem 'nonce-8833aaad-f004-4fd9-88b6-bc3e6ded9171';
@@ -46,6 +46,14 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-41CDJZ0BLP');
+</script>
+<!-- Microsoft Clarity -->
+<script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zqnhtxkd7b");
 </script>
 
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
