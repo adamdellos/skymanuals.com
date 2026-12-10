@@ -324,46 +324,58 @@ vhtml = page("/viewer/", "Preview | Sky Manuals", "Preview a manual before downl
 vhtml = vhtml.replace("</head>", VIEWER_CSS + "\n</head>", 1)
 write("viewer/index.html", vhtml)
 
-# ---------- dropzone map ----------
+# ---------- dropzone map and state pages ----------
+DZ_STATE_PAGES = []
 if HAS_DZ:
     DZD = json.loads(read("dropzones.json"))
-    dzs = DZD["dropzones"]
+    uspa_dzs = DZD["dropzones"]
+    extra_dzs = json.loads(read("dropzones-extra.json"))["dropzones"] if os.path.exists(os.path.join(HERE, "dropzones-extra.json")) else []
+    known = {(d["name"].lower(), d["state"]) for d in uspa_dzs}
+    extra_dzs = [d for d in extra_dzs if (d["name"].lower(), d["state"]) not in known]
+    dzs = uspa_dzs + extra_dzs
     DCSP = (CSP.replace("script-src 'nonce-", "script-src 'self' 'nonce-")
                .replace("script-src-elem 'nonce-", "script-src-elem 'self' 'nonce-")
                .replace("style-src-elem 'nonce-", "style-src-elem 'self' 'nonce-")
                .replace("img-src 'self' data:", "img-src 'self' data: https://tile.openstreetmap.org"))
     assert DCSP.count("style-src-elem 'self'") == 1 and DCSP.count("tile.openstreetmap.org") == 1
     STATES = {"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming","PR":"Puerto Rico","VI":"U.S. Virgin Islands","GU":"Guam","DC":"District of Columbia"}
-    present = sorted({d["state"] for d in dzs}, key=lambda c: STATES.get(c, c))
-    opts = "".join(f'<option value="{c}">{E(STATES.get(c, c))}</option>' for c in present)
-    order = sorted(range(len(dzs)), key=lambda i: (STATES.get(dzs[i]["state"], dzs[i]["state"]), dzs[i]["name"].lower()))
-    blocks, cur = [], None
-    for i in order:
-        d = dzs[i]
-        if d["state"] != cur:
-            if cur: blocks.append("</ul></section>")
-            cur = d["state"]
-            blocks.append(f'<section class="dz-state"><h2>{E(STATES.get(cur, cur))}</h2><ul>')
-        link = (f'<a href="{E(d["website"])}" rel="noopener" target="_blank">website</a>' if d["website"]
-                else f'<a href="https://www.uspa.org/DZdetails?accountnumber={d["uspa_id"]}" rel="noopener" target="_blank">USPA listing</a>')
-        search = E((d["name"] + " " + d["city"] + " " + d["airport"]).lower())
-        tc = ' <span class="dz-tc">Training Center</span>' if d["training_center"] else ""
-        blocks.append(f'<li class="dz-row" data-i="{i}" data-state="{d["state"]}" data-search="{search}">'
-                      f'<a href="#dz-map" class="dz-show"><b>{E(d["name"])}</b></a>{tc}<br>'
-                      f'<span class="meta">{E(d["city"])}, {d["state"]}{" · " + E(d["airport"]) if d["airport"] else ""}</span> · {link}</li>')
-    blocks.append("</ul></section>")
+    SN = lambda c: STATES.get(c, c)
+    slug = lambda c: re.sub(r"[^a-z0-9]+", "-", SN(c).lower()).strip("-")
+    present = sorted({d["state"] for d in dzs}, key=SN)
     retrieved = fmt_date(DZD["retrieved"])
-    dz_body = f"""<h1>Find a Dropzone</h1>
-<p>Every USPA Group Member dropzone in the United States: {len(dzs)} of them. Tap a pin or a name, then head straight to the dropzone's own website. Group Members agree to follow USPA's Basic Safety Requirements.</p>
-<div id="dz-tools" class="hidden">
-<select id="dz-filter-state" aria-label="Filter by state"><option value="">All states</option>{opts}</select>
-<input type="search" id="dz-filter-text" placeholder="Name, city or airport" aria-label="Search dropzones" autocomplete="off">
-<button id="dz-near" type="button">Near me</button>
-<span id="dz-count" class="meta"></span>
-</div>
-<div id="dz-map" tabindex="0" aria-label="Map of dropzones"></div>
-<p class="sources">Source: <a href="https://www.uspa.org/dzlocator" rel="noopener" target="_blank">USPA Group Member Dropzone Locator</a>, retrieved {retrieved}. Dropzones that aren't USPA Group Members aren't listed. Always confirm details with the dropzone. Know of a change? Email suggestions@skymanuals.com.</p>
-{"".join(blocks)}"""
+    newest_dz = max([DZD["retrieved"]] + [d.get("added", "") for d in extra_dzs])
+
+    def dz_link(d):
+        if d.get("website"):
+            return f'<a href="{E(d["website"])}" rel="noopener" target="_blank">website</a>'
+        return f'<a href="https://www.uspa.org/DZdetails?accountnumber={d["uspa_id"]}" rel="noopener" target="_blank">USPA listing</a>'
+
+    def dz_row(d, i, heading=None):
+        search = E((d["name"] + " " + d["city"] + " " + d["airport"]).lower())
+        tc = ' <span class="dz-tc">USPA Training Center</span>' if d["training_center"] else ""
+        name = f'<a href="#dz-map" class="dz-show">{E(d["name"])}</a>'
+        name = f"<{heading}>{name}</{heading}>" if heading else f"<b>{name}</b>"
+        return (f'<li class="dz-row" data-i="{i}" data-state="{d["state"]}" data-search="{search}">'
+                f'{name}{tc}{"" if heading else "<br>"}'
+                f'<span class="meta">{E(d["city"])}, {SN(d["state"])}{" · " + E(d["airport"]) if d["airport"] else ""}</span> · {dz_link(d)}</li>')
+
+    def words(items):
+        items = list(items)
+        return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+    def tools_html(with_state):
+        opts = "".join(f'<option value="{c}">{E(SN(c))}</option>' for c in present)
+        sel = f'<select id="dz-filter-state" aria-label="Filter by state"><option value="">All states</option>{opts}</select>\n' if with_state else ""
+        return (f'<div id="dz-tools" class="hidden">\n{sel}'
+                '<input type="search" id="dz-filter-text" placeholder="Name, city or airport" aria-label="Search dropzones" autocomplete="off">\n'
+                '<button id="dz-near" type="button">Near me</button>\n<span id="dz-count" class="meta"></span>\n</div>\n'
+                '<div id="dz-map" tabindex="0" aria-label="Map of dropzones"></div>')
+
+    sources_html = (f'<p class="sources">Source: <a href="https://www.uspa.org/dzlocator" rel="noopener" target="_blank">USPA Group Member Dropzone Locator</a>, retrieved {retrieved}'
+                    + (f', plus {len(extra_dzs)} dropzone{"s" if len(extra_dzs) != 1 else ""} we added from {"their" if len(extra_dzs) != 1 else "its"} own website' if extra_dzs else "")
+                    + '. Always confirm details with the dropzone before you go. Know of a change or a dropzone we missed? Email suggestions@skymanuals.com.</p>')
+    state_links = "".join(f'<li><a href="/dropzones/{slug(c)}/">{E(SN(c))}</a> <span class="meta">({sum(1 for d in dzs if d["state"] == c)})</span></li>' for c in present)
+
     DZ_CSS = f"""<link rel="stylesheet" href="/dropzones/leaflet/leaflet.css">
 <style nonce="{SNONCE}">
 		#dz-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;}}
@@ -372,24 +384,104 @@ if HAS_DZ:
 		#dz-tools button{{background-color:#0073e5;border-color:#0073e5;color:#fff;cursor:pointer;}}
 		#dz-map{{height:60vh;min-height:360px;border-radius:12px;margin-bottom:12px;z-index:0;}}
 		.dz-state h2{{font-size:30px;}}
-		.dz-state ul{{list-style:none;padding-left:0;}}
+		.dz-state ul,.dz-list{{list-style:none;padding-left:0;}}
 		.dz-row{{margin-bottom:10px;}}
-		.dz-tc{{font-size:0.75em;background-color:#2ea372;color:#fff;border-radius:6px;padding:1px 6px;}}
+		.dz-list .dz-row{{margin-bottom:18px;}}
+		.dz-list h2{{font-size:24px;margin-bottom:2px;}}
+		.dz-states{{columns:3 160px;list-style:none;padding-left:0;}}
+		.dz-states li{{margin-bottom:4px;}}
+		.dz-tc{{font-size:0.75em;background-color:#2ea372;color:#fff;border-radius:6px;padding:1px 6px;margin-right:6px;}}
 		.dz-pop{{font-family:Verdana,sans-serif;font-size:13px;line-height:1.5;}}
 		.dz-pop .dz-tc{{display:inline-block;margin-top:2px;}}
 		.dz-pop .dz-go{{display:inline-block;margin-top:6px;font-weight:bold;}}
 		.dz-pop .dz-warn{{color:#a15c00;font-size:12px;}}
+		.crumbs{{font-size:14px;}}
 		.hidden{{display:none;}}
 	</style>"""
-    data_js = "window.DZ=" + json.dumps(dzs, separators=(",", ":")).replace("</", "<\\/") + ";"
-    dzhtml = page("/dropzones/", "Find a Skydiving Dropzone: US Map | Sky Manuals",
-                  f"Interactive map of all {len(dzs)} USPA Group Member skydiving dropzones in the United States, with links to each dropzone's website.",
-                  dz_body, csp=DCSP,
-                  scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n'
-                           f'<script nonce="{NONCE}">{data_js}</script>\n'
-                           f'<script nonce="{NONCE}">\n' + read("pages/dropzones.js") + "\n</script>"))
-    dzhtml = dzhtml.replace("</head>", DZ_CSS + "\n</head>", 1)
-    write("dropzones/index.html", dzhtml)
+
+    def ld(obj):
+        return f'<script type="application/ld+json" nonce="{NONCE}">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+    def place(d):
+        o = {"@type": "SportsActivityLocation", "name": d["name"],
+             "address": {"@type": "PostalAddress", "addressLocality": d["city"], "addressRegion": d["state"], "addressCountry": "US"},
+             "geo": {"@type": "GeoCoordinates", "latitude": d["lat"], "longitude": d["lng"]}}
+        if d.get("website"): o["url"] = d["website"]
+        return o
+
+    def dz_page(path, title, desc, body, subset, fit, extra_head=""):
+        data_js = ("window.DZ=" + json.dumps(subset, separators=(",", ":")).replace("</", "<\\/") + ";"
+                   + ("window.DZ_FIT=true;" if fit else ""))
+        h = page(path, title, desc, body, csp=DCSP,
+                 scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n'
+                          f'<script nonce="{NONCE}">{data_js}</script>\n'
+                          f'<script nonce="{NONCE}">\n' + read("pages/dropzones.js") + "\n</script>"))
+        return h.replace("</head>", DZ_CSS + "\n" + extra_head + "\n</head>", 1)
+
+    # All-US page
+    order = sorted(range(len(dzs)), key=lambda i: (SN(dzs[i]["state"]), dzs[i]["name"].lower()))
+    blocks, cur = [], None
+    for i in order:
+        d = dzs[i]
+        if d["state"] != cur:
+            if cur: blocks.append("</ul></section>")
+            cur = d["state"]
+            blocks.append(f'<section class="dz-state"><h2><a href="/dropzones/{slug(cur)}/">Skydiving in {E(SN(cur))}</a></h2><ul>')
+        blocks.append(dz_row(d, i))
+    blocks.append("</ul></section>")
+    dz_body = f"""<h1>Find a Skydiving Dropzone Near You</h1>
+<p>Every skydiving dropzone in the United States that we know of: {len(dzs)} of them, across {len(present)} states and territories. That covers all {len(uspa_dzs)} USPA Group Members{f" plus {len(extra_dzs)} more" if extra_dzs else ""}. Tap a pin or a name, then head straight to the dropzone's own website. Group Members agree to follow USPA's Basic Safety Requirements. First jump? Read our <a href="/start/">Start Skydiving guide</a>.</p>
+{tools_html(True)}
+{sources_html}
+<h2>Dropzones by state</h2>
+<ul class="dz-states">{state_links}</ul>
+{"".join(blocks)}"""
+    dz_ld = ld({"@context": "https://schema.org", "@type": "ItemList", "name": "Skydiving dropzones in the United States",
+                "numberOfItems": len(present),
+                "itemListElement": [{"@type": "ListItem", "position": n + 1, "url": f"{SITE}/dropzones/{slug(c)}/", "name": f"Skydiving in {SN(c)}"} for n, c in enumerate(present)]})
+    write("dropzones/index.html", dz_page("/dropzones/", "Skydiving Dropzones Near You: Map of All US Dropzones | Sky Manuals",
+          f"Find a skydiving dropzone near you. Interactive map of {len(dzs)} US skydiving centers in {len(present)} states, with links to each dropzone's website.",
+          dz_body, dzs, False, dz_ld))
+
+    # One page per state
+    for c in present:
+        sub = sorted([d for d in dzs if d["state"] == c], key=lambda d: d["name"].lower())
+        n, name, sp = len(sub), SN(c), f"/dropzones/{slug(c)}/"
+        cities = sorted({d["city"] for d in sub})
+        tcs = [d["name"] for d in sub if d["training_center"]]
+        airports = [d for d in sub if d["airport"]]
+        intro = [f"{name} has {n} skydiving {'dropzone' if n == 1 else 'dropzones'} on our map"
+                 + (f", in {words(cities)}." if n > 1 else f": {E(sub[0]['name'])} in {E(sub[0]['city'])}.")]
+        if tcs:
+            intro.append(f"{words([E(t) for t in tcs])} {'is a USPA Training Center' if len(tcs) == 1 else 'are USPA Training Centers'}, which means {'it meets' if len(tcs) == 1 else 'they meet'} extra USPA standards for student training.")
+        if airports and n > 1:
+            intro.append(f"{'All' if len(airports) == n else len(airports)} of them list the airport they jump from, so you can look up the field before you drive out.")
+        elif airports:
+            intro.append(f"It jumps from {E(sub[0]['airport'])}.")
+        intro.append("Most dropzones offer tandem skydives for first-timers and a student program for anyone working toward a USPA A license. Hours, prices and weight limits vary, so check each dropzone's website before you go.")
+        rows = "".join(dz_row(d, i, "h2") for i, d in enumerate(sub))
+        others = "".join(f'<li><a href="/dropzones/{slug(o)}/">{E(SN(o))}</a></li>' for o in present if o != c)
+        body = f"""<p class="crumbs"><a href="/">Home</a> › <a href="/dropzones/">Dropzones</a> › {E(name)}</p>
+<h1>Skydiving in {E(name)}: {n} {'Dropzone' if n == 1 else 'Dropzones'}</h1>
+<p>{" ".join(intro)}</p>
+{tools_html(False)}
+<ul class="dz-list">{rows}</ul>
+<h2>Before your first jump in {E(name)}</h2>
+<p>New to skydiving? Our <a href="/start/">Start Skydiving guide</a> covers your first tandem, the training paths to a USPA A license, what it costs and what gear to buy later. Every licensed skydiver should know the <a href="/viewer/?file=%2Fdownload%2Fuspa%2FSkydiver%20Information%20Manual.pdf">Skydiver's Information Manual</a>, and you can find gear manuals for most rigs and AADs in our <a href="/">free manual library</a>.</p>
+{sources_html}
+<h2>Skydiving in other states</h2>
+<ul class="dz-states">{others}</ul>"""
+        head = ld({"@context": "https://schema.org", "@graph": [
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Dropzones", "item": SITE + "/dropzones/"},
+                {"@type": "ListItem", "position": 3, "name": name, "item": SITE + sp}]},
+            {"@type": "ItemList", "name": f"Skydiving dropzones in {name}", "numberOfItems": n,
+             "itemListElement": [{"@type": "ListItem", "position": k + 1, "item": place(d)} for k, d in enumerate(sub)]}]})
+        title = f"Skydiving in {name}: {n} {'Dropzone' if n == 1 else 'Dropzones'} and Map | Sky Manuals"
+        desc = (f"Where to skydive in {name}: " + (f"all {n} dropzones" if n > 1 else "the dropzone") + f" in {words(cities)}, with a map, airports and links to each dropzone's website.")
+        write(f"dropzones/{slug(c)}/index.html", dz_page(sp, title, desc, body, sub, True, head))
+        DZ_STATE_PAGES.append((sp, max([DZD["retrieved"]] + [d.get("added", "") for d in sub])))
 
 # ---------- sitemap ----------
 today = datetime.date.today().isoformat()
@@ -397,7 +489,7 @@ newest_update = max([u["date"] for u in updates] + [today if not updates else up
 urls = [("/", newest_update)]
 if HAS_START: urls.append(("/start/", s_updated))
 if HAS_NEWS: urls.append(("/news/", news[0]["date"] if news else today))
-if HAS_DZ: urls.append(("/dropzones/", json.loads(read("dropzones.json"))["retrieved"]))
+if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
 sm = "\n".join(f"  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}\n</urlset>\n')

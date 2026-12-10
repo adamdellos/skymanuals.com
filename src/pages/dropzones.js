@@ -38,10 +38,16 @@
     m.dz = dz; m.addTo(map); return m;
   });
 
+  // State pages fit the map to their own dropzones instead of the whole US.
+  function home() {
+    if (window.DZ_FIT && markers.length) map.fitBounds(L.featureGroup(markers).getBounds().pad(0.3), { maxZoom: 9 });
+    else map.setView([39.5, -98.35], 4);
+  }
+
   var rows = Array.prototype.slice.call(document.querySelectorAll(".dz-row"));
   var groups = Array.prototype.slice.call(document.querySelectorAll(".dz-state"));
   function apply() {
-    var st = $("dz-filter-state").value;
+    var st = $("dz-filter-state") ? $("dz-filter-state").value : "";
     var q = $("dz-filter-text").value.toLowerCase().trim();
     var shown = [];
     markers.forEach(function (m) {
@@ -56,9 +62,9 @@
     groups.forEach(function (g) { g.classList.toggle("hidden", !g.querySelector(".dz-row:not(.hidden)")); });
     $("dz-count").textContent = shown.length + (shown.length === 1 ? " dropzone" : " dropzones");
     if ((st || q) && shown.length) map.fitBounds(L.featureGroup(shown).getBounds().pad(0.2), { maxZoom: 9 });
-    if (!st && !q) map.setView([39.5, -98.35], 4);
+    if (!st && !q) home();
   }
-  $("dz-filter-state").addEventListener("change", apply);
+  if ($("dz-filter-state")) $("dz-filter-state").addEventListener("change", apply);
   $("dz-filter-text").addEventListener("input", apply);
 
   // Click a name in the list to fly to it on the map
@@ -66,6 +72,7 @@
     r.querySelector(".dz-show").addEventListener("click", function (e) {
       e.preventDefault();
       var m = markers[+r.dataset.i];
+      if (!map.hasLayer(m)) m.addTo(map);
       map.setView(m.getLatLng(), 10);
       m.openPopup();
       $("dz-map").scrollIntoView({ behavior: "smooth", block: "center" });

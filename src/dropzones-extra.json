@@ -1,0 +1,19 @@
+{
+ "_about": "Dropzones the owner added by hand. They aren't in the USPA Group Member locator, so the weekly USPA refresh of dropzones.json never removes them. Each needs a source the dropzone itself publishes.",
+ "dropzones": [
+  {
+   "name": "Skydive Buckeye",
+   "city": "Buckeye",
+   "state": "AZ",
+   "lat": 33.42253,
+   "lng": -112.68623,
+   "website": "https://skydivebuckeye.com/",
+   "website_ok": true,
+   "airport": "Buckeye Municipal Airport (BXK)",
+   "training_center": false,
+   "uspa_id": null,
+   "added": "2026-12-10",
+   "source": "https://skydivebuckeye.com/ (address, Palo Verde Road, Buckeye AZ 85326); airport position from AirNav KBXK"
+  }
+ ]
+}

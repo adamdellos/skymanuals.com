@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-10",
+    "text": "New: a page for every state, like Skydiving in Arizona, with its own map and dropzone list",
+    "url": "/dropzones/arizona/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Added Skydive Buckeye in Buckeye, Arizona to the dropzone map",
+    "url": "/dropzones/arizona/"
+  },
+  {
+    "date": "2026-12-10",
     "text": "Updated: USPA SIM, IRM, Competition Manual and Governance Manual to the 2026 editions",
     "url": "/?q=uspa"
   },
