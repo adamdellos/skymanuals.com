@@ -425,9 +425,10 @@
 		.article .sources{font-size:0.85em;color:var(--tx2);}
 		.newslist li{list-style:none;margin-bottom:1.2em;}
 		.newslist a{font-weight:bold;}
+		@media(max-width:600px){#nav .nl{display:none;}}
 		@media(min-width:1px) and (max-width:900px){
-			#nav{gap:4.445vw;padding:0 0 2.223vw;}
-			#nav a{font-size:3.334vw;}
+			#nav{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}
+			#nav a{font-size:3.2vw;}
 			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
 			#updates h2{font-size:5vw;}
 			#updates li{font-size:2.778vw;margin-top:1.112vw;}
@@ -436,7 +437,7 @@
 			.article h2{font-size:5.556vw;margin:4.445vw 0 1.112vw;}
 		}
 		@media(min-width:901px){
-			#nav{gap:40px;padding:0 0 12px;}
+			#nav{gap:32px;padding:0 0 12px;}
 			#nav a{font-size:19px;}
 			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
 			#updates h2{font-size:38px;}
@@ -483,6 +484,7 @@
 		.dz-pop{font-family:Verdana,sans-serif;font-size:13px;line-height:1.5;}
 		.dz-pop .dz-tc{display:inline-block;margin-top:2px;}
 		.dz-pop .dz-go{display:inline-block;margin-top:6px;font-weight:bold;}
+		.dz-pop .dz-more{margin-top:4px;}
 		.dz-pop .dz-warn{color:#a15c00;font-size:12px;}
 		.crumbs{font-size:14px;}
 		.hidden{display:none;}
@@ -497,7 +499,7 @@
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
 <button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button>
 </div>
-<nav id="nav"><a href="/">Manuals</a><a href="/start/">Start Skydiving</a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a></nav>
+<nav id="nav"><a href="/">Manuals</a><a href="/start/">Start<span class="nl"> Skydiving</span></a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a></nav>
 </header>
 
 <main class="article">
@@ -510,7 +512,7 @@
 <span id="dz-count" class="meta"></span>
 </div>
 <div id="dz-map" tabindex="0" aria-label="Map of dropzones"></div>
-<ul class="dz-list"><li class="dz-row" data-i="0" data-state="KS" data-search="kansas state university parachute club abilene abilene municipal airport (k78)"><h2><a href="#dz-map" class="dz-show">Kansas State University Parachute Club</a></h2><span class="meta">Abilene, Kansas · Abilene Municipal Airport (K78)</span> · <a href="http://www.skydivekstate.com" rel="noopener" target="_blank">website</a></li></ul>
+<ul class="dz-list"><li class="dz-row" data-i="0" data-state="KS" data-search="kansas state university parachute club abilene abilene municipal airport (k78)"><h2><a href="#dz-map" class="dz-show">Kansas State University Parachute Club</a></h2><span class="meta">Abilene, Kansas · Abilene Municipal Airport (K78)</span> · <a href="http://www.skydivekstate.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=38.90646,-97.23309" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=kansas-state-university-parachute-club-ks">winds aloft</a></li></ul>
 <h2>Before your first jump in Kansas</h2>
 <p>New to skydiving? Our <a href="/start/">Start Skydiving guide</a> covers your first tandem, the training paths to a USPA A license, what it costs and what gear to buy later. Every licensed skydiver should know the <a href="/viewer/?file=%2Fdownload%2Fuspa%2FSkydiver%20Information%20Manual.pdf">Skydiver's Information Manual</a>, and you can find gear manuals for most rigs and AADs in our <a href="/">free manual library</a>.</p>
 <p class="sources">Source: <a href="https://www.uspa.org/dzlocator" rel="noopener" target="_blank">USPA Group Member Dropzone Locator</a>, retrieved December 9, 2026, plus 1 dropzone we added from its own website. Always confirm details with the dropzone before you go. Know of a change or a dropzone we missed? Email suggestions@skymanuals.com.</p>
@@ -551,6 +553,16 @@
     }
     a.target = "_blank"; a.rel = "noopener"; a.className = "dz-go";
     el.appendChild(a);
+    var links = document.createElement("div"); links.className = "dz-more";
+    var dir = document.createElement("a");
+    dir.href = "https://www.google.com/maps/dir/?api=1&destination=" + dz.lat + "," + dz.lng;
+    dir.target = "_blank"; dir.rel = "noopener"; dir.textContent = "Directions";
+    dir.addEventListener("click", function () { if (typeof gtag === "function") gtag("event", "dz_directions", { dz_name: dz.name, dz_state: dz.state }); });
+    var wind = document.createElement("a");
+    wind.href = "/winds/?dz=" + (dz.name + " " + dz.state).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    wind.textContent = "Winds aloft";
+    links.appendChild(dir); links.appendChild(document.createTextNode(" · ")); links.appendChild(wind);
+    el.appendChild(links);
     if (dz.website && !dz.website_ok) { var w = document.createElement("div"); w.className = "dz-warn"; w.textContent = "Website didn't respond in our last check."; el.appendChild(w); }
     return el;
   }
@@ -591,6 +603,8 @@
 
   // Click a name in the list to fly to it on the map
   rows.forEach(function (r) {
+    var d = r.querySelector(".dz-dir");
+    if (d) d.addEventListener("click", function () { var dz = data[+r.dataset.i]; if (typeof gtag === "function") gtag("event", "dz_directions", { dz_name: dz.name, dz_state: dz.state }); });
     r.querySelector(".dz-show").addEventListener("click", function (e) {
       e.preventDefault();
       var m = markers[+r.dataset.i];

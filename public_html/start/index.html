@@ -425,9 +425,10 @@
 		.article .sources{font-size:0.85em;color:var(--tx2);}
 		.newslist li{list-style:none;margin-bottom:1.2em;}
 		.newslist a{font-weight:bold;}
+		@media(max-width:600px){#nav .nl{display:none;}}
 		@media(min-width:1px) and (max-width:900px){
-			#nav{gap:4.445vw;padding:0 0 2.223vw;}
-			#nav a{font-size:3.334vw;}
+			#nav{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}
+			#nav a{font-size:3.2vw;}
 			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
 			#updates h2{font-size:5vw;}
 			#updates li{font-size:2.778vw;margin-top:1.112vw;}
@@ -436,7 +437,7 @@
 			.article h2{font-size:5.556vw;margin:4.445vw 0 1.112vw;}
 		}
 		@media(min-width:901px){
-			#nav{gap:40px;padding:0 0 12px;}
+			#nav{gap:32px;padding:0 0 12px;}
 			#nav a{font-size:19px;}
 			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
 			#updates h2{font-size:38px;}
@@ -474,7 +475,7 @@
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
 <button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button>
 </div>
-<nav id="nav"><a href="/">Manuals</a><a href="/start/" class="on">Start Skydiving</a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a></nav>
+<nav id="nav"><a href="/">Manuals</a><a href="/start/" class="on">Start<span class="nl"> Skydiving</span></a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a></nav>
 </header>
 
 <main class="article">

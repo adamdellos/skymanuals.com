@@ -76,9 +76,10 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		.article .sources{{font-size:0.85em;color:var(--tx2);}}
 		.newslist li{{list-style:none;margin-bottom:1.2em;}}
 		.newslist a{{font-weight:bold;}}
+		@media(max-width:600px){{#nav .nl{{display:none;}}}}
 		@media(min-width:1px) and (max-width:900px){{
-			#nav{{gap:4.445vw;padding:0 0 2.223vw;}}
-			#nav a{{font-size:3.334vw;}}
+			#nav{{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}}
+			#nav a{{font-size:3.2vw;}}
 			#updates{{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}}
 			#updates h2{{font-size:5vw;}}
 			#updates li{{font-size:2.778vw;margin-top:1.112vw;}}
@@ -87,7 +88,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 			.article h2{{font-size:5.556vw;margin:4.445vw 0 1.112vw;}}
 		}}
 		@media(min-width:901px){{
-			#nav{{gap:40px;padding:0 0 12px;}}
+			#nav{{gap:32px;padding:0 0 12px;}}
 			#nav a{{font-size:19px;}}
 			#updates{{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}}
 			#updates h2{{font-size:38px;}}
@@ -107,6 +108,10 @@ NAV = [("/", "Manuals")]
 if HAS_START: NAV.append(("/start/", "Start Skydiving"))
 if HAS_NEWS: NAV.append(("/news/", "News"))
 if HAS_DZ: NAV.append(("/dropzones/", "Dropzones"))
+HAS_WINDS = HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "winds.js"))
+if HAS_WINDS: NAV.append(("/winds/", "Winds"))
+HAS_SAFETY = os.path.exists(os.path.join(HERE, "pages", "safety.html"))
+if HAS_SAFETY: NAV.append(("/safety/", "Safety"))
 
 
 def nav(active):
@@ -114,7 +119,7 @@ def nav(active):
         return ""
     items = NAV
     links = "".join(
-        f'<a href="{u}"{" class=\"on\"" if u == active else ""}>{t}</a>' for u, t in items
+        f'<a href="{u}"{" class=\"on\"" if u == active else ""}>{t.replace("Start Skydiving", "Start<span class=\"nl\"> Skydiving</span>")}</a>' for u, t in items
     )
     return f'<nav id="nav">{links}</nav>'
 
@@ -189,6 +194,7 @@ PREVIEW_CSS = f"""<style nonce="{SNONCE}">
 		.previewbtn{{color:#fff;cursor:pointer;display:flex;border-radius:13px;background-color:#6b5bb5;}}
 		.previewbtn:hover{{background-color:#54479a;}}
 		.previewsvg{{background-size:cover;background-position:center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M12 5C6.5 5 2.2 8.6 1 12c1.2 3.4 5.5 7 11 7s9.8-3.6 11-7c-1.2-3.4-5.5-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'/%3E%3C/svg%3E");}}
+		@media(max-width:600px){{#nav .nl{{display:none;}}}}
 		@media(min-width:1px) and (max-width:900px){{
 			.previewbtn{{width:17.779vw;height:4.223vw;font-size:2.5555vw;margin-right:1.112vw;}}
 			.previewsvg{{width:2.89vw;height:2.89vw;margin-top:0.6667vw;margin-left:1.1111vw;margin-right:0.5555vw;}}
@@ -350,6 +356,12 @@ if HAS_DZ:
             return f'<a href="{E(d["website"])}" rel="noopener" target="_blank">website</a>'
         return f'<a href="https://www.uspa.org/DZdetails?accountnumber={d["uspa_id"]}" rel="noopener" target="_blank">USPA listing</a>'
 
+    def dz_dir(d):
+        return f"https://www.google.com/maps/dir/?api=1&amp;destination={d['lat']},{d['lng']}"
+
+    def dz_slug(d):
+        return re.sub(r"[^a-z0-9]+", "-", (d["name"] + " " + d["state"]).lower()).strip("-")
+
     def dz_row(d, i, heading=None):
         search = E((d["name"] + " " + d["city"] + " " + d["airport"]).lower())
         tc = ' <span class="dz-tc">USPA Training Center</span>' if d["training_center"] else ""
@@ -357,7 +369,9 @@ if HAS_DZ:
         name = f"<{heading}>{name}</{heading}>" if heading else f"<b>{name}</b>"
         return (f'<li class="dz-row" data-i="{i}" data-state="{d["state"]}" data-search="{search}">'
                 f'{name}{tc}{"" if heading else "<br>"}'
-                f'<span class="meta">{E(d["city"])}, {SN(d["state"])}{" · " + E(d["airport"]) if d["airport"] else ""}</span> · {dz_link(d)}</li>')
+                f'<span class="meta">{E(d["city"])}, {SN(d["state"])}{" · " + E(d["airport"]) if d["airport"] else ""}</span> · {dz_link(d)}'
+                f' · <a href="{dz_dir(d)}" rel="noopener" target="_blank" class="dz-dir">directions</a>'
+                f' · <a href="/winds/?dz={dz_slug(d)}">winds aloft</a></li>')
 
     def words(items):
         items = list(items)
@@ -394,6 +408,7 @@ if HAS_DZ:
 		.dz-pop{{font-family:Verdana,sans-serif;font-size:13px;line-height:1.5;}}
 		.dz-pop .dz-tc{{display:inline-block;margin-top:2px;}}
 		.dz-pop .dz-go{{display:inline-block;margin-top:6px;font-weight:bold;}}
+		.dz-pop .dz-more{{margin-top:4px;}}
 		.dz-pop .dz-warn{{color:#a15c00;font-size:12px;}}
 		.crumbs{{font-size:14px;}}
 		.hidden{{display:none;}}
@@ -483,6 +498,111 @@ if HAS_DZ:
         write(f"dropzones/{slug(c)}/index.html", dz_page(sp, title, desc, body, sub, True, head))
         DZ_STATE_PAGES.append((sp, max([DZD["retrieved"]] + [d.get("added", "") for d in sub])))
 
+# ---------- winds aloft ----------
+if HAS_WINDS:
+    WCSP = DCSP.replace("connect-src ", "connect-src https://api.open-meteo.com ")
+    assert WCSP.count("api.open-meteo.com") == 1
+    exit_opts = "".join(f'<option value="{a}"{" selected" if a == 13000 else ""}>{a:,} ft</option>' for a in (10000, 11000, 12000, 13000, 14000, 15000, 18000))
+    w_body = f"""<h1>Winds Aloft for Skydivers</h1>
+<p>Forecast winds from the ground to 18,000 feet above your dropzone, hour by hour. Pick any of our {len(dzs)} US dropzones or tap Near me. Arrows point the way the wind is blowing, the same way you'd drift.</p>
+<div id="w-tools" class="hidden">
+<select id="w-dz" aria-label="Choose a dropzone"><option value="">Choose a dropzone</option></select>
+<button id="w-near" type="button">Near me</button>
+<span class="wunits"><button id="w-kt" type="button">kt</button><button id="w-mph" type="button">mph</button></span>
+</div>
+<p id="w-status" class="meta">Loading…</p>
+<div id="w-out" class="hidden">
+<div id="w-hours" class="whours" aria-label="Forecast hour"></div>
+<div id="w-summary" class="wbox"></div>
+<h2>Winds by altitude</h2>
+<p class="meta">Altitudes are above ground level (AGL), the way your altimeter reads at the dropzone.</p>
+<div id="w-ladder"></div>
+<h2>Exit separation helper</h2>
+<div class="wbox">
+<label>Exit altitude <select id="w-exit">{exit_opts}</select></label>
+<label>Jump run airspeed <input id="w-ias" type="number" min="50" max="160" value="80" inputmode="numeric"> kt</label>
+<div id="w-sep-out"></div>
+<p class="meta">Based on USPA's guidance in SIM 4-7 C: at least 1,000 ft of ground separation between solo jumpers and at least 1,500 ft between small groups, more for bigger groups. Ground speed is airspeed minus the headwind at exit altitude. This is a rough planning aid. Your pilot, load organizer and the dropzone's own separation chart come first.</p>
+</div>
+<h2>Next 12 hours</h2>
+<div class="wgridwrap"><table id="w-grid" class="wgrid"></table></div>
+</div>
+<h2>How to use winds aloft on jump day</h2>
+<p><b>Plan the spot.</b> Upper winds push you downwind in freefall and under canopy, so the exit point moves upwind as they get stronger. The SIM's spotting chapter (4-7) walks through the math.</p>
+<p><b>Exit separation.</b> Slower-falling groups are blown farther downwind than faster ones, so when jump run is into the wind they exit first, and stronger upper winds mean more time between groups (SIM 4-7 C). See our <a href="/safety/">load organizing and exit order guide</a>.</p>
+<p><b>Canopy flight.</b> Look at the change between 3,000 feet and the ground. A big shift in direction or speed means your holding area and landing pattern need adjusting.</p>
+<p><b>Cold.</b> The freezing level tells you how cold it is at altitude. Below 40°F the SIM recommends lightweight gloves, and frost on goggles and altimeters is real on winter loads.</p>
+<p><b>Ground winds and students.</b> USPA's Basic Safety Requirements limit solo students to 14 mph ground winds unless an S&amp;TA files a waiver. Licensed jumpers have no set limit and need to use good judgment.</p>
+<p class="wwarn"><b>Forecast only.</b> Real winds can differ from any model, especially near storms, terrain and sea breezes. Always check with your dropzone, the pilot and your S&amp;TA before you jump.</p>
+<p class="sources">Weather data by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>), from NOAA's GFS and HRRR models. Updated about every hour. Dropzone locations from the <a href="/dropzones/">SkyManuals dropzone map</a>.</p>"""
+    W_CSS = f"""<style nonce="{SNONCE}">
+		#w-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}}
+		#w-tools.hidden,#w-out.hidden{{display:none;}}
+		#w-tools select,#w-tools button,.wbox select,.wbox input,.whours button{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
+		#w-tools select{{max-width:100%;}}
+		#w-near{{background-color:#0073e5;border-color:#0073e5;color:#fff;cursor:pointer;}}
+		.wunits button{{cursor:pointer;}}
+		.wunits button.on,.whours button.on{{background-color:#0073e5;border-color:#0073e5;color:#fff;}}
+		.wunits button:first-child{{border-radius:8px 0 0 8px;}} .wunits button:last-child{{border-radius:0 8px 8px 0;}}
+		.whours{{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;}}
+		.whours button{{cursor:pointer;padding:4px 10px;flex:0 0 auto;}}
+		.wbox{{border:2px solid var(--bt1);border-radius:12px;padding:12px 16px;margin-bottom:14px;}}
+		.wbox h2{{margin-top:0;}}
+		.wbox label{{display:inline-block;margin:0 16px 8px 0;}}
+		.wbox input{{width:80px;}}
+		.wfacts{{list-style:none;padding-left:0;display:flex;flex-wrap:wrap;gap:8px 24px;}}
+		.wfacts span{{display:block;font-size:13px;opacity:0.75;}}
+		.wflag{{background-color:#fff3cd;color:#5c4400;border-radius:8px;padding:8px 12px;margin:8px 0;}}
+		.wwarn{{border-left:4px solid #d9822b;padding-left:12px;}}
+		.wrow{{display:grid;grid-template-columns:90px 36px 80px 1fr 1fr;gap:6px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bt1);}}
+		.wrow .wbar{{grid-column:1 / -1;height:6px;background-color:var(--bg2);border-radius:3px;overflow:hidden;}}
+		.wrow .wbar span{{display:block;height:100%;}}
+		.walt{{font-weight:bold;}}
+		.wdir,.wtmp{{font-size:14px;}}
+		.warrow{{width:30px;height:30px;}}
+		.warrow path{{fill:currentColor;}}
+		.wgridwrap{{overflow-x:auto;}}
+		.wgrid{{border-collapse:collapse;font-size:13px;}}
+		.wgrid th,.wgrid td{{padding:3px 6px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--bt1);}}
+		.wgrid tbody th{{text-align:right;}}
+		.wgrid td .warrow{{width:18px;height:18px;vertical-align:middle;}}
+		.wgrid .on{{background-color:rgba(0,115,229,0.12);}}
+		.w0{{color:#1f9d55;}} .w1{{color:#6aa61b;}} .w2{{color:#c99a00;}} .w3{{color:#e06c00;}} .w4{{color:#d0312d;}} .w5{{color:#8e3ccb;}}
+		.wbar .w0{{background-color:#1f9d55;}} .wbar .w1{{background-color:#6aa61b;}} .wbar .w2{{background-color:#c99a00;}} .wbar .w3{{background-color:#e06c00;}} .wbar .w4{{background-color:#d0312d;}} .wbar .w5{{background-color:#8e3ccb;}}
+		.hidden{{display:none;}}
+		@media (max-width:600px){{.wrow{{grid-template-columns:72px 30px 62px 1fr;gap:2px 8px;}} .wtmp{{grid-column:4;font-size:12px;opacity:0.8;}} .wdir{{font-size:13px;}}}}
+	</style>"""
+    wdata = ("window.DZ=" + json.dumps([{k: d[k] for k in ("name", "city", "state", "lat", "lng")} for d in dzs], separators=(",", ":")).replace("</", "<\\/")
+             + ";window.STATES=" + json.dumps(STATES, separators=(",", ":")) + ";")
+    w_ld = ld({"@context": "https://schema.org", "@type": "WebApplication", "name": "SkyManuals Winds Aloft",
+               "url": SITE + "/winds/", "applicationCategory": "WeatherApplication", "operatingSystem": "Any",
+               "description": "Free hourly winds aloft forecast for skydiving dropzones in the United States, from the surface to 18,000 feet AGL.",
+               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
+    wh = page("/winds/", "Winds Aloft for Skydivers: Free Hourly Forecast by Dropzone | Sky Manuals",
+              f"Free winds aloft forecast for skydiving. Hourly wind speed and direction from the ground to 18,000 ft AGL for {len(dzs)} US dropzones, plus freezing level and exit separation.",
+              w_body, csp=WCSP,
+              scripts=(f'<script nonce="{NONCE}">{wdata}</script>\n<script nonce="{NONCE}">\n' + read("pages/winds.js") + "\n</script>"))
+    write("winds/index.html", wh.replace("</head>", W_CSS + "\n" + w_ld + "\n</head>", 1))
+
+# ---------- load organizing and safety ----------
+if HAS_SAFETY:
+    sf = read("pages/safety.html")
+    m = re.match(r"<!--\s*title:(.*?)\|\s*description:(.*?)\|\s*updated:\s*(\S+)\s*-->", sf)
+    sf_title, sf_desc, sf_updated = m.group(1).strip(), m.group(2).strip(), m.group(3)
+    for img in ("exit-order.svg", "escalation.svg"):
+        write("safety/" + img, read("pages/img/" + img))
+    SF_CSS = f"""<style nonce="{SNONCE}">
+		.diagram{{margin:0 0 1.2em 0;}}
+		.diagram img{{width:100%;height:auto;border-radius:16px;border:1px solid var(--bt1);}}
+		.diagram figcaption{{font-size:0.85em;color:var(--tx2);margin-top:4px;}}
+		.article h3{{font-family:Verdana,sans-serif;font-size:1.05em;margin:1em 0 0.4em 0;}}
+	</style>"""
+    sf_ld = ld({"@context": "https://schema.org", "@type": "Article", "headline": "Load Organizing, Exit Order and Everyday DZ Safety",
+                "description": sf_desc, "dateModified": sf_updated, "url": SITE + "/safety/",
+                "image": [SITE + "/safety/exit-order.svg", SITE + "/safety/escalation.svg"],
+                "publisher": {"@type": "Organization", "name": "Sky Manuals", "url": SITE + "/"}})
+    write("safety/index.html", page("/safety/", sf_title, sf_desc, sf, og_type="article").replace("</head>", SF_CSS + "\n" + sf_ld + "\n</head>", 1))
+
 # ---------- sitemap ----------
 today = datetime.date.today().isoformat()
 newest_update = max([u["date"] for u in updates] + [today if not updates else updates[0]["date"]])
@@ -490,6 +610,8 @@ urls = [("/", newest_update)]
 if HAS_START: urls.append(("/start/", s_updated))
 if HAS_NEWS: urls.append(("/news/", news[0]["date"] if news else today))
 if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
+if HAS_WINDS: urls.append(("/winds/", today))
+if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
 sm = "\n".join(f"  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}\n</urlset>\n')

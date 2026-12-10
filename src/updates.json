@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-12-10",
+    "text": "New: Winds Aloft, an hourly forecast for every US dropzone from the ground to 18,000 ft",
+    "url": "/winds/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: Load organizing, exit order and everyday DZ safety, with diagrams",
+    "url": "/safety/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Dropzone map now has Directions and Winds aloft links for every dropzone",
+    "url": "/dropzones/"
+  },
+  {
+    "date": "2026-12-10",
     "text": "New: a page for every state, like Skydiving in Arizona, with its own map and dropzone list",
     "url": "/dropzones/arizona/"
   },

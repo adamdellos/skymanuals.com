@@ -29,6 +29,16 @@
     }
     a.target = "_blank"; a.rel = "noopener"; a.className = "dz-go";
     el.appendChild(a);
+    var links = document.createElement("div"); links.className = "dz-more";
+    var dir = document.createElement("a");
+    dir.href = "https://www.google.com/maps/dir/?api=1&destination=" + dz.lat + "," + dz.lng;
+    dir.target = "_blank"; dir.rel = "noopener"; dir.textContent = "Directions";
+    dir.addEventListener("click", function () { if (typeof gtag === "function") gtag("event", "dz_directions", { dz_name: dz.name, dz_state: dz.state }); });
+    var wind = document.createElement("a");
+    wind.href = "/winds/?dz=" + (dz.name + " " + dz.state).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    wind.textContent = "Winds aloft";
+    links.appendChild(dir); links.appendChild(document.createTextNode(" · ")); links.appendChild(wind);
+    el.appendChild(links);
     if (dz.website && !dz.website_ok) { var w = document.createElement("div"); w.className = "dz-warn"; w.textContent = "Website didn't respond in our last check."; el.appendChild(w); }
     return el;
   }
@@ -69,6 +79,8 @@
 
   // Click a name in the list to fly to it on the map
   rows.forEach(function (r) {
+    var d = r.querySelector(".dz-dir");
+    if (d) d.addEventListener("click", function () { var dz = data[+r.dataset.i]; if (typeof gtag === "function") gtag("event", "dz_directions", { dz_name: dz.name, dz_state: dz.state }); });
     r.querySelector(".dz-show").addEventListener("click", function (e) {
       e.preventDefault();
       var m = markers[+r.dataset.i];

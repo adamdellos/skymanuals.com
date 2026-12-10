@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 822" width="1000" height="822" role="img" aria-labelledby="t d">
+<title id="t">Who to talk to about a safety or equipment concern at the dropzone</title>
+<desc id="d">Immediate danger: speak up right away to anyone. Safety concerns about people or procedures go to a coach, then an instructor (AFF or tandem), then the Safety and Training Advisor (S&amp;TA), then the dropzone owner or operator (DZO). Equipment concerns go to an FAA-certificated parachute rigger, and the jumper should not jump the gear until it is cleared. If still unresolved, contact your USPA Regional Director and file a USPA incident report.</desc>
+<rect width="1000" height="822" rx="24" fill="#ffffff"/>
+<text x="500" y="52" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="30" font-weight="bold" fill="#1b1b1b">Who Do I Talk To?</text>
+<text x="500" y="82" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="17" fill="#555">Safety and equipment concerns at the dropzone</text>
+<rect x="60" y="104" width="880" height="74" rx="14" fill="#fdecea" stroke="#d0312d" stroke-width="4"/>
+<text x="500" y="135" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="19" font-weight="bold" fill="#a3201c">Immediate danger? Speak up right now.</text>
+<text x="500" y="162" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="15" fill="#5a1210">Tell the pilot, the load organizer or any instructor. Anyone can call a hold.</text>
+<text x="290" y="222" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="20" font-weight="bold" fill="#1d6fd6">People and procedures</text>
+<text x="770" y="222" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="20" font-weight="bold" fill="#e07b00">Gear and equipment</text>
+<rect x="80" y="240" width="420" height="78" rx="14" fill="#fff" stroke="#1d6fd6" stroke-width="4"/><text x="290.0" y="274" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="19" font-weight="bold" fill="#1b1b1b">Coach</text><text x="290.0" y="300" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="14" fill="#444">USPA Coach on the load or at the DZ</text>
+<circle cx="80" cy="279" r="18" fill="#1d6fd6"/><text x="80" y="286" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="18" font-weight="bold" fill="#fff">1</text>
+<path d="M290,318 L290,336" stroke="#1d6fd6" stroke-width="4"/><path d="M281,334 L290,348 L299,334 Z" fill="#1d6fd6"/>
+<rect x="80" y="348" width="420" height="78" rx="14" fill="#fff" stroke="#1d6fd6" stroke-width="4"/><text x="290.0" y="382" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="19" font-weight="bold" fill="#1b1b1b">Instructor</text><text x="290.0" y="408" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="14" fill="#444">AFF, tandem or IAD/static-line</text>
+<circle cx="80" cy="387" r="18" fill="#1d6fd6"/><text x="80" y="394" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="18" font-weight="bold" fill="#fff">2</text>
+<path d="M290,426 L290,444" stroke="#1d6fd6" stroke-width="4"/><path d="M281,442 L290,456 L299,442 Z" fill="#1d6fd6"/>
+<rect x="80" y="456" width="420" height="78" rx="14" fill="#fff" stroke="#1d6fd6" stroke-width="4"/><text x="290.0" y="490" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="19" font-weight="bold" fill="#1b1b1b">S&amp;TA</text><text x="290.0" y="516" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="14" fill="#444">Safety &amp; Training Advisor</text>
+<circle cx="80" cy="495" r="18" fill="#1d6fd6"/><text x="80" y="502" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="18" font-weight="bold" fill="#fff">3</text>
+<path d="M290,534 L290,552" stroke="#1d6fd6" stroke-width="4"/><path d="M281,550 L290,564 L299,550 Z" fill="#1d6fd6"/>
+<rect x="80" y="564" width="420" height="78" rx="14" fill="#fff" stroke="#1d6fd6" stroke-width="4"/><text x="290.0" y="598" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="19" font-weight="bold" fill="#1b1b1b">DZO</text><text x="290.0" y="624" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="14" fill="#444">Dropzone owner or operator</text>
+<circle cx="80" cy="603" r="18" fill="#1d6fd6"/><text x="80" y="610" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="18" font-weight="bold" fill="#fff">4</text>
+<rect x="580" y="240" width="380" height="78" rx="14" fill="#fff" stroke="#e07b00" stroke-width="4"/><text x="770.0" y="274" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="19" font-weight="bold" fill="#1b1b1b">FAA-certificated rigger</text><text x="770.0" y="300" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="14" fill="#444">Senior or Master Parachute Rigger</text>
+<path d="M770,318 L770,336" stroke="#e07b00" stroke-width="4"/><path d="M761,334 L770,348 L779,334 Z" fill="#e07b00"/>
+<rect x="580" y="348" width="380" height="132" rx="14" fill="#fff6e8" stroke="#e07b00" stroke-width="3"/>
+<text x="770" y="380" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="15" fill="#5a3800">Don't jump gear you're unsure of.</text>
+<text x="770" y="406" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="15" fill="#5a3800">Reserve and AAD questions, repacks,</text>
+<text x="770" y="432" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="15" fill="#5a3800">damage, wear or a strange malfunction:</text>
+<text x="770" y="458" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="15" fill="#5a3800">get it checked before your next jump.</text>
+<text x="770" y="530" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="14" fill="#555">Rigger finds a bigger problem?</text>
+<text x="770" y="552" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="14" fill="#555">Tell your S&amp;TA. Check service bulletins.</text>
+<path d="M80,662 L80,702" stroke="#888" stroke-width="0"/>
+<path d="M290,642 L290,668" stroke="#888" stroke-width="4"/><path d="M281,666 L290,680 L299,666 Z" fill="#888"/>
+<rect x="80" y="680" width="880" height="96" rx="14" fill="#f2f4f7" stroke="#888" stroke-width="3"/>
+<text x="520" y="716" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="18" font-weight="bold" fill="#1b1b1b">Still not resolved?</text>
+<text x="520" y="746" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="15" fill="#333">Contact your USPA Regional Director and file a USPA incident report (SIM 4-8).</text>
+<text x="500" y="812" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="13" fill="#777">Students: start with your instructor. SkyManuals.com</text>
+</svg>
