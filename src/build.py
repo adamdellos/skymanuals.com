@@ -440,7 +440,12 @@ if HAS_DZ:
                     + '. Always confirm details with the dropzone before you go. Know of a change or a dropzone we missed? Email suggestions@skymanuals.com.</p>')
     state_links = "".join(f'<li><a href="/dropzones/{slug(c)}/">{E(SN(c))}</a> <span class="meta">({sum(1 for d in dzs if d["state"] == c)})</span></li>' for c in present)
 
-    DZ_CSS = f"""<link rel="stylesheet" href="/dropzones/leaflet/leaflet.css">
+    # Leaflet's CSS is inlined (nonce'd) rather than linked: Safari on iPhone blocked the
+    # linked file under our strict CSP, which left the map tiles unclipped and the pins missing.
+    LEAFLET_CSS = open(os.path.join(OUT, "dropzones", "leaflet", "leaflet.css")).read().replace("url(images/", "url(/dropzones/leaflet/images/")
+    DZ_CSS = f"""<style nonce="{SNONCE}">
+{LEAFLET_CSS}
+	</style>
 <style nonce="{SNONCE}">
 		#dz-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;}}
 		#dz-tools.hidden{{display:none;}}
