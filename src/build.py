@@ -212,9 +212,34 @@ def add_preview_buttons(h):
     return out
 
 
+LIB_CSS = f"""<style nonce="{SNONCE}">
+		.filemeta{{display:block;font-family:sans-serif;font-size:max(11px,0.55em);opacity:0.75;margin-top:2px;}}
+		.filemeta a{{color:inherit;}}
+		.filemeta a:hover{{opacity:1;color:#2f53bd;}}
+	</style>"""
+
+
+def add_library_meta(h):
+    lib = json.loads(read("library.json"))["files"]
+
+    def meta(m):
+        path = html.unescape(m.group(2))[len("download/"):]
+        info = lib.get(path)
+        if not info:
+            return m.group(0)
+        parts = []
+        if info.get("edition"):
+            parts.append(html.escape(info["edition"]))
+        if info.get("official"):
+            parts.append(f'<a rel="noopener" target="_blank" href="{html.escape(info["official"])}">check official source</a>')
+        return m.group(1) + m.group(3) + '<span class="filemeta">' + " &middot; ".join(parts) + "</span>" + m.group(4)
+    return re.sub(r'(<a href="(download/[^"]+)" download="">.*?</a>\n<div class="filename" draggable="false">)(.*?)(</div>)', meta, h)
+
+
 # ---------- homepage ----------
 home = master.replace("<!-- NAV -->", nav("/")).replace("<!-- UPDATES -->", updates_box())
-home = add_preview_buttons(home).replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
+home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>\n" + LIB_CSS, 1)
+home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
 write("index.html", home)
 

@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-10",
+    "text": "Updated: USPA SIM, IRM, Competition Manual and Governance Manual to the 2026 editions",
+    "url": "/?q=uspa"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: USPA Examiner and Evaluator Manual and UPT Sigma Tandem Operations Manual",
+    "url": "/?q=manual"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Updated: Sigma II, Infinity, Wings, Aerodyne Icon, Cypres 2 and FAA Rigger Handbook to current editions"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: Aerodyne Smart and Karma, Peregrine Falkyn, Cypres 2 Expert 25 and Alti-2 Juno manuals"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Every manual now shows its edition and a link to check the official source"
+  },
+  {
     "date": "2026-12-09",
     "text": "New: interactive map of all 172 USPA dropzones in the US",
     "url": "/dropzones/"

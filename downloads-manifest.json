@@ -10,9 +10,14 @@
   "modified": "2024-07-06"
  },
  {
+  "path": "download/aad/Cypres 2 Expert 25.pdf",
+  "bytes": 1948217,
+  "modified": "2026-12-10"
+ },
+ {
   "path": "download/aad/Cypres 2.pdf",
-  "bytes": 7883795,
-  "modified": "2024-07-06"
+  "bytes": 1915590,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/aad/M2 Multi.pdf",
@@ -41,8 +46,13 @@
  },
  {
   "path": "download/altimeter/Alti2 Atlas.pdf",
-  "bytes": 1090475,
-  "modified": "2024-07-06"
+  "bytes": 3481215,
+  "modified": "2026-12-10"
+ },
+ {
+  "path": "download/altimeter/Alti2 Juno.pdf",
+  "bytes": 12698770,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/altimeter/Alti2 N3.pdf",
@@ -161,13 +171,23 @@
  },
  {
   "path": "download/rigging/Parachute Rigger Handbook.pdf",
-  "bytes": 14406761,
-  "modified": "2024-07-06"
+  "bytes": 24470970,
+  "modified": "2026-12-10"
+ },
+ {
+  "path": "download/sport/Aerodyne Karma.pdf",
+  "bytes": 5568720,
+  "modified": "2026-12-10"
+ },
+ {
+  "path": "download/sport/Aerodyne Smart Reserve.pdf",
+  "bytes": 11508824,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/sport/Aerodyne.pdf",
-  "bytes": 5866386,
-  "modified": "2024-07-06"
+  "bytes": 6289584,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/sport/Dolphin.pdf",
@@ -181,13 +201,13 @@
  },
  {
   "path": "download/sport/Glide Peregrin.pdf",
-  "bytes": 21938451,
-  "modified": "2024-07-06"
+  "bytes": 17950439,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/sport/Infinity.pdf",
-  "bytes": 16691905,
-  "modified": "2024-07-06"
+  "bytes": 18510111,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/sport/Mirage G3.pdf",
@@ -210,6 +230,11 @@
   "modified": "2024-07-06"
  },
  {
+  "path": "download/sport/Peregrine Falkyn.pdf",
+  "bytes": 10813645,
+  "modified": "2026-12-10"
+ },
+ {
   "path": "download/sport/Racer 2k3.pdf",
   "bytes": 10919500,
   "modified": "2024-07-06"
@@ -226,8 +251,8 @@
  },
  {
   "path": "download/sport/UPT Mutant Harness.pdf",
-  "bytes": 6989727,
-  "modified": "2024-07-06"
+  "bytes": 96840022,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/sport/UPT Reserve Packing.pdf",
@@ -241,13 +266,18 @@
  },
  {
   "path": "download/sport/Wings.pdf",
-  "bytes": 9912065,
-  "modified": "2024-07-06"
+  "bytes": 17488291,
+  "modified": "2026-12-10"
+ },
+ {
+  "path": "download/tandem/Sigma Tandem Operations Manual.pdf",
+  "bytes": 2923952,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/tandem/Sigma Tandem.pdf",
-  "bytes": 3851186,
-  "modified": "2024-07-06"
+  "bytes": 18844672,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/tandem/Strong DHT.pdf",
@@ -276,8 +306,8 @@
  },
  {
   "path": "download/uspa/A License Proficiency Card.pdf",
-  "bytes": 174003,
-  "modified": "2024-07-06"
+  "bytes": 221380,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/uspa/Application College Club.pdf",
@@ -326,13 +356,13 @@
  },
  {
   "path": "download/uspa/B Canopy Piloting Proficiency Card.pdf",
-  "bytes": 164712,
-  "modified": "2024-07-06"
+  "bytes": 85433,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/uspa/B-D License Application.pdf",
-  "bytes": 276025,
-  "modified": "2024-07-06"
+  "bytes": 147154,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/uspa/Demo Insurance.pdf",
@@ -340,9 +370,14 @@
   "modified": "2024-07-06"
  },
  {
+  "path": "download/uspa/Examiner and Evaluator Manual.pdf",
+  "bytes": 1179719,
+  "modified": "2026-12-10"
+ },
+ {
   "path": "download/uspa/Governance Manual.pdf",
-  "bytes": 6271341,
-  "modified": "2024-07-06"
+  "bytes": 4152320,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/uspa/Incident Report.pdf",
@@ -351,8 +386,8 @@
  },
  {
   "path": "download/uspa/Instructional Rating Manual.pdf",
-  "bytes": 9858433,
-  "modified": "2024-07-06"
+  "bytes": 5672624,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/uspa/Membership and Rating renewal Application.pdf",
@@ -406,12 +441,17 @@
  },
  {
   "path": "download/uspa/S&TA Handbook.pdf",
-  "bytes": 356097,
-  "modified": "2024-07-06"
+  "bytes": 232143,
+  "modified": "2026-12-10"
  },
  {
   "path": "download/uspa/Skydiver Information Manual.pdf",
-  "bytes": 9578843,
-  "modified": "2024-07-06"
+  "bytes": 5700334,
+  "modified": "2026-12-10"
+ },
+ {
+  "path": "download/uspa/Skydivers Competition Manual.pdf",
+  "bytes": 9327846,
+  "modified": "2026-12-10"
  }
 ]
