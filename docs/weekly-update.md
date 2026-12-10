@@ -39,3 +39,10 @@ This is what the Friday scheduled task does. It runs fully automatically: it pub
 - Manuals live in `src/manuals.json`: `sections` (categories) hold `groups`, and each group is one maker card. A group's `maker` points to `makers`, which drives the card's bulletin badge and the page at `/manuals/<slug>/`.
 - When you add a manual for a product people choose in My Rig, add its href to that product's `docs` in `my_rig`. For a new product, add a choice with `kw` (words that mark a bulletin as mentioning it) and optional `nx` (words that rule a bulletin out, for example tandem bulletins on a sport rig).
 - A new maker needs an entry in `makers`, with `bulletins` set to its exact name in `src/bulletins.json`.
+
+## Repack reminders (email)
+
+- Code: `server/reminders/lib.php` and `cron.php` live OUTSIDE the web root at `/home/skymanuals/reminders/` (upload with `python3 -I tools/deploy_server.py reminders`). The database is `/home/skymanuals/reminders/data/reminders.sqlite`; never upload over or delete `data/`.
+- Web side: `src/pages/reminders-api.php` (signup from My Rig) and `src/pages/reminders.php` (confirm, update, unsubscribe), built to `/reminders/`.
+- A cPanel cron job runs `cron.php` once a day (14:17 server time). It writes `data/cron-last.txt` (`active=`, `sent=`, `failed=`). Each week, read that file with Fileman `get_file_content` and include the active count and any failures in the weekly summary. Never print anyone's name or email in a summary.
+- Privacy promises on `/privacy/` (keep them true): unconfirmed sign-ups deleted after 7 days, unsubscribed after 30, IP kept only as a hash for 24 hours.
