@@ -1561,8 +1561,8 @@ if HAS_SB:
                     open(fp, "w", encoding="utf-8").write(t2)
 
     # Apache rules for /download/: canonical Link header per PDF, attachment for ?dl=1.
-    def _rx(fp):  # dots stand in for spaces and symbols
-        return "^" + re.sub(r"[^A-Za-z0-9/_-]", ".", fp) + "$"
+    def _rx(fp):  # spaces and symbols may arrive decoded or %-encoded
+        return "^" + re.sub(r"[^A-Za-z0-9/_-]", "(.|%[0-9A-Fa-f]{2})", fp) + "$"  # decoded or still %-encoded
     ht = ["# Built by src/build.py. Do not edit on the server.",
           "RewriteEngine On",
           "# (rewrite rules here replace the site-wide ones, so repeat the https + www redirect)",
@@ -1572,7 +1572,7 @@ if HAS_SB:
     for f, d in DOCS.items():
         ht.append(f'SetEnvIf Request_URI "{_rx("/download/" + f)}" SMDOC={d["url"]}')
     ht += ['<IfModule mod_headers.c>',
-           'Header set Link "<https://www.skymanuals.com%{SMDOC}e>; rel=\\"canonical\\"" env=SMDOC',
+           'Header set Link \'<https://www.skymanuals.com%{SMDOC}e>; rel="canonical"\' env=SMDOC',
            '<If "%{QUERY_STRING} =~ /(^|&)dl=1/">', 'Header set Content-Disposition "attachment"', '</If>',
            '</IfModule>']
     write("download/.htaccess", "\n".join(ht) + "\n")
