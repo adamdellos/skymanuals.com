@@ -84,11 +84,13 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#site-footer a{{color:var(--tx1);}}
 		@media(max-width:600px){{#nav .nl{{display:none;}}}}
 		@media(min-width:1px) and (max-width:900px){{
-			#nav{{gap:1.5vw 3.4vw;padding:0 2vw 2.223vw;}}
+			#nav{{gap:1.5vw 2.5vw;padding:0 1.5vw 2.223vw;}}
 			.hdr-r{{gap:2.5vw;}}
 			.support-pill{{font-size:3vw;padding:1.2vw 2.8vw;}}
 			#site-footer{{font-size:3vw;}}
 			#nav a{{font-size:3.2vw;}}
+			#nav.n7 a{{font-size:2.95vw;}}
+			#nav.n7 .nl{{display:none;}}
 			#updates{{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}}
 			#updates h2{{font-size:5vw;}}
 			#updates li{{font-size:2.778vw;margin-top:1.112vw;}}
@@ -135,7 +137,7 @@ def nav(active):
     links = "".join(
         f'<a href="{u}"{" class=\"on\"" if u == active else ""}>{t.replace("Start Skydiving", "Start<span class=\"nl\"> Skydiving</span>")}</a>' for u, t in items
     )
-    return f'<nav id="nav">{links}</nav>'
+    return f'<nav id="nav"{" class=\"n7\"" if len(items) >= 7 else ""}>{links}</nav>'
 
 
 def updates_box(limit=6):
@@ -676,8 +678,9 @@ if HAS_SB:
 		.sb-maker .sb-src{{font-size:0.8em;color:var(--tx2);}}
 		.sb-list{{list-style:none;padding-left:0 !important;}}
 		.sb-list li{{border-top:1px solid var(--bt1);padding:10px 0;}}
-		.sb-head{{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;}}
-		.sb-date{{font-weight:bold;font-variant-numeric:tabular-nums;color:var(--tx2);font-size:0.85em;white-space:nowrap;}}
+		.sb-head{{line-height:1.5;}}
+		.sb-head .sb-tag{{margin-left:8px;vertical-align:2px;}}
+		.sb-date{{display:block;font-weight:bold;font-variant-numeric:tabular-nums;color:var(--tx2);font-size:0.85em;white-space:nowrap;}}
 		.sb-title{{font-weight:bold;}}
 		.sb-tag{{font-size:0.7em;font-weight:bold;border-radius:999px;padding:2px 9px;color:#fff;background-color:#5f6b7a;white-space:nowrap;}}
 		.sb-tag.mand{{background-color:#d93025;}}
@@ -745,7 +748,7 @@ if HAS_SB:
     jump = " &middot; ".join(f'<a href="#{sb_slug(m["name"])}">{html.escape(m["name"])}</a>' for m in makers)
     sb_checked = sbd.get("checked", "")
     sb_body = f"""<h1>Service Bulletins</h1>
-<p class="meta">{total} bulletins and airworthiness directives from {len(makers)} manufacturers and the FAA. Last checked {html.escape(sb_checked)}; we check every source weekly.</p>
+<p class="meta">{total} bulletins and airworthiness directives from {len(makers)} manufacturers and the FAA. Last checked {datetime.date.fromisoformat(sb_checked).strftime("%B %-d, %Y") if sb_checked else "weekly"}; we check every source weekly.</p>
 <p>Manufacturers publish <b>service bulletins</b> when they find a problem with a piece of gear, or a better way to pack, inspect or maintain it. The FAA issues <b>airworthiness directives (ADs)</b>, which are legally required. Many bulletins ask riggers to inspect or modify gear before its next jump, so check this page when you buy used gear and before every reserve repack.</p>
 <p class="callout"><b>Does one apply to your gear?</b> Take it to your rigger. A <a href="/safety/#who">qualified rigger</a> can check serial numbers and dates of manufacture, and do any inspection or modification a bulletin calls for. Always follow the manufacturer's own bulletin: the official source wins if anything here differs.</p>
 <h2>Most recent</h2>

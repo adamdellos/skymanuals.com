@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-10",
+    "text": "New: Service Bulletins, 176 bulletins and FAA ADs from 13 gear makers in one place, checked weekly",
+    "url": "/bulletins/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Added 13 manuals, including the PD Reserve and Main Owner's Manuals, Vigil 2+, Cypres Rigging Tips and FAA AC 105-2E",
+    "url": "/"
+  },
+  {
+    "date": "2026-12-10",
     "text": "SkyManuals.com is free, forever. If it has helped you, you can now chip in to keep it growing",
     "url": "/support/"
   },
