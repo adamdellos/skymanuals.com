@@ -938,6 +938,19 @@ if HAS_WINDS:
 		.wbox input{{width:80px;}}
 		.wfacts{{list-style:none;padding-left:0;display:flex;flex-wrap:wrap;gap:8px 24px;}}
 		.wfacts span{{display:block;font-size:13px;opacity:0.75;}}
+		.wbrief{{border:1px solid #d6dde6;border-radius:10px;padding:10px 14px;margin:12px 0;background-color:#f7fafc;}}
+		.wbrief h3{{margin:0 0 6px;font-size:17px;}}
+		.wbrief-list{{list-style:none;padding-left:0;margin:0;}}
+		.wbrief-list li{{margin-left:0;display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #e3e8ee;}}
+		.wbrief-list li:first-child{{border-top:0;}}
+		.wb-k{{flex:0 0 170px;}}
+		.wb-k b{{display:block;}}
+		.wb-k span{{font-size:13px;opacity:0.75;}}
+		.wb-v{{display:flex;align-items:center;gap:8px;}}
+		.wbrief-next{{margin:8px 0 4px;padding:8px 12px;border-radius:8px;background-color:#e8f4ea;color:#1d4d27;}}
+		.wbrief-next.warn{{background-color:#fff3cd;color:#5c4400;}}
+		.wbrief-next ul{{margin:4px 0 0;padding-left:20px;}}
+		@media (max-width:520px){{.wbrief-list li{{flex-direction:column;align-items:flex-start;gap:2px;}}.wb-k{{flex:none;}}}}
 		.wflag{{background-color:#fff3cd;color:#5c4400;border-radius:8px;padding:8px 12px;margin:8px 0;}}
 		.wwarn{{border-left:4px solid #d9822b;padding-left:12px;}}
 		.wrow{{display:grid;grid-template-columns:90px 36px 80px 1fr 1fr;gap:6px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bt1);}}

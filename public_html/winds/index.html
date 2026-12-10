@@ -505,6 +505,19 @@
 		.wbox input{width:80px;}
 		.wfacts{list-style:none;padding-left:0;display:flex;flex-wrap:wrap;gap:8px 24px;}
 		.wfacts span{display:block;font-size:13px;opacity:0.75;}
+		.wbrief{border:1px solid #d6dde6;border-radius:10px;padding:10px 14px;margin:12px 0;background-color:#f7fafc;}
+		.wbrief h3{margin:0 0 6px;font-size:17px;}
+		.wbrief-list{list-style:none;padding-left:0;margin:0;}
+		.wbrief-list li{margin-left:0;display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #e3e8ee;}
+		.wbrief-list li:first-child{border-top:0;}
+		.wb-k{flex:0 0 170px;}
+		.wb-k b{display:block;}
+		.wb-k span{font-size:13px;opacity:0.75;}
+		.wb-v{display:flex;align-items:center;gap:8px;}
+		.wbrief-next{margin:8px 0 4px;padding:8px 12px;border-radius:8px;background-color:#e8f4ea;color:#1d4d27;}
+		.wbrief-next.warn{background-color:#fff3cd;color:#5c4400;}
+		.wbrief-next ul{margin:4px 0 0;padding-left:20px;}
+		@media (max-width:520px){.wbrief-list li{flex-direction:column;align-items:flex-start;gap:2px;}.wb-k{flex:none;}}
 		.wflag{background-color:#fff3cd;color:#5c4400;border-radius:8px;padding:8px 12px;margin:8px 0;}
 		.wwarn{border-left:4px solid #d9822b;padding-left:12px;}
 		.wrow{display:grid;grid-template-columns:90px 36px 80px 1fr 1fr;gap:6px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bt1);}
@@ -698,7 +711,8 @@
     LEVELS.forEach(function (L) { ["wind_speed_", "wind_direction_", "temperature_", "geopotential_height_"].forEach(function (k) { v.push(k + L + "hPa"); }); });
     return "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(4) + "&longitude=" + lng.toFixed(4) +
       "&hourly=" + v.join(",") + "&wind_speed_unit=kn&timezone=auto&models=gfs_seamless" +
-      (opts.days ? "&forecast_days=" + opts.days + (opts.past ? "&past_days=" + opts.past : "") : "&forecast_hours=" + (opts.hours || 13));
+      (opts.days ? "&forecast_days=" + opts.days + (opts.past ? "&past_days=" + opts.past : "") : "&forecast_hours=" + (opts.hours || 13)) +
+      (opts.m15 ? "&minutely_15=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_minutely_15=" + opts.m15 : "");
   }
   function getJSON(url, tries) {
     tries = tries || 3;
@@ -982,6 +996,7 @@
     var up = prof.filter(function (p) { return p.alt >= 10000 && p.alt <= 14000; }), mx = null;
     if (up.length) { mx = up.reduce(function (a, b) { return b.kt > a.kt ? b : a; }); fact("Strongest 10k to 14k ft", spd(mx.kt) + " " + state.unit + " at " + fmtAlt(mx.alt)); }
     box.appendChild(facts);
+    renderBrief(box);
     var flags = el("div", "wflags");
     if (Math.max(s, g || 0) * KT_MPH > 14) flags.appendChild(el("p", "wflag", "Surface winds or gusts are over 14 mph, the student wind limit in the USPA Basic Safety Requirements (an S&TA can file a waiver). Licensed jumpers have no set limit, so use good judgment."));
     if (mx && mx.kt >= 40) flags.appendChild(el("p", "wflag", "Strong upper winds. Expect a longer spot and allow more time between groups on exit (SIM 4-7 C)."));
@@ -992,6 +1007,104 @@
     }
     if (flags.childNodes.length) box.appendChild(flags);
     renderSeparation(prof);
+  }
+
+  // Quick briefing: the four altitudes a jumper cares about, plus what changes in the next 30 minutes
+  // (people usually read this about half an hour before they jump).
+  var BRIEF = [
+    { k: "Jump altitude", sub: "13,000 ft AGL", alts: [13000] },
+    { k: "Deployment", sub: "6,000 ft AGL", alts: [6000] },
+    { k: "Pattern", sub: "2,000 ft AGL", alts: [2000] },
+    { k: "Final", sub: "500 to 1,000 ft AGL", alts: [500, 1000] }
+  ];
+  function angDiff(a, b) { return Math.abs(((b - a + 540) % 360) - 180); }
+  function isoAt(m) { return new Date(m * 60000).toISOString().slice(0, 16); }
+  function baseIndex() {
+    var d = state.data, h = d.hourly, n = h.time.length;
+    if (state.hour !== 0) return state.hour;
+    var f = (WX.mins(WX.localNow(d)) - WX.mins(h.time[0])) / 60;
+    return Math.max(0, Math.min(n - 1, f));
+  }
+  // Surface wind at a local time in minutes: 15-minute data (HRRR in the US) when it covers it, else the hourly forecast.
+  function surfAt(m) {
+    var d = state.data, q = d.minutely_15, h = d.hourly;
+    if (q && q.time && q.time.length > 1) {
+      var t0 = WX.mins(q.time[0]), k = (m - t0) / 15;
+      if (k >= 0 && k <= q.time.length - 1 && q.wind_speed_10m[Math.floor(k)] != null) {
+        var i0 = Math.floor(k), i1 = Math.min(q.time.length - 1, i0 + 1), f = k - i0;
+        var g0 = q.wind_gusts_10m[i0], g1 = q.wind_gusts_10m[i1];
+        var a = WX.uv(q.wind_speed_10m[i0], q.wind_direction_10m[i0]), b = WX.uv(q.wind_speed_10m[i1] != null ? q.wind_speed_10m[i1] : q.wind_speed_10m[i0], q.wind_direction_10m[i1] != null ? q.wind_direction_10m[i1] : q.wind_direction_10m[i0]);
+        var w = WX.fromUV(a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]));
+        return { kt: w[0], dir: w[1], g: g0 == null ? null : g0 + f * ((g1 == null ? g0 : g1) - g0) };
+      }
+    }
+    var x = Math.max(0, Math.min(h.time.length - 1, (m - WX.mins(h.time[0])) / 60)), j = Math.floor(x), j1 = Math.min(h.time.length - 1, j + 1), ff = x - j;
+    var c = WX.uv(h.wind_speed_10m[j], h.wind_direction_10m[j]), e = WX.uv(h.wind_speed_10m[j1], h.wind_direction_10m[j1]);
+    var ww = WX.fromUV(c[0] + ff * (e[0] - c[0]), c[1] + ff * (e[1] - c[1]));
+    var gj = h.wind_gusts_10m[j], gj1 = h.wind_gusts_10m[j1];
+    return { kt: ww[0], dir: ww[1], g: gj == null ? null : gj + ff * ((gj1 == null ? gj : gj1) - gj) };
+  }
+  function renderBrief(box) {
+    var d = state.data, h = d.hourly, n = h.time.length, u = state.unit;
+    var i0 = baseIndex(), i1 = Math.min(n - 1, i0 + 0.5);
+    var m0 = state.hour === 0 ? WX.mins(WX.localNow(d)) : WX.mins(h.time[i0]), m1 = m0 + 30;
+    var alts = [13000, 6000, 2000, 1000, 500];
+    function byAlt(pr) { var o = {}; pr.forEach(function (p) { o[p.alt] = p; }); return o; }
+    var now = byAlt(WX.profile(d, i0, alts)), later = byAlt(WX.profile(d, i1, alts));
+    var wrap = el("div", "wbrief");
+    wrap.appendChild(el("h3", null, "Quick briefing" + (state.hour === 0 ? " for right now (" + WX.timeLabel(isoAt(m0)) + ")" : " for " + hourLabel(h.time[i0]))));
+    var ul = el("ul", "wbrief-list");
+    BRIEF.forEach(function (b) {
+      var ps = b.alts.map(function (a) { return now[a]; }).filter(Boolean);
+      var li = el("li");
+      var lab = el("div", "wb-k"); lab.appendChild(el("b", null, b.k)); lab.appendChild(el("span", null, b.sub)); li.appendChild(lab);
+      if (!ps.length) { li.appendChild(el("div", "wb-v", "not available")); ul.appendChild(li); return; }
+      var top = ps[ps.length - 1], v = el("div", "wb-v");
+      v.appendChild(arrow(top.dir, top.kt));
+      var txt;
+      if (ps.length > 1) {
+        var lo = ps[0], d1 = Math.round(lo.dir), d2 = Math.round(top.dir), s1 = spd(lo.kt), s2 = spd(top.kt);
+        txt = "from " + (angDiff(lo.dir, top.dir) < 10 ? d2 + "° " + cardinal(top.dir) : d1 + "° to " + d2 + "°") + " at " + (s1 === s2 ? s1 : Math.min(s1, s2) + " to " + Math.max(s1, s2)) + " " + u;
+      } else txt = "from " + Math.round(top.dir) + "° " + cardinal(top.dir) + " at " + spd(top.kt) + " " + u;
+      var sp = el("b", speedClass(Math.max.apply(null, ps.map(function (p) { return p.kt; }))), txt);
+      v.appendChild(sp); li.appendChild(v); ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+
+    // What changes in the next 30 minutes.
+    var notes = [];
+    BRIEF.forEach(function (b) {
+      // One note per band: for Final, the altitude with the bigger change.
+      var best = null;
+      b.alts.forEach(function (a) {
+        var p = now[a], q = later[a]; if (!p || !q) return;
+        var name = b.k + (b.alts.length > 1 ? " (" + fmtAlt(a) + ")" : "");
+        var dk = q.kt - p.kt, turn = angDiff(p.dir, q.dir), t = null, score = 0;
+        if (Math.abs(dk) >= 5) { t = name + ": " + (dk > 0 ? "picking up" : "easing") + " from " + spd(p.kt) + " to " + spd(q.kt) + " " + u + "."; score = Math.abs(dk) * 10; }
+        else if (turn >= 45 && Math.min(p.kt, q.kt) >= 7) { t = name + ": direction shifting from " + Math.round(p.dir) + "° to " + Math.round(q.dir) + "°."; score = turn; }
+        if (t && (!best || score > best.score)) best = { t: t, score: score };
+      });
+      if (best) notes.push(best.t);
+    });
+    var s0 = surfAt(m0), mx = { kt: s0.kt, g: s0.g || 0, dir: s0.dir }, turned = 0;
+    for (var m = m0 + 5; m <= m1; m += 5) {
+      var sx = surfAt(m);
+      if (sx.kt > mx.kt) mx.kt = sx.kt;
+      if ((sx.g || 0) > mx.g) mx.g = sx.g;
+      if (Math.min(sx.kt, s0.kt) >= 5) turned = Math.max(turned, angDiff(s0.dir, sx.dir));
+    }
+    var nowMax = Math.max(s0.kt, s0.g || 0), laterMax = Math.max(mx.kt, mx.g);
+    if (nowMax * KT_MPH <= 14 && laterMax * KT_MPH > 14) notes.push("Surface: winds or gusts climb past 14 mph, the student limit (up to " + spd(laterMax) + " " + u + ").");
+    else if (mx.g - (s0.g || 0) >= 5) notes.push("Surface: gusts building from " + spd(s0.g || 0) + " to " + spd(mx.g) + " " + u + ".");
+    else if (mx.kt - s0.kt >= 5) notes.push("Surface: wind picking up from " + spd(s0.kt) + " to " + spd(mx.kt) + " " + u + ".");
+    if (turned >= 45) notes.push("Surface: wind direction shifting by about " + Math.round(turned) + "°. Recheck the windsock before you land.");
+    var nb = el("div", "wbrief-next" + (notes.length ? " warn" : ""));
+    nb.appendChild(el("b", null, "Next 30 minutes (until " + WX.timeLabel(isoAt(m1)) + "): "));
+    if (notes.length) { var nl = el("ul"); notes.forEach(function (t) { nl.appendChild(el("li", null, t)); }); nb.appendChild(nl); }
+    else nb.appendChild(document.createTextNode("no significant changes expected."));
+    wrap.appendChild(nb);
+    wrap.appendChild(el("p", "meta", "Forecast winds, not measurements. Check the windsock and the latest observation before you board."));
+    box.appendChild(wrap);
   }
 
   // Nearest airport weather station: what the wind is actually doing on the ground right now.
@@ -1089,7 +1202,7 @@
     demoLink(place);
     $("w-status").textContent = "Loading the forecast for " + place.name + "…";
     $("w-out").classList.add("hidden");
-    WX.forecast(place.lat, place.lng, { hours: 13 }).then(function (d) {
+    WX.forecast(place.lat, place.lng, { hours: 13, m15: 60 }).then(function (d) {
       if (state.place !== place) return;
       state.data = d; $("w-status").textContent = ""; render();
       if (typeof gtag === "function") gtag("event", "winds_view", { place: place.name });

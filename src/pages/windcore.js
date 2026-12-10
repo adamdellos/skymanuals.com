@@ -82,7 +82,8 @@
     LEVELS.forEach(function (L) { ["wind_speed_", "wind_direction_", "temperature_", "geopotential_height_"].forEach(function (k) { v.push(k + L + "hPa"); }); });
     return "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(4) + "&longitude=" + lng.toFixed(4) +
       "&hourly=" + v.join(",") + "&wind_speed_unit=kn&timezone=auto&models=gfs_seamless" +
-      (opts.days ? "&forecast_days=" + opts.days + (opts.past ? "&past_days=" + opts.past : "") : "&forecast_hours=" + (opts.hours || 13));
+      (opts.days ? "&forecast_days=" + opts.days + (opts.past ? "&past_days=" + opts.past : "") : "&forecast_hours=" + (opts.hours || 13)) +
+      (opts.m15 ? "&minutely_15=wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_minutely_15=" + opts.m15 : "");
   }
   function getJSON(url, tries) {
     tries = tries || 3;

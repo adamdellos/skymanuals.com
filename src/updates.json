@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-10",
+    "text": "Winds aloft now opens with a quick briefing: jump altitude, deployment, pattern and final winds, plus any big change due in the next 30 minutes",
+    "url": "/winds/"
+  },
+  {
+    "date": "2026-12-10",
     "text": "New: Demo Jump Planner. Winds at your time on target for any landing area, with MGRS, a drift estimate, landing outs, radar and airport weather",
     "url": "/winds/demo/"
   },
