@@ -748,7 +748,7 @@
       {
        "label": "All FAA Manuals",
        "href": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation",
-       "kind": "download"
+       "kind": "forward"
       }
      ],
      "maker": "faa"

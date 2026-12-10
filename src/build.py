@@ -158,6 +158,8 @@ FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built an
 
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
     url = SITE + path
+    if len(description) > 158:
+        description = description[:155].rsplit(" ", 1)[0].rstrip(",;:.") + "..."
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -268,6 +270,11 @@ DL_BTN = '<button class="downloadbtn"><div class="downloadsvg"></div><div class=
 FW_BTN = '<button class="forwardbtn"><div class="forwardsvg"></div><div class="downloadtext" draggable="false"><b>Forward</b></div></button></a>'
 LIBD = json.loads(read("manuals.json"))
 MAKERS = LIBD["makers"]
+for _s in LIBD["sections"] + [{"id": "most", "groups": [{"items": LIBD["most_used"]}]}]:
+    for _g in _s["groups"]:
+        for _i in _g["items"]:
+            assert (_i["kind"] == "download") == _i["href"].startswith("download/"), ("manuals.json: kind does not match href", _i)
+            assert _i["kind"] in ("download", "forward"), _i
 SBD = json.loads(read("bulletins.json")) if os.path.exists(os.path.join(HERE, "bulletins.json")) else {"makers": []}
 SB_BY_NAME = {m["name"]: m for m in SBD["makers"]}
 slugify = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
@@ -367,7 +374,7 @@ def myrig_html():
             opts.append(f'<option value="{oid}">{html.escape(c["label"])}</option>')
         selects.append(f'<label class="rig-f"><span>{lab}</span><select data-part="{p}"><option value="">Choose&hellip;</option>{"".join(opts)}</select></label>')
     used = {c["maker"] for p in LIBD["my_rig"].values() for c in p}
-    for slug in used:
+    for slug in sorted(used):
         mk = MAKERS[slug]
         data["makers"][slug] = {"name": mk["name"], "sb": slugify(mk["bulletins"][0]) if mk.get("bulletins") else "",
                                 "none": mk["full"] in SBD.get("no_bulletins", []) or mk["name"] in SBD.get("no_bulletins", [])}
@@ -416,6 +423,8 @@ def library_html():
 
 
 LIBRARY_CSS = f"""<style nonce="{SNONCE}">
+		h1.title{{font-weight:bold;}}
+		.h1-sub{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}}
 		#catbar{{position:sticky;top:0;z-index:20;display:none;gap:8px;overflow-x:auto;scrollbar-width:none;background-color:var(--bg2);padding:8px 10px;margin-left:auto;margin-right:auto;box-sizing:border-box;}}
 		#catbar.show{{display:flex;}}
 		#catbar::-webkit-scrollbar{{display:none;}}
@@ -630,7 +639,7 @@ def news_body(n):
 for n in news:
     assert re.fullmatch(r"[a-z0-9-]+", n["slug"]), n["slug"]
     write(f'news/{n["slug"]}/index.html',
-          page(f'/news/{n["slug"]}/', f'{n["title"]} | Sky Manuals News', n["summary"][0][:155], news_body(n), "article"))
+          page(f'/news/{n["slug"]}/', f'{n["title"]} | Sky Manuals News' if len(n["title"]) <= 45 else n["title"], n["summary"][0][:155], news_body(n), "article"))
 
 if HAS_NEWS:
     items = "\n".join(
@@ -955,7 +964,7 @@ if HAS_WINDS:
                "url": SITE + "/winds/", "applicationCategory": "WeatherApplication", "operatingSystem": "Any",
                "description": "Free hourly winds aloft forecast for skydiving dropzones in the United States, from the surface to 18,000 feet AGL.",
                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
-    wh = page("/winds/", "Winds Aloft for Skydivers: Free Hourly Forecast by Dropzone | Sky Manuals",
+    wh = page("/winds/", "Winds Aloft for Skydivers by Dropzone | Sky Manuals",
               f"Free winds aloft forecast for skydiving. Hourly wind speed and direction from the ground to 18,000 ft AGL for {len(dzs)} US dropzones, plus freezing level and exit separation.",
               w_body, csp=WCSP,
               scripts=(f'<script nonce="{NONCE}">{wdata}</script>\n<script nonce="{NONCE}">\n' + read("pages/winds.js") + "\n</script>"))
@@ -1085,7 +1094,7 @@ none.classList.toggle("show",q.length>0&&!any);}});}})();
     sb_ld = ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Skydiving Gear Service Bulletins",
                 "url": SITE + "/bulletins/", "description": sb_desc, "dateModified": sb_checked,
                 "publisher": {"@type": "Organization", "name": "Sky Manuals", "url": SITE + "/"}})
-    write("bulletins/index.html", page("/bulletins/", "Skydiving Gear Service Bulletins and FAA ADs, Checked Weekly | Sky Manuals",
+    write("bulletins/index.html", page("/bulletins/", "Skydiving Service Bulletins and FAA ADs | Sky Manuals",
                                        sb_desc, sb_body, scripts=sb_js).replace("</head>", SB_CSS + "\n" + sb_ld + "\n</head>", 1))
 
 # ---------- maker pages: /manuals/<maker>/ ----------
@@ -1140,7 +1149,9 @@ if HAS_SB:
         site = next((m.get("site") for m in sbm if m.get("site")), "")
         cats = sorted({s["title"] for s, _ in groups})
         n = len(items)
-        title = f'{mk["full"]} Manuals and Service Bulletins | Sky Manuals'
+        title = f'{mk["name"]} Manuals and Service Bulletins | Sky Manuals'
+        if len(title) > 60:
+            title = f'{mk["name"]} Manuals and Bulletins | Sky Manuals'
         desc = (f'Free {mk["full"]} manuals' + (f' and {len(bl)} service bulletins' if bl else "") + f': {mk["about"]} Read online or download.')[:300]
         body = (f'<p class="meta"><a href="/">All manuals</a> &middot; <a href="/manuals/">All makers</a></p>'
                 f'<h1>{html.escape(mk["full"])} Manuals' + (" and Service Bulletins" if sb_html else "") + '</h1>'
