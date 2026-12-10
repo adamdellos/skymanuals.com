@@ -150,10 +150,53 @@
     if (airspeed - p.kt < 20) out.appendChild(el("p", "wflag", "The headwind is close to the jump-run airspeed. Talk to your pilot and S&TA before planning anything."));
   }
 
+  // Raw model levels for the selected hour, for jumpers who work the spot by hand.
+  function renderRaw() {
+    var d = state.data, h = d.hourly, i = state.hour, tb = $("w-raw-body"); tb.textContent = "";
+    function row(cells, under) {
+      var tr = el("tr", under ? "under" : "");
+      cells.forEach(function (c) { tr.appendChild(el("td", null, c)); });
+      tb.appendChild(tr);
+    }
+    var rows = [];
+    LEVELS.forEach(function (L) {
+      var gh = h["geopotential_height_" + L + "hPa"][i];
+      if (gh == null) return;
+      rows.push({ lvl: L + " hPa", msl: gh * FT, agl: (gh - d.elevation) * FT, dir: h["wind_direction_" + L + "hPa"][i], kt: h["wind_speed_" + L + "hPa"][i], t: h["temperature_" + L + "hPa"][i] });
+    });
+    rows.sort(function (a, b) { return b.msl - a.msl; });
+    rows.push({ lvl: "10 m (surface)", msl: d.elevation * FT + 33, agl: 33, dir: h.wind_direction_10m[i], kt: h.wind_speed_10m[i], t: h.temperature_2m[i] });
+    rows.forEach(function (r) {
+      var c = function (v, n) { return v == null ? "" : n ? v.toFixed(n) : String(Math.round(v)); };
+      row([r.lvl, c(r.msl).replace(/\B(?=(\d{3})+(?!\d))/g, ","), r.agl <= 0 ? "below ground" : c(r.agl).replace(/\B(?=(\d{3})+(?!\d))/g, ","),
+           c(r.dir), c(r.kt), c(state.unit === "mph" ? r.kt * KT_MPH : r.kt * 1.852), c(r.t, 1)], r.agl <= 0);
+    });
+    $("w-raw-speed2").textContent = state.unit === "mph" ? "mph" : "km/h";
+    $("w-raw-when").textContent = h.time[i].replace("T", " ") + " local (" + d.timezone_abbreviation + "), grid point " + d.latitude.toFixed(3) + ", " + d.longitude.toFixed(3) + ", model ground elevation " + Math.round(d.elevation * FT).toLocaleString("en-US") + " ft MSL.";
+  }
+
+  function csv() {
+    var d = state.data, h = d.hourly, out = [["time_local", "level", "height_msl_ft", "height_agl_ft", "wind_from_deg_true", "wind_kt", "temp_c"].join(",")];
+    h.time.forEach(function (t, i) {
+      out.push([t, "10m", Math.round(d.elevation * FT + 33), 33, h.wind_direction_10m[i], h.wind_speed_10m[i], h.temperature_2m[i]].join(","));
+      LEVELS.forEach(function (L) {
+        var gh = h["geopotential_height_" + L + "hPa"][i];
+        if (gh == null) return;
+        out.push([t, L + "hPa", Math.round(gh * FT), Math.round((gh - d.elevation) * FT), h["wind_direction_" + L + "hPa"][i], h["wind_speed_" + L + "hPa"][i], h["temperature_" + L + "hPa"][i]].join(","));
+      });
+    });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([out.join("\n") + "\n"], { type: "text/csv" }));
+    a.download = "winds-" + (state.place.name.split(",")[0] || "location").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + h.time[0].slice(0, 13).replace("T", "-") + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    if (typeof gtag === "function") gtag("event", "winds_csv", { place: state.place.name });
+  }
+  $("w-csv").addEventListener("click", function () { if (state.data) csv(); });
+
   function render() {
     if (!state.data) return;
     var prof = profile(state.data, state.hour);
-    renderHours(); renderSummary(prof); renderLadder(prof); renderGrid();
+    renderHours(); renderSummary(prof); renderLadder(prof); renderGrid(); renderRaw();
     $("w-out").classList.remove("hidden");
   }
 
@@ -165,14 +208,31 @@
     LEVELS.forEach(function (L) { ["wind_speed_", "wind_direction_", "temperature_", "geopotential_height_"].forEach(function (k) { v.push(k + L + "hPa"); }); });
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + place.lat.toFixed(4) + "&longitude=" + place.lng.toFixed(4) +
       "&hourly=" + v.join(",") + "&wind_speed_unit=kn&timezone=auto&forecast_hours=13&models=gfs_seamless";
-    fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
+    var key = "winds:" + url, cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) {}
+    function show(d) {
       if (state.place !== place) return;
       state.data = d;
       $("w-status").textContent = "";
       render();
+    }
+    if (cached && Date.now() - cached.at < 15 * 60 * 1000) { show(cached.d); return; }
+    function get(tries) {
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).catch(function (e) {
+        if (tries <= 1) throw e;
+        return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return get(tries - 1); });
+      });
+    }
+    get(3).then(function (d) {
+      try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), d: d })); } catch (e) {}
+      show(d);
       if (typeof gtag === "function") gtag("event", "winds_view", { place: place.name });
     }).catch(function () {
-      $("w-status").textContent = "Couldn't load the forecast right now. Try again in a minute.";
+      if (state.place !== place) return;
+      var st = $("w-status"); st.textContent = "Couldn't load the forecast right now. ";
+      var b = el("button", "wretry", "Try again"); b.type = "button";
+      b.addEventListener("click", function () { load(place); });
+      st.appendChild(b);
     });
   }
 

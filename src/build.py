@@ -526,6 +526,15 @@ if HAS_WINDS:
 </div>
 <h2>Next 12 hours</h2>
 <div class="wgridwrap"><table id="w-grid" class="wgrid"></table></div>
+<details class="wraw">
+<summary>Raw model data (for working the spot by hand)</summary>
+<p class="meta" id="w-raw-when"></p>
+<p class="meta">These are the forecast model's own pressure levels for the selected hour, before we interpolate them to round altitudes. Directions are degrees true, the direction the wind blows from. Speeds are knots. Levels marked below ground sit under the dropzone's elevation and aren't used.</p>
+<div class="wgridwrap"><table class="wgrid wrawt">
+<thead><tr><th>Level</th><th>Height MSL (ft)</th><th>Height AGL (ft)</th><th>From (°T)</th><th>Speed (kt)</th><th>Speed (<span id="w-raw-speed2">km/h</span>)</th><th>Temp (°C)</th></tr></thead>
+<tbody id="w-raw-body"></tbody></table></div>
+<p><button id="w-csv" type="button" class="wbtn">Download all hours as CSV</button></p>
+</details>
 </div>
 <h2>How to use winds aloft on jump day</h2>
 <p><b>Plan the spot.</b> Upper winds push you downwind in freefall and under canopy, so the exit point moves upwind as they get stronger. The SIM's spotting chapter (4-7) walks through the math.</p>
@@ -569,6 +578,11 @@ if HAS_WINDS:
 		.wgrid .on{{background-color:rgba(0,115,229,0.12);}}
 		.w0{{color:#1f9d55;}} .w1{{color:#6aa61b;}} .w2{{color:#c99a00;}} .w3{{color:#e06c00;}} .w4{{color:#d0312d;}} .w5{{color:#8e3ccb;}}
 		.wbar .w0{{background-color:#1f9d55;}} .wbar .w1{{background-color:#6aa61b;}} .wbar .w2{{background-color:#c99a00;}} .wbar .w3{{background-color:#e06c00;}} .wbar .w4{{background-color:#d0312d;}} .wbar .w5{{background-color:#8e3ccb;}}
+		.wraw{{margin:14px 0;border:2px solid var(--bt1);border-radius:12px;padding:10px 16px;}}
+		.wraw summary{{cursor:pointer;font-weight:bold;}}
+		.wrawt td{{font-variant-numeric:tabular-nums;}}
+		.wrawt tr.under td{{opacity:0.45;}}
+		.wbtn,.wretry{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #0073e5;background-color:#0073e5;color:#fff;cursor:pointer;}}
 		.hidden{{display:none;}}
 		@media (max-width:600px){{.wrow{{grid-template-columns:72px 30px 62px 1fr;gap:2px 8px;}} .wtmp{{grid-column:4;font-size:12px;opacity:0.8;}} .wdir{{font-size:13px;}}}}
 	</style>"""
