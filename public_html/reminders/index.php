@@ -1,3 +1,4 @@
+<?php define('RM_GEAR', '{"names":{"container":"Container","main":"Main canopy","reserve":"Reserve canopy","aad":"AAD","altimeter":"Altimeter"},"opts":{"container":[["aerodyne-icon","Aerodyne Icon"],["jump-shack-racer","Jump Shack Racer"],["mirage-g4","Mirage G4"],["mirage-g3","Mirage G3"],["peregrine-glide","Peregrine Glide"],["peregrine-falkyn","Peregrine Falkyn"],["rigging-innovations-curv","Rigging Innovations Curv"],["rigging-innovations-telesis-2","Rigging Innovations Telesis 2"],["sun-path-javelin-odyssey","Sun Path Javelin Odyssey"],["upt-vector-3-micron","UPT Vector 3 / Micron"],["velocity-infinity","Velocity Infinity"],["wings","Wings"]],"main":[["performance-designs-main","Performance Designs main"],["aerodyne-main-karma-pilot-and-others","Aerodyne main (Karma, Pilot and others)"]],"reserve":[["performance-designs-reserve-pd-reserve-optimum","Performance Designs reserve (PD Reserve, Optimum)"],["aerodyne-smart-reserve","Aerodyne Smart reserve"]],"aad":[["cypres-2","Cypres 2"],["cypres-2-expert-25","Cypres 2 Expert 25"],["mars-m2","MarS m2"],["mars-m2-multi","MarS m2 Multi"],["vigil-2","Vigil 2+"],["vigil-cuatro","Vigil Cuatro"],["vigil-2-multi","Vigil 2+ Multi"],["vigil-2-xtreme","Vigil 2+ Xtreme"]],"altimeter":[["alti-2-atlas","Alti-2 Atlas"],["alti-2-juno","Alti-2 Juno"],["alti-2-n3","Alti-2 N3"],["alti-2-neptune-2","Alti-2 Neptune 2"],["l-b-alfa","L&B Alfa"],["l-b-ares-ii","L&B Ares II"],["l-b-echo","L&B Echo"],["l-b-optima-i","L&B Optima I"],["l-b-optima-ii","L&B Optima II"],["l-b-protrack-i","L&B Protrack I"],["l-b-protrack-ii","L&B Protrack II"],["l-b-quattro","L&B Quattro"],["l-b-solo-i","L&B Solo I"],["l-b-solo-ii","L&B Solo II"],["l-b-viso-ii","L&B Viso II"],["parasport-altixl","Parasport AltiXL"],["parasport-aloxsl","Parasport AloXsl"],["parasport-altitron","Parasport Altitron"],["parasport-neoxs","Parasport NeoXs"]]}}'); ?>
 <?php
 // /reminders/?t=TOKEN[&a=confirm|unsub|repacked&r=RIG|&add=...] : confirm, manage rigs, or stop repack reminders.
 // Links only show a button; changes happen on POST, so email scanners that open links change nothing.
@@ -20,7 +21,7 @@ function own_rig($s, $rid) {
 $add = null;
 if (!empty($_GET['add'])) {
     $j = json_decode(base64_decode(strtr($_GET['add'], '-_', '+/')), true);
-    if (is_array($j)) $add = ['l' => rm_clean_text($j['l'] ?? '', 40), 'g' => rm_clean_text($j['g'] ?? '', 300), 'd' => rm_valid_date($j['d'] ?? '') ? $j['d'] : ''];
+    if (is_array($j)) $add = ['l' => rm_clean_text($j['l'] ?? '', 40), 'p' => rm_parts_clean($j['p'] ?? []), 'd' => rm_valid_date($j['d'] ?? '') ? $j['d'] : ''];
 }
 
 if ($s && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -32,9 +33,11 @@ if ($s && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (isset($_POST['List-Unsubscribe'])) { echo 'Unsubscribed'; exit; }
         $msg = "You're unsubscribed. We won't email you again.";
     } elseif ($a === 'confirm') {
+        $first = !$s['confirmed'];
         $db->prepare('UPDATE subs SET confirmed = 1, unsubscribed = 0, confirmed_at = ? WHERE id = ?')->execute([$now, $s['id']]);
         rm_log($s['id'], 'confirmed');
-        $msg = "You're all set. We'll email you 30 days, 7 days and 1 day before each repack is due.";
+        if ($first) { rm_send_welcome(rm_get_by_token($t)) ? rm_log($s['id'], 'welcome sent') : rm_log($s['id'], 'welcome FAILED'); }
+        $msg = "You're all set. We'll email you 30 days, 7 days and 1 day before each repack is due. We also emailed you a link to this page: bookmark it to add rigs or update dates later.";
     } elseif ($a === 'name') {
         $name = rm_clean_text($_POST['name'] ?? '', 60);
         if ($name !== '') { $db->prepare('UPDATE subs SET name = ?, updated = ? WHERE id = ?')->execute([$name, $now, $s['id']]); $msg = 'Saved.'; }
@@ -54,15 +57,14 @@ if ($s && $_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($a === 'rename') {
         $r = own_rig($s, $rid);
         $l = rm_clean_text($_POST['label'] ?? '', 40);
-        $g = rm_clean_text($_POST['gear'] ?? '', 300);
-        if ($r && $l !== '') { $db->prepare('UPDATE rigs SET label = ?, gear = ?, updated = ? WHERE id = ?')->execute([$l, $g, $now, $r['id']]); $msg = 'Saved.'; }
+        if ($r && $l !== '') { $db->prepare('UPDATE rigs SET label = ? WHERE id = ?')->execute([$l, $r['id']]); rm_save_parts($r['id'], rm_parts_clean($_POST['parts'] ?? [])); $msg = 'Saved ' . $l . '.'; }
         else $err = 'Please give the rig a name.';
     } elseif ($a === 'remove') {
         $r = own_rig($s, $rid);
         if ($r) { $db->prepare('DELETE FROM rigs WHERE id = ?')->execute([$r['id']]); rm_log($s['id'], 'rig ' . $r['id'] . ' removed'); $msg = 'Removed ' . $r['label'] . '.'; }
     } elseif ($a === 'add') {
         $l = rm_clean_text($_POST['label'] ?? '', 40);
-        $g = rm_clean_text($_POST['gear'] ?? '', 300);
+        $g = rm_parts_clean($_POST['parts'] ?? []);
         $d = (string)($_POST['repack'] ?? '');
         if ($l === '') $err = 'Please give the rig a name, for example "Sport rig" or "Wingsuit rig".';
         elseif (!rm_valid_date($d)) $err = 'Please pick the last repack date, today or within the last two years.';
@@ -94,13 +96,15 @@ if (!$s) {
     if ($add && !$msg) {
         $view .= '<div class="rm-rig rm-new"><h2>Add this rig?</h2>' . $act('add')
             . '<label>Rig name <input type="text" name="label" maxlength="40" value="' . rm_h($add['l']) . '" required></label>'
-            . '<label>Gear (optional) <input type="text" name="gear" maxlength="300" value="' . rm_h($add['g']) . '"></label>'
+            . rm_gear_selects($add['p'])
             . '<label>Last reserve repack <input type="date" name="repack" value="' . rm_h($add['d']) . '" max="' . $today . '" required></label>'
             . '<button class="rm-btn ok">Add this rig</button></form></div>';
     }
     $view .= '<h2>Your rigs</h2><p class="meta">Repacked early, rode your reserve, or had it opened for an inspection? Just set the new repack date: the 180 days start over from there and your reminders reset.</p>';
     if (!$rigs) $view .= '<p>No rigs yet. Add one below.</p>';
     foreach ($rigs as $r) {
+        $parts = rm_rig_parts($r);
+        $r['gear'] = $parts ? rm_parts_text($parts) : $r['gear'];
         $days = rm_days_left($r['repack']);
         $hl = ($a === 'repacked' && (int)$r['id'] === $rid) ? ' rm-hl' : '';
         $state = $days < 0 ? '<span class="rm-due over">Overdue by ' . (-$days) . ' days</span>' : ($days <= 30 ? '<span class="rm-due warn">' . $days . ' days left</span>' : '<span class="rm-due">' . $days . ' days left</span>');
@@ -109,15 +113,15 @@ if (!$s) {
             . '<p>Last reserve repack: <b>' . rm_h($r['repack']) . '</b><br>Due by: <b>' . rm_h(rm_fmt(rm_due($r['repack']))) . '</b></p>'
             . $act('date', $r['id']) . '<label>New repack date <input type="date" name="repack" value="' . ($hl ? $today : rm_h($r['repack'])) . '" max="' . $today . '" required></label>'
             . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>'
-            . '<details><summary>Rename or remove</summary>'
+            . '<details><summary>Edit gear, rename or remove</summary>'
             . $act('rename', $r['id']) . '<label>Rig name <input type="text" name="label" maxlength="40" value="' . rm_h($r['label']) . '" required></label>'
-            . '<label>Gear (optional) <input type="text" name="gear" maxlength="300" value="' . rm_h($r['gear']) . '"></label><button class="rm-btn">Save</button></form>'
+            . rm_gear_selects($parts) . '<button class="rm-btn">Save</button></form>'
             . $act('remove', $r['id']) . '<button class="rm-btn stop">Remove this rig</button></form></details></div>';
     }
     if (count($rigs) < RM_MAX_RIGS && !($add && !$msg)) {
         $view .= '<details class="rm-rig"' . (!$rigs ? ' open' : '') . '><summary><b>+ Add another rig</b></summary>' . $act('add')
             . '<label>Rig name <input type="text" name="label" maxlength="40" placeholder="Sport rig, Wingsuit rig, Tandem 2..." required></label>'
-            . '<label>Gear (optional) <input type="text" name="gear" maxlength="300" placeholder="Container, canopies, AAD"></label>'
+            . rm_gear_selects([])
             . '<label>Last reserve repack <input type="date" name="repack" max="' . $today . '" required></label>'
             . '<button class="rm-btn ok">Add rig</button></form></details>';
     }
@@ -631,6 +635,8 @@ if (!$s) {
 		.rm-due.warn{background-color:#c77700;}.rm-due.over{background-color:#d93025;}
 		.rm-err{border-color:#d93025;}
 		.rm-rig summary{cursor:pointer;margin-top:8px;color:var(--tx2);}
+		.rm-gear{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}
+		.article form select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 		.article form input{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 	</style>
 </head>

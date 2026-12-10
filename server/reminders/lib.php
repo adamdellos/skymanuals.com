@@ -34,6 +34,11 @@ function rm_db() {
                    WHERE repack != '' AND id NOT IN (SELECT sub_id FROM rigs)");
         $db->exec('PRAGMA user_version = 1');
     }
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 2) {
+        // version 2: gear is stored as the exact items picked ({"container":"upt-vector-3-micron",...})
+        $db->exec('ALTER TABLE rigs ADD COLUMN parts TEXT NOT NULL DEFAULT \'\'');
+        $db->exec('PRAGMA user_version = 2');
+    }
     $db->exec('CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, ts INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS log (ts TEXT NOT NULL, sub_id INTEGER, what TEXT NOT NULL)');
     return $db;
@@ -86,21 +91,89 @@ function rm_clean_text($s, $max) {
 }
 
 // Add a rig, or update the one with the same name (case ignored). Returns the rig id or false when full.
-function rm_upsert_rig($sub_id, $label, $gear, $repack) {
+function rm_upsert_rig($sub_id, $label, $parts, $repack) {
+    $gear = rm_parts_text($parts);
+    $pj = $parts ? json_encode($parts) : '';
     $db = rm_db();
     $label = $label !== '' ? $label : 'My rig';
     $st = $db->prepare('SELECT id FROM rigs WHERE sub_id = ? AND lower(label) = lower(?)');
     $st->execute([$sub_id, $label]);
     $id = $st->fetchColumn();
     if ($id) {
-        $db->prepare('UPDATE rigs SET repack = ?, gear = CASE WHEN ? != \'\' THEN ? ELSE gear END, sent = \'\', updated = ? WHERE id = ?')
-           ->execute([$repack, $gear, $gear, gmdate('c'), $id]);
+        $db->prepare('UPDATE rigs SET repack = ?, gear = CASE WHEN ? != \'\' THEN ? ELSE gear END, parts = CASE WHEN ? != \'\' THEN ? ELSE parts END, sent = \'\', updated = ? WHERE id = ?')
+           ->execute([$repack, $gear, $gear, $pj, $pj, gmdate('c'), $id]);
         return (int)$id;
     }
     if (count(rm_rigs($sub_id)) >= RM_MAX_RIGS) return false;
-    $db->prepare('INSERT INTO rigs (sub_id, label, gear, repack, created) VALUES (?, ?, ?, ?, ?)')
-       ->execute([$sub_id, $label, $gear, $repack, gmdate('c')]);
+    $db->prepare('INSERT INTO rigs (sub_id, label, gear, parts, repack, created) VALUES (?, ?, ?, ?, ?, ?)')
+       ->execute([$sub_id, $label, $gear, $pj, $repack, gmdate('c')]);
     return (int)$db->lastInsertId();
+}
+
+// ---- gear choices: the same lists as My Rig (src/manuals.json), built into the page as RM_GEAR ----
+function rm_gear() {
+    static $g = null;
+    if ($g === null) $g = defined('RM_GEAR') ? json_decode(RM_GEAR, true) : false;
+    return $g;
+}
+
+// keep only real choices: ['container' => 'upt-vector-3-micron', ...]
+function rm_parts_clean($in) {
+    $g = rm_gear(); $out = [];
+    if (!$g || !is_array($in)) return $out;
+    foreach ($g['opts'] as $part => $opts) {
+        $v = isset($in[$part]) ? (string)$in[$part] : '';
+        foreach ($opts as $o) if ($o[0] === $v) $out[$part] = $v;
+    }
+    return $out;
+}
+
+function rm_parts_text($parts) {
+    $g = rm_gear(); $bits = [];
+    if (!$g) return '';
+    foreach ($g['opts'] as $part => $opts) {
+        foreach ($opts as $o) if (($parts[$part] ?? '') === $o[0]) $bits[] = $g['names'][$part] . ': ' . $o[1];
+    }
+    return implode('; ', $bits);
+}
+
+// older sign-ups saved gear as text ("Container: UPT Vector 3 / Micron, AAD: Cypres 2"): find the items in it
+function rm_parse_gear_text($text) {
+    $g = rm_gear(); $out = [];
+    if (!$g || $text === '') return $out;
+    foreach ($g['opts'] as $part => $opts) {
+        $best = '';
+        foreach ($opts as $o) {
+            if (strpos($text, $g['names'][$part] . ': ' . $o[1]) !== false && strlen($o[1]) > strlen($best)) { $out[$part] = $o[0]; $best = $o[1]; }
+        }
+    }
+    return $out;
+}
+
+function rm_rig_parts($r) {
+    $p = $r['parts'] ? json_decode($r['parts'], true) : null;
+    if (is_array($p)) return rm_parts_clean($p);
+    $p = rm_parse_gear_text($r['gear']);
+    if ($p && rm_gear()) {   // convert once and save
+        rm_db()->prepare('UPDATE rigs SET parts = ?, gear = ? WHERE id = ?')->execute([json_encode($p), rm_parts_text($p), $r['id']]);
+    }
+    return $p;
+}
+
+function rm_gear_selects($parts) {
+    $g = rm_gear(); $out = '';
+    if (!$g) return '';
+    foreach ($g['opts'] as $part => $opts) {
+        $o = '<option value="">Not listed or none</option>';
+        foreach ($opts as $x) $o .= '<option value="' . rm_h($x[0]) . '"' . (($parts[$part] ?? '') === $x[0] ? ' selected' : '') . '>' . rm_h($x[1]) . '</option>';
+        $out .= '<label>' . rm_h($g['names'][$part]) . ' <select name="parts[' . $part . ']">' . $o . '</select></label>';
+    }
+    return '<div class="rm-gear">' . $out . '</div>';
+}
+
+function rm_save_parts($rig_id, $parts) {
+    rm_db()->prepare('UPDATE rigs SET parts = ?, gear = ?, updated = ? WHERE id = ?')
+        ->execute([$parts ? json_encode($parts) : '', rm_parts_text($parts), gmdate('c'), $rig_id]);
 }
 
 function rm_rig_lines_text($rigs) {
@@ -164,14 +237,44 @@ function rm_footer_text($token) {
 
 function rm_send_confirm($s) {
     $url = rm_link($s['token'], 'confirm');
+    $page = rm_link($s['token']);
     $rigs = rm_rigs($s['id']);
     $text = "Hi " . $s['name'] . ",\r\n\r\nPlease confirm you want reserve repack reminders from SkyManuals.com for:\r\n" . rm_rig_lines_text($rigs)
-          . "\r\nConfirm here: $url\r\n\r\nDidn't ask for this? Ignore this email and you won't hear from us again.";
+          . "\r\nConfirm here: $url\r\n\r\n"
+          . "Your personal reminders page (bookmark it): $page\r\nUse it any time to add more rigs, update a repack date, edit your gear or unsubscribe.\r\n\r\n"
+          . "Didn't ask for this? Ignore this email and you won't hear from us again.";
     $html = rm_html_wrap('Confirm your repack reminders',
         '<p>Hi ' . rm_h($s['name']) . ',</p><p>Please confirm you want reserve repack reminders from SkyManuals.com for:</p>'
         . rm_rig_lines_html($rigs) . rm_button($url, 'Confirm my reminders')
+        . rm_personal_box($page)
         . '<p style="font-size:13px;color:#555;">Didn\'t ask for this? Ignore this email and you won\'t hear from us again.</p>');
     return rm_mail($s['email'], 'Confirm your reserve repack reminders', $text, $html);
+}
+
+function rm_personal_box($page) {
+    return '<div style="background:#f3f7fd;border:1px solid #cfe0f7;border-radius:12px;padding:12px 16px;margin:16px 0;">'
+        . '<b>Your personal reminders page</b> (bookmark it):<br><a href="' . rm_h($page) . '" style="color:#0057b8;word-break:break-all;">' . rm_h($page) . '</a>'
+        . '<br><span style="font-size:13px;color:#555;">Use it any time to add more rigs, update a repack date after a reserve ride or early repack, edit your gear, or unsubscribe. Keep it private: anyone with this link can change your reminders.</span></div>';
+}
+
+// Sent once, right after someone confirms.
+function rm_send_welcome($s) {
+    $page = rm_link($s['token']);
+    $rigs = rm_rigs($s['id']);
+    $text = "Hi " . $s['name'] . ",\r\n\r\nYou're all set! We'll email you 30 days, 7 days and 1 day before each reserve repack is due, and once if one goes overdue.\r\n\r\n"
+          . "Your rigs:\r\n" . rm_rig_lines_text($rigs)
+          . "\r\nYour personal reminders page (bookmark it): $page\r\n"
+          . "Use it to add more rigs, update a repack date after a reserve ride or early repack, edit your gear, change your name or unsubscribe.\r\n"
+          . "Keep it private: anyone with this link can change your reminders.\r\n\r\n"
+          . "Your manuals and service bulletins: " . RM_SITE . "/#myrig\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_footer_text($s['token']);
+    $html = rm_html_wrap("You're all set",
+        '<p>Hi ' . rm_h($s['name']) . ',</p><p>You\'re all set! We\'ll email you <b>30 days, 7 days and 1 day</b> before each reserve repack is due, and once if one goes overdue.</p>'
+        . '<p><b>Your rigs:</b></p>' . rm_rig_lines_html($rigs)
+        . rm_button($page, 'Open my reminders page')
+        . rm_personal_box($page)
+        . '<p>Before each repack, check <a href="' . RM_SITE . '/#myrig">My Rig</a> for service bulletins that mention your gear.</p>'
+        . '<p>Blue skies,<br>SkyManuals.com</p>' . rm_footer_html($s['token']));
+    return rm_mail($s['email'], "You're all set: your repack reminders are on", $text, $html, $s['token']);
 }
 
 // Sent when someone signs up with an address that is already confirmed. If they were adding a rig,

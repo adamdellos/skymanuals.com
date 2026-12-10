@@ -1207,12 +1207,18 @@ if HAS_REMINDERS:
 		.rm-due.warn{{background-color:#c77700;}}.rm-due.over{{background-color:#d93025;}}
 		.rm-err{{border-color:#d93025;}}
 		.rm-rig summary{{cursor:pointer;margin-top:8px;color:var(--tx2);}}
+		.rm-gear{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}}
+		.article form select{{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
 		.article form input{{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
 	</style>"""
     rm_page = page("/reminders/", "Repack Reminders | Sky Manuals", "Manage your reserve repack reminders.", "<?php echo $view; ?>",
                    csp=RCSP, robots='\n<meta name="robots" content="noindex">').replace("</head>", RM_CSS + "\n</head>", 1)
-    write("reminders/index.php", rm_head.rstrip() + "\n" + rm_page)
-    write("reminders/api.php", read("pages/reminders-api.php"))
+    RM_NAMES = {"container": "Container", "main": "Main canopy", "reserve": "Reserve canopy", "aad": "AAD", "altimeter": "Altimeter"}
+    gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}},
+                           separators=(",", ":"), ensure_ascii=False)
+    gear_php = "<?php define('RM_GEAR', '" + gear_json.replace("\\", "\\\\").replace("'", "\\'") + "'); ?>\n"
+    write("reminders/index.php", gear_php + rm_head.rstrip() + "\n" + rm_page)
+    write("reminders/api.php", gear_php + read("pages/reminders-api.php"))
 
 HAS_PRIVACY = os.path.exists(os.path.join(HERE, "pages", "privacy.html"))
 if HAS_PRIVACY:

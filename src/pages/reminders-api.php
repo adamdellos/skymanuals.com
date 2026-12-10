@@ -16,7 +16,8 @@ $name = rm_clean_text($in['name'] ?? '', 60);
 $email = strtolower(trim((string)($in['email'] ?? '')));
 $repack = (string)($in['repack'] ?? '');
 $label = rm_clean_text($in['label'] ?? '', 40);
-$gear = rm_clean_text($in['rig'] ?? '', 300);
+$parts = rm_parts_clean($in['parts'] ?? []);
+if (!$parts) $parts = rm_parse_gear_text((string)($in['rig'] ?? ''));
 if ($name === '') out(400, ['ok' => false, 'msg' => 'Please enter your first name.']);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) out(400, ['ok' => false, 'msg' => 'Please enter a valid email address.']);
 if (!rm_valid_date($repack)) out(400, ['ok' => false, 'msg' => 'Please enter the date of your last reserve repack (within the last two years).']);
@@ -30,7 +31,7 @@ $s = $st->fetch(PDO::FETCH_ASSOC);
 $now = gmdate('c');
 
 if ($s && $s['confirmed'] && !$s['unsubscribed']) {
-    if (rm_mail_budget_ok($s)) { rm_send_manage_link($s, ['l' => $label, 'g' => $gear, 'd' => $repack]); rm_log($s['id'], 'add-rig link sent'); }
+    if (rm_mail_budget_ok($s)) { rm_send_manage_link($s, ['l' => $label, 'p' => $parts, 'd' => $repack]); rm_log($s['id'], 'add-rig link sent'); }
     out(200, ['ok' => true, 'msg' => "This email already has reminders. We emailed you a private link: open it to add \"$label\" (or update it if it's already there)."]);
 }
 if ($s) {   // never confirmed, or unsubscribed: start fresh and ask to confirm again
@@ -42,7 +43,7 @@ if ($s) {   // never confirmed, or unsubscribed: start fresh and ask to confirm 
 }
 $st->execute([$email]);
 $s = $st->fetch(PDO::FETCH_ASSOC);
-if (rm_upsert_rig($s['id'], $label, $gear, $repack) === false) out(400, ['ok' => false, 'msg' => 'That is the most rigs we can track for one email.']);
+if (rm_upsert_rig($s['id'], $label, $parts, $repack) === false) out(400, ['ok' => false, 'msg' => 'That is the most rigs we can track for one email.']);
 if (!rm_mail_budget_ok($s)) out(429, ['ok' => false, 'msg' => 'We already sent a few confirmation emails today. Please check your inbox and spam folder.']);
 if (!rm_send_confirm($s)) { rm_log($s['id'], 'confirm FAILED'); out(500, ['ok' => false, 'msg' => 'We could not send the email just now. Please try again later.']); }
 rm_log($s['id'], 'confirm sent');
