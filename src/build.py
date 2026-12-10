@@ -872,20 +872,24 @@ if HAS_DZ:
 
 # ---------- winds aloft ----------
 if HAS_WINDS:
-    WCSP = DCSP.replace("connect-src ", "connect-src https://api.open-meteo.com ")
+    WCSP = DCSP.replace("connect-src ", "connect-src 'self' https://api.open-meteo.com https://photon.komoot.io ")
     assert WCSP.count("api.open-meteo.com") == 1
     exit_opts = "".join(f'<option value="{a}"{" selected" if a == 13000 else ""}>{a:,} ft</option>' for a in (10000, 11000, 12000, 13000, 14000, 15000, 18000))
     w_body = f"""<h1>Winds Aloft for Skydivers</h1>
-<p>Forecast winds from the ground to 18,000 feet above your dropzone, hour by hour. Pick any of our {len(dzs)} US dropzones or tap Near me. Arrows point the way the wind is blowing, the same way you'd drift.</p>
+<p>Forecast winds from the ground to 18,000 feet, hour by hour. Pick any of our {len(dzs)} US dropzones, search any address, city, coordinates or MGRS grid, or tap Near me. Arrows point the way the wind is blowing, the same way you'd drift.</p>
 <div id="w-tools" class="hidden">
 <select id="w-dz" aria-label="Choose a dropzone"><option value="">Choose a dropzone</option></select>
 <button id="w-near" type="button">Near me</button>
 <span class="wunits"><button id="w-kt" type="button">kt</button><button id="w-mph" type="button">mph</button></span>
+<a id="w-demo" class="wdemo" href="/winds/demo/">Demo jump planner</a>
+<form id="w-qform" class="wqform" role="search"><input id="w-q" type="search" placeholder="Any location: address, city, lat/long or MGRS" aria-label="Search any location" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>
+<div id="w-qres" class="wqres"></div>
 </div>
 <p id="w-status" class="meta">Loading…</p>
 <div id="w-out" class="hidden">
 <div id="w-hours" class="whours" aria-label="Forecast hour"></div>
 <div id="w-summary" class="wbox"></div>
+<div id="w-obs" class="wbox wobs"></div>
 <h2>Winds by altitude</h2>
 <p class="meta">Altitudes are above ground level (AGL), the way your altimeter reads at the dropzone.</p>
 <div id="w-ladder"></div>
@@ -915,7 +919,8 @@ if HAS_WINDS:
 <p><b>Cold.</b> The freezing level tells you how cold it is at altitude. Below 40°F the <a href="/viewer/?file=%2Fdownload%2Fuspa%2FSkydiver%20Information%20Manual.pdf&amp;page=54">SIM recommends lightweight gloves</a>, and frost on goggles and altimeters is real on winter loads.</p>
 <p><b>Ground winds and students.</b> USPA's <a href="/viewer/?file=%2Fdownload%2Fuspa%2FSkydiver%20Information%20Manual.pdf&amp;page=111">Basic Safety Requirements</a> limit solo students to 14 mph ground winds unless an S&amp;TA files a waiver. Licensed jumpers have no set limit and need to use good judgment.</p>
 <p class="wwarn"><b>Forecast only.</b> Real winds can differ from any model, especially near storms, terrain and sea breezes. Always check with your dropzone, the pilot and your S&amp;TA before you jump.</p>
-<p class="sources">Weather data by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>), from NOAA's GFS and HRRR models. Updated about every hour. Dropzone locations from the <a href="/dropzones/">SkyManuals dropzone map</a>.</p>"""
+<p><b>Planning a demo jump?</b> The <a href="/winds/demo/">demo jump planner</a> works for any landing area: search an address, coordinates or MGRS grid, set your time on target, and see the winds, nearby weather, radar, a drift estimate and your landing outs on a map.</p>
+<p class="sources">Weather data by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>), from NOAA's GFS and HRRR models. Updated about every hour. Airport observations from <a href="https://aviationweather.gov/" rel="noopener" target="_blank">NOAA's Aviation Weather Center</a>. Place search by <a href="https://photon.komoot.io/" rel="noopener" target="_blank">Photon</a> with <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> data. Dropzone locations from the <a href="/dropzones/">SkyManuals dropzone map</a>.</p>"""
     W_CSS = f"""<style nonce="{SNONCE}">
 		#w-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}}
 		#w-tools.hidden,#w-out.hidden{{display:none;}}
@@ -955,6 +960,26 @@ if HAS_WINDS:
 		.wrawt td{{font-variant-numeric:tabular-nums;}}
 		.wrawt tr.under td{{opacity:0.45;}}
 		.wbtn,.wretry{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #0073e5;background-color:#0073e5;color:#fff;cursor:pointer;}}
+		#w-tools a.wdemo,#w-tools a.wdemo:visited{{color:#fff;text-decoration:none;}}
+		#w-tools .wlink,#d-tools .wlink{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font-size:inherit;}}
+		.wdemo{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #d9822b;background-color:#d9822b;color:#fff;text-decoration:none;font-weight:bold;}}
+		.wdemo:hover{{background-color:#b86a1f;border-color:#b86a1f;color:#fff;}}
+		.wqform{{display:flex;gap:6px;flex:1 1 100%;max-width:560px;}}
+		.wqform input{{flex:1;min-width:0;font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
+		.wqform button{{background-color:#0073e5;border-color:#0073e5;color:#fff;cursor:pointer;}}
+		.wqres{{flex:1 1 100%;}}
+		.wqres p{{margin:0;}}
+		.wqlist{{list-style:none;padding-left:0;margin:4px 0;}}
+		.wqlist li{{margin:2px 0;}}
+		.wlink{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;cursor:pointer;font:inherit;text-align:left;}}
+		.wcoords{{font-variant-numeric:tabular-nums;}}
+		.wobs h3{{margin:0 0 4px 0;font-size:18px;}}
+		.wobs p{{margin:4px 0;}}
+		.wobs-now{{display:flex;align-items:center;gap:8px;}}
+		.wobs-now .warrow{{width:26px;height:26px;flex:0 0 auto;}}
+		.wraw-ob{{display:block;font-size:12px;opacity:0.8;word-break:break-word;margin:4px 0;}}
+		.wmore summary{{cursor:pointer;}}
+		.wmore ul{{padding-left:18px;font-size:14px;}}
 		.hidden{{display:none;}}
 		@media (max-width:600px){{.wrow{{grid-template-columns:72px 30px 62px 1fr;gap:2px 8px;}} .wtmp{{grid-column:4;font-size:12px;opacity:0.8;}} .wdir{{font-size:13px;}}}}
 	</style>"""
@@ -967,8 +992,124 @@ if HAS_WINDS:
     wh = page("/winds/", "Winds Aloft for Skydivers by Dropzone | Sky Manuals",
               f"Free winds aloft forecast for skydiving. Hourly wind speed and direction from the ground to 18,000 ft AGL for {len(dzs)} US dropzones, plus freezing level and exit separation.",
               w_body, csp=WCSP,
-              scripts=(f'<script nonce="{NONCE}">{wdata}</script>\n<script nonce="{NONCE}">\n' + read("pages/winds.js") + "\n</script>"))
+              scripts=(f'<script nonce="{NONCE}">{wdata}</script>\n<script nonce="{NONCE}">\n' + read("pages/windcore.js") + "\n</script>\n<script nonce=\"{NONCE}\">\n".replace("{NONCE}", NONCE) + read("pages/winds.js") + "\n</script>"))
     write("winds/index.html", wh.replace("</head>", W_CSS + "\n" + w_ld + "\n</head>", 1))
+    write("winds/metar.php", read("pages/metar.php"))
+
+    # ---------- demo jump planner ----------
+    DMCSP = (WCSP.replace("connect-src 'self' ", "connect-src 'self' https://api.weather.gov https://api.rainviewer.com ")
+                 .replace("img-src 'self' data: https://tile.openstreetmap.org", "img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com https://tilecache.rainviewer.com"))
+    assert DMCSP.count("api.rainviewer.com") == 1 and DMCSP.count("server.arcgisonline.com") == 1
+    dm_body = f"""<p class="crumbs"><a href="/winds/">Winds aloft</a> / Demo jump planner</p>
+<h1>Demo Jump Planner</h1>
+<p>Plan a demonstration jump anywhere: a stadium, a park, a beach. Find the landing area by address, place name, coordinates or MGRS grid, or tap the map. Set your time on target (TOT) and see the winds from the ground to exit altitude for that time, a no-steer drift estimate, nearby airport weather, alerts and radar, with your landing outs marked on the map.</p>
+<div id="d-tools" class="hidden">
+<form id="d-qform" class="wqform" role="search"><input id="d-q" type="search" placeholder="Landing area: address, place, lat/long or MGRS" aria-label="Find the landing area" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>
+<button id="d-near" type="button">My location</button>
+<span class="wunits"><button id="d-kt" type="button">kt</button><button id="d-mph" type="button">mph</button></span>
+<div id="d-qres" class="wqres"></div>
+</div>
+<p id="d-status" class="meta">Loading…</p>
+<div id="d-map" aria-label="Map of the landing area"></div>
+<div class="d-maptools d-noprint">
+<button id="d-addout" type="button" class="wbtn wbtn2">Add a landing out</button>
+<label><input type="checkbox" id="d-rings" checked> Distance rings</label>
+<label><input type="checkbox" id="d-driftchk" checked> Drift estimate</label>
+<label><input type="checkbox" id="d-stations" checked> Airport winds</label>
+<label><input type="checkbox" id="d-radar"> Radar</label>
+<span id="d-radarinfo" class="meta"></span>
+</div>
+<p class="meta d-noprint">Tap the map to set the target or add an out. Drag the pins to fine-tune. Switch between satellite, map and topo with the layer button.</p>
+<div id="d-target" class="wbox hidden"></div>
+<div class="wbox d-plan">
+<h2>Time on target and jump</h2>
+<div class="d-row"><label>Date <input type="date" id="d-date"></label><label>TOT <input type="time" id="d-time" step="60"></label><span id="d-tz" class="meta"></span><button id="d-now" type="button" class="wbtn wbtn2">Now</button></div>
+<div class="d-row"><label>Exit <input id="d-exit" type="number" value="5000" min="1000" max="18000" step="500" inputmode="numeric"> ft AGL</label><label>Opening <input id="d-open" type="number" value="3000" min="1000" max="15000" step="500" inputmode="numeric"> ft AGL</label></div>
+<div class="d-row"><label>Freefall <input id="d-vf" type="number" value="120" min="60" max="250" step="5" inputmode="numeric"> mph</label><label>Canopy descent <input id="d-vc" type="number" value="1000" min="300" max="3000" step="50" inputmode="numeric"> ft/min</label></div>
+</div>
+<div id="d-out" class="hidden">
+<div id="d-summary" class="wbox"></div>
+<h2>Winds around TOT</h2>
+<p class="meta">Above ground level at the target. Arrows point the way the wind blows. The highlighted column is your TOT.</p>
+<div class="wgridwrap"><table id="d-grid" class="wgrid"></table></div>
+<h2>Winds by altitude at TOT</h2>
+<div id="d-ladder"></div>
+<h2>Weather nearby</h2>
+<div id="d-alerts"></div>
+<div id="d-obs"></div>
+<h2>Landing outs</h2>
+<div id="d-outs"></div>
+<p class="d-noprint"><button id="d-share" type="button" class="wbtn">Copy share link</button> <button id="d-print" type="button" class="wbtn wbtn2">Print plan</button></p>
+<p class="meta d-noprint">The link saves the target, TOT, jump settings and outs, so your team opens the same plan.</p>
+</div>
+<h2>Using the planner</h2>
+<p><b>Find the target.</b> Type a street address, a stadium or park name with its city, decimal coordinates (33.4255, -111.9400), degrees and minutes (N33 25.5 W111 56.4), or an MGRS grid (12S VC 12345 67890). Every pin shows its lat/long, DMS and MGRS.</p>
+<p><b>Set TOT.</b> Enter the time on target in local time at the landing area. The grid shows three hours either side, and every number on the page updates for that time.</p>
+<p><b>Check the spot.</b> The orange line is a no-steer drift estimate: where you'd open and exit if you let the wind carry you all the way down. Use it to sanity-check jump run and the opening point, then confirm on the day with a WDI or streamer and your pilot.</p>
+<p><b>Mark your outs.</b> Satellite view and the distance rings make it easy to spot open fields, parking lots and water. Add each out so the whole team has the same list.</p>
+<p><b>Watch the weather.</b> Turn on radar to see rain and storms nearby, read the alerts, and compare the forecast with the nearest airport observations and TAF. Thunderstorms can push gust fronts miles ahead of the rain.</p>
+<p><b>Rules and paperwork.</b> <a href="/viewer/?file=%2Fdownload%2Fuspa%2FSkydiver%20Information%20Manual.pdf&amp;page=215">SIM Chapter 6, Exhibition Jumping and PRO Rating</a>, covers the four landing area types (Open Field, Level 1, Level 2 and Stadium), the experience each needs, the PRO rating, and filing FAA Form 7711-2 with your local FSDO for a certificate of authorization. The BSRs require demo organizers to get advice from the local S&amp;TA or a USPA Examiner, who may also set wind and altitude limits.</p>
+<p class="wwarn"><b>Planning aid only.</b> Forecasts and drift estimates can be wrong, especially near storms, terrain, buildings and water. The jumpmaster, pilot and PRO-rated jumpers make the final call with real observations on the day.</p>
+<p class="sources">Forecast by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>) from NOAA's GFS and HRRR models. Airport observations and TAFs from <a href="https://aviationweather.gov/" rel="noopener" target="_blank">NOAA's Aviation Weather Center</a>. Alerts from the <a href="https://www.weather.gov/" rel="noopener" target="_blank">National Weather Service</a>. Radar by <a href="https://www.rainviewer.com/" rel="noopener" target="_blank">RainViewer</a>. Imagery and topo maps by Esri. Street map and place search from <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> contributors via <a href="https://photon.komoot.io/" rel="noopener" target="_blank">Photon</a>.</p>"""
+    DM_CSS = f"""<style nonce="{SNONCE}">
+{LEAFLET_CSS}
+	</style>
+<style nonce="{SNONCE}">
+		#d-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}}
+		#d-tools.hidden,#d-out.hidden,#d-target.hidden{{display:none;}}
+		#d-tools button,.d-plan input,.d-outname{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
+		#d-near{{background-color:#0073e5;border-color:#0073e5;color:#fff;cursor:pointer;}}
+		#d-map{{height:65vh;min-height:380px;border-radius:12px;margin:8px 0;z-index:0;}}
+		#d-map.d-adding{{cursor:crosshair;}}
+		.d-maptools{{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:6px;}}
+		.d-maptools label{{white-space:nowrap;}}
+		.wbtn2{{background-color:var(--bg2);color:var(--tx1);}}
+		#d-addout.on{{background-color:#d9822b;border-color:#d9822b;color:#fff;}}
+		.d-plan .d-row{{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px;}}
+		.d-plan input[type=number]{{width:90px;}}
+		.d-coords{{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:6px 0;}}
+		.d-coords dt{{font-weight:bold;}}
+		.d-coords dd{{margin:0;font-variant-numeric:tabular-nums;word-break:break-word;}}
+		.d-driftbox{{border-top:1px solid var(--bt1);margin-top:10px;padding-top:6px;}}
+		.d-driftbox h3,.d-taf h3{{margin:4px 0;font-size:17px;}}
+		.d-ok{{color:#1f7a45;}}
+		.d-alert b{{display:block;}}
+		.d-stnlist{{list-style:none;padding-left:0;}}
+		.d-stnlist li{{margin-bottom:10px;}}
+		.d-outlist li{{margin-bottom:8px;}}
+		.d-outname{{width:150px;}}
+		.d-outinfo{{font-size:14px;}}
+		.d-cond th,.d-cond td{{font-size:12px;}}
+		.d-cond:first-of-type th,.d-cond:first-of-type td{{border-top:2px solid var(--bt1);}}
+		.d-pinwrap,.d-stnwrap,.d-ringwrap{{background:none;border:none;}}
+		.d-pin{{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font:bold 12px Verdana,sans-serif;color:#fff;box-sizing:border-box;}}
+		.d-tgt{{background-color:#d0312d;}}
+		.d-tgt::after{{content:"";width:6px;height:6px;border-radius:50%;background:#fff;}}
+		.d-out{{background-color:#1f9d55;}}
+		.d-exitpin,.d-openpin{{background-color:#ff9f1c;color:#222;}}
+		.d-ringlbl{{display:block;text-align:center;font:bold 11px Verdana,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;}}
+		.d-stn{{display:flex;align-items:center;gap:2px;font:bold 11px Verdana,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;}}
+		.d-stn .warrow{{width:22px;height:22px;filter:drop-shadow(0 0 2px #000);}}
+		.d-stn.c-ifr span,.d-stn.c-lifr span{{color:#ff8a80;}}
+		.d-stn.c-mvfr span{{color:#9fc5ff;}}
+		.d-windctl{{background-color:rgba(255,255,255,0.92);color:#222;border-radius:8px;padding:6px 8px;font:12px Verdana,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,0.4);}}
+		.d-wrow{{display:flex;align-items:center;gap:4px;}}
+		.d-wrow .warrow{{width:20px;height:20px;}}
+		.d-pop{{font-family:Verdana,sans-serif;font-size:13px;}}
+		.d-pop .wbtn{{display:block;width:100%;margin-top:6px;font-size:13px;}}
+		@media print{{body>header,body>footer,nav,.d-noprint,#d-tools,.crumbs,.leaflet-control-layers{{display:none !important;}} #d-map{{height:420px;}} .wbox{{break-inside:avoid;}}}}
+		@media (max-width:600px){{#d-map{{height:55vh;}} .d-outname{{width:120px;}} .d-windctl{{font-size:10px;padding:3px 5px;}} .d-wrow .warrow{{width:14px;height:14px;}}}}
+	</style>"""
+    dm_ld = ld({"@context": "https://schema.org", "@type": "WebApplication", "name": "SkyManuals Demo Jump Planner",
+                "url": SITE + "/winds/demo/", "applicationCategory": "WeatherApplication", "operatingSystem": "Any",
+                "description": "Free demonstration skydive planner: winds aloft at your time on target for any location, MGRS and coordinate search, drift estimate, landing outs, radar and airport weather.",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
+    dmh = page("/winds/demo/", "Demo Jump Planner: Winds at Time on Target | Sky Manuals",
+               "Plan a skydiving demo jump anywhere: winds aloft at your time on target, MGRS and coordinate search, drift estimate, landing outs, radar and nearby airport weather.",
+               dm_body, csp=DMCSP,
+               scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n<script nonce="{NONCE}">{wdata}</script>\n'
+                        f'<script nonce="{NONCE}">\n' + read("pages/windcore.js") + f'\n</script>\n<script nonce="{NONCE}">\n' + read("pages/demo.js") + "\n</script>"))
+    write("winds/demo/index.html", dmh.replace("</head>", W_CSS + "\n" + DM_CSS + "\n" + dm_ld + "\n</head>", 1))
 
 # ---------- load organizing and safety ----------
 if HAS_SAFETY:
@@ -1245,7 +1386,7 @@ urls = [("/", newest_update)]
 if HAS_START: urls.append(("/start/", s_updated))
 if HAS_NEWS: urls.append(("/news/", news[0]["date"] if news else today))
 if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
-if HAS_WINDS: urls.append(("/winds/", today))
+if HAS_WINDS: urls += [("/winds/", today), ("/winds/demo/", today)]
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))

@@ -1,101 +1,111 @@
 [
- {
-  "date": "2026-12-10",
-  "text": "New: free email reminders before your reserve repack is due, in My Rig",
-  "url": "/#myrig"
- },
- {
-  "date": "2026-12-10",
-  "text": "New: My Rig. Save your gear to see your manuals, the bulletins that mention it, and when your reserve repack is due",
-  "url": "/#myrig"
- },
- {
-  "date": "2026-12-10",
-  "text": "New: Service Bulletins, 176 bulletins and FAA ADs from 13 gear makers in one place, checked weekly",
-  "url": "/bulletins/"
- },
- {
-  "date": "2026-12-10",
-  "text": "Added 13 manuals, including the PD Reserve and Main Owner's Manuals, Vigil 2+, Cypres Rigging Tips and FAA AC 105-2E",
-  "url": "/"
- },
- {
-  "date": "2026-12-10",
-  "text": "SkyManuals.com is free, forever. If it has helped you, you can now chip in to keep it growing",
-  "url": "/support/"
- },
- {
-  "date": "2026-12-10",
-  "text": "New: Winds Aloft, an hourly forecast for every US dropzone from the ground to 18,000 ft",
-  "url": "/winds/"
- },
- {
-  "date": "2026-12-10",
-  "text": "New: Load organizing, exit order and everyday DZ safety, with diagrams",
-  "url": "/safety/"
- },
- {
-  "date": "2026-12-10",
-  "text": "Dropzone map now has Directions and Winds aloft links for every dropzone",
-  "url": "/dropzones/"
- },
- {
-  "date": "2026-12-10",
-  "text": "New: a page for every state, like Skydiving in Arizona, with its own map and dropzone list",
-  "url": "/dropzones/arizona/"
- },
- {
-  "date": "2026-12-10",
-  "text": "Added Skydive Buckeye in Buckeye, Arizona to the dropzone map",
-  "url": "/dropzones/arizona/"
- },
- {
-  "date": "2026-12-10",
-  "text": "Updated: USPA SIM, IRM, Competition Manual and Governance Manual to the 2026 editions",
-  "url": "/?q=uspa"
- },
- {
-  "date": "2026-12-10",
-  "text": "New: USPA Examiner and Evaluator Manual and UPT Sigma Tandem Operations Manual",
-  "url": "/?q=manual"
- },
- {
-  "date": "2026-12-10",
-  "text": "Updated: Sigma II, Infinity, Wings, Aerodyne Icon, Cypres 2 and FAA Rigger Handbook to current editions"
- },
- {
-  "date": "2026-12-10",
-  "text": "New: Aerodyne Smart and Karma, Peregrine Falkyn, Cypres 2 Expert 25 and Alti-2 Juno manuals"
- },
- {
-  "date": "2026-12-10",
-  "text": "Every manual now shows its edition and a link to check the official source"
- },
- {
-  "date": "2026-12-09",
-  "text": "New: interactive map of all 172 USPA dropzones in the US",
-  "url": "/dropzones/"
- },
- {
-  "date": "2026-12-09",
-  "text": "New: Start Skydiving guide, from first tandem to A license",
-  "url": "/start/"
- },
- {
-  "date": "2026-12-09",
-  "text": "New: News section with live skydiving and aviation headlines",
-  "url": "/news/"
- },
- {
-  "date": "2026-12-09",
-  "text": "New: Preview any PDF in your browser before downloading it"
- },
- {
-  "date": "2026-12-09",
-  "text": "New: search the whole library instantly with the search bar below"
- },
- {
-  "date": "2026-12-09",
-  "text": "Fixed the Forward buttons and their hover color across all service bulletin links"
- }
+  {
+    "date": "2026-12-10",
+    "text": "New: Demo Jump Planner. Winds at your time on target for any landing area, with MGRS, a drift estimate, landing outs, radar and airport weather",
+    "url": "/winds/demo/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Winds aloft now works for any address, coordinates or MGRS grid, and shows the nearest airport weather station",
+    "url": "/winds/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: free email reminders before your reserve repack is due, in My Rig",
+    "url": "/#myrig"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: My Rig. Save your gear to see your manuals, the bulletins that mention it, and when your reserve repack is due",
+    "url": "/#myrig"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: Service Bulletins, 176 bulletins and FAA ADs from 13 gear makers in one place, checked weekly",
+    "url": "/bulletins/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Added 13 manuals, including the PD Reserve and Main Owner's Manuals, Vigil 2+, Cypres Rigging Tips and FAA AC 105-2E",
+    "url": "/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "SkyManuals.com is free, forever. If it has helped you, you can now chip in to keep it growing",
+    "url": "/support/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: Winds Aloft, an hourly forecast for every US dropzone from the ground to 18,000 ft",
+    "url": "/winds/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: Load organizing, exit order and everyday DZ safety, with diagrams",
+    "url": "/safety/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Dropzone map now has Directions and Winds aloft links for every dropzone",
+    "url": "/dropzones/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: a page for every state, like Skydiving in Arizona, with its own map and dropzone list",
+    "url": "/dropzones/arizona/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Added Skydive Buckeye in Buckeye, Arizona to the dropzone map",
+    "url": "/dropzones/arizona/"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Updated: USPA SIM, IRM, Competition Manual and Governance Manual to the 2026 editions",
+    "url": "/?q=uspa"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: USPA Examiner and Evaluator Manual and UPT Sigma Tandem Operations Manual",
+    "url": "/?q=manual"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Updated: Sigma II, Infinity, Wings, Aerodyne Icon, Cypres 2 and FAA Rigger Handbook to current editions"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "New: Aerodyne Smart and Karma, Peregrine Falkyn, Cypres 2 Expert 25 and Alti-2 Juno manuals"
+  },
+  {
+    "date": "2026-12-10",
+    "text": "Every manual now shows its edition and a link to check the official source"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "New: interactive map of all 172 USPA dropzones in the US",
+    "url": "/dropzones/"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "New: Start Skydiving guide, from first tandem to A license",
+    "url": "/start/"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "New: News section with live skydiving and aviation headlines",
+    "url": "/news/"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "New: Preview any PDF in your browser before downloading it"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "New: search the whole library instantly with the search bar below"
+  },
+  {
+    "date": "2026-12-09",
+    "text": "Fixed the Forward buttons and their hover color across all service bulletin links"
+  }
 ]
