@@ -476,7 +476,7 @@
 		#pv-status{display:none;text-align:center;padding:40px 20px;font-family:merienda;color:var(--tx1);}
 		#pv-status.show{display:block;}
 		#pv-pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 40px;overflow-x:auto;}
-		.pv-pg{background-color:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35);flex:none;}
+		.pv-pg{background-color:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35);flex:none;scroll-margin-top:100px;}
 		.pv-pg canvas{display:block;}
 		@media(min-width:901px){#pv-title{font-size:22px;}}
 		@media(max-width:900px){#pv-title{font-size:4.2vw;}}
@@ -651,6 +651,13 @@ layout();
 for (const holder of pagesEl.children) {
   observer.observe(holder);
   counter.observe(holder);
+}
+
+// Open at a page: /viewer/?file=...&page=N (or #page=N)
+const startPage = parseInt(params.get("page") || (location.hash.match(/page=(\d+)/) || [])[1], 10);
+if (startPage > 1 && startPage <= pdf.numPages) {
+  pagesEl.children[startPage - 1].scrollIntoView({ block: "start" });
+  $("pv-page").textContent = startPage;
 }
 
 </script>

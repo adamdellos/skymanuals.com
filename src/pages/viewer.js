@@ -144,3 +144,10 @@ for (const holder of pagesEl.children) {
   observer.observe(holder);
   counter.observe(holder);
 }
+
+// Open at a page: /viewer/?file=...&page=N (or #page=N)
+const startPage = parseInt(params.get("page") || (location.hash.match(/page=(\d+)/) || [])[1], 10);
+if (startPage > 1 && startPage <= pdf.numPages) {
+  pagesEl.children[startPage - 1].scrollIntoView({ block: "start" });
+  $("pv-page").textContent = startPage;
+}
