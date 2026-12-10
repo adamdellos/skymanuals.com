@@ -237,7 +237,7 @@ def add_preview_buttons(h):
 
 LIB_CSS = f"""<style nonce="{SNONCE}">
 		.filemeta{{display:block;font-family:sans-serif;font-size:max(11px,0.55em);opacity:0.75;margin-top:2px;}}
-		.filemeta a{{color:inherit;}}
+		.filemeta a{{color:inherit;pointer-events:auto;text-decoration:underline;}}
 		.filemeta a:hover{{opacity:1;color:#2f53bd;}}
 	</style>"""
 
@@ -261,10 +261,33 @@ def add_library_meta(h):
 
 # ---------- homepage ----------
 home = master.replace("<!-- NAV -->", nav("/")).replace("<!-- UPDATES -->", updates_box())
+NONCE_HOME = re.search(r"script-src 'nonce-([^']+)'", CSP).group(1)
 _tg = '<button id="toggle"><img src="media/sun.svg"></button>'
 assert home.count(_tg) == 1 and home.count("</body>") == 1
 home = home.replace(_tg, '<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
 home = home.replace("</body>", FOOTER + "\n</body>")
+# Remember the reader's place (scroll, collapsed sections, search) when they open a preview,
+# and put it back when they come back, even if the browser reloads the page.
+KEEP_PLACE = """<script nonce="%s">
+(function(){
+  var K="sm-place", boxes=document.querySelectorAll(".box"), search=document.getElementById("search");
+  document.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="/viewer/"]'); if(!a) return;
+    var closed=[]; for(var i=0;i<boxes.length;i++){ if(!boxes[i].classList.contains("expanded")) closed.push(i); }
+    try{ sessionStorage.setItem(K, JSON.stringify({y:window.scrollY, closed:closed, q:search?search.value:""})); }catch(err){}
+  }, true);
+  window.addEventListener("pageshow",function(e){ if(e.persisted){ try{ sessionStorage.removeItem(K); }catch(err){} } });
+  var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+  var raw=null; try{ raw=sessionStorage.getItem(K); sessionStorage.removeItem(K); }catch(err){}
+  if(!raw||!nav||nav.type!=="back_forward") return;
+  var st=JSON.parse(raw);
+  for(var i=0;i<boxes.length;i++){ boxes[i].classList.toggle("expanded", st.closed.indexOf(i)<0); }
+  if(search&&st.q){ search.value=st.q; search.dispatchEvent(new Event("input")); }
+  if("scrollRestoration" in history) history.scrollRestoration="manual";
+  window.scrollTo(0, st.y); requestAnimationFrame(function(){ window.scrollTo(0, st.y); });
+})();
+</script>""" % NONCE_HOME
+home = home.replace(FOOTER + "\n</body>", FOOTER + "\n" + KEEP_PLACE + "\n</body>")
 home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>\n" + LIB_CSS, 1)
 home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
@@ -327,6 +350,8 @@ VIEWER_CSS = f"""<style nonce="{SNONCE}">
 		#pv-title{{font-family:merienda;font-weight:bold;flex:1 1 100%;text-align:center;}}
 		#pv-bar a,#pv-bar button{{color:var(--tx1);background-color:var(--bt1);border-radius:6px;padding:4px 12px;cursor:pointer;font-family:Verdana,sans-serif;font-size:15px;}}
 		#pv-bar #pv-download{{background-color:#0073e5;color:#fff;}}
+		#pv-bar #pv-close{{background-color:#d93025;color:#fff;font-weight:bold;text-decoration:none;}}
+		#pv-bar #pv-close:hover{{background-color:#b3261e;}}
 		#pv-status{{display:none;text-align:center;padding:40px 20px;font-family:merienda;color:var(--tx1);}}
 		#pv-status.show{{display:block;}}
 		#pv-pages{{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 40px;overflow-x:auto;}}
@@ -337,7 +362,7 @@ VIEWER_CSS = f"""<style nonce="{SNONCE}">
 	</style>"""
 viewer_body = """<div id="pv-bar">
 <span id="pv-title">Preview</span>
-<a href="/">&larr; Manuals</a>
+<a id="pv-close" href="/" title="Close preview and go back (Esc)">&#10005; Close</a>
 <span>Page <span id="pv-page">1</span> of <span id="pv-total">?</span></span>
 <button id="pv-zoomout" aria-label="Zoom out">&minus;</button>
 <button id="pv-zoomin" aria-label="Zoom in">+</button>

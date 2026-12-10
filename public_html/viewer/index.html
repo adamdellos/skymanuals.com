@@ -485,6 +485,8 @@
 		#pv-title{font-family:merienda;font-weight:bold;flex:1 1 100%;text-align:center;}
 		#pv-bar a,#pv-bar button{color:var(--tx1);background-color:var(--bt1);border-radius:6px;padding:4px 12px;cursor:pointer;font-family:Verdana,sans-serif;font-size:15px;}
 		#pv-bar #pv-download{background-color:#0073e5;color:#fff;}
+		#pv-bar #pv-close{background-color:#d93025;color:#fff;font-weight:bold;text-decoration:none;}
+		#pv-bar #pv-close:hover{background-color:#b3261e;}
 		#pv-status{display:none;text-align:center;padding:40px 20px;font-family:merienda;color:var(--tx1);}
 		#pv-status.show{display:block;}
 		#pv-pages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 40px;overflow-x:auto;}
@@ -508,7 +510,7 @@
 <main class="pv">
 <div id="pv-bar">
 <span id="pv-title">Preview</span>
-<a href="/">&larr; Manuals</a>
+<a id="pv-close" href="/" title="Close preview and go back (Esc)">&#10005; Close</a>
 <span>Page <span id="pv-page">1</span> of <span id="pv-total">?</span></span>
 <button id="pv-zoomout" aria-label="Zoom out">&minus;</button>
 <button id="pv-zoomin" aria-label="Zoom in">+</button>
@@ -546,6 +548,19 @@ document.title = name + " | Preview | Sky Manuals";
 $("pv-title").textContent = name;
 $("pv-download").href = url;
 if (typeof gtag === "function") gtag("event", "pdf_preview", { file_name: name });
+
+// Close: go back to the exact page (and spot) the reader came from. Browsers restore
+// the previous page from their back/forward cache, so scroll, search and open
+// sections are kept. With no on-site history (opened from a link or new tab), go home.
+const cameFromSite = (() => { try { return new URL(document.referrer).host === location.host; } catch (e) { return false; } })();
+function closePreview(ev) {
+  if (ev) ev.preventDefault();
+  if (typeof gtag === "function") gtag("event", "pdf_preview_close", { file_name: name });
+  if (cameFromSite && history.length > 1) history.back();
+  else location.href = "/";
+}
+$("pv-close").addEventListener("click", closePreview);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePreview(e); });
 
 const pagesEl = $("pv-pages");
 let zoom = 1;

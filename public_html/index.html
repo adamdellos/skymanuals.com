@@ -501,7 +501,7 @@
 	</style>
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
 		.filemeta{display:block;font-family:sans-serif;font-size:max(11px,0.55em);opacity:0.75;margin-top:2px;}
-		.filemeta a{color:inherit;}
+		.filemeta a{color:inherit;pointer-events:auto;text-decoration:underline;}
 		.filemeta a:hover{opacity:1;color:#2f53bd;}
 	</style>
 
@@ -1211,5 +1211,24 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 		document.getElementById("downloadbox").style.display="block";
 	</script>
 <footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
+<script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
+(function(){
+  var K="sm-place", boxes=document.querySelectorAll(".box"), search=document.getElementById("search");
+  document.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="/viewer/"]'); if(!a) return;
+    var closed=[]; for(var i=0;i<boxes.length;i++){ if(!boxes[i].classList.contains("expanded")) closed.push(i); }
+    try{ sessionStorage.setItem(K, JSON.stringify({y:window.scrollY, closed:closed, q:search?search.value:""})); }catch(err){}
+  }, true);
+  window.addEventListener("pageshow",function(e){ if(e.persisted){ try{ sessionStorage.removeItem(K); }catch(err){} } });
+  var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+  var raw=null; try{ raw=sessionStorage.getItem(K); sessionStorage.removeItem(K); }catch(err){}
+  if(!raw||!nav||nav.type!=="back_forward") return;
+  var st=JSON.parse(raw);
+  for(var i=0;i<boxes.length;i++){ boxes[i].classList.toggle("expanded", st.closed.indexOf(i)<0); }
+  if(search&&st.q){ search.value=st.q; search.dispatchEvent(new Event("input")); }
+  if("scrollRestoration" in history) history.scrollRestoration="manual";
+  window.scrollTo(0, st.y); requestAnimationFrame(function(){ window.scrollTo(0, st.y); });
+})();
+</script>
 </body>
 </html>

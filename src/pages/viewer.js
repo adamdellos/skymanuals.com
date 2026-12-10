@@ -26,6 +26,19 @@ $("pv-title").textContent = name;
 $("pv-download").href = url;
 if (typeof gtag === "function") gtag("event", "pdf_preview", { file_name: name });
 
+// Close: go back to the exact page (and spot) the reader came from. Browsers restore
+// the previous page from their back/forward cache, so scroll, search and open
+// sections are kept. With no on-site history (opened from a link or new tab), go home.
+const cameFromSite = (() => { try { return new URL(document.referrer).host === location.host; } catch (e) { return false; } })();
+function closePreview(ev) {
+  if (ev) ev.preventDefault();
+  if (typeof gtag === "function") gtag("event", "pdf_preview_close", { file_name: name });
+  if (cameFromSite && history.length > 1) history.back();
+  else location.href = "/";
+}
+$("pv-close").addEventListener("click", closePreview);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePreview(e); });
+
 const pagesEl = $("pv-pages");
 let zoom = 1;
 let pdf, baseWidth;
