@@ -124,6 +124,8 @@ HAS_WINDS = HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "winds.js"))
 if HAS_WINDS: NAV.append(("/winds/", "Winds"))
 HAS_SAFETY = os.path.exists(os.path.join(HERE, "pages", "safety.html"))
 if HAS_SAFETY: NAV.append(("/safety/", "Safety"))
+HAS_SB = os.path.exists(os.path.join(HERE, "bulletins.json"))
+if HAS_SB: NAV.append(("/bulletins/", "Bulletins"))
 
 
 def nav(active):
@@ -663,6 +665,113 @@ if HAS_SAFETY:
                 "publisher": {"@type": "Organization", "name": "Sky Manuals", "url": SITE + "/"}})
     write("safety/index.html", page("/safety/", sf_title, sf_desc, sf, og_type="article").replace("</head>", SF_CSS + "\n" + sf_ld + "\n</head>", 1))
 
+# ---------- service bulletins ----------
+if HAS_SB:
+    sbd = json.loads(read("bulletins.json"))
+    sb_slug = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
+    SB_CSS = f"""<style nonce="{SNONCE}">
+		#sb-filter{{width:100%;box-sizing:border-box;font-family:Verdana,sans-serif;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin:6px 0 4px;}}
+		.sb-jump{{font-size:0.85em;line-height:1.9;}}
+		.sb-maker{{margin-top:1.6em;}}
+		.sb-maker .sb-src{{font-size:0.8em;color:var(--tx2);}}
+		.sb-list{{list-style:none;padding-left:0 !important;}}
+		.sb-list li{{border-top:1px solid var(--bt1);padding:10px 0;}}
+		.sb-head{{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;}}
+		.sb-date{{font-weight:bold;font-variant-numeric:tabular-nums;color:var(--tx2);font-size:0.85em;white-space:nowrap;}}
+		.sb-title{{font-weight:bold;}}
+		.sb-tag{{font-size:0.7em;font-weight:bold;border-radius:999px;padding:2px 9px;color:#fff;background-color:#5f6b7a;white-space:nowrap;}}
+		.sb-tag.mand{{background-color:#d93025;}}
+		.sb-tag.ad{{background-color:#8e3ccb;}}
+		.sb-tag.adv{{background-color:#0073e5;}}
+		.sb-tag.old{{background-color:#9aa0a6;}}
+		.sb-list li.sup .sb-title{{text-decoration:line-through;opacity:0.7;}}
+		.sb-meta{{font-size:0.85em;color:var(--tx2);margin-top:2px;}}
+		.sb-sum{{font-size:0.92em;margin-top:3px;}}
+		.sb-links{{font-size:0.8em;margin-top:3px;}}
+		.sb-none{{display:none;font-style:italic;}}
+		.sb-none.show{{display:block;}}
+	</style>"""
+
+    def sb_date_key(b):
+        return b.get("date") or "0000"
+
+    def sb_viewer(path):
+        return "/viewer/?file=" + urllib.parse.quote("/download/" + path, safe="/")
+
+    def sb_item(b, maker):
+        tags = []
+        t = (b.get("type") or "").lower()
+        if t == "ad":
+            tags.append('<span class="sb-tag ad">FAA AD</span>')
+        elif t.startswith("mand"):
+            tags.append('<span class="sb-tag mand">Mandatory</span>')
+        elif t.startswith("adv") or t.startswith("info"):
+            tags.append('<span class="sb-tag adv">Advisory</span>')
+        if b.get("superseded"):
+            tags.append('<span class="sb-tag old">' + html.escape(b.get("superseded_note") or "Superseded") + "</span>")
+        title = html.escape(b["title"])
+        href = sb_viewer(b["file"]) if b.get("file") else b.get("official", "")
+        ext = "" if b.get("file") else ' rel="noopener" target="_blank"'
+        title_html = f'<a class="sb-title" href="{html.escape(href)}"{ext}>{title}</a>' if href else f'<span class="sb-title">{title}</span>'
+        meta = []
+        if b.get("id"):
+            meta.append(html.escape(b["id"]))
+        if b.get("applies_to"):
+            meta.append("Applies to: " + html.escape(b["applies_to"]))
+        links = []
+        if b.get("file"):
+            links.append(f'<a href="{html.escape(sb_viewer(b["file"]))}">Read it here</a>')
+            links.append(f'<a href="/download/{html.escape(urllib.parse.quote(b["file"]))}" download="">Download PDF</a>')
+        if b.get("official"):
+            links.append(f'<a rel="noopener" target="_blank" href="{html.escape(b["official"])}">check official source</a>')
+        words = " ".join([maker["name"], b.get("id", ""), b["title"], b.get("applies_to", ""), b.get("summary", "")]).lower()
+        return (f'<li class="sb{" sup" if b.get("superseded") else ""}" data-q="{html.escape(words)}">'
+                f'<div class="sb-head"><span class="sb-date">{html.escape(b.get("date_display") or b.get("date") or "Undated")}</span>{title_html}{"".join(tags)}</div>'
+                + (f'<div class="sb-meta">{" &middot; ".join(meta)}</div>' if meta else "")
+                + (f'<div class="sb-sum">{html.escape(b["summary"])}</div>' if b.get("summary") else "")
+                + (f'<div class="sb-links">{" &middot; ".join(links)}</div>' if links else "")
+                + "</li>")
+
+    makers = [m for m in sbd["makers"] if m.get("bulletins") or m.get("bulletins_page")]
+    total = sum(len(m.get("bulletins", [])) for m in makers)
+    recent = sorted([(b, m) for m in makers for b in m.get("bulletins", []) if not b.get("superseded")], key=lambda x: sb_date_key(x[0]), reverse=True)[:6]
+    secs = []
+    for m in makers:
+        bl = sorted(m.get("bulletins", []), key=sb_date_key, reverse=True)
+        src = (f'<p class="sb-src">Source: <a rel="noopener" target="_blank" href="{html.escape(m["bulletins_page"])}">{html.escape(m["name"])} official bulletins page</a></p>'
+               if m.get("bulletins_page") else "")
+        body_ = "".join(sb_item(b, m) for b in bl) if bl else f'<li>No bulletins currently published. {html.escape(m.get("empty_note", ""))}</li>'
+        secs.append(f'<section class="sb-maker" id="{sb_slug(m["name"])}"><h2>{html.escape(m["name"])}</h2>{src}<ul class="sb-list">{body_}</ul></section>')
+    jump = " &middot; ".join(f'<a href="#{sb_slug(m["name"])}">{html.escape(m["name"])}</a>' for m in makers)
+    sb_checked = sbd.get("checked", "")
+    sb_body = f"""<h1>Service Bulletins</h1>
+<p class="meta">{total} bulletins and airworthiness directives from {len(makers)} manufacturers and the FAA. Last checked {html.escape(sb_checked)}; we check every source weekly.</p>
+<p>Manufacturers publish <b>service bulletins</b> when they find a problem with a piece of gear, or a better way to pack, inspect or maintain it. The FAA issues <b>airworthiness directives (ADs)</b>, which are legally required. Many bulletins ask riggers to inspect or modify gear before its next jump, so check this page when you buy used gear and before every reserve repack.</p>
+<p class="callout"><b>Does one apply to your gear?</b> Take it to your rigger. A <a href="/safety/#who">qualified rigger</a> can check serial numbers and dates of manufacture, and do any inspection or modification a bulletin calls for. Always follow the manufacturer's own bulletin: the official source wins if anything here differs.</p>
+<h2>Most recent</h2>
+<ul class="sb-list">{"".join(sb_item(b, m).replace(' class="sb-title"', ' class="sb-title"', 1).replace('<span class="sb-date">', '<span class="sb-date">' + html.escape(m["name"]) + ' &middot; ', 1) for b, m in recent)}</ul>
+<h2>All bulletins by manufacturer</h2>
+<input type="search" id="sb-filter" placeholder="Filter, e.g. Vector, reserve, CYPRES, closing loop" aria-label="Filter bulletins" autocomplete="off">
+<p class="sb-jump">{jump}</p>
+<p class="sb-none" id="sb-none">No bulletins match that search.</p>
+{"".join(secs)}
+<p class="sources">Bulletins are copies of each manufacturer's or the FAA's own documents, kept here so they are easy to find and read. They belong to their publishers. Spot one we're missing? Email <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a>.</p>"""
+    sb_js = f"""<script nonce="{NONCE}">
+(function(){{var f=document.getElementById("sb-filter"),none=document.getElementById("sb-none");
+var secs=document.querySelectorAll(".sb-maker");
+f.addEventListener("input",function(){{var q=f.value.toLowerCase().trim().split(/\\s+/).filter(Boolean),any=false;
+secs.forEach(function(s){{var shown=0;s.querySelectorAll("li.sb").forEach(function(li){{var t=li.getAttribute("data-q");
+var ok=q.every(function(w){{return t.indexOf(w)>-1;}});li.style.display=ok?"":"none";if(ok)shown++;}});
+s.style.display=(shown||!q.length)?"":"none";if(shown)any=true;}});
+none.classList.toggle("show",q.length>0&&!any);}});}})();
+</script>"""
+    sb_desc = f"Service bulletins and FAA airworthiness directives for skydiving gear in one place: {', '.join(m['name'] for m in makers[:6])} and more. Checked weekly."
+    sb_ld = ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Skydiving Gear Service Bulletins",
+                "url": SITE + "/bulletins/", "description": sb_desc, "dateModified": sb_checked,
+                "publisher": {"@type": "Organization", "name": "Sky Manuals", "url": SITE + "/"}})
+    write("bulletins/index.html", page("/bulletins/", "Skydiving Gear Service Bulletins and FAA ADs, Checked Weekly | Sky Manuals",
+                                       sb_desc, sb_body, scripts=sb_js).replace("</head>", SB_CSS + "\n" + sb_ld + "\n</head>", 1))
+
 # ---------- support ----------
 HAS_SUPPORT = os.path.exists(os.path.join(HERE, "pages", "support.html"))
 if HAS_SUPPORT:
@@ -696,6 +805,7 @@ if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
 if HAS_WINDS: urls.append(("/winds/", today))
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
+if HAS_SB: urls.append(("/bulletins/", sbd.get("checked") or datetime.date.today().isoformat()))
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
 sm = "\n".join(f"  <url>\n    <loc>{SITE}{u}</loc>\n    <lastmod>{d}</lastmod>\n  </url>" for u, d in urls)
 # IndexNow key file (public by design; lets Bing, Yandex and others accept our URL pings)
