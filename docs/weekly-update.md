@@ -46,3 +46,8 @@ This is what the Friday scheduled task does. It runs fully automatically: it pub
 - Web side: `src/pages/reminders-api.php` (signup from My Rig) and `src/pages/reminders.php` (confirm, update, unsubscribe), built to `/reminders/`.
 - A cPanel cron job runs `cron.php` once a day (14:17 server time). It writes `data/cron-last.txt` (`active=`, `sent=`, `failed=`). Each week, read that file with Fileman `get_file_content` and include the active count and any failures in the weekly summary. Never print anyone's name or email in a summary.
 - Privacy promises on `/privacy/` (keep them true): unconfirmed sign-ups deleted after 7 days, unsubscribed after 30, IP kept only as a hash for 24 hours.
+
+## Manual pages and stats
+
+- Adding or replacing a PDF: run `python3 -I tools/pdfmeta.py` so its page shows the right page count and cover text, then rebuild. The build makes its page, its canonical header in `download/.htaccess` and its line in `manuals/catalog.json`.
+- The hourly stats job (`/home/skymanuals/stats/cron.php`, writes `data/cron-last.txt`) counts manual use from the access logs. Each week, read `data/cron-last.txt` (should be under two hours old) and `data/week.txt` (last 7 days: totals and top documents, titles and counts only) with Fileman `get_file_content`, and add the totals and top 5 to the weekly summary. The owner sees everything at `/admin/`.

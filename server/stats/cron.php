@@ -136,4 +136,16 @@ $db->commit();
 
 $summary = gmdate('c') . ' lines=' . $lines . ' days=' . count($site) . ' doc_rows=' . count($doc) . ' secs=' . round(microtime(true) - $started, 1) . "\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $summary);
+
+// Short report for the weekly summary: last 7 days, top documents and totals (titles and counts only).
+$since = date('Y-m-d', strtotime('-6 days'));
+$titles = [];
+foreach ($catalog as $c) $titles[$c['file']] = $c['title'];
+$rep = 'Last 7 days (since ' . $since . ")\n";
+$t = $db->prepare('SELECT SUM(pageviews), SUM(visitors) FROM site_day WHERE day >= ?'); $t->execute([$since]); $r = $t->fetch(PDO::FETCH_NUM);
+$rep .= 'page views=' . (int)$r[0] . ' visitors=' . (int)$r[1] . "\n";
+$t = $db->prepare('SELECT file, SUM(views), SUM(direct), SUM(downloads + prints), SUM(views + direct + downloads + prints) n FROM doc_day WHERE day >= ? GROUP BY file ORDER BY n DESC LIMIT 10');
+$t->execute([$since]);
+foreach ($t->fetchAll(PDO::FETCH_NUM) as $r) $rep .= ($titles[$r[0]] ?? $r[0]) . ': page=' . $r[1] . ' direct=' . $r[2] . ' downloads=' . $r[3] . "\n";
+file_put_contents(__DIR__ . '/data/week.txt', $rep);
 if (PHP_SAPI === 'cli' && in_array('-v', $argv ?? [], true)) echo $summary;
