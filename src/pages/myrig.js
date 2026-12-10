@@ -143,6 +143,29 @@
     if(typeof gtag==="function") gtag("event","myrig_calendar");
   });
 
+  // Email reminders: shown once a repack date is entered
+  var rmForm=document.getElementById("rm-form"), rmMsg=document.getElementById("rm-msg"), rmGo=document.getElementById("rm-go");
+  function rmShow(){ rmForm.classList.toggle("show",!!dateIn.value); }
+  dateIn.addEventListener("change",rmShow);
+  document.getElementById("rig-clear").addEventListener("click",rmShow);
+  rmForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=document.getElementById("rm-name").value.trim(), email=document.getElementById("rm-email").value.trim();
+    var say=function(t,ok){ rmMsg.textContent=t; rmMsg.className="rm-msg "+(ok?"ok":"err"); };
+    if(!name) return say("Please enter your first name.");
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say("Please enter a valid email address.");
+    if(!dateIn.value) return say("Enter your last reserve repack date above first.");
+    var rig=[]; PARTS.forEach(function(p){ var o=opt(p); if(o) rig.push(NAMES[p]+": "+o.label); });
+    rmGo.disabled=true; say("Sending...",true);
+    fetch("/reminders/api.php",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:name,email:email,repack:dateIn.value,rig:rig.join(", "),website:document.getElementById("rm-web").value})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ say(j.msg||"Something went wrong.",j.ok); if(j.ok&&typeof gtag==="function") gtag("event","reminder_signup"); })
+      .catch(function(){ say("We couldn't reach the server. Please try again."); })
+      .then(function(){ rmGo.disabled=false; });
+  });
+  rmShow();
+
   renderRepack(); renderGear();
   // links like /#myrig or /#cat-aads: the sections were hidden until now, so jump once they show
   var target=location.hash&&document.getElementById(location.hash.slice(1));

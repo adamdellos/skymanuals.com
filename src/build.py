@@ -153,7 +153,7 @@ def updates_box(limit=6):
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
-          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
 
 
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
@@ -382,6 +382,15 @@ def myrig_html():
 <div class="rig-grid">{"".join(selects)}
 <label class="rig-f"><span>Last reserve repack</span><input type="date" id="rp-date"></label></div>
 <div id="rp-out" class="rp-out"></div>
+<form id="rm-form" class="rm-box" novalidate>
+<h3>&#9993; Email me before it's due</h3>
+<p class="rig-note">We'll email you 30 days, 7 days and 1 day before your repack is due. You confirm by email first, and every email has a one-click unsubscribe. <a href="/privacy/">Privacy</a></p>
+<div class="rm-fields"><label class="rig-f"><span>First name</span><input type="text" id="rm-name" maxlength="60" autocomplete="given-name" required></label>
+<label class="rig-f"><span>Email</span><input type="email" id="rm-email" maxlength="120" autocomplete="email" required></label>
+<label class="rm-hp" aria-hidden="true">Website <input type="text" id="rm-web" tabindex="-1" autocomplete="off"></label>
+<button type="submit" class="rbtn" id="rm-go">Send me reminders</button></div>
+<p id="rm-msg" class="rm-msg" role="status"></p>
+</form>
 <div id="rig-out"></div>
 <div class="rig-actions"><button type="button" id="rig-ics" class="rbtn">&#128197; Add repack reminder to my calendar</button><button type="button" id="rig-share" class="rbtn">&#128279; Copy link to my rig</button><button type="button" id="rig-clear" class="rbtn ghost">Clear</button></div>
 <p class="rig-note">Reserve repack: in the US a reserve must have been packed by a certificated rigger within the last 180 days (FAA 14 CFR 105.43). Other countries set their own limits, and an AAD has its own service schedule in its manual.</p>
@@ -477,6 +486,13 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 		.rbtn:hover{{background-color:#2f53bd;}}
 		.rbtn.ghost{{background-color:var(--bt1);color:var(--tx1);}}
 		.rbtn.hide{{display:none;}}
+		.rm-box{{display:none;border:2px dashed var(--bt1);border-radius:14px;}}
+		.rm-box.show{{display:block;}}
+		.rm-box h3{{font-family:Verdana,sans-serif;color:var(--tx1);}}
+		.rm-fields{{display:grid;align-items:end;}}
+		.rm-hp{{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}}
+		.rm-msg{{font-family:Verdana,sans-serif;font-weight:bold;}}
+		.rm-msg.ok{{color:#2ea372;}}.rm-msg.err{{color:#d93025;}}
 		#rig-out li.more{{display:none;}}
 		#rig-out.all li.more{{display:list-item;}}
 		#rig-out .rmore{{display:block;margin:8px auto 0;}}
@@ -508,6 +524,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 			.rig-actions{{gap:2vw;margin-top:3.5vw;}}
 			.rbtn{{font-size:3vw;padding:2vw 3.4vw;}}
 			.rig-note{{font-size:2.4vw;margin-top:3vw;}}
+			.rm-box{{padding:3vw;margin-top:3.5vw;}}.rm-box h3{{font-size:3.6vw;}}.rm-fields{{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.2vw;margin-top:2vw;}}.rm-fields .rbtn{{grid-column:1/-1;}}.rm-msg{{font-size:2.9vw;margin-top:2vw;}}
 		}}
 		@media(min-width:901px){{
 			#catbar{{width:800px;flex-wrap:wrap;justify-content:center;border-radius:0 0 14px 14px;gap:6px;}}
@@ -536,6 +553,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 			.rig-actions{{gap:12px;margin-top:22px;}}
 			.rbtn{{font-size:15px;padding:10px 18px;}}
 			.rig-note{{font-size:13px;margin-top:18px;}}
+			.rm-box{{padding:16px 20px;margin-top:20px;}}.rm-box h3{{font-size:20px;}}.rm-box .rig-note{{margin-top:6px;}}.rm-fields{{grid-template-columns:1fr 1.4fr auto;gap:12px;margin-top:12px;}}.rm-msg{{font-size:15px;margin-top:10px;}}
 		}}
 	</style>"""
 
@@ -545,6 +563,9 @@ assert home.count("<!-- LIBRARY -->") == 1
 home = home.replace("<!-- LIBRARY -->", library_html())
 _si = '<input type="search" id="search"'
 assert home.count(_si) == 1
+_cs = "connect-src https://*.clarity.ms"
+assert home.count(_cs) == 1
+home = home.replace(_cs, "connect-src 'self' https://*.clarity.ms", 1)
 home = home.replace(_si, rigpick_html() + "\n" + _si, 1)
 _bt = '<div id="buttons">'
 assert home.count(_bt) == 1
@@ -1164,6 +1185,33 @@ if HAS_SUPPORT:
              'if(typeof gtag==="function")gtag("event","donate_click",{method:a.dataset.method});});});</script>')
     write("support/index.html", page("/support/", sp_title, sp_desc, sp, scripts=sp_js).replace("</head>", SP_CSS + "\n</head>", 1))
 
+
+# ---------- repack reminders (PHP; server code in server/reminders/) ----------
+HAS_REMINDERS = os.path.exists(os.path.join(HERE, "pages", "reminders.php"))
+if HAS_REMINDERS:
+    rm_src = read("pages/reminders.php")
+    rm_head, _ = rm_src.split("<!-- REMINDERS_BODY -->")
+    RCSP = CSP.replace("form-action 'none'", "form-action 'self'")
+    assert RCSP != CSP
+    RM_CSS = f"""<style nonce="{SNONCE}">
+		.rm-btn{{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}}
+		.rm-btn.ok{{background-color:#2ea372;}}
+		.rm-btn.stop{{background-color:#d93025;}}
+		.rm-form label,.article form label{{display:block;margin:8px 0;font-weight:bold;}}
+		.article form input{{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
+	</style>"""
+    rm_page = page("/reminders/", "Repack Reminders | Sky Manuals", "Manage your reserve repack reminders.", "<?php echo $view; ?>",
+                   csp=RCSP, robots='\n<meta name="robots" content="noindex">').replace("</head>", RM_CSS + "\n</head>", 1)
+    write("reminders/index.php", rm_head.rstrip() + "\n" + rm_page)
+    write("reminders/api.php", read("pages/reminders-api.php"))
+
+HAS_PRIVACY = os.path.exists(os.path.join(HERE, "pages", "privacy.html"))
+if HAS_PRIVACY:
+    pv = read("pages/privacy.html")
+    m = re.match(r"<!--\s*title:(.*?)\|\s*description:(.*?)\|\s*updated:\s*(\S+)\s*-->", pv)
+    pv_title, pv_desc, pv_updated = m.group(1).strip(), m.group(2).strip(), m.group(3)
+    write("privacy/index.html", page("/privacy/", pv_title, pv_desc, pv))
+
 # ---------- sitemap ----------
 today = datetime.date.today().isoformat()
 newest_update = max([u["date"] for u in updates] + [today if not updates else updates[0]["date"]])
@@ -1174,6 +1222,7 @@ if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
 if HAS_WINDS: urls.append(("/winds/", today))
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
+if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))
 if HAS_SB: urls.append(("/bulletins/", sbd.get("checked") or datetime.date.today().isoformat()))
 urls += MAKER_PAGES
 urls += [(f'/news/{n["slug"]}/', n["date"]) for n in news]
