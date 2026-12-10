@@ -1036,7 +1036,7 @@ if HAS_WINDS:
 <div id="d-target" class="wbox hidden"></div>
 <div class="wbox d-plan">
 <h2>Time on target and jump</h2>
-<div class="d-row"><label>Date <input type="date" id="d-date"></label><label>TOT <input type="time" id="d-time" step="60"></label><span id="d-tz" class="meta"></span><button id="d-now" type="button" class="wbtn wbtn2">Now</button></div>
+<div class="d-row"><label>Date <input type="date" id="d-date"></label><label>TOT <input type="time" id="d-time" step="60"></label><span id="d-tz" class="meta"></span><button id="d-now" type="button" class="wbtn wbtn2">Now</button><span id="d-totok" class="d-totok" role="status" aria-live="polite"></span></div>
 <div class="d-row"><label>Exit <input id="d-exit" type="number" value="5000" min="1000" max="18000" step="500" inputmode="numeric"> ft AGL</label><label>Opening <input id="d-open" type="number" value="3000" min="1000" max="15000" step="500" inputmode="numeric"> ft AGL</label></div>
 <div class="d-row"><label>Freefall <input id="d-vf" type="number" value="120" min="60" max="250" step="5" inputmode="numeric"> mph</label><label>Canopy descent <input id="d-vc" type="number" value="1000" min="300" max="3000" step="50" inputmode="numeric"> ft/min</label></div>
 </div>
@@ -1078,6 +1078,8 @@ if HAS_WINDS:
 		.d-maptools label{{white-space:nowrap;}}
 		.wbtn2{{background-color:var(--bg2);color:var(--tx1);}}
 		#d-addout.on{{background-color:#d9822b;border-color:#d9822b;color:#fff;}}
+		.d-totok{{font-size:13px;color:#1d6b2f;opacity:0;transition:opacity .3s;}}
+		.d-totok.on{{opacity:1;}}
 		.d-plan .d-row{{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px;}}
 		.d-plan input[type=number]{{width:90px;}}
 		.d-coords{{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:6px 0;}}

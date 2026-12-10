@@ -481,12 +481,26 @@
   function onTOT() {
     var dv = $("d-date").value, tv = $("d-time").value;
     if (!/^\d{4}-\d\d-\d\d$/.test(dv) || !/^\d\d:\d\d/.test(tv)) return;
-    S.tot = dv + "T" + tv.slice(0, 5); saveURL(); renderAll();
+    var t = dv + "T" + tv.slice(0, 5);
+    if (t === S.tot && !$("d-out").classList.contains("hidden")) return;
+    S.tot = t; saveURL(); renderAll(); totFlash();
   }
-  $("d-date").addEventListener("change", onTOT); $("d-time").addEventListener("change", onTOT);
+  // Update as soon as the date or time changes: typing, spinning the phone picker, or leaving the field.
+  var totTimer = null;
+  function onTOTSoon() { clearTimeout(totTimer); totTimer = setTimeout(onTOT, 350); }
+  ["d-date", "d-time"].forEach(function (id) {
+    ["input", "change", "blur"].forEach(function (ev) { $(id).addEventListener(ev, onTOTSoon); });
+  });
+  var flashTimer = null;
+  function totFlash() {
+    var f = $("d-totok"); if (!f || !S.data || $("d-out").classList.contains("hidden")) return;
+    f.textContent = "Updated for " + WX.dayLabel(S.tot) + ", " + WX.timeLabel(S.tot);
+    f.classList.add("on"); clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { f.classList.remove("on"); }, 2500);
+  }
   $("d-now").addEventListener("click", function () {
     if (!S.data) return;
-    S.tot = WX.localNow(S.data); setTOTInputs(); saveURL(); renderAll();
+    S.tot = WX.localNow(S.data); setTOTInputs(); saveURL(); renderAll(); totFlash();
   });
   ["d-exit", "d-open", "d-vc", "d-vf"].forEach(function (id) { $(id).addEventListener("change", function () { saveURL(); renderAll(); }); });
   $("d-addout").addEventListener("click", function () { if (!S.target) { $("d-status").textContent = "Set the target first."; return; } setAdding(!S.addingOut); });
