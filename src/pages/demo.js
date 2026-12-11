@@ -149,30 +149,48 @@
   }
 
   // ---------- weather ----------
-  function loadWeather() {
-    var t = S.target, k = key(t);
-    S.data = null; S.wx = "loading"; S.alerts = "loading"; S.dataFor = null;
-    $("d-status").textContent = "Loading the forecast…";
-    $("d-out").classList.add("hidden");
-    WX.forecast(t.lat, t.lng, { days: 7, past: 1, extra: ["cloud_cover_low", "cloud_cover", "precipitation_probability", "visibility", "cape"] }).then(function (d) {
+  // fresh: a refresh of the same landing area. It skips the saved copy, keeps the plan on screen while it loads,
+  // and only swaps in the new data once it arrives.
+  var loadedAt = 0;
+  function loadWeather(fresh) {
+    var t = S.target, k = key(t); fresh = fresh === true && S.data && S.dataFor === k;
+    if (!fresh) { S.data = null; S.wx = "loading"; S.alerts = "loading"; S.dataFor = null; $("d-out").classList.add("hidden"); }
+    $("d-status").textContent = fresh ? "Refreshing the weather…" : "Loading the forecast…";
+    setRefreshing(true);
+    WX.forecast(t.lat, t.lng, { days: 7, past: 1, fresh: fresh, extra: ["cloud_cover_low", "cloud_cover", "precipitation_probability", "visibility", "cape"] }).then(function (d) {
       if (key(S.target) !== k) return;
-      S.data = d; S.dataFor = k; $("d-status").textContent = "";
+      S.data = d; S.dataFor = k; $("d-status").textContent = ""; loadedAt = d._at || Date.now(); showUpdated();
+      if (fresh) setTimeout(function () { toast("Refreshed with the latest weather"); }, 0);
       if (!S.tot) S.tot = defaultTOT(d);
       setTOTInputs();
       renderTarget(); renderAll();
       track("demo_view");
     }).catch(function () {
       if (key(S.target) !== k) return;
-      var st = $("d-status"); st.textContent = "Couldn't load the forecast right now. ";
-      var b = el("button", "wretry", "Try again"); b.type = "button"; b.addEventListener("click", loadWeather); st.appendChild(b);
+      setRefreshing(false);
+      var st = $("d-status"); st.textContent = fresh ? "Couldn't refresh the weather right now, so the plan still shows the earlier data. " : "Couldn't load the forecast right now. ";
+      var b = el("button", "wretry", "Try again"); b.type = "button"; b.addEventListener("click", function () { loadWeather(true); }); st.appendChild(b);
     });
-    WX.airports(t.lat, t.lng).then(function (r) { if (key(S.target) === k) { S.wx = r; renderStations(); } })
+    WX.airports(t.lat, t.lng, fresh).then(function (r) { if (key(S.target) === k) { S.wx = r; renderStations(); } })
       .catch(function () { if (key(S.target) === k) { S.wx = null; renderStations(); } });
     WX.getJSON("https://api.weather.gov/alerts/active?point=" + t.lat.toFixed(4) + "," + t.lng.toFixed(4), 2)
       .then(function (r) { if (key(S.target) === k) { S.alerts = r.features || []; renderAlerts(); } })
       .catch(function () { if (key(S.target) === k) { S.alerts = null; renderAlerts(); } });
     renderStations(); renderAlerts();
   }
+  function setRefreshing(on) { ["d-refresh", "d-refresh2"].forEach(function (id) { $(id).disabled = on; }); }
+  function showUpdated() {
+    setRefreshing(false);
+    if (!loadedAt) { $("d-updated").textContent = ""; return; }
+    var m = Math.floor((Date.now() - loadedAt) / 60000);
+    $("d-updated").textContent = "Weather updated " + (m < 1 ? "just now" : m === 1 ? "1 min ago" : m + " min ago") + ".";
+  }
+  // Keep the data current: refresh when the page comes back into view after 10 minutes or more (phones keep a
+  // page in memory for hours), and every 15 minutes while it stays open.
+  function refreshIfOld(mins) { if (S.target && S.data && loadedAt && Date.now() - loadedAt >= mins * 60000) loadWeather(true); }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { showUpdated(); refreshIfOld(10); } });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { showUpdated(); refreshIfOld(10); } });
+  setInterval(function () { if (!document.hidden) { showUpdated(); refreshIfOld(15); } }, 60000);
 
   function defaultTOT(d) {  // next whole hour, local time at the target
     var n = WX.localNow(d), t = new Date(Date.UTC(+n.slice(0, 4), +n.slice(5, 7) - 1, +n.slice(8, 10), +n.slice(11, 13) + 1));
@@ -218,7 +236,7 @@
     var ti = totIndex(), exitAlt = num("d-exit", 5000, 1000, 18000), openAlt = num("d-open", 3000, 1000, 15000);
     if (openAlt >= exitAlt) openAlt = Math.max(1000, exitAlt - 500);
     var vf = num("d-vf", 120, 60, 250) * 1.46667, vc = num("d-vc", 1000, 300, 3000) / 60;
-    var fs = num("d-fs", 20, 5, 60) * 1.46667, fa = num("d-fa", 500, 100, 2000);
+    var fs = num("d-fs", 20, 5, 60) * 1.46667, fa = num("d-fa", 150, 50, 2000);
     var obs = wdiObs(), wAlt = obs ? Math.min(exitAlt, num("d-walt", openAlt, 300, 15000)) : 0;
     var set = {}, alts = [];
     for (var a = 0; a <= exitAlt; a += 250) set[a] = 1;
@@ -253,16 +271,32 @@
     var hd = wdiFinal ? Math.atan2(-obs.e, -obs.n) : ws > 0.5 ? Math.atan2(-me, -mn) : (prof[0].dir) * Math.PI / 180;
     var ge = fs * Math.sin(hd) + me, gn = fs * Math.cos(hd) + mn, tF = fa / vc;
     var head = -(me * Math.sin(hd) + mn * Math.cos(hd));  // headwind component on final, ft/s
-    var setup = WX.offset(t.lat, t.lng, -ge * tF, -gn * tF);
+    // The path from the setup point to the target, in feet east/north of the target. Straight in: one leg into
+    // the wind. 90 degree turn: fly base across the wind, turn 90 degrees onto final, then a short final into the
+    // wind. Roughly a third of the canopy's air distance goes into the turn's radius.
+    var ftype = $("d-ftype").value, D = fs * tF, f = [Math.sin(hd), Math.cos(hd)], lft = [-Math.cos(hd), Math.sin(hd)];
+    var r90 = ftype === "straight" ? 0 : 0.35 * D, Lf = D - Math.PI / 2 * r90, sgn = ftype === "right" ? -1 : 1;
+    var b = [-sgn * lft[0], -sgn * lft[1]];  // base heading: from the setup side across toward the final line
+    var air = [], N = 12;
+    for (var k = 0; k <= N && r90 > 0; k++) { var th = Math.PI / 2 * k / N; air.push([b[0] * r90 * Math.sin(th) + f[0] * r90 * (1 - Math.cos(th)), b[1] * r90 * Math.sin(th) + f[1] * r90 * (1 - Math.cos(th)), r90 * th]); }
+    if (!air.length) air.push([0, 0, 0]);
+    var last = air[air.length - 1];
+    air.push([last[0] + f[0] * Lf, last[1] + f[1] * Lf, last[2] + Lf]);
+    var endA = air[air.length - 1], fE = -endA[0] - me * tF, fN = -endA[1] - mn * tF;  // setup point, ft from target
+    var path = air.map(function (q) { var tt = q[2] / fs; return WX.offset(t.lat, t.lng, fE + q[0] + me * tt, fN + q[1] + mn * tt); });
+    var setup = path[0], back = -(fE * f[0] + fN * f[1]), off = Math.abs(fE * lft[0] + fN * lft[1]);
     return {
       exitAlt: exitAlt, openAlt: openAlt, canopy: [ce, cn], ff: [fe, fn], open: open, exit: exit, tf: tf, tc: tc, exitW: prof[prof.length - 1],
       wdi: obs ? { obs: obs, model: [we, wn], alt: wAlt, used: use } : null,
-      final: { pt: setup, alt: fa, hdg: (hd * 180 / Math.PI + 360) % 360, gs: fs - head, dist: (fs - head) * tF, head: head, fs: fs, t: tF, wkt: ws / WX.KT_FTS, wdi: wdiFinal }
+      final: { pt: setup, alt: fa, hdg: (hd * 180 / Math.PI + 360) % 360, gs: fs - head, dist: (fs - head) * tF, head: head, fs: fs, t: tF, wkt: ws / WX.KT_FTS, wdi: wdiFinal,
+        type: ftype, path: path, e: fE, n: fN, back: back, off: off, bhdg: (Math.atan2(b[0], b[1]) * 180 / Math.PI + 360) % 360, lf: Lf }
     };
   }
   function vecTxt(e, n) { var d = Math.sqrt(e * e + n * n), b = (Math.atan2(e, n) * 180 / Math.PI + 360) % 360; return { d: d, b: b }; }
 
-  function lbl(m, text) { return m.bindTooltip(text, { permanent: true, direction: "right", offset: [12, 0], className: "d-lbl" }); }
+  // Labels go on different sides of their pins, so they do not pile up when the points are close together.
+  var LOFF = { left: [-12, 0], right: [12, 0], top: [0, -14], bottom: [0, 14] };
+  function lbl(m, text, dir) { dir = dir || "right"; return m.bindTooltip(text, { permanent: true, direction: dir, offset: LOFF[dir], className: "d-lbl" }); }
   var wdiMarker = null;
   function drawDrift() {
     gDrift.clearLayers(); wdiMarker = null;
@@ -275,16 +309,20 @@
       L.circleMarker(mland, { radius: 7, color: "#b388ff", weight: 2, fill: false }).bindTooltip("Where the forecast says the WDI should land", { direction: "top" }).addTo(gDrift);
       L.polyline([t, land], { color: "#7c4dff", weight: 3 }).addTo(gDrift);
       wdiMarker = L.marker(land, { icon: pinIcon("d-wdipin", "W"), draggable: true }).addTo(gDrift);
-      lbl(wdiMarker, "WDI landed");
+      lbl(wdiMarker, "WDI landed", "top");
       wdiMarker.on("dragend", function (e) { var p = e.target.getLatLng(); setWdiFrom(p.lat, p.lng); });
     }
     if (!$("d-driftchk").checked) return;
     L.polyline([r.exit, r.open], { color: "#ff9f1c", weight: 3, dashArray: "6 6" }).addTo(gDrift);
     L.polyline([r.open, t], { color: "#ff9f1c", weight: 3 }).addTo(gDrift);
-    lbl(L.marker(r.exit, { icon: pinIcon("d-exitpin", "X") }).addTo(gDrift), "Drop point (" + comma(r.exitAlt) + " ft)");
-    lbl(L.marker(r.open, { icon: pinIcon("d-openpin", "O") }).addTo(gDrift), "Opening (" + comma(r.openAlt) + " ft)");
+    lbl(L.marker(r.exit, { icon: pinIcon("d-exitpin", "X") }).addTo(gDrift), "Drop point (" + comma(r.exitAlt) + " ft)", Math.sin(r.final.hdg * Math.PI / 180) >= 0 ? "right" : "left");  // on the upwind side, clear of the final
+    lbl(L.marker(r.open, { icon: pinIcon("d-openpin", "O") }).addTo(gDrift), "Opening (" + comma(r.openAlt) + " ft)", "bottom");
     var f = r.final;
-    L.polyline([f.pt, t], { color: "#00b4d8", weight: 4 }).addTo(gDrift);
+    if (f.type !== "straight") {
+      var bb = f.bhdg * Math.PI / 180;  // short dashed base leg leading into the setup point
+      L.polyline([WX.offset(f.pt[0], f.pt[1], -Math.sin(bb) * 250, -Math.cos(bb) * 250), f.pt], { color: "#00b4d8", weight: 3, dashArray: "5 6" }).addTo(gDrift);
+    }
+    L.polyline(f.path, { color: "#00b4d8", weight: 4 }).addTo(gDrift);
     lbl(L.marker(f.pt, { icon: pinIcon("d-finpin", "F") }).addTo(gDrift), "Setup for final (" + comma(f.alt) + " ft)");
   }
 
@@ -392,7 +430,11 @@
       if (fi.gs <= 0) ul.appendChild(el("li", "d-warnli", "Setup for final: the wind below " + comma(fi.alt) + " ft is stronger than your canopy's forward speed, so you would back up on final. Plan to land well upwind of the target, or reconsider the jump."));
       else {
         var hm = Math.round(Math.abs(fi.head) / 1.46667);
-        ul.appendChild(el("li", null, "Setup for final: turn into the wind" + (fi.wdi ? " as the WDI read it" : "") + " (heading about " + Math.round(fi.hdg / 5) * 5 % 360 + "° true) at " + comma(fi.alt) + " ft, about " + mi(fi.dist) + " " + cardinal((fi.hdg + 180) % 360) + " of the target. Ground speed on final about " + Math.round(fi.gs / 1.46667) + " mph" + (hm < 1 ? " in near calm winds" : fi.head >= 0 ? " against a " + hm + " mph headwind" : " with a " + hm + " mph tailwind") + ", for about " + Math.round(fi.t) + " s."));
+        var fv = vecTxt(fi.e, fi.n), r5 = function (x) { return Math.round(x / 5) * 5 % 360; };
+        ul.appendChild(el("li", null, fi.type === "straight"
+          ? "Setup for final (straight in): at " + comma(fi.alt) + " ft be about " + mi(fv.d) + " " + cardinal(fv.b) + " of the target, heading about " + r5(fi.hdg) + "° true into the wind" + (fi.wdi ? " as the WDI read it" : "") + "."
+          : "Setup for final (90° " + fi.type + " turn): at " + comma(fi.alt) + " ft be about " + mi(fv.d) + " " + cardinal(fv.b) + " of the target (" + mi(Math.max(0, fi.back)) + " downwind and " + mi(fi.off) + " off to the " + fi.type + " of the final line), flying base heading about " + r5(fi.bhdg) + "°. Turn 90° " + fi.type + " onto final, heading about " + r5(fi.hdg) + "° true into the wind" + (fi.wdi ? " as the WDI read it" : "") + ", with about " + mi(Math.max(0, fi.lf)) + " of final to the target."));
+        ul.appendChild(el("li", null, "On final: ground speed about " + Math.round(fi.gs / 1.46667) + " mph" + (hm < 1 ? " in near calm winds" : fi.head >= 0 ? " against a " + hm + " mph headwind" : " with a " + hm + " mph tailwind") + ", for about " + Math.round(fi.t) + " s."));
       }
       dbox.appendChild(ul);
       if (r.wdi) dbox.appendChild(wdiResult(r));
@@ -545,6 +587,7 @@
     if (S.target.name) q.set("name", S.target.name);
     if (S.tot) q.set("tot", S.tot);
     ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = $("d-" + k).value, def = $("d-" + k).defaultValue; if (v && v !== def) q.set(k, v); });
+    if ($("d-ftype").value !== "left") q.set("ftype", $("d-ftype").value);
     if ($("d-wdist").value && $("d-wdir").value) q.set("wdi", [$("d-wdist").value, $("d-wunit").value, $("d-wdir").value.replace(/[,;]/g, " "), $("d-walt").value, $("d-wuse").checked ? 1 : 0].join(","));
     if (S.outs.length) q.set("outs", S.outs.map(function (o) { return o.lat.toFixed(5) + "," + o.lng.toFixed(5) + "," + o.name.replace(/[,;]/g, " "); }).join(";"));
     history.replaceState(null, "", location.pathname + "?" + q.toString());
@@ -552,6 +595,7 @@
   function loadURL() {
     var q = new URLSearchParams(location.search);
     ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = parseFloat(q.get(k)); if (isFinite(v)) $("d-" + k).value = v; });
+    if (/^(left|right|straight)$/.test(q.get("ftype") || "")) $("d-ftype").value = q.get("ftype");
     var wq = (q.get("wdi") || "").split(",");
     if (wq.length >= 3 && isFinite(parseFloat(wq[0]))) {
       $("d-wdist").value = parseFloat(wq[0]); $("d-wunit").value = wq[1] === "ft" ? "ft" : "m"; $("d-wdir").value = wq[2].slice(0, 12);
@@ -604,7 +648,7 @@
     if (!/^\d{4}-\d\d-\d\d$/.test(dv) || !/^\d\d:\d\d/.test(tv)) return;
     var t = dv + "T" + tv.slice(0, 5);
     if (t === S.tot && !$("d-out").classList.contains("hidden")) return;
-    S.tot = t; saveURL(); renderAll(); totFlash();
+    S.tot = t; saveURL(); renderAll(); totFlash(); toast();
   }
   // Update as soon as the date or time changes: typing, spinning the phone picker, or leaving the field.
   var totTimer = null;
@@ -612,6 +656,14 @@
   ["d-date", "d-time"].forEach(function (id) {
     ["input", "change", "blur"].forEach(function (ev) { $(id).addEventListener(ev, onTOTSoon); });
   });
+  // A short "Plan updated" note at the bottom of the screen, so a change shows even when the plan is scrolled away.
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("d-toast"); if (!t || !S.data || $("d-out").classList.contains("hidden")) return;
+    t.textContent = msg || ("Plan updated for " + WX.dayLabel(S.tot) + ", " + WX.timeLabel(S.tot));
+    t.classList.add("on"); clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("on"); }, 1800);
+  }
   var flashTimer = null;
   function totFlash() {
     var f = $("d-totok"); if (!f || !S.data || $("d-out").classList.contains("hidden")) return;
@@ -621,12 +673,12 @@
   }
   $("d-now").addEventListener("click", function () {
     if (!S.data) return;
-    S.tot = WX.localNow(S.data); setTOTInputs(); saveURL(); renderAll(); totFlash();
+    S.tot = WX.localNow(S.data); setTOTInputs(); saveURL(); renderAll(); totFlash(); toast();
   });
   // Settings: update as you type (phones often never fire "change" until the keyboard closes).
   var setTimer = null;
-  function onSettings() { clearTimeout(setTimer); setTimer = setTimeout(function () { saveURL(); renderAll(); }, 350); }
-  ["d-exit", "d-open", "d-vc", "d-vf", "d-fs", "d-fa", "d-wdist", "d-wdir", "d-walt", "d-wuse"].forEach(function (id) {
+  function onSettings() { clearTimeout(setTimer); setTimer = setTimeout(function () { saveURL(); renderAll(); toast(); }, 350); }
+  ["d-exit", "d-open", "d-vc", "d-vf", "d-fs", "d-fa", "d-ftype", "d-wdist", "d-wdir", "d-walt", "d-wuse"].forEach(function (id) {
     ["input", "change"].forEach(function (ev) { $(id).addEventListener(ev, onSettings); });
   });
   var lastUnit = $("d-wunit").value;
@@ -637,6 +689,19 @@
   });
   $("d-wpin").addEventListener("click", function () { if (!S.target) { $("d-status").textContent = "Set the target first."; return; } setWdiMode(!S.addingWdi); if (S.addingWdi) $("d-map").scrollIntoView({ behavior: "smooth", block: "center" }); });
   $("d-wclear").addEventListener("click", function () { $("d-wdist").value = ""; $("d-wdir").value = ""; $("d-walt").value = ""; setWdiMode(false); saveURL(); renderAll(); });
+  // The manual fix: re-read every box (date and time included), cancel any half-finished map tap, reload the
+  // weather and redraw the whole plan.
+  function refreshAll() {
+    if (!S.target) { $("d-status").textContent = "Set the target first."; return; }
+    clearTimeout(totTimer); clearTimeout(setTimer);
+    if (S.addingWdi) setWdiMode(false);
+    if (S.addingOut) setAdding(false);
+    var dv = $("d-date").value, tv = $("d-time").value;
+    if (/^\d{4}-\d\d-\d\d$/.test(dv) && /^\d\d:\d\d/.test(tv)) S.tot = dv + "T" + tv.slice(0, 5);
+    saveURL(); renderAll(); loadWeather(true); track("demo_refresh");
+  }
+  $("d-refresh").addEventListener("click", refreshAll);
+  $("d-refresh2").addEventListener("click", refreshAll);
   $("d-addout").addEventListener("click", function () { if (!S.target) { $("d-status").textContent = "Set the target first."; return; } setAdding(!S.addingOut); });
   function layerChk(id, layer) {
     var f = function () { if ($(id).checked) layer.addTo(map); else map.removeLayer(layer); };

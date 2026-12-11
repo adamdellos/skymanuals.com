@@ -1023,6 +1023,8 @@ if HAS_WINDS:
 <div id="d-qres" class="wqres"></div>
 </div>
 <p id="d-status" class="meta">Loading…</p>
+<div id="d-toast" role="status" aria-live="polite"></div>
+<p class="d-refreshrow d-noprint"><button id="d-refresh" type="button" class="wbtn wbtn2 d-refreshbtn" title="Re-reads everything you entered, reloads the weather and redraws the plan">Page not updating? Tap to refresh</button> <span id="d-updated" class="meta"></span></p>
 <div id="d-map" aria-label="Map of the landing area"></div>
 <div class="d-maptools d-noprint">
 <button id="d-addout" type="button" class="wbtn wbtn2">Add a landing out</button>
@@ -1039,13 +1041,15 @@ if HAS_WINDS:
 <div class="d-row"><label>Date <input type="date" id="d-date"></label><label>TOT <input type="time" id="d-time" step="60"></label><span id="d-tz" class="meta"></span><button id="d-now" type="button" class="wbtn wbtn2">Now</button><span id="d-totok" class="d-totok" role="status" aria-live="polite"></span></div>
 <div class="d-row"><label>Exit <input id="d-exit" type="number" value="5000" min="1000" max="18000" step="500" inputmode="numeric"> ft AGL</label><label>Opening <input id="d-open" type="number" value="3000" min="1000" max="15000" step="500" inputmode="numeric"> ft AGL</label></div>
 <div class="d-row"><label>Freefall <input id="d-vf" type="number" value="120" min="60" max="250" step="5" inputmode="numeric"> mph</label><label>Canopy descent <input id="d-vc" type="number" value="1000" min="300" max="3000" step="50" inputmode="numeric"> ft/min</label></div>
-<div class="d-row"><label>Canopy forward speed <input id="d-fs" type="number" value="20" min="5" max="60" step="1" inputmode="numeric"> mph</label><label>Turn to final at <input id="d-fa" type="number" value="500" min="100" max="2000" step="50" inputmode="numeric"> ft AGL</label></div>
+<div class="d-row"><label>Canopy forward speed <input id="d-fs" type="number" value="20" min="5" max="60" step="1" inputmode="numeric"> mph</label><label>Turn to final at <input id="d-fa" type="number" value="150" min="50" max="2000" step="10" inputmode="numeric"> ft AGL</label></div>
+<div class="d-row"><label>Final approach <select id="d-ftype"><option value="left">90° left turn onto final</option><option value="right">90° right turn onto final</option><option value="straight">Straight in</option></select></label></div>
 <h3>WDI check</h3>
 <p class="meta">Throw the WDI over the target, then tell the planner where it landed. It checks the forecast against it and, if they differ, uses the WDI as the real wind below the altitude you threw it from, so the opening point, drop point and setup for final follow what the WDI actually did.</p>
 <div class="d-row"><label>WDI landed <input id="d-wdist" type="number" min="0" max="20000" step="10" inputmode="decimal" aria-label="Distance the WDI landed from the target"></label><select id="d-wunit" aria-label="Distance unit"><option value="m">m</option><option value="ft">ft</option></select><label>toward <input id="d-wdir" type="text" placeholder="E or 87" autocomplete="off" autocapitalize="characters" aria-label="Direction the WDI drifted toward, such as E or 87 degrees"></label><span class="meta">of the target</span></div>
 <div class="d-row"><label>Thrown at <input id="d-walt" type="number" min="300" max="15000" step="100" placeholder="opening" inputmode="numeric"> ft AGL</label><label><input type="checkbox" id="d-wuse" checked> Correct the plan with it</label></div>
 <div class="d-row d-noprint"><button id="d-wpin" type="button" class="wbtn wbtn2">Mark where it landed on the map</button><button id="d-wclear" type="button" class="wbtn wbtn2">Clear WDI</button></div>
 <div id="d-wres"></div>
+<p class="d-refreshrow d-noprint"><button id="d-refresh2" type="button" class="wbtn wbtn2 d-refreshbtn">Page not updating? Tap to refresh</button></p>
 </div>
 <div id="d-out" class="hidden">
 <div id="d-summary" class="wbox"></div>
@@ -1110,6 +1114,11 @@ if HAS_WINDS:
 		.d-out{{background-color:#1f9d55;}}
 		.d-exitpin,.d-openpin{{background-color:#ff9f1c;color:#222;}}
 		.d-finpin{{background-color:#00b4d8;color:#111;}}
+		.d-refreshrow{{margin:4px 0 8px;}}
+		#d-toast{{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:2000;background-color:#1d4d27;color:#fff;font:bold 14px Verdana,sans-serif;padding:8px 14px;border-radius:20px;box-shadow:0 2px 8px rgba(0,0,0,0.35);transition:opacity 0.2s,transform 0.2s;max-width:90vw;text-align:center;}}
+		#d-toast.on{{opacity:1;transform:translate(-50%,0);}}
+		@media print{{#d-toast{{display:none;}}}}
+		.d-refreshbtn:disabled{{opacity:0.6;cursor:wait;}}
 		.d-wdipin{{background-color:#7c4dff;}}
 		.leaflet-tooltip.d-lbl{{background-color:rgba(0,0,0,0.65);color:#fff;border:none;box-shadow:none;font:bold 11px Verdana,sans-serif;padding:2px 6px;}}
 		.leaflet-tooltip.d-lbl::before{{display:none;}}

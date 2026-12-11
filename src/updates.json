@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-11",
+    "text": "Demo Jump Planner: setup for final now shows a 90° turn onto final (or straight in), a WDI is read as the live wind, and a one-tap refresh if the page ever stops updating",
+    "url": "/winds/demo/"
+  },
+  {
+    "date": "2026-12-11",
     "text": "Demo Jump Planner: enter where your WDI landed and it confirms or corrects the forecast, plus the drop point and setup for final are now marked on the map",
     "url": "/winds/demo/"
   },

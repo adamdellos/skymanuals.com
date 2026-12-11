@@ -95,9 +95,10 @@
   function forecast(lat, lng, opts) {
     var url = forecastURL(lat, lng, opts), key = "winds:" + url, cached = null;
     try { cached = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) {}
-    if (cached && Date.now() - cached.at < 15 * 60 * 1000) return Promise.resolve(cached.d);
+    if (cached && !opts.fresh && Date.now() - cached.at < 15 * 60 * 1000) { cached.d._at = cached.at; return Promise.resolve(cached.d); }
     return getJSON(url).then(function (d) {
       try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), d: d })); } catch (e) {}
+      d._at = Date.now();  // when this copy was fetched
       return d;
     });
   }
@@ -252,8 +253,8 @@
   }
 
   // Nearby airport observations (METAR) and forecasts (TAF) through our own relay.
-  function airports(lat, lng) {
-    return getJSON("/winds/metar.php?lat=" + lat.toFixed(2) + "&lng=" + lng.toFixed(2), 2).then(function (r) {
+  function airports(lat, lng, fresh) {
+    return getJSON("/winds/metar.php?lat=" + lat.toFixed(2) + "&lng=" + lng.toFixed(2) + (fresh ? "&t=" + Date.now() : ""), 2).then(function (r) {
       (r.stations || []).forEach(function (s) { s.mi = distMi(lat, lng, s.lat, s.lon); s.brg = bearing(lat, lng, s.lat, s.lon); });
       (r.stations || []).sort(function (a, b) { return a.mi - b.mi; });
       return r;
