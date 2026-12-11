@@ -190,6 +190,11 @@
 
   // ---------- WDI (wind drift indicator) ----------
   var CARD = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5 };
+  // The WDI's average wind: drift over time in the air at canopy descent rate, as "N kt from DIR".
+  function wdiWind(w) {
+    var t = w.alt / (num("d-vc", 1000, 300, 3000) / 60), kt = w.obs.ft / t / WX.KT_FTS;
+    return kt < 0.5 ? "calm" : (kt < 10 ? Math.round(kt * 10) / 10 : Math.round(kt)) + " kt from " + cardinal((w.obs.b + 180) % 360);
+  }
   function parseDir(t) {
     t = String(t || "").trim().toUpperCase().replace(/DEGREES?|DEG|°|TRUE/g, "").trim();
     var words = { NORTH: "N", SOUTH: "S", EAST: "E", WEST: "W" };
@@ -229,12 +234,10 @@
     }
     segs.forEach(function (g) { if (g.mid < wAlt) { var dt = g.dz / vc; we += g.ue * dt; wn += g.vn * dt; } });
     var use = !!obs && $("d-wuse").checked && wAlt > 0, dU = 0, dV = 0;
-    // A WDI only shows the total drift of the column, not where in it the forecast was off. Put the difference
-    // in the layers between the final turn altitude and the release, so the low winds on final stay as forecast
-    // (they are the ones you can check on the ground with a windsock).
-    var cLo = wAlt > fa + 250 ? fa : 0;
-    if (use) { var tw = (wAlt - cLo) / vc; dU = (obs.e - we) / tw; dV = (obs.n - wn) / tw; }
-    function wind(g) { return use && g.mid < wAlt && g.mid >= cLo ? [g.ue + dU, g.vn + dV] : [g.ue, g.vn]; }
+    // The WDI is a live read of the wind: its drift divided by its time in the air is the real average wind
+    // below the release altitude. Use that wind for every layer it fell through (canopy flight and final).
+    if (use) { var tw = wAlt / vc; dU = obs.e / tw; dV = obs.n / tw; }
+    function wind(g) { return use && g.mid < wAlt ? [dU, dV] : [g.ue, g.vn]; }
     var fe = 0, fn = 0, ce = 0, cn = 0, tf = 0, tc = 0, me = 0, mn = 0, mz = 0;
     segs.forEach(function (g) {
       var w = wind(g);
@@ -245,17 +248,16 @@
     var t = S.target, open = WX.offset(t.lat, t.lng, -ce, -cn), exit = WX.offset(open[0], open[1], -fe, -fn);
     // Setup for final: fly straight into the low wind for the time it takes to descend from the final turn altitude.
     me /= mz || 1; mn /= mz || 1;
-    // Final heading: the landing direction the jumper set, otherwise into the wind. In light winds the wind's
-    // direction means little, so the summary asks for the DZ's landing direction.
-    var ws = Math.sqrt(me * me + mn * mn), land = parseDir($("d-land").value), light = ws < 3 * WX.KT_FTS;
-    var hd = land != null ? land * Math.PI / 180 : ws > 0.5 ? Math.atan2(-me, -mn) : (prof[0].dir) * Math.PI / 180;
+    // Final heading: into the wind. With a WDI below the final turn, into the WDI's wind even when it is light.
+    var ws = Math.sqrt(me * me + mn * mn), wdiFinal = use && fa <= wAlt && obs.ft > 0;
+    var hd = wdiFinal ? Math.atan2(-obs.e, -obs.n) : ws > 0.5 ? Math.atan2(-me, -mn) : (prof[0].dir) * Math.PI / 180;
     var ge = fs * Math.sin(hd) + me, gn = fs * Math.cos(hd) + mn, tF = fa / vc;
     var head = -(me * Math.sin(hd) + mn * Math.cos(hd));  // headwind component on final, ft/s
     var setup = WX.offset(t.lat, t.lng, -ge * tF, -gn * tF);
     return {
       exitAlt: exitAlt, openAlt: openAlt, canopy: [ce, cn], ff: [fe, fn], open: open, exit: exit, tf: tf, tc: tc, exitW: prof[prof.length - 1],
       wdi: obs ? { obs: obs, model: [we, wn], alt: wAlt, used: use } : null,
-      final: { pt: setup, alt: fa, hdg: (hd * 180 / Math.PI + 360) % 360, gs: fs - head, dist: (fs - head) * tF, head: head, fs: fs, t: tF, set: land != null, light: light, wkt: ws / WX.KT_FTS }
+      final: { pt: setup, alt: fa, hdg: (hd * 180 / Math.PI + 360) % 360, gs: fs - head, dist: (fs - head) * tF, head: head, fs: fs, t: tF, wkt: ws / WX.KT_FTS, wdi: wdiFinal }
     };
   }
   function vecTxt(e, n) { var d = Math.sqrt(e * e + n * n), b = (Math.atan2(e, n) * 180 / Math.PI + 360) % 360; return { d: d, b: b }; }
@@ -316,8 +318,8 @@
       if (Math.abs(turn) >= 135) bits.push("in nearly the opposite direction");
       else if (Math.abs(turn) >= 10) bits.push(Math.abs(Math.round(turn)) + "° to the " + (turn > 0 ? "right" : "left"));
       box.appendChild(el("p", null, "The real winds below " + comma(w.alt) + " ft are carrying it " + (bits.join(" and ") || "differently") + " compared with the forecast. " +
-        (w.used ? "The opening point and drop point now use the WDI. Final still uses the forecast low winds (check the windsock)." : "Tick \"Correct the plan with it\" to use the WDI for the opening point and drop point.")));
-    } else box.appendChild(el("p", null, w.used ? "The plan uses the WDI, which barely changes it." : "The forecast plan stands."));
+        (w.used ? "The plan now uses the WDI's wind below " + comma(w.alt) + " ft: about " + wdiWind(w) + ". The opening point, drop point and setup for final all use it." : "Tick \"Correct the plan with it\" to use the WDI's wind for the opening point, drop point and setup for final.")));
+    } else box.appendChild(el("p", null, w.used ? "The plan uses the WDI's wind (about " + wdiWind(w) + "), which barely changes it." : "The forecast plan stands."));
     if (Math.abs(w.alt - r.openAlt) < 1) box.appendChild(el("p", "meta", "Classic WDI spot: open the same distance upwind of the target as the WDI drifted, about " + fmtDist(o.ft) + " toward " + cardinal((o.b + 180) % 360) + "."));
     return box;
   }
@@ -390,9 +392,7 @@
       if (fi.gs <= 0) ul.appendChild(el("li", "d-warnli", "Setup for final: the wind below " + comma(fi.alt) + " ft is stronger than your canopy's forward speed, so you would back up on final. Plan to land well upwind of the target, or reconsider the jump."));
       else {
         var hm = Math.round(Math.abs(fi.head) / 1.46667);
-        ul.appendChild(el("li", null, "Setup for final: " + (fi.set ? "turn to land toward " + cardinal(fi.hdg) : "turn into the wind") + " (heading about " + Math.round(fi.hdg / 5) * 5 % 360 + "° true) at " + comma(fi.alt) + " ft, about " + mi(fi.dist) + " " + cardinal((fi.hdg + 180) % 360) + " of the target. Ground speed on final about " + Math.round(fi.gs / 1.46667) + " mph" + (hm < 1 ? " in near calm winds" : fi.head >= 0 ? " against a " + hm + " mph headwind" : " with a " + hm + " mph tailwind") + ", for about " + Math.round(fi.t) + " s."));
-        if (fi.set && fi.head < -1.46667 * 3) ul.appendChild(el("li", "d-warnli", "That landing direction gives you a tailwind on final. Check it against the windsock and your DZ's landing direction."));
-        else if (!fi.set && fi.light) ul.appendChild(el("li", null, "Winds below " + comma(fi.alt) + " ft are light (about " + Math.round(fi.wkt) + " kt), so their direction means little. Enter your DZ's landing direction in \"Land toward\" and the setup will use it."));
+        ul.appendChild(el("li", null, "Setup for final: turn into the wind" + (fi.wdi ? " as the WDI read it" : "") + " (heading about " + Math.round(fi.hdg / 5) * 5 % 360 + "° true) at " + comma(fi.alt) + " ft, about " + mi(fi.dist) + " " + cardinal((fi.hdg + 180) % 360) + " of the target. Ground speed on final about " + Math.round(fi.gs / 1.46667) + " mph" + (hm < 1 ? " in near calm winds" : fi.head >= 0 ? " against a " + hm + " mph headwind" : " with a " + hm + " mph tailwind") + ", for about " + Math.round(fi.t) + " s."));
       }
       dbox.appendChild(ul);
       if (r.wdi) dbox.appendChild(wdiResult(r));
@@ -545,7 +545,6 @@
     if (S.target.name) q.set("name", S.target.name);
     if (S.tot) q.set("tot", S.tot);
     ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = $("d-" + k).value, def = $("d-" + k).defaultValue; if (v && v !== def) q.set(k, v); });
-    if (parseDir($("d-land").value) != null) q.set("land", $("d-land").value.trim().slice(0, 12));
     if ($("d-wdist").value && $("d-wdir").value) q.set("wdi", [$("d-wdist").value, $("d-wunit").value, $("d-wdir").value.replace(/[,;]/g, " "), $("d-walt").value, $("d-wuse").checked ? 1 : 0].join(","));
     if (S.outs.length) q.set("outs", S.outs.map(function (o) { return o.lat.toFixed(5) + "," + o.lng.toFixed(5) + "," + o.name.replace(/[,;]/g, " "); }).join(";"));
     history.replaceState(null, "", location.pathname + "?" + q.toString());
@@ -553,7 +552,6 @@
   function loadURL() {
     var q = new URLSearchParams(location.search);
     ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = parseFloat(q.get(k)); if (isFinite(v)) $("d-" + k).value = v; });
-    if (q.get("land")) $("d-land").value = q.get("land").slice(0, 12);
     var wq = (q.get("wdi") || "").split(",");
     if (wq.length >= 3 && isFinite(parseFloat(wq[0]))) {
       $("d-wdist").value = parseFloat(wq[0]); $("d-wunit").value = wq[1] === "ft" ? "ft" : "m"; $("d-wdir").value = wq[2].slice(0, 12);
@@ -628,7 +626,7 @@
   // Settings: update as you type (phones often never fire "change" until the keyboard closes).
   var setTimer = null;
   function onSettings() { clearTimeout(setTimer); setTimer = setTimeout(function () { saveURL(); renderAll(); }, 350); }
-  ["d-exit", "d-open", "d-vc", "d-vf", "d-fs", "d-fa", "d-land", "d-wdist", "d-wdir", "d-walt", "d-wuse"].forEach(function (id) {
+  ["d-exit", "d-open", "d-vc", "d-vf", "d-fs", "d-fa", "d-wdist", "d-wdir", "d-walt", "d-wuse"].forEach(function (id) {
     ["input", "change"].forEach(function (ev) { $(id).addEventListener(ev, onSettings); });
   });
   var lastUnit = $("d-wunit").value;
