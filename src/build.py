@@ -1040,8 +1040,9 @@ if HAS_WINDS:
 <div class="d-row"><label>Exit <input id="d-exit" type="number" value="5000" min="1000" max="18000" step="500" inputmode="numeric"> ft AGL</label><label>Opening <input id="d-open" type="number" value="3000" min="1000" max="15000" step="500" inputmode="numeric"> ft AGL</label></div>
 <div class="d-row"><label>Freefall <input id="d-vf" type="number" value="120" min="60" max="250" step="5" inputmode="numeric"> mph</label><label>Canopy descent <input id="d-vc" type="number" value="1000" min="300" max="3000" step="50" inputmode="numeric"> ft/min</label></div>
 <div class="d-row"><label>Canopy forward speed <input id="d-fs" type="number" value="20" min="5" max="60" step="1" inputmode="numeric"> mph</label><label>Turn to final at <input id="d-fa" type="number" value="500" min="100" max="2000" step="50" inputmode="numeric"> ft AGL</label></div>
+<div class="d-row"><label>Land toward <input id="d-land" type="text" placeholder="into the wind" autocomplete="off" autocapitalize="characters" aria-label="Landing direction, such as E or 90 degrees. Leave empty to land into the wind"></label><span class="meta">E or 90, or leave empty to land into the wind</span></div>
 <h3>WDI check</h3>
-<p class="meta">Throw the WDI over the target, then tell the planner where it landed. It checks the forecast against it and, if they differ, corrects the low winds so the opening point, drop point and setup for final match what the WDI showed.</p>
+<p class="meta">Throw the WDI over the target, then tell the planner where it landed. It checks the forecast against it and, if they differ, corrects the winds above your final turn so the opening point and drop point match what the WDI showed.</p>
 <div class="d-row"><label>WDI landed <input id="d-wdist" type="number" min="0" max="20000" step="10" inputmode="decimal" aria-label="Distance the WDI landed from the target"></label><select id="d-wunit" aria-label="Distance unit"><option value="m">m</option><option value="ft">ft</option></select><label>toward <input id="d-wdir" type="text" placeholder="E or 87" autocomplete="off" autocapitalize="characters" aria-label="Direction the WDI drifted toward, such as E or 87 degrees"></label><span class="meta">of the target</span></div>
 <div class="d-row"><label>Thrown at <input id="d-walt" type="number" min="300" max="15000" step="100" placeholder="opening" inputmode="numeric"> ft AGL</label><label><input type="checkbox" id="d-wuse" checked> Correct the plan with it</label></div>
 <div class="d-row d-noprint"><button id="d-wpin" type="button" class="wbtn wbtn2">Mark where it landed on the map</button><button id="d-wclear" type="button" class="wbtn wbtn2">Clear WDI</button></div>
@@ -1115,6 +1116,7 @@ if HAS_WINDS:
 		.leaflet-tooltip.d-lbl::before{{display:none;}}
 		.d-plan select{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 8px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
 		#d-wdir{{width:90px;}}
+		#d-land{{width:130px;}}
 		#d-wpin.on{{background-color:#7c4dff;border-color:#7c4dff;color:#fff;}}
 		.d-wdires{{border-radius:8px;padding:8px 12px;margin:8px 0;}}
 		.d-wdires h3{{margin:0 0 4px;font-size:16px;}}
