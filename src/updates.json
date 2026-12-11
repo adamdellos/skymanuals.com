@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-11",
+    "text": "Demo Jump Planner: enter where your WDI landed and it confirms or corrects the forecast, plus the drop point and setup for final are now marked on the map",
+    "url": "/winds/demo/"
+  },
+  {
     "date": "2026-12-10",
     "text": "Every manual and service bulletin now has its own page that opens the document right away, with its details and related manuals",
     "url": "/manuals/"

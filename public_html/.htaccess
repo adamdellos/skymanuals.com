@@ -3,3 +3,11 @@ RewriteEngine On
 RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^(.*)$ https://www.skymanuals.com/$1 [L,R=301]
+
+# Pages: browsers must check for a newer copy every time (cheap: unchanged pages answer 304).
+# Without this, phones can keep running an old copy of a page for hours.
+<IfModule mod_headers.c>
+<FilesMatch "\.(html|php)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

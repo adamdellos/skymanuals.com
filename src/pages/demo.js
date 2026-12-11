@@ -7,7 +7,7 @@
   var el = WX.el, arrow = WX.arrow, speedClass = WX.speedClass, cardinal = WX.cardinal, fmtAlt = WX.fmtAlt, FT = WX.FT, KT_MPH = WX.KT_MPH;
   var S = {
     unit: localStorage.getItem("winds_unit") || "kt", target: null, data: null, wx: null, alerts: null,
-    tot: null, outs: [], addingOut: false, dataFor: null
+    tot: null, outs: [], addingOut: false, addingWdi: false, dataFor: null
   };
   function spd(kt) { return S.unit === "mph" ? Math.round(kt * KT_MPH) : Math.round(kt); }
   function u() { return S.unit; }
@@ -51,6 +51,7 @@
   }
 
   map.on("click", function (e) {
+    if (S.addingWdi) { setWdiFrom(e.latlng.lat, e.latlng.lng); setWdiMode(false); return; }
     if (S.addingOut) { addOut(e.latlng.lat, e.latlng.lng); setAdding(false); return; }
     var box = el("div", "d-pop");
     var b1 = el("button", "wbtn", "Set target here"); b1.type = "button";
@@ -117,7 +118,7 @@
     renderOuts(); saveURL(); track("demo_out");
   }
   function setAdding(on) {
-    S.addingOut = on;
+    S.addingOut = on; if (on && S.addingWdi) setWdiMode(false);
     $("d-addout").classList.toggle("on", on);
     $("d-addout").textContent = on ? "Tap the map to place the out (or tap here to cancel)" : "Add a landing out";
     $("d-map").classList.toggle("d-adding", on);
@@ -187,37 +188,95 @@
     return (WX.mins(S.tot) - WX.mins(h[0])) / 60;
   }
 
+  // ---------- WDI (wind drift indicator) ----------
+  var CARD = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5 };
+  function parseDir(t) {
+    t = String(t || "").trim().toUpperCase().replace(/DEGREES?|DEG|°|TRUE/g, "").trim();
+    var words = { NORTH: "N", SOUTH: "S", EAST: "E", WEST: "W" };
+    t = t.replace(/NORTH|SOUTH|EAST|WEST/g, function (w) { return words[w]; }).replace(/[\s-]/g, "");
+    if (/^\d{1,3}(\.\d+)?$/.test(t)) { var v = parseFloat(t); return v >= 0 && v <= 360 ? v % 360 : null; }
+    return CARD.hasOwnProperty(t) ? CARD[t] : null;
+  }
+  // Where the WDI landed, as feet east and north of the target (null if not entered).
+  function wdiObs() {
+    var dist = parseFloat($("d-wdist").value), b = parseDir($("d-wdir").value);
+    if (!isFinite(dist) || dist < 0 || b == null) return null;
+    var ft = $("d-wunit").value === "m" ? dist / 0.3048 : dist;
+    return { ft: ft, b: b, e: ft * Math.sin(b * Math.PI / 180), n: ft * Math.cos(b * Math.PI / 180) };
+  }
+  function fmtDist(ft) { return $("d-wunit").value === "m" ? comma(Math.round(ft * 0.3048 / 10) * 10) + " m" : comma(Math.round(ft / 10) * 10) + " ft"; }
+
   // Drift: integrate the wind through freefall (exit to opening) and canopy flight (opening to ground).
+  // With a WDI entered, the winds below its release altitude are shifted so the model's WDI lands where
+  // the real one did; the opening point, drop point and final setup then use those corrected winds.
   function drift() {
     var ti = totIndex(), exitAlt = num("d-exit", 5000, 1000, 18000), openAlt = num("d-open", 3000, 1000, 15000);
     if (openAlt >= exitAlt) openAlt = Math.max(1000, exitAlt - 500);
     var vf = num("d-vf", 120, 60, 250) * 1.46667, vc = num("d-vc", 1000, 300, 3000) / 60;
-    var alts = []; for (var a = 0; a <= exitAlt; a += 250) alts.push(a);
-    if (alts[alts.length - 1] !== exitAlt) alts.push(exitAlt);
+    var fs = num("d-fs", 20, 5, 60) * 1.46667, fa = num("d-fa", 500, 100, 2000);
+    var obs = wdiObs(), wAlt = obs ? Math.min(exitAlt, num("d-walt", openAlt, 300, 15000)) : 0;
+    var set = {}, alts = [];
+    for (var a = 0; a <= exitAlt; a += 250) set[a] = 1;
+    [exitAlt, openAlt, fa, wAlt].forEach(function (x) { if (x > 0 && x <= exitAlt) set[x] = 1; });
+    Object.keys(set).forEach(function (k) { alts.push(+k); }); alts.sort(function (x, y) { return x - y; });
     var prof = WX.profile(S.data, ti, alts);
     if (!prof.length || prof[prof.length - 1].alt < exitAlt) return null;
-    var fe = 0, fn = 0, ce = 0, cn = 0, tf = 0, tc = 0;
+    // The model's own WDI: same descent rate as a canopy, from the release altitude down.
+    var we = 0, wn = 0, segs = [];
     for (var i = 1; i < prof.length; i++) {
-      var lo = prof[i - 1], hi = prof[i], mid = (lo.alt + hi.alt) / 2, dz = hi.alt - lo.alt;
-      var ue = (lo.u + hi.u) / 2 * WX.KT_FTS, vn = (lo.v + hi.v) / 2 * WX.KT_FTS;
-      if (mid > openAlt) { var dt = dz / vf; fe += ue * dt; fn += vn * dt; tf += dt; }
-      else { var dt2 = dz / vc; ce += ue * dt2; cn += vn * dt2; tc += dt2; }
+      var lo = prof[i - 1], hi = prof[i];
+      segs.push({ mid: (lo.alt + hi.alt) / 2, dz: hi.alt - lo.alt, ue: (lo.u + hi.u) / 2 * WX.KT_FTS, vn: (lo.v + hi.v) / 2 * WX.KT_FTS });
     }
+    segs.forEach(function (g) { if (g.mid < wAlt) { var dt = g.dz / vc; we += g.ue * dt; wn += g.vn * dt; } });
+    var use = !!obs && $("d-wuse").checked && wAlt > 0, dU = 0, dV = 0;
+    if (use) { var tw = wAlt / vc; dU = (obs.e - we) / tw; dV = (obs.n - wn) / tw; }
+    function wind(g) { return g.mid < wAlt && use ? [g.ue + dU, g.vn + dV] : [g.ue, g.vn]; }
+    var fe = 0, fn = 0, ce = 0, cn = 0, tf = 0, tc = 0, me = 0, mn = 0, mz = 0;
+    segs.forEach(function (g) {
+      var w = wind(g);
+      if (g.mid > openAlt) { var dt = g.dz / vf; fe += w[0] * dt; fn += w[1] * dt; tf += dt; }
+      else { var dt2 = g.dz / vc; ce += w[0] * dt2; cn += w[1] * dt2; tc += dt2; }
+      if (g.mid < fa) { me += w[0] * g.dz; mn += w[1] * g.dz; mz += g.dz; }
+    });
     var t = S.target, open = WX.offset(t.lat, t.lng, -ce, -cn), exit = WX.offset(open[0], open[1], -fe, -fn);
-    var exitW = prof[prof.length - 1];
-    return { exitAlt: exitAlt, openAlt: openAlt, canopy: [ce, cn], ff: [fe, fn], open: open, exit: exit, tf: tf, tc: tc, exitW: exitW };
+    // Setup for final: fly straight into the low wind for the time it takes to descend from the final turn altitude.
+    me /= mz || 1; mn /= mz || 1;
+    var ws = Math.sqrt(me * me + mn * mn), hd = ws > 0.5 ? Math.atan2(-me, -mn) : (prof[0].dir) * Math.PI / 180;
+    var ge = fs * Math.sin(hd) + me, gn = fs * Math.cos(hd) + mn, tF = fa / vc;
+    var head = -(me * Math.sin(hd) + mn * Math.cos(hd));  // headwind component on final, ft/s
+    var setup = WX.offset(t.lat, t.lng, -ge * tF, -gn * tF);
+    return {
+      exitAlt: exitAlt, openAlt: openAlt, canopy: [ce, cn], ff: [fe, fn], open: open, exit: exit, tf: tf, tc: tc, exitW: prof[prof.length - 1],
+      wdi: obs ? { obs: obs, model: [we, wn], alt: wAlt, used: use } : null,
+      final: { pt: setup, alt: fa, hdg: (hd * 180 / Math.PI + 360) % 360, gs: fs - head, dist: (fs - head) * tF, head: head, fs: fs, t: tF }
+    };
   }
   function vecTxt(e, n) { var d = Math.sqrt(e * e + n * n), b = (Math.atan2(e, n) * 180 / Math.PI + 360) % 360; return { d: d, b: b }; }
 
+  function lbl(m, text) { return m.bindTooltip(text, { permanent: true, direction: "right", offset: [12, 0], className: "d-lbl" }); }
+  var wdiMarker = null;
   function drawDrift() {
-    gDrift.clearLayers();
-    if (!S.data || !S.target || !$("d-driftchk").checked) return;
+    gDrift.clearLayers(); wdiMarker = null;
+    if (!S.data || !S.target) return;
     var r = drift(); if (!r) return;
     var t = [S.target.lat, S.target.lng];
+    if (r.wdi) {
+      var o = r.wdi.obs, me = r.wdi.model, land = WX.offset(t[0], t[1], o.e, o.n), mland = WX.offset(t[0], t[1], me[0], me[1]);
+      L.polyline([t, mland], { color: "#b388ff", weight: 2, dashArray: "3 6" }).addTo(gDrift);
+      L.circleMarker(mland, { radius: 7, color: "#b388ff", weight: 2, fill: false }).bindTooltip("Where the forecast says the WDI should land", { direction: "top" }).addTo(gDrift);
+      L.polyline([t, land], { color: "#7c4dff", weight: 3 }).addTo(gDrift);
+      wdiMarker = L.marker(land, { icon: pinIcon("d-wdipin", "W"), draggable: true }).addTo(gDrift);
+      lbl(wdiMarker, "WDI landed");
+      wdiMarker.on("dragend", function (e) { var p = e.target.getLatLng(); setWdiFrom(p.lat, p.lng); });
+    }
+    if (!$("d-driftchk").checked) return;
     L.polyline([r.exit, r.open], { color: "#ff9f1c", weight: 3, dashArray: "6 6" }).addTo(gDrift);
     L.polyline([r.open, t], { color: "#ff9f1c", weight: 3 }).addTo(gDrift);
-    L.marker(r.exit, { icon: pinIcon("d-exitpin", "X") }).bindTooltip("Exit, no-steer drift (" + comma(r.exitAlt) + " ft)", { direction: "top", offset: [0, -12] }).addTo(gDrift);
-    L.marker(r.open, { icon: pinIcon("d-openpin", "O") }).bindTooltip("Opening, no-steer drift (" + comma(r.openAlt) + " ft)", { direction: "top", offset: [0, -12] }).addTo(gDrift);
+    lbl(L.marker(r.exit, { icon: pinIcon("d-exitpin", "X") }).addTo(gDrift), "Drop point (" + comma(r.exitAlt) + " ft)");
+    lbl(L.marker(r.open, { icon: pinIcon("d-openpin", "O") }).addTo(gDrift), "Opening (" + comma(r.openAlt) + " ft)");
+    var f = r.final;
+    L.polyline([f.pt, t], { color: "#00b4d8", weight: 4 }).addTo(gDrift);
+    lbl(L.marker(f.pt, { icon: pinIcon("d-finpin", "F") }).addTo(gDrift), "Setup for final (" + comma(f.alt) + " ft)");
   }
 
   function renderWindCtl(prof, r) {
@@ -235,6 +294,45 @@
     });
   }
 
+  // Does the WDI confirm the forecast? Compare it with where the forecast says it should have landed.
+  function wdiResult(r) {
+    var w = r.wdi, o = w.obs, m = vecTxt(w.model[0], w.model[1]);
+    var dErr = Math.sqrt(Math.pow(o.e - w.model[0], 2) + Math.pow(o.n - w.model[1], 2));
+    var turn = ((o.b - m.b + 540) % 360) - 180, ratio = m.d > 1 ? o.ft / m.d : Infinity;
+    var ok = dErr <= Math.max(330, 0.25 * Math.max(o.ft, m.d)) && (Math.abs(turn) <= 20 || Math.max(o.ft, m.d) < 330);
+    var box = el("div", "d-wdires " + (ok ? "ok" : "fix"));
+    box.appendChild(el("h3", null, ok ? "WDI confirms the forecast" : "WDI differs from the forecast"));
+    box.appendChild(el("p", null, "Thrown at " + comma(w.alt) + " ft. It landed " + fmtDist(o.ft) + " toward " + Math.round(o.b) + "° (" + cardinal(o.b) + "). The forecast says " + fmtDist(m.d) + " toward " + Math.round(m.b) + "° (" + cardinal(m.b) + ")."));
+    if (!ok) {
+      var bits = [];
+      if (isFinite(ratio) && Math.abs(ratio - 1) >= 0.15) bits.push(ratio > 1 ? Math.round((ratio - 1) * 100) + "% farther" : Math.round((1 - ratio) * 100) + "% shorter");
+      if (Math.abs(turn) >= 135) bits.push("in nearly the opposite direction");
+      else if (Math.abs(turn) >= 10) bits.push(Math.abs(Math.round(turn)) + "° to the " + (turn > 0 ? "right" : "left"));
+      box.appendChild(el("p", null, "The real winds below " + comma(w.alt) + " ft are carrying it " + (bits.join(" and ") || "differently") + " compared with the forecast. " +
+        (w.used ? "The opening point, drop point and setup for final now use the WDI." : "Tick \"Correct the plan with it\" to use the WDI for the opening point, drop point and setup for final.")));
+    } else box.appendChild(el("p", null, w.used ? "The plan uses the WDI, which barely changes it." : "The forecast plan stands."));
+    if (Math.abs(w.alt - r.openAlt) < 1) box.appendChild(el("p", "meta", "Classic WDI spot: open the same distance upwind of the target as the WDI drifted, about " + fmtDist(o.ft) + " toward " + cardinal((o.b + 180) % 360) + "."));
+    return box;
+  }
+  function renderWdiBox(r) {
+    var box = $("d-wres"); if (!box) return; box.textContent = "";
+    if (r && r.wdi) box.appendChild(wdiResult(r));
+    else if ($("d-wdist").value || $("d-wdir").value) box.appendChild(el("p", "meta", "Enter the distance and a direction such as E, ENE or 87 (degrees true the WDI drifted toward)."));
+  }
+  function setWdiFrom(lat, lng) {
+    var t = S.target; if (!t) return;
+    var ft = WX.distMi(t.lat, t.lng, lat, lng) * 5280, b = WX.bearing(t.lat, t.lng, lat, lng);
+    $("d-wdist").value = $("d-wunit").value === "m" ? Math.round(ft * 0.3048 / 5) * 5 : Math.round(ft / 10) * 10;
+    $("d-wdir").value = Math.round(b);
+    saveURL(); renderAll();
+  }
+  function setWdiMode(on) {
+    S.addingWdi = on; if (on) setAdding(false);
+    $("d-wpin").classList.toggle("on", on);
+    $("d-wpin").textContent = on ? "Tap the map where the WDI landed" : "Mark where it landed on the map";
+    $("d-map").classList.toggle("d-adding", on || S.addingOut);
+  }
+
   function renderAll() {
     if (!S.data || !S.target || S.dataFor !== key(S.target)) return;
     var h = S.data.hourly, ti = totIndex(), n = h.time.length;
@@ -244,7 +342,7 @@
     }
     $("d-status").textContent = "";
     var prof = WX.profile(S.data, ti), r = drift();
-    renderSummary(prof, r, ti); renderLadder(prof); renderGrid(ti); renderWindCtl(prof, r); drawDrift(); renderStations();
+    renderSummary(prof, r, ti); renderWdiBox(r); renderLadder(prof); renderGrid(ti); renderWindCtl(prof, r); drawDrift(); renderStations();
     $("d-out").classList.remove("hidden");
   }
 
@@ -280,9 +378,13 @@
       var ul = el("ul");
       ul.appendChild(el("li", null, "Under canopy from " + comma(r.openAlt) + " ft: drifts " + mi(c.d) + " toward " + cardinal(c.b) + " in about " + Math.round(r.tc / 60 * 10) / 10 + " min."));
       ul.appendChild(el("li", null, "Freefall from " + comma(r.exitAlt) + " ft: drifts " + mi(f.d) + " toward " + cardinal(f.b) + " in about " + Math.round(r.tf) + " s."));
-      ul.appendChild(el("li", null, "So with no canopy input, open about " + mi(oT.d) + " " + cardinal(oT.b) + " of the target and exit about " + mi(eT.d) + " " + cardinal(eT.b) + " of it (" + WX.toMGRS(r.exit[0], r.exit[1], 4) + ")."));
+      ul.appendChild(el("li", null, "So with no canopy input, open about " + mi(oT.d) + " " + cardinal(oT.b) + " of the target. Drop point (exit): about " + mi(eT.d) + " " + cardinal(eT.b) + " of it (" + WX.toMGRS(r.exit[0], r.exit[1], 4) + ")."));
+      var fi = r.final;
+      if (fi.gs <= 0) ul.appendChild(el("li", "d-warnli", "Setup for final: the wind below " + comma(fi.alt) + " ft is stronger than your canopy's forward speed, so you would back up on final. Plan to land well upwind of the target, or reconsider the jump."));
+      else ul.appendChild(el("li", null, "Setup for final: turn into the wind (heading about " + Math.round(fi.hdg / 5) * 5 % 360 + "° true) at " + comma(fi.alt) + " ft, about " + mi(fi.dist) + " " + cardinal((fi.hdg + 180) % 360) + " of the target. Ground speed on final about " + Math.round(fi.gs / 1.46667) + " mph against a " + Math.round(Math.max(0, fi.head) / 1.46667) + " mph headwind, for about " + Math.round(fi.t) + " s."));
       dbox.appendChild(ul);
-      dbox.appendChild(el("p", "meta", "This is a wind drift estimate like a WDI throw, worked from the forecast, assuming " + num("d-vf", 120, 60, 250) + " mph in freefall and " + comma(num("d-vc", 1000, 300, 3000)) + " ft/min under canopy with no forward drive. It ignores the aircraft's forward throw and your canopy's own speed. Your jumpmaster, pilot and a real WDI or streamer on the day decide the spot."));
+      if (r.wdi) dbox.appendChild(wdiResult(r));
+      dbox.appendChild(el("p", "meta", "This is a wind drift estimate like a WDI throw, worked from the forecast" + (r.wdi && r.wdi.used ? " and corrected with your WDI" : "") + ", assuming " + num("d-vf", 120, 60, 250) + " mph in freefall and " + comma(num("d-vc", 1000, 300, 3000)) + " ft/min under canopy with no forward drive (and " + num("d-fs", 20, 5, 60) + " mph forward speed on final). It ignores the aircraft's forward throw and your canopy's own speed. Your jumpmaster, pilot and a real WDI or streamer on the day decide the spot."));
       box.appendChild(dbox);
     }
     var flags = el("div", "wflags");
@@ -430,13 +532,20 @@
     q.set("lat", S.target.lat.toFixed(5)); q.set("lng", S.target.lng.toFixed(5));
     if (S.target.name) q.set("name", S.target.name);
     if (S.tot) q.set("tot", S.tot);
-    ["exit", "open", "vc", "vf"].forEach(function (k) { var v = $("d-" + k).value, def = $("d-" + k).defaultValue; if (v && v !== def) q.set(k, v); });
+    ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = $("d-" + k).value, def = $("d-" + k).defaultValue; if (v && v !== def) q.set(k, v); });
+    if ($("d-wdist").value && $("d-wdir").value) q.set("wdi", [$("d-wdist").value, $("d-wunit").value, $("d-wdir").value.replace(/[,;]/g, " "), $("d-walt").value, $("d-wuse").checked ? 1 : 0].join(","));
     if (S.outs.length) q.set("outs", S.outs.map(function (o) { return o.lat.toFixed(5) + "," + o.lng.toFixed(5) + "," + o.name.replace(/[,;]/g, " "); }).join(";"));
     history.replaceState(null, "", location.pathname + "?" + q.toString());
   }
   function loadURL() {
     var q = new URLSearchParams(location.search);
-    ["exit", "open", "vc", "vf"].forEach(function (k) { var v = parseFloat(q.get(k)); if (isFinite(v)) $("d-" + k).value = v; });
+    ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = parseFloat(q.get(k)); if (isFinite(v)) $("d-" + k).value = v; });
+    var wq = (q.get("wdi") || "").split(",");
+    if (wq.length >= 3 && isFinite(parseFloat(wq[0]))) {
+      $("d-wdist").value = parseFloat(wq[0]); $("d-wunit").value = wq[1] === "ft" ? "ft" : "m"; $("d-wdir").value = wq[2].slice(0, 12);
+      if (isFinite(parseFloat(wq[3]))) $("d-walt").value = parseFloat(wq[3]);
+      $("d-wuse").checked = wq[4] !== "0";
+    }
     var tot = q.get("tot"); if (tot && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(tot)) S.tot = tot;
     (q.get("outs") || "").split(";").forEach(function (s, i) {
       var p = s.split(","), la = parseFloat(p[0]), lo = parseFloat(p[1]);
@@ -502,7 +611,20 @@
     if (!S.data) return;
     S.tot = WX.localNow(S.data); setTOTInputs(); saveURL(); renderAll(); totFlash();
   });
-  ["d-exit", "d-open", "d-vc", "d-vf"].forEach(function (id) { $(id).addEventListener("change", function () { saveURL(); renderAll(); }); });
+  // Settings: update as you type (phones often never fire "change" until the keyboard closes).
+  var setTimer = null;
+  function onSettings() { clearTimeout(setTimer); setTimer = setTimeout(function () { saveURL(); renderAll(); }, 350); }
+  ["d-exit", "d-open", "d-vc", "d-vf", "d-fs", "d-fa", "d-wdist", "d-wdir", "d-walt", "d-wuse"].forEach(function (id) {
+    ["input", "change"].forEach(function (ev) { $(id).addEventListener(ev, onSettings); });
+  });
+  var lastUnit = $("d-wunit").value;
+  $("d-wunit").addEventListener("change", function () {
+    var v = parseFloat($("d-wdist").value), now = $("d-wunit").value;
+    if (isFinite(v) && now !== lastUnit) $("d-wdist").value = now === "m" ? Math.round(v * 0.3048 / 5) * 5 : Math.round(v / 0.3048 / 10) * 10;
+    lastUnit = now; onSettings();
+  });
+  $("d-wpin").addEventListener("click", function () { if (!S.target) { $("d-status").textContent = "Set the target first."; return; } setWdiMode(!S.addingWdi); if (S.addingWdi) $("d-map").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  $("d-wclear").addEventListener("click", function () { $("d-wdist").value = ""; $("d-wdir").value = ""; $("d-walt").value = ""; setWdiMode(false); saveURL(); renderAll(); });
   $("d-addout").addEventListener("click", function () { if (!S.target) { $("d-status").textContent = "Set the target first."; return; } setAdding(!S.addingOut); });
   function layerChk(id, layer) {
     var f = function () { if ($(id).checked) layer.addTo(map); else map.removeLayer(layer); };
