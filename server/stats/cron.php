@@ -9,7 +9,13 @@
 //   downloads the Download button (?dl=1) or an on-site download link
 //   prints    the Print button (?print=1)
 //   direct    the PDF itself was opened from outside the site (Google, a bookmark, a shared link)
-// Each kind counts once per visitor per PDF per day.
+// Each kind counts once per visitor per PDF per day. Our own test tools add "SkyManualsTest" to their browser
+// name and are skipped like bots.
+//
+// Safety: once a day the host empties the live log and only writes those lines into the monthly archive some
+// minutes later. A run in that gap sees fewer lines than really exist. So each day remembers how many log lines
+// it was counted from, and a day is only replaced when this run found at least as many; otherwise the earlier,
+// fuller counts are kept and the next run fills it in.
 
 require __DIR__ . '/lib.php';
 date_default_timezone_set('America/Phoenix');
@@ -21,7 +27,7 @@ $byUrl = [];
 $byFile = [];
 foreach ($catalog as $c) { $byUrl[$c['url']] = $c['file']; $byFile['/download/' . $c['file']] = $c['file']; }
 
-$bot = '~bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|httpclient|java/|go-http|headless|lighthouse|monitor|scan|fetch|okhttp|axios|ahrefs|semrush|mj12|dotbot|petal|yandex|baidu|applebot|gpt|claude|anthropic|perplexity|bytespider|amazon|dataforseo|bing|google(?!.*chrome)|^-$|^$~i';
+$bot = '~skymanualstest|bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|httpclient|java/|go-http|headless|lighthouse|monitor|scan|fetch|okhttp|axios|ahrefs|semrush|mj12|dotbot|petal|yandex|baidu|applebot|gpt|claude|anthropic|perplexity|bytespider|amazon|dataforseo|bing|google(?!.*chrome)|^-$|^$~i';
 $line_re = '~^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) (\S+) "([^"]*)" "([^"]*)"~';
 
 // Months to (re)build: this one and the last one.
@@ -41,6 +47,7 @@ $site = [];     // day => [pageviews, visitors set, bot hits]
 $refs = [];     // day|source => count
 $miss = [];     // day|path => count (404s from people)
 $lines = 0;
+$dayLines = []; // day => log lines seen for it this run
 
 function bump(&$a, $k, $i = null) { if ($i === null) { $a[$k] = ($a[$k] ?? 0) + 1; } else { if (!isset($a[$k])) $a[$k] = [0, 0, 0, 0]; $a[$k][$i]++; } }
 
@@ -61,6 +68,7 @@ foreach ($sources as $src) {
         $dt->setTimezone(new DateTimeZone('America/Phoenix'));
         if (!isset($keep[$dt->format('Y-m')])) continue;
         $day = $dt->format('Y-m-d');
+        $dayLines[$day] = ($dayLines[$day] ?? 0) + 1;
         if (!isset($site[$day])) $site[$day] = [0, [], 0];
         if (preg_match($bot, $ua)) { $site[$day][2]++; continue; }
         if ($method !== 'GET') continue;
@@ -120,21 +128,31 @@ foreach ($sources as $src) {
 
 $db = st_db();
 $db->beginTransaction();
-$first = $months[0]->format('Y-m-01');
-foreach (['doc_day', 'page_day', 'site_day', 'ref_day', 'miss_day'] as $t) $db->prepare("DELETE FROM $t WHERE day >= ?")->execute([$first]);
+// Which days to replace: only those this run saw at least as many log lines for as the last time they were counted.
+$had = [];
+foreach ($db->query('SELECT day, lines FROM day_lines') as $r) $had[$r['day']] = (int)$r['lines'];
+$write = [];
+$kept = 0;
+foreach ($dayLines as $d => $n) { if ($n >= ($had[$d] ?? 0)) $write[$d] = true; else $kept++; }
+foreach (['doc_day', 'page_day', 'site_day', 'ref_day', 'miss_day'] as $t) {
+    $del = $db->prepare("DELETE FROM $t WHERE day = ?");
+    foreach ($write as $d => $_) $del->execute([$d]);
+}
+$ins = $db->prepare('INSERT OR REPLACE INTO day_lines (day, lines) VALUES (?, ?)');
+foreach ($write as $d => $_) $ins->execute([$d, $dayLines[$d]]);
 $ins = $db->prepare('INSERT INTO doc_day (day, file, views, downloads, prints, direct) VALUES (?, ?, ?, ?, ?, ?)');
-foreach ($doc as $k => $v) { [$d, $f] = explode('|', $k, 2); $ins->execute([$d, $f, $v[0], $v[1], $v[2], $v[3]]); }
+foreach ($doc as $k => $v) { [$d, $f] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $f, $v[0], $v[1], $v[2], $v[3]]); }
 $ins = $db->prepare('INSERT INTO page_day (day, path, views) VALUES (?, ?, ?)');
-foreach ($pages as $k => $v) { [$d, $p] = explode('|', $k, 2); $ins->execute([$d, $p, $v]); }
+foreach ($pages as $k => $v) { [$d, $p] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $p, $v]); }
 $ins = $db->prepare('INSERT INTO site_day (day, pageviews, visitors, bot_hits) VALUES (?, ?, ?, ?)');
-foreach ($site as $d => $v) $ins->execute([$d, $v[0], count($v[1]), $v[2]]);
+foreach ($site as $d => $v) if (isset($write[$d])) $ins->execute([$d, $v[0], count($v[1]), $v[2]]);
 $ins = $db->prepare('INSERT INTO ref_day (day, source, visits) VALUES (?, ?, ?)');
-foreach ($refs as $k => $v) { [$d, $s] = explode('|', $k, 2); $ins->execute([$d, $s, $v]); }
+foreach ($refs as $k => $v) { [$d, $s] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $s, $v]); }
 $ins = $db->prepare('INSERT INTO miss_day (day, path, hits) VALUES (?, ?, ?)');
-foreach ($miss as $k => $v) { [$d, $p] = explode('|', $k, 2); $ins->execute([$d, $p, $v]); }
+foreach ($miss as $k => $v) { [$d, $p] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $p, $v]); }
 $db->commit();
 
-$summary = gmdate('c') . ' lines=' . $lines . ' days=' . count($site) . ' doc_rows=' . count($doc) . ' secs=' . round(microtime(true) - $started, 1) . "\n";
+$summary = gmdate('c') . ' lines=' . $lines . ' days=' . count($site) . ' doc_rows=' . count($doc) . ' kept_days=' . $kept . ' secs=' . round(microtime(true) - $started, 1) . "\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $summary);
 
 // Short report for the weekly summary: last 7 days, top documents and totals (titles and counts only).

@@ -18,5 +18,8 @@ function st_db() {
     $db->exec('CREATE TABLE IF NOT EXISTS site_day (day TEXT PRIMARY KEY, pageviews INTEGER NOT NULL, visitors INTEGER NOT NULL, bot_hits INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS ref_day (day TEXT NOT NULL, source TEXT NOT NULL, visits INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS miss_day (day TEXT NOT NULL, path TEXT NOT NULL, hits INTEGER NOT NULL)');
+    // How many log lines each day was last counted from. A log line, once written, never goes away, so a day
+    // is only recounted when at least as many lines are found for it (see cron.php).
+    $db->exec('CREATE TABLE IF NOT EXISTS day_lines (day TEXT PRIMARY KEY, lines INTEGER NOT NULL)');
     return $db;
 }
