@@ -1,0 +1,365 @@
+<?php
+// /riggers/ : the rigger portal. Signed out: what it is, sign up, sign in by emailed link.
+// Signed in: due-soon list, customers, rigs with digital data cards, pack log, reminder note.
+// Every change is a POST with a form key; sign-in links only show a button (mail scanners open links).
+require '/home/skymanuals/reminders/riggers.php';
+header('Cache-Control: no-store');
+header('Referrer-Policy: same-origin');
+
+$me = rg_current();
+$msg = ''; $err = ''; $view = '';
+$v = (string)($_GET['v'] ?? '');
+$id = (int)($_GET['id'] ?? 0);
+$OK = ['in' => 'You are signed in.', 'out' => 'You are signed out.', 'saved' => 'Saved.', 'added' => 'Customer added.',
+       'added-asked' => 'Customer added. We emailed them to ask if they want reminders.', 'added-noask' => 'Customer added. No email was sent.',
+       'added-limit' => 'Customer added, but you have sent the most "do you want reminders" emails for today. Use "Ask again" tomorrow.',
+       'asked' => 'We emailed them to ask if they want reminders.', 'deleted' => 'Deleted.', 'packed' => 'Repack saved. Their reminders start over from this date.',
+       'rig' => 'Rig added.', 'test' => 'Test reminder sent to your email.', 'profile' => 'Profile saved.'];
+if (isset($_GET['ok'], $OK[$_GET['ok']])) $msg = $OK[$_GET['ok']];
+
+function go($q = '') { header('Location: /riggers/' . ($q !== '' ? '?' . $q : ''), true, 303); exit; }
+function ip() { return $_SERVER['REMOTE_ADDR'] ?? ''; }
+
+// ---------- signed out: sign-in link, sign up, ask for a link ----------
+$post = $_SERVER['REQUEST_METHOD'] === 'POST';
+$a = (string)($_POST['a'] ?? '');
+
+if ($post && $a === 'login') {
+    if (rg_use_login((string)($_POST['t'] ?? ''))) go('ok=in');
+    $err = 'That sign-in link has expired or was already used. Enter your email below and we will send a new one.';
+    $me = null;
+} elseif ($post && $a === 'signin') {
+    $e = rg_email($_POST['email'] ?? '');
+    if ($e === '') $err = 'Please enter the email address you signed up with.';
+    elseif (!rm_rate_ok(ip(), 8, 3600, 'rg-in')) $err = 'Too many tries from here. Please wait an hour and try again.';
+    else {
+        $r = rg_rigger_by_email($e);
+        if ($r && $r['status'] === 'approved') rg_send_login($r);
+        $msg = 'If that email belongs to an approved rigger account, a sign-in link is on its way. It expires in ' . RG_LOGIN_MINUTES . ' minutes.';
+    }
+} elseif ($post && $a === 'signup') {
+    $f = ['name' => rg_text($_POST['name'] ?? '', 60), 'email' => rg_email($_POST['email'] ?? ''), 'loft' => rg_text($_POST['loft'] ?? '', 80),
+          'city' => rg_text($_POST['city'] ?? '', 60), 'phone' => rg_text($_POST['phone'] ?? '', 30), 'cert' => rg_text($_POST['cert'] ?? '', 30),
+          'seal' => rg_text($_POST['seal'] ?? '', 12), 'ratings' => rg_text($_POST['ratings'] ?? '', 60)];
+    if (!empty($_POST['website'])) { $msg = 'Thanks! We will email you once your account is approved.'; }
+    elseif ($f['name'] === '' || $f['email'] === '' || $f['cert'] === '') $err = 'Please fill in your name, email and rigger certificate number.';
+    elseif (empty($_POST['agree'])) $err = 'Please confirm you hold a current rigger certificate.';
+    elseif (!rm_rate_ok(ip(), 4, 3600, 'rg-up')) $err = 'Too many sign-ups from here. Please wait an hour and try again.';
+    else {
+        $r = rg_rigger_by_email($f['email']);
+        if ($r && $r['status'] === 'approved') { rg_send_login($r); $msg = 'You already have an account. We emailed you a sign-in link.'; }
+        elseif ($r) $msg = 'You already signed up. We will email you once your account is approved.';
+        else {
+            rg_q('INSERT INTO riggers (email, name, loft, city, phone, cert, seal, ratings, created) VALUES (?,?,?,?,?,?,?,?,?)',
+                 [$f['email'], $f['name'], $f['loft'], $f['city'], $f['phone'], $f['cert'], $f['seal'], $f['ratings'], gmdate('c')]);
+            $r = rg_rigger_by_email($f['email']);
+            rm_log(null, 'rigger ' . $r['id'] . ' signed up');
+            rg_notify_owner_signup($r);
+            rg_send_signup_ack($r);
+            $msg = 'Thanks! We check every rigger by hand. You will get an email as soon as your account is approved, usually within a day or two.';
+        }
+    }
+}
+
+// ---------- signed in: changes ----------
+if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], true)) {
+    if (!rg_csrf_ok()) { $err = 'That form had expired. Please try again.'; }
+    else {
+        $now = gmdate('c');
+        $mid = (int)$me['id'];
+        $cid = (int)($_POST['cid'] ?? 0);
+        $rid = (int)($_POST['rid'] ?? 0);
+        if ($a === 'signout') { rg_sign_out(); go('ok=out'); }
+
+        if ($a === 'profile') {
+            $note = rg_lines($_POST['note'] ?? '', 600);
+            $p = ['name' => rg_text($_POST['name'] ?? '', 60), 'loft' => rg_text($_POST['loft'] ?? '', 80), 'city' => rg_text($_POST['city'] ?? '', 60),
+                  'phone' => rg_text($_POST['phone'] ?? '', 30), 'cert' => rg_text($_POST['cert'] ?? '', 30), 'seal' => rg_text($_POST['seal'] ?? '', 12),
+                  'ratings' => rg_text($_POST['ratings'] ?? '', 60)];
+            if ($p['name'] === '') $err = 'Please enter your name.';
+            elseif ($note === null) $err = 'The reminder note can\'t contain web links.';
+            else {
+                rg_q('UPDATE riggers SET name=?, loft=?, city=?, phone=?, cert=?, seal=?, ratings=?, note=?, updated=? WHERE id=?',
+                     [$p['name'], $p['loft'], $p['city'], $p['phone'], $p['cert'], $p['seal'], $p['ratings'], $note === rtrim(RG_NOTE_DEFAULT) ? '' : $note, $now, $mid]);
+                if (!empty($_POST['test'])) {
+                    $me = rg_rigger($mid);
+                    $fc = ['id' => 0, 'first' => rg_first_name($me), 'token' => str_repeat('0', 40), 'email' => $me['email']];
+                    $fr = ['label' => 'Sport rig', 'repack' => gmdate('Y-m-d', time() - (RM_REPACK_DAYS - 7) * 86400), 'card' => json_encode(['container' => ['mfr' => 'Sun Path', 'model' => 'Javelin J4'], 'reserve' => ['mfr' => 'Precision', 'model' => 'Raven II'], 'aad' => ['mfr' => 'Airtec', 'model' => 'Cypres 2']])];
+                    if (rg_send_reminder($me, $fc, $fr, 7, $me['email'])) go('v=profile&ok=test');
+                    $err = 'We could not send the test email just now. Please try again later.';
+                } else go('v=profile&ok=profile');
+            }
+        }
+
+        if ($a === 'cust_add') {
+            $c = ['first' => rg_text($_POST['first'] ?? '', 40), 'last' => rg_text($_POST['last'] ?? '', 40), 'email' => trim((string)($_POST['email'] ?? '')),
+                  'phone' => rg_text($_POST['phone'] ?? '', 30), 'notes' => rg_text($_POST['notes'] ?? '', 300)];
+            $em = rg_email($c['email']);
+            $label = rg_text($_POST['label'] ?? '', 40) ?: 'Main rig';
+            $last = rg_date($_POST['repack'] ?? '');
+            $count = (int)rg_q('SELECT COUNT(*) FROM rg_customers WHERE rigger_id = ?', [$mid])->fetchColumn();
+            if ($c['first'] === '') $err = 'Please enter the customer\'s first name.';
+            elseif ($c['email'] !== '' && $em === '') $err = 'That email address doesn\'t look right.';
+            elseif (($_POST['repack'] ?? '') !== '' && $last === '') $err = 'Please pick a real repack date, not in the future.';
+            elseif ($em !== '' && rg_row('SELECT id FROM rg_customers WHERE rigger_id = ? AND email = ?', [$mid, $em])) $err = 'You already have a customer with that email. Open them from your list to add another rig.';
+            elseif ($count >= RG_MAX_CUSTOMERS) $err = 'You have reached the most customers we can keep for one rigger. Email suggestions@skymanuals.com and we will raise it.';
+            else {
+                rg_q('INSERT INTO rg_customers (rigger_id, first, last, email, phone, notes, token, created) VALUES (?,?,?,?,?,?,?,?)',
+                     [$mid, $c['first'], $c['last'], $em, $c['phone'], $c['notes'], rg_token(), $now]);
+                $newc = (int)rg_db()->lastInsertId();
+                rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, created) VALUES (?,?,?,?,?)', [$newc, $mid, $label, '{}', $now]);
+                $newr = (int)rg_db()->lastInsertId();
+                if ($last !== '') {
+                    rg_q('INSERT INTO rg_packs (rig_id, rigger_id, day, place, remarks, cert, seal, by_name, created) VALUES (?,?,?,?,?,?,?,?,?)',
+                         [$newr, $mid, $last, rg_text($_POST['place'] ?? '', 60), rg_text($_POST['remarks'] ?? '', 60), $me['cert'], $me['seal'], $me['name'], $now]);
+                    rg_sync_repack($newr);
+                }
+                $ok = 'added-noask';
+                if ($em !== '' && !empty($_POST['ask'])) {
+                    if (rg_consent_budget_ok($me)) { $ok = rg_send_consent($me, rg_customer($mid, $newc)) ? 'added-asked' : 'added-noask'; }
+                    else $ok = 'added-limit';
+                }
+                go('v=c&id=' . $newc . '&ok=' . $ok);
+            }
+        }
+
+        $c = $cid ? rg_customer($mid, $cid) : null;
+        if (in_array($a, ['cust_save', 'cust_ask', 'cust_del', 'rig_add'], true) && !$c) $err = 'That customer is no longer on your list.';
+        elseif ($a === 'cust_save') {
+            $em = rg_email($_POST['email'] ?? '');
+            $first = rg_text($_POST['first'] ?? '', 40);
+            if ($first === '') $err = 'Please enter the customer\'s first name.';
+            elseif (trim((string)($_POST['email'] ?? '')) !== '' && $em === '') $err = 'That email address doesn\'t look right.';
+            elseif ($em !== '' && $em !== $c['email'] && rg_row('SELECT id FROM rg_customers WHERE rigger_id = ? AND email = ? AND id != ?', [$mid, $em, $cid])) $err = 'Another of your customers already has that email.';
+            else {
+                $changed = $em !== $c['email'];
+                rg_q('UPDATE rg_customers SET first=?, last=?, email=?, phone=?, notes=?, updated=?' . ($changed ? ', consent=0, consent_at=NULL, asked_at=NULL, unsubscribed=0' : '') . ' WHERE id=?',
+                     [$first, rg_text($_POST['last'] ?? '', 40), $em, rg_text($_POST['phone'] ?? '', 30), rg_text($_POST['notes'] ?? '', 300), $now, $cid]);
+                go('v=c&id=' . $cid . '&ok=saved');
+            }
+        } elseif ($a === 'cust_ask') {
+            if ($c['email'] === '') $err = 'Add an email address first.';
+            elseif ($c['consent'] == 1 && !$c['unsubscribed']) $err = 'They already said yes.';
+            elseif ($c['unsubscribed']) $err = 'This customer stopped the emails, so we won\'t ask again. They can turn reminders back on from the link in any earlier email.';
+            elseif ($c['asked_at'] && strtotime($c['asked_at']) > time() - 86400) $err = 'We already asked them in the last day. Try again tomorrow.';
+            elseif (!rg_consent_budget_ok($me)) $err = 'You have sent the most of these emails for today. Try again tomorrow.';
+            elseif (!rg_send_consent($me, $c)) $err = 'We could not send the email just now. Please try again later.';
+            else go('v=c&id=' . $cid . '&ok=asked');
+        } elseif ($a === 'cust_del') {
+            foreach (rg_rigs_of($cid) as $g) rg_q('DELETE FROM rg_packs WHERE rig_id = ?', [$g['id']]);
+            rg_q('DELETE FROM rg_rigs WHERE customer_id = ?', [$cid]);
+            rg_q('DELETE FROM rg_customers WHERE id = ?', [$cid]);
+            go('ok=deleted');
+        } elseif ($a === 'rig_add') {
+            if (count(rg_rigs_of($cid)) >= RG_MAX_RIGS_PER_CUSTOMER) $err = 'That is the most rigs we can keep for one customer.';
+            else {
+                $label = rg_text($_POST['label'] ?? '', 40) ?: 'Rig ' . (count(rg_rigs_of($cid)) + 1);
+                rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, created) VALUES (?,?,?,?,?)', [$cid, $mid, $label, '{}', $now]);
+                go('v=c&id=' . $cid . '&ok=rig#rig-' . rg_db()->lastInsertId());
+            }
+        }
+
+        $g = $rid ? rg_rig($mid, $rid) : null;
+        if (in_array($a, ['rig_save', 'rig_del', 'pack_add', 'pack_del'], true) && !$g) $err = 'That rig is no longer on your list.';
+        elseif ($a === 'rig_save') {
+            rg_q('UPDATE rg_rigs SET label=?, card=?, aad_eol=?, updated=? WHERE id=?',
+                 [rg_text($_POST['label'] ?? '', 40) ?: $g['label'], json_encode(rg_card_clean($_POST['card'] ?? [])), rg_future_date($_POST['aad_eol'] ?? ''), $now, $rid]);
+            go('v=c&id=' . $g['customer_id'] . '&ok=saved#rig-' . $rid);
+        } elseif ($a === 'rig_del') {
+            rg_q('DELETE FROM rg_packs WHERE rig_id = ?', [$rid]);
+            rg_q('DELETE FROM rg_rigs WHERE id = ?', [$rid]);
+            go('v=c&id=' . $g['customer_id'] . '&ok=deleted');
+        } elseif ($a === 'pack_add') {
+            $d = rg_date($_POST['day'] ?? '');
+            if ($d === '') $err = 'Please pick the repack date (today or earlier).';
+            else {
+                rg_q('INSERT INTO rg_packs (rig_id, rigger_id, day, place, remarks, cert, seal, by_name, created) VALUES (?,?,?,?,?,?,?,?,?)',
+                     [$rid, $mid, $d, rg_text($_POST['place'] ?? '', 60), rg_text($_POST['remarks'] ?? '', 60),
+                      rg_text($_POST['cert'] ?? $me['cert'], 30), rg_text($_POST['seal'] ?? $me['seal'], 12), rg_text($_POST['by'] ?? $me['name'], 60), $now]);
+                rg_sync_repack($rid);
+                go('v=c&id=' . $g['customer_id'] . '&ok=packed#rig-' . $rid);
+            }
+        } elseif ($a === 'pack_del') {
+            rg_q('DELETE FROM rg_packs WHERE id = ? AND rig_id = ?', [(int)($_POST['pid'] ?? 0), $rid]);
+            rg_sync_repack($rid);
+            go('v=c&id=' . $g['customer_id'] . '&ok=deleted#rig-' . $rid);
+        }
+    }
+}
+
+// ---------- pages ----------
+function due_chip($days) {
+    if ($days === null) return '<span class="rm-due none">No repack date</span>';
+    if ($days < 0) return '<span class="rm-due over">Overdue ' . (-$days) . ' days</span>';
+    return '<span class="rm-due' . ($days <= 30 ? ' warn' : '') . '">' . $days . ' days left</span>';
+}
+function cust_status($c) {
+    if ($c['email'] === '') return '<span class="rg-st off">No email</span>';
+    if ($c['unsubscribed']) return '<span class="rg-st bad">Stopped emails</span>';
+    if ($c['consent'] == 1) return '<span class="rg-st ok">Reminders on</span>';
+    if ($c['asked_at']) return '<span class="rg-st wait">Asked, waiting for yes</span>';
+    return '<span class="rg-st off">Not asked yet</span>';
+}
+function f($name, $label, $val = '', $type = 'text', $extra = '') {
+    return '<label>' . rm_h($label) . ' <input type="' . $type . '" name="' . $name . '" value="' . rm_h($val) . '"' . $extra . '></label>';
+}
+
+if ($me) {
+    $k = '<input type="hidden" name="k" value="' . rg_csrf() . '">';
+    $form = function ($a, $extra = '') use ($k) { return '<form method="post" action="/riggers/' . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . rm_h(preg_replace('/(^|&)ok=[^&]*/', '', $_SERVER['QUERY_STRING'])) : '') . '">' . $k . '<input type="hidden" name="a" value="' . $a . '">' . $extra; };
+    $hid = function ($n, $v) { return '<input type="hidden" name="' . $n . '" value="' . (int)$v . '">'; };
+    $today = gmdate('Y-m-d');
+    $nav = '<p class="rg-nav"><a href="/riggers/">Dashboard</a> &middot; <a href="/riggers/?v=profile">Profile and reminder note</a> &middot; <a href="/riggers/?v=csv">Download customers (CSV)</a></p>';
+    $out = $form('signout') . '<button class="rg-link">Sign out</button></form>';
+    $view = '<div class="rg-top"><h1>Rigger portal</h1>' . $out . '</div>' . $nav
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+    $mid = (int)$me['id'];
+
+    if ($v === 'csv') {
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="skymanuals-customers.csv"');
+        $o = fopen('php://output', 'w');
+        fputcsv($o, ['First', 'Last', 'Email', 'Phone', 'Reminders', 'Rig', 'Last repack', 'Due by', 'Reserve', 'Container', 'AAD', 'AAD end of life', 'Notes']);
+        foreach (rg_rows('SELECT * FROM rg_customers WHERE rigger_id = ? ORDER BY last, first', [$mid]) as $c) {
+            $st = $c['email'] === '' ? 'no email' : ($c['unsubscribed'] ? 'stopped' : ($c['consent'] == 1 ? 'on' : 'waiting'));
+            $rigs = rg_rigs_of($c['id']) ?: [['label' => '', 'repack' => '', 'card' => '{}', 'aad_eol' => '']];
+            foreach ($rigs as $g) {
+                $cd = rg_card($g);
+                $p = function ($x) use ($cd) { $y = $cd[$x] ?? []; return trim(implode(' ', array_filter([$y['mfr'] ?? '', $y['model'] ?? '', isset($y['serial']) ? 'SN ' . $y['serial'] : '', isset($y['dom']) ? 'DOM ' . $y['dom'] : '']))); };
+                fputcsv($o, [$c['first'], $c['last'], $c['email'], $c['phone'], $st, $g['label'], $g['repack'], $g['repack'] ? rm_due($g['repack'])->format('Y-m-d') : '', $p('reserve'), $p('container'), $p('aad'), $g['aad_eol'], $c['notes']]);
+            }
+        }
+        exit;
+    }
+
+    if ($v === 'profile') {
+        $view .= '<h2>Your profile</h2><p class="meta">Customers see your name, loft, city and phone in their emails. Replies to reminder emails go to ' . rm_h($me['email']) . '.</p>'
+            . $form('profile') . '<div class="rg-grid">'
+            . f('name', 'Your name', $me['name'], 'text', ' maxlength="60" required') . f('loft', 'Loft or business name', $me['loft'], 'text', ' maxlength="80"')
+            . f('city', 'City and state', $me['city'], 'text', ' maxlength="60"') . f('phone', 'Phone (shown to customers)', $me['phone'], 'tel', ' maxlength="30"')
+            . f('cert', 'Rigger certificate number', $me['cert'], 'text', ' maxlength="30"') . f('seal', 'Seal symbol', $me['seal'], 'text', ' maxlength="12"')
+            . f('ratings', 'Ratings (for example Senior, Master: back, seat)', $me['ratings'], 'text', ' maxlength="60"') . '</div>'
+            . '<h2>Your reminder note</h2><p class="meta">This note goes in every reminder, in your words. <b>{rigger}</b> becomes your first name, <b>{first}</b> the customer\'s first name, '
+            . '<b>{when}</b> "due in 12 days" (or "due tomorrow", "overdue"), and <b>{rig}</b> the rig name. Web links are not allowed.</p>'
+            . '<label>Note <textarea name="note" rows="6" maxlength="600">' . rm_h(trim($me['note']) !== '' ? $me['note'] : RG_NOTE_DEFAULT) . '</textarea></label>'
+            . '<p class="meta">Example with your note: <i>' . nl2br(rm_h(strtr(trim($me['note']) !== '' ? $me['note'] : RG_NOTE_DEFAULT, ['{rigger}' => rg_first_name($me), '{first}' => 'Sam', '{when}' => 'due in 12 days', '{rig}' => 'Sport rig']))) . '</i></p>'
+            . '<button class="rm-btn ok">Save</button> <button class="rm-btn" name="test" value="1">Save and email me a test reminder</button></form>';
+    } elseif ($v === 'c' && ($c = rg_customer($mid, $id))) {
+        $rigs = rg_rigs_of($c['id']);
+        $view .= '<p><a href="/riggers/">&larr; All customers</a></p><h2>' . rm_h(trim($c['first'] . ' ' . $c['last'])) . ' ' . cust_status($c) . '</h2>';
+        if ($c['email'] !== '' && !$c['unsubscribed'] && $c['consent'] != 1) {
+            $view .= '<p class="meta">' . ($c['asked_at'] ? 'We asked on ' . rm_h(substr($c['asked_at'], 0, 10)) . '. They get no reminders until they tap yes in that email.' : 'They get no reminders until you ask and they say yes.') . '</p>'
+                . $form('cust_ask', $hid('cid', $c['id'])) . '<button class="rm-btn">' . ($c['asked_at'] ? 'Ask again' : 'Email them to ask') . '</button></form>';
+        }
+        foreach ($rigs as $g) {
+            $card = rg_card($g);
+            $days = rg_days_left($g);
+            $packs = rg_packs($g['id']);
+            $eol = $g['aad_eol'] ? (int)floor((strtotime($g['aad_eol']) - strtotime($today)) / 86400) : null;
+            $view .= '<div class="rm-rig" id="rig-' . (int)$g['id'] . '"><h3>' . rm_h($g['label']) . ' ' . due_chip($days) . '</h3>'
+                . ($g['repack'] ? '<p>Last repack <b>' . rm_h($g['repack']) . '</b>, due by <b>' . rm_h(rm_fmt(rm_due($g['repack']))) . '</b></p>' : '<p class="meta">No repack recorded yet. Record one below to start reminders.</p>')
+                . ($eol !== null && $eol <= 183 ? '<p class="callout rm-err">AAD end of life ' . ($eol < 0 ? 'passed on ' : 'is ') . rm_h($g['aad_eol']) . '.</p>' : '')
+                . '<h4>Record a repack</h4>' . $form('pack_add', $hid('rid', $g['id'])) . '<div class="rg-grid">'
+                . f('day', 'Date', $today, 'date', ' max="' . $today . '" required') . f('place', 'Place', $me['city'], 'text', ' maxlength="60"')
+                . f('remarks', 'Remarks (for example I+R, A.I.R., new loop)', '', 'text', ' maxlength="60"') . f('cert', 'Certificate number', $me['cert'], 'text', ' maxlength="30"')
+                . f('seal', 'Seal', $me['seal'], 'text', ' maxlength="12"') . f('by', 'Rigger', $me['name'], 'text', ' maxlength="60"')
+                . '</div><button class="rm-btn ok">Save repack</button></form>';
+            $view .= '<details' . ($packs ? '' : ' open') . '><summary>Data card</summary>' . $form('rig_save', $hid('rid', $g['id']))
+                . f('label', 'Rig name', $g['label'], 'text', ' maxlength="40"') . '<table class="rg-card"><tr><th></th>';
+            foreach (RG_FIELDS as $fn => $fl) $view .= '<th>' . rm_h($fl) . '</th>';
+            $view .= '</tr>';
+            foreach (RG_PARTS as $p => $pl) {
+                $view .= '<tr><th>' . rm_h($pl) . '</th>';
+                foreach (RG_FIELDS as $fn => $fl) $view .= '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : rm_h($fl)) . '"></td>';
+                $view .= '</tr>';
+            }
+            $view .= '</table>' . f('aad_eol', 'AAD end of life or next service (optional)', $g['aad_eol'], 'date') . '<button class="rm-btn">Save data card</button></form></details>';
+            $view .= '<details' . ($packs ? ' open' : '') . '><summary>Pack log (' . count($packs) . ')</summary>';
+            if ($packs) {
+                $view .= '<div class="rg-scroll"><table class="rg-log"><tr><th>Date</th><th>Place</th><th>Certificate and seal</th><th>Rigger</th><th>Remarks</th><th></th></tr>';
+                foreach ($packs as $p) $view .= '<tr><td>' . rm_h($p['day']) . '</td><td>' . rm_h($p['place']) . '</td><td>' . rm_h(trim($p['cert'] . ' ' . $p['seal'])) . '</td><td>' . rm_h($p['by_name']) . '</td><td>' . rm_h($p['remarks']) . '</td><td>'
+                    . $form('pack_del', $hid('rid', $g['id']) . $hid('pid', $p['id'])) . '<button class="rg-link">Delete</button></form></td></tr>';
+                $view .= '</table></div>';
+            } else $view .= '<p class="meta">Nothing logged yet. You can add older entries from their paper data card with an earlier date.</p>';
+            $view .= '</details><details><summary>Remove this rig</summary>' . $form('rig_del', $hid('rid', $g['id'])) . '<button class="rm-btn stop">Remove ' . rm_h($g['label']) . ' and its pack log</button></form></details></div>';
+        }
+        if (count($rigs) < RG_MAX_RIGS_PER_CUSTOMER) $view .= '<details class="rm-rig"><summary><b>+ Add another rig</b></summary>' . $form('rig_add', $hid('cid', $c['id'])) . f('label', 'Rig name', '', 'text', ' maxlength="40" placeholder="Wingsuit rig, Tandem 2..."') . '<button class="rm-btn ok">Add rig</button></form></details>';
+        $view .= '<h3>Customer details</h3>' . $form('cust_save', $hid('cid', $c['id'])) . '<div class="rg-grid">'
+            . f('first', 'First name', $c['first'], 'text', ' maxlength="40" required') . f('last', 'Last name', $c['last'], 'text', ' maxlength="40"')
+            . f('email', 'Email', $c['email'], 'email', ' maxlength="120"') . f('phone', 'Phone', $c['phone'], 'tel', ' maxlength="30"') . '</div>'
+            . f('notes', 'Private notes (only you see these)', $c['notes'], 'text', ' maxlength="300"')
+            . '<p class="meta">Changing the email turns reminders off until they say yes again at the new address.</p><button class="rm-btn">Save</button></form>'
+            . '<details><summary>Delete this customer</summary><p class="meta">Removes them, their rigs and pack logs from your list. Their emails stop.</p>' . $form('cust_del', $hid('cid', $c['id'])) . '<button class="rm-btn stop">Delete ' . rm_h($c['first']) . '</button></form></details>';
+    } else {
+        $q = rg_text($_GET['q'] ?? '', 60);
+        $custs = rg_rows('SELECT * FROM rg_customers WHERE rigger_id = ? ORDER BY lower(last), lower(first)', [$mid]);
+        $allRigs = rg_rows('SELECT * FROM rg_rigs WHERE rigger_id = ?', [$mid]);
+        $byC = [];
+        foreach ($allRigs as $g) $byC[$g['customer_id']][] = $g;
+        $cById = [];
+        foreach ($custs as $c) $cById[$c['id']] = $c;
+        $soon = [];
+        foreach ($allRigs as $g) { $d = rg_days_left($g); if ($d !== null && $d <= 45) $soon[] = [$d, $g]; }
+        usort($soon, function ($x, $y) { return $x[0] <=> $y[0]; });
+        $on = 0; foreach ($custs as $c) if ($c['consent'] == 1 && !$c['unsubscribed'] && $c['email'] !== '') $on++;
+        $view .= '<p>Hi ' . rm_h(rg_first_name($me)) . '. You have <b>' . count($custs) . '</b> customers and <b>' . count($allRigs) . '</b> rigs. <b>' . $on . '</b> customers get reminders.</p>';
+        $view .= '<h2>Due in the next 45 days</h2>';
+        if (!$soon) $view .= '<p class="meta">Nothing due soon.</p>';
+        else {
+            $view .= '<table class="rg-log"><tr><th>Customer</th><th>Rig</th><th>Due by</th><th></th></tr>';
+            foreach ($soon as $s) { $g = $s[1]; $c = $cById[$g['customer_id']] ?? null; if (!$c) continue;
+                $view .= '<tr><td><a href="/riggers/?v=c&amp;id=' . (int)$c['id'] . '">' . rm_h(trim($c['first'] . ' ' . $c['last'])) . '</a></td><td>' . rm_h($g['label']) . '</td><td>' . rm_h(rm_due($g['repack'])->format('M j, Y')) . '</td><td>' . due_chip($s[0]) . '</td></tr>'; }
+            $view .= '</table>';
+        }
+        $view .= '<h2>Add a customer</h2><details class="rm-rig"' . (!$custs ? ' open' : '') . '><summary><b>+ New customer</b></summary>' . $form('cust_add') . '<div class="rg-grid">'
+            . f('first', 'First name', '', 'text', ' maxlength="40" required') . f('last', 'Last name', '', 'text', ' maxlength="40"')
+            . f('email', 'Email', '', 'email', ' maxlength="120"') . f('phone', 'Phone', '', 'tel', ' maxlength="30"')
+            . f('label', 'Rig name', 'Main rig', 'text', ' maxlength="40"') . f('repack', 'Last reserve repack (optional)', '', 'date', ' max="' . $today . '"')
+            . f('place', 'Place of that repack', $me['city'], 'text', ' maxlength="60"') . f('remarks', 'Remarks', '', 'text', ' maxlength="60" placeholder="I+R"')
+            . '</div>' . f('notes', 'Private notes (only you see these)', '', 'text', ' maxlength="300"')
+            . '<label class="rg-check"><input type="checkbox" name="ask" value="1" checked> Email them to ask if they want repack reminders from you (they get nothing else until they say yes)</label>'
+            . '<button class="rm-btn ok">Add customer</button></form><p class="meta">You can fill in the full data card and older pack log entries on the next screen.</p></details>';
+        $view .= '<h2>Your customers</h2><form method="get" action="/riggers/" class="rg-search"><label>Search <input type="search" name="q" value="' . rm_h($q) . '" maxlength="60" placeholder="Name, email or rig"></label> <button class="rm-btn">Find</button></form>';
+        $shown = 0;
+        $rows = '';
+        foreach ($custs as $c) {
+            $rl = $byC[$c['id']] ?? [];
+            $hay = strtolower($c['first'] . ' ' . $c['last'] . ' ' . $c['email'] . ' ' . implode(' ', array_column($rl, 'label')) . ' ' . implode(' ', array_map(function ($g) { return rg_card_summary(rg_card($g)); }, $rl)));
+            if ($q !== '' && strpos($hay, strtolower($q)) === false) continue;
+            $next = null;
+            foreach ($rl as $g) { $d = rg_days_left($g); if ($d !== null && ($next === null || $d < $next)) $next = $d; }
+            $rows .= '<tr><td><a href="/riggers/?v=c&amp;id=' . (int)$c['id'] . '">' . rm_h(trim($c['first'] . ' ' . $c['last'])) . '</a></td><td>' . cust_status($c) . '</td><td>' . count($rl) . '</td><td>' . ($rl ? due_chip($next) : '') . '</td></tr>';
+            $shown++;
+        }
+        $view .= $shown ? '<table class="rg-log"><tr><th>Customer</th><th>Reminders</th><th>Rigs</th><th>Next due</th></tr>' . $rows . '</table>' : '<p class="meta">' . ($q !== '' ? 'No customers match.' : 'No customers yet. Add your first one above.') . '</p>';
+    }
+} else {
+    // signed out
+    $t = (string)($_GET['login'] ?? '');
+    $view = '<h1>Rigger portal</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+    if ($t !== '' && !$post) {
+        $view .= rg_login_valid($t)
+            ? '<div class="rm-rig rm-new"><h2>Sign in</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="login"><input type="hidden" name="t" value="' . rm_h($t) . '"><button class="rm-btn ok">Sign me in</button></form></div>'
+            : '<p class="callout rm-err">That sign-in link has expired or was already used. Enter your email below for a new one.</p>';
+    }
+    $view .= '<p>A free tool for parachute riggers. Keep your customers, their rigs and every repack in one place, and let SkyManuals.com email them a friendly reminder, with your name and your note, 30 days, 7 days and 1 day before each reserve repack is due.</p>'
+        . '<ul><li><b>Digital data card</b> for each rig: reserve, harness and container, and AAD, with serial numbers, dates of manufacture and the full pack log.</li>'
+        . '<li><b>Your name on every reminder.</b> Replies come straight to you.</li>'
+        . '<li><b>Customers say yes first.</b> When you add someone, they get one email asking if they want reminders, and nothing else unless they say yes. Every email has a one-click way to stop.</li>'
+        . '<li><b>Due-soon list</b> so you can see who is coming up, and a spreadsheet download of everything any time.</li>'
+        . '<li><b>Free.</b> No ads, no selling of your customer list. Your customers are yours: only you see them.</li></ul>'
+        . '<p class="meta">The paper data card that stays with the rig is still the official record. This is your copy and your customers\' reminder service.</p>'
+        . '<div class="rg-two"><div class="rm-rig"><h2>Sign in</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="signin">'
+        . f('email', 'Email', '', 'email', ' maxlength="120" required autocomplete="email"') . '<button class="rm-btn ok">Email me a sign-in link</button></form>'
+        . '<p class="meta">No password to remember: we email you a link that signs you in on this device for 30 days.</p></div>'
+        . '<div class="rm-rig"><h2>Sign up</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="signup">'
+        . f('name', 'Your name', '', 'text', ' maxlength="60" required autocomplete="name"') . f('email', 'Email', '', 'email', ' maxlength="120" required autocomplete="email"')
+        . f('loft', 'Loft or business name', '', 'text', ' maxlength="80"') . f('city', 'City and state', '', 'text', ' maxlength="60"')
+        . f('phone', 'Phone (shown to your customers)', '', 'tel', ' maxlength="30"') . f('cert', 'Rigger certificate number', '', 'text', ' maxlength="30" required')
+        . f('seal', 'Seal symbol', '', 'text', ' maxlength="12"') . f('ratings', 'Ratings (for example Senior, Master: back, seat)', '', 'text', ' maxlength="60"')
+        . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
+        . '<label class="rg-check"><input type="checkbox" name="agree" value="1" required> I hold a current parachute rigger certificate.</label>'
+        . '<button class="rm-btn ok">Sign up</button></form><p class="meta">We check every rigger by hand before the account opens. See our <a href="/privacy/">privacy page</a>.</p></div></div>';
+}
+?>
+<!-- RIGGERS_BODY -->

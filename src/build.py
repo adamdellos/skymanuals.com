@@ -153,7 +153,7 @@ def updates_box(limit=6):
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
-          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
 
 
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
@@ -1416,6 +1416,41 @@ if HAS_REMINDERS:
     write("reminders/index.php", gear_php + rm_head.rstrip() + "\n" + rm_page)
     write("reminders/api.php", gear_php + read("pages/reminders-api.php"))
 
+# ---------- rigger portal (PHP; server code in server/reminders/riggers.php) ----------
+HAS_RIGGERS = HAS_REMINDERS and os.path.exists(os.path.join(HERE, "pages", "riggers.php"))
+if HAS_RIGGERS:
+    RG_CSS = RM_CSS.replace("</style>", """
+		.rm-due.none{{background-color:#777;}}
+		.rg-top{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}}
+		.rg-nav{{font-family:Verdana,sans-serif;font-size:15px;}}
+		.rg-link{{background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}}
+		.rg-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px;}}
+		.rg-two{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px;}}
+		.article form .rg-check{{font-weight:normal;display:flex;gap:8px;align-items:flex-start;}}
+		.article form .rg-check input{{margin-top:3px;}}
+		.article form input[type=text],.article form input[type=email],.article form input[type=tel],.article form input[type=search]{{width:100%;max-width:100%;box-sizing:border-box;}}
+		.article form textarea{{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;font-family:inherit;}}
+		.rg-card,.rg-log{{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}}
+		.rg-card th,.rg-card td,.rg-log th,.rg-log td{{text-align:left;padding:4px 6px;border-bottom:1px solid var(--bt1);vertical-align:middle;}}
+		.rg-card input{{width:100%;box-sizing:border-box;margin:0;}}
+		.rm-rig details{{margin:8px 0;}}
+		.rg-scroll{{overflow-x:auto;}}.rg-log td{{white-space:nowrap;}}
+		.rg-st{{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#777;}}
+		.rg-st.ok{{background-color:#2ea372;}}.rg-st.wait{{background-color:#c77700;}}.rg-st.bad{{background-color:#d93025;}}
+		.rm-hp{{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}}
+		@media(max-width:700px){{.rg-card thead,.rg-card tr:first-child{{display:none;}}.rg-card tr,.rg-card td,.rg-card th{{display:block;}}.rg-card td{{border:0;padding:2px 0;}}.rg-card td input::placeholder{{color:var(--tx2);}}}}
+	</style>""".replace("{{", "{").replace("}}", "}"))
+    rg_src = read("pages/riggers.php")
+    rg_head, _ = rg_src.split("<!-- RIGGERS_BODY -->")
+    rg_page = page("/riggers/", "Rigger Portal: Repack Reminders for Your Customers | Sky Manuals",
+                   "A free tool for parachute riggers: digital data cards, pack logs and repack reminders sent to your customers with your name on them.",
+                   "<?php echo $view; ?>", csp=RCSP).replace("</head>", RG_CSS + "\n</head>", 1)
+    write("riggers/index.php", rg_head.rstrip() + "\n" + rg_page)
+    ry_head, _ = read("pages/rigger-you.php").split("<!-- RIGGERS_BODY -->")
+    ry_page = page("/riggers/you/", "Your Repack Reminders | Sky Manuals", "Your reserve repack dates from your rigger.", "<?php echo $view; ?>",
+                   csp=RCSP, robots='\n<meta name="robots" content="noindex">').replace("</head>", RG_CSS + "\n</head>", 1)
+    write("riggers/you/index.php", ry_head.rstrip() + "\n" + ry_page)
+
 HAS_PRIVACY = os.path.exists(os.path.join(HERE, "pages", "privacy.html"))
 if HAS_PRIVACY:
     pv = read("pages/privacy.html")
@@ -1633,6 +1668,7 @@ if HAS_WINDS: urls += [("/winds/", today), ("/winds/demo/", today)]
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))
+if HAS_RIGGERS: urls.append(("/riggers/", today))
 if HAS_SB: urls.append(("/bulletins/", sbd.get("checked") or datetime.date.today().isoformat()))
 urls += MAKER_PAGES
 urls += DOC_PAGES

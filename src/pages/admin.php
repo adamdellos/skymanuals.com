@@ -13,6 +13,37 @@ if ($user === '') { http_response_code(403); exit('Admin is locked. Set a passwo
 date_default_timezone_set('America/Phoenix');
 $home = '/home/skymanuals';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+// Rigger portal: approve or switch off riggers (POST from this page only).
+$rgList = null; $rgMsg = '';
+if (@is_file($home . '/reminders/riggers.php')) {
+    require_once $home . '/reminders/riggers.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $from = parse_url((string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
+        $rid = (int)($_POST['rid'] ?? 0);
+        $act = (string)($_POST['rg'] ?? '');
+        $rr = $rid ? rg_rigger($rid) : null;
+        $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin' || ($from && $from === preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+        if (!$same || !$rr) $rgMsg = 'That change was not made (the form did not come from this page).';
+        elseif ($act === 'approve') {
+            rg_q("UPDATE riggers SET status = 'approved', approved_at = COALESCE(approved_at, ?), updated = ? WHERE id = ?", [gmdate('c'), gmdate('c'), $rid]);
+            rm_log(null, "rigger $rid approved by " . $user);
+            $rgMsg = rg_send_approved(rg_rigger($rid)) ? 'Approved ' . $rr['name'] . '. We emailed them that their account is ready.' : 'Approved ' . $rr['name'] . ', but the email to them failed. Ask them to sign in at /riggers/.';
+        } elseif ($act === 'off') {
+            rg_q("UPDATE riggers SET status = 'off', updated = ? WHERE id = ?", [gmdate('c'), $rid]);
+            rg_q('DELETE FROM rg_sessions WHERE rigger_id = ?', [$rid]);
+            rm_log(null, "rigger $rid switched off by " . $user);
+            $rgMsg = 'Switched off ' . $rr['name'] . '. They are signed out and their customers get no more reminders.';
+        }
+        header('Location: ?days=' . rawurlencode($_GET['days'] ?? '30') . '&rgmsg=' . rawurlencode($rgMsg) . '#riggers', true, 303);
+        exit;
+    }
+    $rgMsg = substr((string)($_GET['rgmsg'] ?? ''), 0, 200);
+    $rgList = rg_rows("SELECT r.*, (SELECT COUNT(*) FROM rg_customers c WHERE c.rigger_id = r.id) nc,
+                       (SELECT COUNT(*) FROM rg_customers c WHERE c.rigger_id = r.id AND c.consent = 1 AND c.unsubscribed = 0 AND c.email != '') non,
+                       (SELECT COUNT(*) FROM rg_rigs g WHERE g.rigger_id = r.id) nr
+                       FROM riggers r ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, created DESC");
+}
 function n($x) { return number_format((int)$x); }
 
 $ranges = ['7' => 'Last 7 days', '30' => 'Last 30 days', '90' => 'Last 90 days', '365' => 'Last year', 'all' => 'Everything'];
@@ -96,7 +127,8 @@ th{background:#f7f8fa;position:sticky;top:0;}
 td.n,th.n{text-align:right;white-space:nowrap;}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;}
 .meta{color:#666;font-size:13px;}
-.ok{color:#1d6b2f;font-weight:bold;}.warn{color:#9a6700;font-weight:bold;}.bad{color:#b3261e;font-weight:bold;}
+.ok{color:#1d6b2f;font-weight:bold;}
+button{font:inherit;font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid #888;background:#fff;cursor:pointer;}.warn{color:#9a6700;font-weight:bold;}.bad{color:#b3261e;font-weight:bold;}
 svg{display:block;}
 code{font-size:12px;}
 </style></head><body>
@@ -158,6 +190,20 @@ code{font-size:12px;}
     } ?>
 <tr><td><?= h($s['name']) ?></td><td><a href="mailto:<?= h($s['email']) ?>"><?= h($s['email']) ?></a></td><td><?= $status ?></td><td><?= h(date('M j, Y', strtotime($s['created']))) ?></td><td><?= implode('<br>', $rl) ?: '<span class="meta">none</span>' ?></td></tr>
 <?php endforeach; if ($subs === null) echo '<tr><td colspan="5" class="bad">Could not open the reminders database.</td></tr>'; elseif (!$subs) echo '<tr><td colspan="5" class="meta">No signups yet.</td></tr>'; ?>
+</table></div>
+
+<h2 id="riggers">Rigger portal</h2>
+<?php if ($rgMsg !== ''): ?><p class="box ok"><?= h($rgMsg) ?></p><?php endif; ?>
+<p class="meta">Riggers sign up at <a href="/riggers/">/riggers/</a>. Check their certificate number (for example in the FAA Airmen Inquiry) before you approve. Approved riggers sign in with an emailed link. Only they see their customers; this list shows counts only.</p>
+<div class="box"><table><tr><th>Rigger</th><th>Certificate and seal</th><th>Loft</th><th>Status</th><th class="n">Customers</th><th class="n">Reminders on</th><th class="n">Rigs</th><th>Signed up</th><th></th></tr>
+<?php foreach ($rgList ?: [] as $g):
+    $stt = $g['status'] === 'approved' ? '<span class="ok">Approved</span>' : ($g['status'] === 'pending' ? '<span class="warn">Waiting for you</span>' : '<span class="bad">Off</span>'); ?>
+<tr><td><b><?= h($g['name']) ?></b><br><a href="mailto:<?= h($g['email']) ?>"><?= h($g['email']) ?></a><?= $g['phone'] ? '<br>' . h($g['phone']) : '' ?></td>
+<td><?= h($g['cert']) ?> <?= h($g['seal']) ?><?= $g['ratings'] ? '<br><span class="meta">' . h($g['ratings']) . '</span>' : '' ?></td><td><?= h($g['loft']) ?><br><span class="meta"><?= h($g['city']) ?></span></td>
+<td><?= $stt ?></td><td class="n"><?= n($g['nc']) ?></td><td class="n"><?= n($g['non']) ?></td><td class="n"><?= n($g['nr']) ?></td><td><?= h(date('M j, Y', strtotime($g['created']))) ?></td>
+<td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="rid" value="<?= (int)$g['id'] ?>">
+<?php if ($g['status'] !== 'approved'): ?><button name="rg" value="approve">Approve</button><?php else: ?><button name="rg" value="off">Switch off</button><?php endif; ?></form></td></tr>
+<?php endforeach; if ($rgList === null) echo '<tr><td colspan="9" class="meta">The rigger portal is not installed on this server yet.</td></tr>'; elseif (!$rgList) echo '<tr><td colspan="9" class="meta">No riggers yet.</td></tr>'; ?>
 </table></div>
 
 <h2>Behind the scenes</h2>

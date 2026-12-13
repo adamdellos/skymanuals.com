@@ -189,15 +189,22 @@ function rm_rig_lines_html($rigs) {
 }
 
 // Plain text plus simple HTML, with one-click unsubscribe headers.
-function rm_mail($to, $subject, $text, $html, $token = null) {
+// $opt (rigger emails): from_name (shown as "George via SkyManuals.com"), reply_to, unsub (full one-click URL).
+function rm_mail($to, $subject, $text, $html, $token = null, $opt = []) {
     $b = 'sm' . bin2hex(random_bytes(8));
+    $fromName = isset($opt['from_name']) ? $opt['from_name'] . ' via ' . RM_FROM_NAME : RM_FROM_NAME;
+    $reply = isset($opt['reply_to']) && filter_var($opt['reply_to'], FILTER_VALIDATE_EMAIL) ? $opt['reply_to'] : RM_REPLY_TO;
     $h = [
-        'From: ' . RM_FROM_NAME . ' <' . RM_FROM . '>',
-        'Reply-To: ' . RM_REPLY_TO,
+        'From: ' . (preg_match('/[^\x20-\x7e]/', $fromName) ? '=?UTF-8?B?' . base64_encode($fromName) . '?='
+                    : (preg_match('/^[A-Za-z0-9 .]+$/', $fromName) ? $fromName : '"' . addcslashes($fromName, '"\\') . '"')) . ' <' . RM_FROM . '>',
+        'Reply-To: ' . $reply,
         'MIME-Version: 1.0',
         'Content-Type: multipart/alternative; boundary="' . $b . '"',
     ];
-    if ($token) {
+    if (isset($opt['unsub'])) {
+        $h[] = 'List-Unsubscribe: <' . $opt['unsub'] . '>';
+        $h[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
+    } elseif ($token) {
         $h[] = 'List-Unsubscribe: <' . RM_SITE . '/reminders/?t=' . rawurlencode($token) . '&a=unsub>';
         $h[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
     }
@@ -323,9 +330,9 @@ function rm_send_reminder($s, $r, $stage, $many) {
 }
 
 // Simple rate limit per IP (stored as a salted hash, never the raw address).
-function rm_rate_ok($ip, $max = 6, $window = 3600) {
+function rm_rate_ok($ip, $max = 6, $window = 3600, $kind = 'rm') {
     $db = rm_db();
-    $h = hash('sha256', 'sm-rm|' . $ip);
+    $h = hash('sha256', 'sm-' . $kind . '|' . $ip);
     $now = time();
     $db->prepare('DELETE FROM hits WHERE ts < ?')->execute([$now - 86400]);
     $st = $db->prepare('SELECT COUNT(*) FROM hits WHERE ip = ? AND ts > ?');

@@ -3,6 +3,7 @@
 // Stages per rig: 30, 7 and 1 days before the due date, then once when overdue. A new repack date resets them.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/lib.php';
+require __DIR__ . '/riggers.php';
 
 $db = rm_db();
 $subs = $db->query('SELECT * FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchAll(PDO::FETCH_ASSOC);
@@ -41,7 +42,9 @@ foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) {
     $db->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$id]);
     $db->prepare('DELETE FROM subs WHERE id = ?')->execute([$id]);
 }
+// riggers' customers who said yes
+[$rgSent, $rgFail, $rgRigs] = rg_cron();
 $tot = $db->query('SELECT COUNT(*) FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchColumn();
-$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent failed=$fail\n";
+$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $line);
 echo $line;

@@ -60,6 +60,8 @@ Require env SM_WELLKNOWN
 Require valid-user
 </RequireAny>
 Options -Indexes +SymLinksIfOwnerMatch
+# The dev copy runs a newer PHP than the live site (the host picks the version per folder this way).
+AddHandler application/x-httpd-alt-php83___lsphp .php
 
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow"
@@ -114,7 +116,7 @@ def devify():
                 s = re.sub(r'(<style nonce="[^"]+">)', lambda m: m.group(1) + BAR_CSS, s, count=1)
                 s = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + BAR, s, count=1)
             # Server-side pages read dev data, never the live site's.
-            s = s.replace("'/home/skymanuals/reminders/lib.php'", "'/home/skymanuals/dev-data/reminders/lib.php'")
+            s = s.replace("'/home/skymanuals/reminders/", "'/home/skymanuals/dev-data/reminders/")
             if rel == os.path.join("admin", "index.php"):
                 s = s.replace("$home = '/home/skymanuals';", "$home = '/home/skymanuals/dev-data';")
                 s = s.replace("$home . '/public_html/manuals/catalog.json'", "'/home/skymanuals/public_html/dev.skymanuals.com/manuals/catalog.json'")
@@ -163,7 +165,7 @@ def upload(dir_rel, items):
 
 
 def server_side():
-    """Dev copy of the reminders library: same code, links point at the dev site, data in dev-data."""
+    """Dev copy of the reminders and rigger code: same code, links point at the dev site, data in dev-data."""
     src = open(os.path.join(REPO, "server", "reminders", "lib.php"), encoding="utf-8").read()
     s = src.replace("const RM_SITE = 'https://www.skymanuals.com';", f"const RM_SITE = '{HOST}';")
     if s == src:
@@ -171,7 +173,11 @@ def server_side():
     mkdir("", DATA)
     for d in ("reminders", "site-deploy", "stats"):
         mkdir(DATA, d)
-    upload(DATA + "/reminders", [("lib.php", s.encode())])
+    files = [("lib.php", s.encode())]
+    for name in sorted(os.listdir(os.path.join(REPO, "server", "reminders"))):
+        if name.endswith(".php") and name != "lib.php":
+            files.append((name, open(os.path.join(REPO, "server", "reminders", name), "rb").read()))
+    upload(DATA + "/reminders", files)
 
 
 def main():
