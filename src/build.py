@@ -122,6 +122,7 @@ NAV = [("/", "Manuals")]
 if HAS_START: NAV.append(("/start/", "Start Skydiving"))
 if HAS_NEWS: NAV.append(("/news/", "News"))
 if HAS_DZ: NAV.append(("/dropzones/", "Dropzones"))
+HAS_CUTAWAY = False
 HAS_WINDS = HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "winds.js"))
 if HAS_WINDS: NAV.append(("/winds/", "Winds"))
 HAS_SAFETY = os.path.exists(os.path.join(HERE, "pages", "safety.html"))
@@ -882,6 +883,7 @@ if HAS_WINDS:
 <button id="w-near" type="button">Near me</button>
 <span class="wunits"><button id="w-kt" type="button">kt</button><button id="w-mph" type="button">mph</button></span>
 <a id="w-demo" class="wdemo" href="/winds/demo/">Demo jump planner</a>
+<a class="wdemo" href="/cutaway/">Cutaway finder</a>
 <form id="w-qform" class="wqform" role="search"><input id="w-q" type="search" placeholder="Any location: address, city, lat/long or MGRS" aria-label="Search any location" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>
 <div id="w-qres" class="wqres"></div>
 </div>
@@ -1063,8 +1065,8 @@ if HAS_WINDS:
 <div id="d-obs"></div>
 <h2>Landing outs</h2>
 <div id="d-outs"></div>
-<p class="d-noprint"><button id="d-share" type="button" class="wbtn">Copy share link</button> <button id="d-print" type="button" class="wbtn wbtn2">Print plan</button></p>
-<p class="meta d-noprint">The link saves the target, TOT, jump settings and outs, so your team opens the same plan.</p>
+<p class="d-noprint"><button id="d-share" type="button" class="wbtn">Copy share link</button> <button id="d-print" type="button" class="wbtn wbtn2">Print plan</button> <button id="d-team" type="button" class="wbtn wbtn2">Make a team briefing</button></p>
+<p class="meta d-noprint">The link saves the target, TOT, jump settings and outs, so your team opens the same plan. A team briefing adds the schedule, points of contact, ground crew, jumpers and paperwork, all behind one link.</p>
 </div>
 <h2>Using the planner</h2>
 <p><b>Find the target.</b> Type a street address, a stadium or park name with its city, decimal coordinates (33.4255, -111.9400), degrees and minutes (N33 25.5 W111 56.4), or an MGRS grid (12S VC 12345 67890). Every pin shows its lat/long, DMS and MGRS.</p>
@@ -1154,6 +1156,98 @@ if HAS_WINDS:
                scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n<script nonce="{NONCE}">{wdata}</script>\n'
                         f'<script nonce="{NONCE}">\n' + read("pages/windcore.js") + f'\n</script>\n<script nonce="{NONCE}">\n' + read("pages/demo.js") + "\n</script>"))
     write("winds/demo/index.html", dmh.replace("</head>", W_CSS + "\n" + DM_CSS + "\n" + dm_ld + "\n</head>", 1))
+
+    # ---------- cutaway finder (/cutaway/) ----------
+    if os.path.exists(os.path.join(HERE, "pages", "cutaway.js")):
+        CW_CSS = f"""<style nonce="{SNONCE}">
+{LEAFLET_CSS}
+	</style>
+<style nonce="{SNONCE}">
+		#c-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}}
+		#c-tools.hidden,#c-res.hidden,#c-hint.hidden,.c-plan .c-row.hidden{{display:none;}}
+		#c-tools button,.c-plan input{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
+		#c-near{{background-color:#0073e5 !important;border-color:#0073e5 !important;color:#fff !important;cursor:pointer;}}
+		#c-map{{height:62vh;min-height:360px;border-radius:12px;margin:8px 0;z-index:0;cursor:crosshair;}}
+		.wbtn2{{background-color:var(--bg2);color:var(--tx1);}}
+		.c-hint{{font-family:Verdana,sans-serif;font-weight:bold;color:#0073e5;}}
+		.c-plan .c-row{{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px;}}
+		.c-plan input[type=number]{{width:80px;box-sizing:border-box;}}
+		.c-plan .c-chk{{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;}}
+		.c-plan .c-row>label:not(.c-chk){{white-space:nowrap;}}
+		.c-plan input[type=checkbox]{{padding:0;width:18px;height:18px;flex:none;margin:0;}}
+		#c-items{{display:flex;flex-wrap:wrap;}}
+		.c-sw{{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 2px #000;vertical-align:-2px;margin-right:6px;}}
+		.c-chk .c-sw{{margin-right:0;}}
+		.c-pinwrap{{background:none;border:none;}}
+		.c-pin{{width:24px;height:24px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.6);box-sizing:border-box;}}
+		.c-x{{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font:bold 20px Verdana,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 4px #000;}}
+		.c-item{{border:2px solid var(--bt1);border-radius:14px;padding:10px 14px;margin:10px 0;}}
+		.c-item h3{{margin:2px 0 6px;font-size:18px;}}
+		.c-item p{{margin:6px 0;}}
+		.c-ll{{font-variant-numeric:tabular-nums;word-break:break-word;}}
+		.c-btns{{display:flex;flex-wrap:wrap;gap:8px;}}
+		.c-btns .wbtn{{font-size:14px;text-decoration:none;}}
+		.c-wt{{border-collapse:collapse;width:100%;font-size:14px;}}
+		.c-wt th,.c-wt td{{text-align:left;padding:4px 6px;border-bottom:1px solid var(--bt1);}}
+		.c-wt input{{width:64px;box-sizing:border-box;font-size:15px;padding:4px 6px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
+		.c-rate{{white-space:nowrap;}}
+		.c-wtwrap{{overflow-x:auto;}}
+		@media (max-width:600px){{#c-map{{height:52vh;}}}}
+	</style>"""
+        cw_body = f"""<p class="crumbs"><a href="/winds/">Winds aloft</a> / Cutaway finder</p>
+<h1>Cutaway Finder</h1>
+<p>Cut away and lost your main, or your handles? Mark where you cut away and how high, and this works out where each piece most likely landed, using the forecast winds for that time and place and how fast each piece falls. Then go search the shaded areas.</p>
+<div id="c-tools" class="hidden">
+<form id="c-qform" class="wqform" role="search"><input id="c-q" type="search" placeholder="Dropzone, address, lat/long or MGRS" aria-label="Find the area" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>
+<button id="c-near" type="button">My location</button>
+</div>
+<p id="c-qres" class="meta" role="status"></p>
+<p id="c-hint" class="c-hint">Tap the map where you cut away. You can drag the &#10006; to fine-tune it.</p>
+<div id="c-map" aria-label="Map: tap where you cut away"></div>
+<p id="c-spot" class="meta"></p>
+<div class="c-plan wbox">
+<h2>The cutaway</h2>
+<div class="c-row"><label>Date <input type="date" id="c-date"></label><label>Time <input type="time" id="c-time" step="60"></label><span id="c-tz" class="meta"></span><button id="c-now" type="button" class="wbtn wbtn2">Now</button></div>
+<div class="c-row"><label>Cutaway altitude <input id="c-alt" type="number" value="2500" min="100" max="15000" step="100" inputmode="numeric"> ft AGL</label>
+<label>Spot is good to within <input id="c-unc" type="number" value="300" min="0" max="5000" step="50" inputmode="numeric"> ft</label></div>
+<div class="c-row"><label>Main canopy size <input id="c-size" type="number" value="170" min="60" max="400" step="1" inputmode="numeric"> sq ft</label><span class="meta">about <span id="c-mainlb"></span> with risers, D-bag and pilot chute</span></div>
+<h3>What are you looking for?</h3>
+<div id="c-items"></div>
+<div class="c-row"><label class="c-chk"><input type="checkbox" id="c-skyhook"> Skyhook or MARD: the free bag and reserve pilot chute came down with the main</label></div>
+<div class="c-row"><label class="c-chk"><input type="checkbox" id="c-hsame" checked> Handles were let go at the cutaway altitude</label></div>
+<div class="c-row hidden" id="c-haltrow"><label>Handles let go at <input id="c-halt" type="number" min="0" max="15000" step="100" inputmode="numeric"> ft AGL</label></div>
+<details><summary>Weights and drag (change them if you know better)</summary>
+<p class="meta">Each piece falls at the speed where its drag balances its weight. Drag area is how much air the piece catches (drag coefficient times area, in square feet): the low number is the fastest it could fall, the high number the slowest. We search everything between, so a wider range gives a bigger search area. Fall rates shown at 2,000 ft.</p>
+<div class="c-wtwrap"><table class="c-wt"><thead><tr><th>Item</th><th>Weight (lb)</th><th>Drag area low (sq ft)</th><th>Drag area high (sq ft)</th><th>Falls</th></tr></thead><tbody id="c-wtbody"></tbody></table></div>
+<p><button id="c-reset" type="button" class="wbtn wbtn2">Back to the starting numbers</button></p>
+</details>
+<p id="c-status" class="meta" role="status"></p>
+</div>
+<div id="c-res" class="hidden">
+<h2>Where to look</h2>
+<p class="meta">Pins are the most likely spots. Shaded areas allow for slower and faster falls, winds 20% weaker or stronger and turned up to 20&deg; either way, and how sure you are of the cutaway spot.</p>
+<div id="c-out"></div>
+<p id="c-winds" class="meta"></p>
+<p><button id="c-share" type="button" class="wbtn">Copy share link</button></p>
+<p class="meta">Send the link to whoever is helping you search: it opens this same map.</p>
+</div>
+<h2>Good to know</h2>
+<p><b>These are estimates.</b> The winds are a forecast, not what actually blew, and a main canopy can partly reinflate and fly off on its own. Start at the pin, work the shaded area, then widen out downwind.</p>
+<p><b>Where you cut away matters most.</b> Your landing spot is not the cutaway spot: you drifted under your reserve. Ask whoever watched from the ground, check your altimeter or GPS log, or use the jump run and your time under canopy. A FlySight or watch GPS file upload is coming.</p>
+<p><b>Ask around.</b> Tell manifest and the pilots, check with neighbors, and leave your number. Lots of gear gets found and turned in.</p>
+<p><b>Before your next jump</b>, a rigger has to inspect and reassemble your rig, and you'll need a new main or handles if they aren't found. See the <a href="/safety/">safety page</a> and your <a href="/">manuals</a>.</p>
+<p class="sources">Forecast by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>) from NOAA's GFS and HRRR models. Imagery and topo maps by Esri. Street map and place search from <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> contributors via <a href="https://photon.komoot.io/" rel="noopener" target="_blank">Photon</a>.</p>"""
+        cw_ld = ld({"@context": "https://schema.org", "@type": "WebApplication", "name": "SkyManuals Cutaway Finder",
+                    "url": SITE + "/cutaway/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
+                    "description": "Free tool for skydivers: estimate where a cutaway main canopy, free bag and handles landed from the cutaway point, altitude and forecast winds.",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
+        cwh = page("/cutaway/", "Cutaway Finder: Where Did My Main and Handles Land? | Sky Manuals",
+                   "Lost your main or handles after a cutaway? Mark where you cut away and this estimates where your main canopy, free bag and handles landed, using the winds at that time.",
+                   cw_body, csp=DMCSP,
+                   scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n'
+                            f'<script nonce="{NONCE}">\n' + read("pages/windcore.js") + f'\n</script>\n<script nonce="{NONCE}">\n' + read("pages/cutaway.js") + "\n</script>"))
+        write("cutaway/index.html", cwh.replace("</head>", W_CSS + "\n" + CW_CSS + "\n" + cw_ld + "\n</head>", 1))
+        HAS_CUTAWAY = True
 
 # ---------- load organizing and safety ----------
 if HAS_SAFETY:
@@ -1451,6 +1545,44 @@ if HAS_RIGGERS:
                    csp=RCSP, robots='\n<meta name="robots" content="noindex">').replace("</head>", RG_CSS + "\n</head>", 1)
     write("riggers/you/index.php", ry_head.rstrip() + "\n" + ry_page)
 
+# ---------- demo team briefings (/winds/demo/team/; server code in server/reminders/teams.php) ----------
+if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "team.php")):
+    TCSP = WCSP.replace("form-action 'none'", "form-action 'self'")
+    assert TCSP != WCSP
+    TB_CSS = RG_CSS.replace("</style>", """
+		.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}
+		.t-rows{display:block;}
+		.t-row{display:grid;grid-template-columns:1fr 1.3fr 1fr 2fr;gap:0 10px;border-bottom:1px dashed var(--bt1);margin-bottom:6px;}
+		.t-row2{grid-template-columns:1fr 1.4fr;}
+		@media(max-width:700px){.t-row{grid-template-columns:1fr 1fr;}}
+		.article form input[type=url],.article form input[type=date],.article form input[type=time],.article form input[type=number]{width:100%;max-width:100%;box-sizing:border-box;}
+		.t-share{border:2px solid #2ea372;}
+		.t-copy{display:flex;gap:8px;margin:8px 0;}
+		.t-copy input{flex:1;min-width:0;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}
+		.t-when{font-size:18px;line-height:1.5;}
+		.t-btns{display:flex;flex-wrap:wrap;gap:8px;}
+		.t-btns .wbtn{text-decoration:none;font-size:15px;}
+		.t-facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:12px 0;}
+		.t-facts dt{font-weight:bold;}.t-facts dd{margin:0;}
+		.t-pre{white-space:normal;}
+		.t-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
+		.t-card{border:2px solid var(--bt1);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;}
+		.t-tel{font-size:18px;font-weight:bold;}
+		.t-docs li{margin:6px 0;}
+		.t-inline{display:inline;}
+		.t-up{margin-top:10px;}
+		.t-wt{border-collapse:collapse;margin:8px 0;}
+		.t-wt th,.t-wt td{text-align:left;padding:4px 12px 4px 0;border-bottom:1px solid var(--bt1);}
+		.t-wkt{white-space:nowrap;}.t-wkt svg{width:20px;height:20px;vertical-align:-5px;}
+		.t-edit summary{cursor:pointer;font-size:18px;}
+	</style>""")
+    tb_head, _ = read("pages/team.php").split("<!-- TEAM_BODY -->")
+    tb_page = page("/winds/demo/team/", "Demo Team Briefing | Sky Manuals", "One link for your demo team: location, live winds at TOT, schedule, contacts, ground crew, jumpers and paperwork.",
+                   "<?php echo $view; ?>", csp=TCSP, robots='\n<meta name="robots" content="noindex, nofollow">',
+                   scripts=(f'<script nonce="{NONCE}">\n' + read("pages/windcore.js") + f'\n</script>\n<script nonce="{NONCE}">\n' + read("pages/team.js") + "\n</script>"))
+    write("winds/demo/team/index.php", tb_head.rstrip() + "\n" + tb_page.replace("</head>", W_CSS + "\n" + TB_CSS + "\n</head>", 1))
+    write("winds/demo/team/file.php", read("pages/team-file.php"))
+
 HAS_PRIVACY = os.path.exists(os.path.join(HERE, "pages", "privacy.html"))
 if HAS_PRIVACY:
     pv = read("pages/privacy.html")
@@ -1664,7 +1796,7 @@ urls = [("/", newest_update)]
 if HAS_START: urls.append(("/start/", s_updated))
 if HAS_NEWS: urls.append(("/news/", news[0]["date"] if news else today))
 if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
-if HAS_WINDS: urls += [("/winds/", today), ("/winds/demo/", today)]
+if HAS_WINDS: urls += [("/winds/", today), ("/winds/demo/", today)] + ([("/cutaway/", today)] if HAS_CUTAWAY else [])
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))

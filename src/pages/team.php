@@ -1,0 +1,179 @@
+<?php
+// /winds/demo/team/ : demo team briefings.
+//   no ?b      : start a new briefing (the demo planner passes its plan in ?plan=)
+//   ?b=ID      : the team's read-only briefing
+//   ?b=ID&k=K  : the organizer's edit view (K is secret; only its hash is stored)
+require '/home/skymanuals/reminders/teams.php';
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex, nofollow');
+header('Referrer-Policy: no-referrer');
+
+$id = (string)($_GET['b'] ?? $_POST['b'] ?? '');
+$k = (string)($_GET['k'] ?? $_POST['k'] ?? '');
+$b = $id !== '' ? tb_get($id) : null;
+$edit = tb_can_edit($b, $k);
+$err = ''; $msg = '';
+$OK = ['new' => 'Your briefing is ready. Copy the team link below and send it to everyone on the jump.', 'saved' => 'Saved. Everyone with the team link sees the changes.',
+       'file' => 'File added.', 'gone' => 'File removed.', 'deleted' => 'Briefing deleted.'];
+if (isset($_GET['ok'], $OK[$_GET['ok']])) $msg = $OK[$_GET['ok']];
+function here($b, $k, $ok = '', $hash = '') { return '/winds/demo/team/?b=' . $b . '&k=' . $k . ($ok ? '&ok=' . $ok : '') . $hash; }
+function go($u) { header('Location: ' . $u, true, 303); exit; }
+
+// Accept a pasted planner link as the plan.
+if (isset($_POST['plan_url']) && trim($_POST['plan_url']) !== '' && ($q = parse_url(trim($_POST['plan_url']), PHP_URL_QUERY))) $_POST['plan'] = $q;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $a = (string)($_POST['a'] ?? '');
+    $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin';
+    if (!$same) $err = 'That form did not come from this page.';
+    elseif ($a === 'create') {
+        $d = tb_clean($_POST);
+        $email = strtolower(trim((string)($_POST['email'] ?? '')));
+        if (!empty($_POST['website'])) go('/winds/demo/team/');
+        if ($d['title'] === '') $err = 'Please give the jump a name.';
+        elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) $err = 'That email address doesn\'t look right.';
+        elseif (!rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 10, 3600, 'tb')) $err = 'Too many new briefings from here. Please wait an hour.';
+        else {
+            [$nid, $nk] = tb_create($d, $email);
+            if ($email !== '') tb_send_links($email, $nid, $nk, $d['title']);
+            rm_log(null, 'team briefing created');
+            go(here($nid, $nk, 'new'));
+        }
+    } elseif ($edit && $a === 'save') {
+        tb_save($b['id'], tb_clean($_POST));
+        go(here($b['id'], $k, 'saved'));
+    } elseif ($edit && $a === 'upload') {
+        $e = tb_add_file($b['id'], $_FILES['file'] ?? null);
+        if ($e === '') go(here($b['id'], $k, 'file', '#t-files'));
+        $err = $e;
+    } elseif ($edit && $a === 'delfile') {
+        tb_del_file($b['id'], (string)($_POST['f'] ?? ''));
+        go(here($b['id'], $k, 'gone', '#t-files'));
+    } elseif ($edit && $a === 'delete') {
+        tb_delete($b['id']);
+        go('/winds/demo/team/?ok=deleted');
+    } else $err = 'That link can\'t make changes. Use the organizer\'s edit link.';
+}
+
+function nl($s) { return nl2br(rm_h($s)); }
+function inp($name, $label, $val, $type = 'text', $x = '') { return '<label>' . rm_h($label) . ' <input type="' . $type . '" name="' . $name . '" value="' . rm_h($val) . '"' . $x . '></label>'; }
+function ta($name, $label, $val, $rows, $ph = '') { return '<label>' . rm_h($label) . ' <textarea name="' . $name . '" rows="' . $rows . '" placeholder="' . rm_h($ph) . '">' . rm_h($val) . '</textarea></label>'; }
+
+// The form for a new or existing briefing.
+function form_fields($d) {
+    $o = '<h2>The jump</h2><div class="t-grid">'
+        . inp('title', 'Name of the jump', $d['title'] ?? '', 'text', ' maxlength="80" required placeholder="Homecoming game flag jump"')
+        . inp('organizer', 'Organizer', $d['organizer'] ?? '', 'text', ' maxlength="80"')
+        . inp('date', 'Date', $d['date'] ?? '', 'date') . inp('tot', 'Time on target (local)', $d['tot'] ?? '', 'time')
+        . inp('place', 'Landing area', $d['place'] ?? '', 'text', ' maxlength="120" placeholder="Stadium name, field, address"')
+        . inp('exit', 'Exit altitude (ft AGL)', $d['exit'] ?? '', 'number', ' min="500" max="30000" step="100" inputmode="numeric"')
+        . inp('meet_place', 'Where to meet', $d['meet_place'] ?? '', 'text', ' maxlength="160" placeholder="Hangar 4, Falcon Field"')
+        . inp('meet_time', 'Meet at', $d['meet_time'] ?? '', 'time')
+        . inp('aircraft', 'Aircraft', $d['aircraft'] ?? '', 'text', ' maxlength="80" placeholder="Cessna 182 N12345"')
+        . inp('pilot', 'Pilot', $d['pilot'] ?? '', 'text', ' maxlength="80"')
+        . inp('radio', 'Radio channel or frequency', $d['radio'] ?? '', 'text', ' maxlength="40"') . '</div>'
+        . '<input type="hidden" name="plan" value="' . rm_h($d['plan'] ?? '') . '">'
+        . ($d['plan'] ?? '' ? '<p class="meta">The landing area, TOT, jump settings and outs from the demo planner are attached. <a href="/winds/demo/?' . rm_h($d['plan']) . '">Open the plan</a> to change them, then make the briefing link again from there or paste it below.</p>' : '<p class="meta">Tip: set up the landing area, TOT and outs in the <a href="/winds/demo/">demo planner</a> first, then tap "Make a team briefing" there so the team gets the live winds and map.</p>')
+        . '<details><summary>Paste a demo planner link</summary><label>Planner link <input type="text" inputmode="url" autocapitalize="off" name="plan_url" placeholder="https://www.skymanuals.com/winds/demo/?lat=..."></label></details>'
+        . ta('schedule', 'Schedule', $d['schedule'] ?? '', 5, "1:00 pm Meet at the hangar, gear check\n1:30 pm Briefing and walk-through\n2:15 pm Wheels up\n2:45 pm TOT")
+        . '<h2>Points of contact</h2><p class="meta">Include the ground person, LZ controller, event contact, pilot and anyone else the team may need to call. Phone numbers become tap-to-call on the team link.</p><div class="t-rows">';
+    $cs = $d['contacts'] ?? [];
+    for ($i = 0; $i < max(4, count($cs) + 2); $i++) {
+        $c = $cs[$i] ?? [];
+        $o .= '<div class="t-row">' . inp("contacts[$i][role]", 'Role', $c['role'] ?? ($i === 0 ? 'Ground person' : ''), 'text', ' maxlength="40"')
+            . inp("contacts[$i][name]", 'Name', $c['name'] ?? '', 'text', ' maxlength="60"') . inp("contacts[$i][phone]", 'Phone', $c['phone'] ?? '', 'tel', ' maxlength="30"')
+            . inp("contacts[$i][note]", 'Note', $c['note'] ?? '', 'text', ' maxlength="120" placeholder="Has the smoke, on the 50 yard line"') . '</div>';
+    }
+    $o .= '</div>' . ta('jumpers', 'Jumpers (one per line: name, role, canopy, exit order)', $d['jumpers'] ?? '', 5, "1. Adam, flag, Sabre3 170\n2. Joel, smoke, Pilot 150")
+        . ta('lz', 'Landing area, hazards and outs', $d['lz'] ?? '', 5, 'Light poles on the north end. Out 1: practice field east of the stadium. Land facing the crowd only if winds allow.')
+        . '<h2>Paperwork and links</h2><p class="meta">Links to the certificate of authorization, landing area permission, insurance, waivers, the USPA PRO card list, NOTAMs or anything else. You can also upload PDFs and photos below once the briefing is made.</p><div class="t-rows">';
+    $ls = $d['links'] ?? [];
+    for ($i = 0; $i < max(3, count($ls) + 2); $i++) {
+        $l = $ls[$i] ?? [];
+        $o .= '<div class="t-row t-row2">' . inp("links[$i][label]", 'What it is', $l['label'] ?? '', 'text', ' maxlength="80" placeholder="FAA 7711-1 certificate of authorization"')
+            . inp("links[$i][url]", 'Link', $l['url'] ?? '', 'text', ' maxlength="500" inputmode="url" autocapitalize="off" placeholder="https://"') . '</div>';
+    }
+    return $o . '</div>' . ta('notes', 'Anything else the team should know', $d['notes'] ?? '', 5);
+}
+
+
+$view = '';
+if ($b) {
+    $d = $b['d'];
+    $pq = $d['plan'] ? tb_plan_parts($d['plan']) : [];
+    $lat = isset($pq['lat']) ? (float)$pq['lat'] : null; $lng = isset($pq['lng']) ? (float)$pq['lng'] : null;
+    $teamUrl = RM_SITE . '/winds/demo/team/?b=' . $b['id'];
+    $when = $d['date'] ? date('l, F j, Y', strtotime($d['date'])) : 'Date not set';
+    $tot = $d['tot'] ? date('g:i a', strtotime('2000-01-01 ' . $d['tot'])) : '';
+    $v = '<p class="crumbs"><a href="/winds/">Winds aloft</a> / <a href="/winds/demo/">Demo jump planner</a> / Team briefing</p>'
+        . '<h1>' . rm_h($d['title'] ?: 'Demo jump') . '</h1>'
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+    if ($edit) {
+        $v .= '<div class="wbox t-share"><b>Team link</b> (send this to everyone on the jump: they can see the briefing, not change it)<div class="t-copy"><input type="text" readonly id="t-link" value="' . rm_h($teamUrl) . '" aria-label="Team link"><button type="button" class="wbtn" id="t-copy">Copy</button></div>'
+            . '<p class="meta">You are on your private <b>edit link</b>. Bookmark it: it is the only way to change this briefing. <a href="' . rm_h('/winds/demo/team/?b=' . $b['id']) . '">See what the team sees</a>.</p></div>';
+    }
+    $v .= '<p class="t-when"><b>' . rm_h($when) . '</b>' . ($tot ? ' &middot; TOT <b>' . rm_h($tot) . '</b>' : '') . ($d['place'] ? '<br>' . rm_h($d['place']) : '') . ($d['organizer'] ? '<br><span class="meta">Organizer: ' . rm_h($d['organizer']) . '</span>' : '') . '</p>';
+    $v .= '<p class="t-btns">' . ($d['plan'] ? '<a class="wbtn" href="/winds/demo/?' . rm_h($d['plan']) . '">Live winds and plan</a>' : '')
+        . ($lat !== null ? '<a class="wbtn wbtn2" href="https://www.google.com/maps/dir/?api=1&amp;destination=' . $lat . ',' . $lng . '" target="_blank" rel="noopener">Directions to the landing area</a>' : '')
+        . ($d['meet_place'] ? '<a class="wbtn wbtn2" href="https://www.google.com/maps/search/?api=1&amp;query=' . rawurlencode($d['meet_place']) . '" target="_blank" rel="noopener">Directions to the meeting place</a>' : '') . '</p>';
+    if ($lat !== null) $v .= '<div id="t-winds" class="wbox" data-lat="' . $lat . '" data-lng="' . $lng . '" data-date="' . rm_h($d['date']) . '" data-tot="' . rm_h($d['tot']) . '" data-exit="' . (int)($d['exit'] ?: ($pq['exit'] ?? 5000)) . '"><b>Winds at TOT</b><p class="meta">Loading the forecast&hellip;</p></div>';
+    $facts = [];
+    if ($d['meet_place'] || $d['meet_time']) $facts[] = ['Meet', trim(($d['meet_time'] ? date('g:i a', strtotime('2000-01-01 ' . $d['meet_time'])) . ', ' : '') . $d['meet_place'], ', ')];
+    if ($d['aircraft'] || $d['pilot']) $facts[] = ['Aircraft', trim($d['aircraft'] . ($d['pilot'] ? ', pilot ' . $d['pilot'] : ''), ', ')];
+    if ($d['exit']) $facts[] = ['Exit altitude', number_format((int)$d['exit']) . ' ft AGL'];
+    if ($d['radio']) $facts[] = ['Radio', $d['radio']];
+    if ($facts) { $v .= '<dl class="t-facts">'; foreach ($facts as $f) $v .= '<dt>' . rm_h($f[0]) . '</dt><dd>' . rm_h($f[1]) . '</dd>'; $v .= '</dl>'; }
+    if ($d['schedule']) $v .= '<h2>Schedule</h2><p class="t-pre">' . nl($d['schedule']) . '</p>';
+    if ($d['contacts']) {
+        $v .= '<h2>Points of contact</h2><div class="t-cards">';
+        foreach ($d['contacts'] as $c) $v .= '<div class="t-card"><span class="meta">' . rm_h($c['role']) . '</span><b>' . rm_h($c['name']) . '</b>'
+            . ($c['phone'] ? '<a class="t-tel" href="tel:' . rm_h(tb_tel($c['phone'])) . '">' . rm_h($c['phone']) . '</a>' : '') . ($c['note'] ? '<span>' . rm_h($c['note']) . '</span>' : '') . '</div>';
+        $v .= '</div>';
+    }
+    if ($d['jumpers']) $v .= '<h2>Jumpers</h2><p class="t-pre">' . nl($d['jumpers']) . '</p>';
+    if ($d['lz']) $v .= '<h2>Landing area, hazards and outs</h2><p class="t-pre">' . nl($d['lz']) . '</p>';
+    $files = tb_files($b['id']);
+    if ($d['links'] || $files || $edit) {
+        $v .= '<h2 id="t-files">Paperwork</h2><ul class="t-docs">';
+        foreach ($d['links'] as $l) $v .= '<li><a href="' . rm_h($l['url']) . '" target="_blank" rel="noopener nofollow">' . rm_h($l['label']) . '</a></li>';
+        foreach ($files as $f) {
+            $v .= '<li><a href="/winds/demo/team/file.php?b=' . $b['id'] . '&amp;f=' . $f['id'] . '" target="_blank">' . rm_h($f['name']) . '</a> <span class="meta">' . strtoupper($f['kind']) . ', ' . max(1, round($f['size'] / 1024)) . ' KB</span>';
+            if ($edit) $v .= ' <form method="post" action="/winds/demo/team/" class="t-inline"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="delfile"><input type="hidden" name="f" value="' . $f['id'] . '"><button class="rg-link">Remove</button></form>';
+            $v .= '</li>';
+        }
+        if (!$d['links'] && !$files) $v .= '<li class="meta">No paperwork yet.</li>';
+        $v .= '</ul>';
+        if ($edit && count($files) < TB_MAX_FILES) $v .= '<form method="post" action="/winds/demo/team/" enctype="multipart/form-data" class="t-up"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="upload">'
+            . '<label>Add a PDF or photo (up to ' . TB_MAX_FILE_MB . ' MB) <input type="file" name="file" accept="application/pdf,image/jpeg,image/png" required></label> <button class="rm-btn">Upload</button></form>';
+    }
+    if ($d['notes']) $v .= '<h2>Notes</h2><p class="t-pre">' . nl($d['notes']) . '</p>';
+    $v .= '<p class="meta">Last updated ' . rm_h(date('M j, Y g:i a', strtotime($b['updated']))) . ' UTC. ' . ($edit ? '' : 'Pull down or reload for the latest. ') . 'This briefing is deleted ' . TB_KEEP_DAYS . ' days after the jump date.</p>';
+    if ($edit) {
+        $v .= '<details class="wbox t-edit"' . ($msg === $OK['new'] ? '' : '') . '><summary><b>Edit the briefing</b></summary><form method="post" action="/winds/demo/team/"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="save">'
+            . form_fields($d) . '<button class="rm-btn ok">Save changes</button></form></details>'
+            . '<details><summary>Delete this briefing</summary><p class="meta">Removes it and its files for everyone, right away.</p><form method="post" action="/winds/demo/team/"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="delete"><button class="rm-btn stop">Delete briefing</button></form></details>';
+    }
+    $view = $v;
+} elseif ($id !== '') {
+    http_response_code(404);
+    $view = '<h1>Team briefing</h1><p>That briefing isn\'t here. It may have been deleted, or the link was copied only in part. Ask the organizer for the link again.</p>';
+} else {
+    $d = ['plan' => tb_plan($_GET['plan'] ?? ($_POST['plan'] ?? ''))];
+    if ($d['plan']) {
+        $pq = tb_plan_parts($d['plan']);
+        $d['place'] = tb_line($pq['name'] ?? '', 120);
+        if (preg_match('/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/', $pq['tot'] ?? '', $m)) { $d['date'] = $m[1]; $d['tot'] = $m[2]; }
+        if (!empty($pq['exit'])) $d['exit'] = (int)$pq['exit'];
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') $d = array_merge(tb_clean($_POST), ['plan' => tb_plan($_POST['plan'] ?? '')]);
+    $view = '<p class="crumbs"><a href="/winds/">Winds aloft</a> / <a href="/winds/demo/">Demo jump planner</a> / Team briefing</p><h1>Demo Team Briefing</h1>'
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '')
+        . '<p>Put everything your team needs for a demo jump behind one link: where and when, live winds at TOT, the map and outs, the schedule, who to call, the ground person, jumpers, aircraft and paperwork. Send the link once; update it any time and everyone sees the latest.</p>'
+        . '<p class="meta">Free, no account. You get a private edit link; the team link is view-only. Anyone with the team link can see what you put here, including phone numbers, so share it only with the team. Briefings are deleted ' . TB_KEEP_DAYS . ' days after the jump date.</p>'
+        . '<form method="post" action="/winds/demo/team/" class="wbox"><input type="hidden" name="a" value="create">' . form_fields($d)
+        . '<h2>Your edit link</h2>' . inp('email', 'Email me the links (optional, recommended)', '', 'email', ' maxlength="120" autocomplete="email"')
+        . '<p class="meta">Without an email, bookmark the page you land on next: it is your only way back in to edit.</p>'
+        . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
+        . '<button class="rm-btn ok">Make the team briefing</button></form>';
+}
+?>
+<!-- TEAM_BODY -->

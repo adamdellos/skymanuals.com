@@ -4,6 +4,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/lib.php';
 require __DIR__ . '/riggers.php';
+require __DIR__ . '/teams.php';
 
 $db = rm_db();
 $subs = $db->query('SELECT * FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchAll(PDO::FETCH_ASSOC);
@@ -44,7 +45,8 @@ foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) {
 }
 // riggers' customers who said yes
 [$rgSent, $rgFail, $rgRigs] = rg_cron();
+$tbGone = tb_cleanup();   // team briefings 60 days after the jump
 $tot = $db->query('SELECT COUNT(*) FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchColumn();
-$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail\n";
+$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail briefings_removed=$tbGone\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $line);
 echo $line;

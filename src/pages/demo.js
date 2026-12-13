@@ -592,6 +592,11 @@
     if (S.outs.length) q.set("outs", S.outs.map(function (o) { return o.lat.toFixed(5) + "," + o.lng.toFixed(5) + "," + o.name.replace(/[,;]/g, " "); }).join(";"));
     history.replaceState(null, "", location.pathname + "?" + q.toString());
   }
+  var teamBtn = $("d-team");
+  if (teamBtn) teamBtn.addEventListener("click", function () {
+    saveURL(); track("demo_team");
+    location.href = "/winds/demo/team/?plan=" + encodeURIComponent(location.search.replace(/^\?/, ""));
+  });
   function loadURL() {
     var q = new URLSearchParams(location.search);
     ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = parseFloat(q.get(k)); if (isFinite(v)) $("d-" + k).value = v; });

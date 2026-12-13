@@ -1,0 +1,152 @@
+<?php
+// SkyManuals.com demo team briefings: one link for the whole team (location, winds, schedule, contacts,
+// ground crew, jumpers, paperwork). No accounts: the organizer gets a secret edit link; the team link is
+// unguessable and read-only. Files (PDF, JPG, PNG) live outside the web root in data/team-files/.
+// Briefings are deleted 60 days after the jump date.
+require_once __DIR__ . '/lib.php';
+
+const TB_MAX_FILES = 12;
+const TB_MAX_FILE_MB = 10;
+const TB_KEEP_DAYS = 60;
+
+function tb_db() {
+    static $done = false;
+    $db = rm_db();
+    if ($done) return $db;
+    $db->exec('CREATE TABLE IF NOT EXISTS team_briefs (
+        id TEXT PRIMARY KEY, edit_hash TEXT NOT NULL, data TEXT NOT NULL DEFAULT \'{}\', day TEXT NOT NULL DEFAULT \'\',
+        email TEXT NOT NULL DEFAULT \'\', created TEXT NOT NULL, updated TEXT NOT NULL)');
+    $db->exec('CREATE TABLE IF NOT EXISTS team_files (
+        id TEXT PRIMARY KEY, brief_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, size INTEGER NOT NULL, created TEXT NOT NULL)');
+    $done = true;
+    return $db;
+}
+function tb_q($sql, $a = []) { $st = tb_db()->prepare($sql); $st->execute($a); return $st; }
+
+function tb_dir() {
+    $d = __DIR__ . '/data/team-files';
+    if (!is_dir($d)) mkdir($d, 0700, true);
+    return $d;
+}
+
+function tb_hash($k) { return hash('sha256', 'sm-tb|' . $k); }
+
+function tb_get($id) {
+    if (!is_string($id) || !preg_match('/^[a-z0-9]{14}$/', $id)) return null;
+    $r = tb_q('SELECT * FROM team_briefs WHERE id = ?', [$id])->fetch(PDO::FETCH_ASSOC);
+    if (!$r) return null;
+    $r['d'] = json_decode($r['data'], true) ?: [];
+    return $r;
+}
+function tb_can_edit($b, $k) { return $b && is_string($k) && preg_match('/^[a-f0-9]{40}$/', $k) && hash_equals($b['edit_hash'], tb_hash($k)); }
+
+function tb_new_id() {
+    $a = 'abcdefghjkmnpqrstuvwxyz23456789';
+    do { $id = ''; for ($i = 0; $i < 14; $i++) $id .= $a[random_int(0, strlen($a) - 1)]; } while (tb_get($id));
+    return $id;
+}
+
+function tb_create($data, $email) {
+    $id = tb_new_id(); $k = bin2hex(random_bytes(20)); $now = gmdate('c');
+    tb_q('INSERT INTO team_briefs (id, edit_hash, data, day, email, created, updated) VALUES (?,?,?,?,?,?,?)',
+         [$id, tb_hash($k), json_encode($data), $data['date'] ?? '', $email, $now, $now]);
+    return [$id, $k];
+}
+
+function tb_save($id, $data) {
+    tb_q('UPDATE team_briefs SET data = ?, day = ?, updated = ? WHERE id = ?', [json_encode($data), $data['date'] ?? '', gmdate('c'), $id]);
+}
+
+// ---------- cleaning what the organizer types ----------
+function tb_line($s, $max) { return mb_substr(trim(preg_replace('/\s+/u', ' ', str_replace(['<', '>'], '', (string)$s))), 0, $max); }
+function tb_text($s, $max) {
+    $s = str_replace(["\r\n", "\r", '<', '>'], ["\n", "\n", '', ''], (string)$s);
+    return mb_substr(trim(preg_replace("/\n{3,}/", "\n\n", preg_replace('/[ \t]+/', ' ', $s))), 0, $max);
+}
+function tb_url($s) {
+    $s = trim((string)$s);
+    if ($s === '') return '';
+    if (!preg_match('#^https?://#i', $s)) $s = 'https://' . $s;
+    return (strlen($s) <= 500 && filter_var($s, FILTER_VALIDATE_URL) && preg_match('#^https?://[^\s"<>]+$#i', $s)) ? $s : '';
+}
+function tb_phone($s) { return mb_substr(trim(preg_replace('/[^0-9+()\-. xext]/i', '', (string)$s)), 0, 30); }
+function tb_tel($s) { return preg_replace('/[^0-9+]/', '', $s); }
+
+// The demo planner's share query (lat, lng, name, tot, jump settings, outs). Kept as text for its link.
+function tb_plan($s) {
+    $s = ltrim(trim((string)$s), '?');
+    if ($s === '' || strlen($s) > 3000 || !preg_match('/^[A-Za-z0-9%&=._~+,;:\-]*$/', $s)) return '';
+    parse_str($s, $q);
+    return (isset($q['lat'], $q['lng']) && is_numeric($q['lat']) && is_numeric($q['lng'])) ? $s : '';
+}
+function tb_plan_parts($s) { parse_str($s, $q); return $q; }
+
+function tb_clean($in) {
+    $d = [];
+    foreach (['title' => 80, 'place' => 120, 'meet_place' => 160, 'aircraft' => 80, 'pilot' => 80, 'radio' => 40, 'organizer' => 80] as $k => $m) $d[$k] = tb_line($in[$k] ?? '', $m);
+    foreach (['schedule' => 2000, 'jumpers' => 2000, 'lz' => 2000, 'notes' => 3000] as $k => $m) $d[$k] = tb_text($in[$k] ?? '', $m);
+    $d['date'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($in['date'] ?? '')) ? $in['date'] : '';
+    foreach (['tot', 'meet_time'] as $k) $d[$k] = preg_match('/^\d{2}:\d{2}$/', (string)($in[$k] ?? '')) ? $in[$k] : '';
+    $d['exit'] = (int)($in['exit'] ?? 0) > 0 ? min(30000, (int)$in['exit']) : '';
+    $d['plan'] = tb_plan($in['plan'] ?? '');
+    $d['contacts'] = [];
+    foreach ((array)($in['contacts'] ?? []) as $c) {
+        $row = ['role' => tb_line($c['role'] ?? '', 40), 'name' => tb_line($c['name'] ?? '', 60), 'phone' => tb_phone($c['phone'] ?? ''), 'note' => tb_line($c['note'] ?? '', 120)];
+        if ($row['name'] !== '' || $row['phone'] !== '') $d['contacts'][] = $row;
+        if (count($d['contacts']) >= 16) break;
+    }
+    $d['links'] = [];
+    foreach ((array)($in['links'] ?? []) as $l) {
+        $u = tb_url($l['url'] ?? '');
+        if ($u !== '') $d['links'][] = ['label' => tb_line($l['label'] ?? '', 80) ?: parse_url($u, PHP_URL_HOST), 'url' => $u];
+        if (count($d['links']) >= 12) break;
+    }
+    return $d;
+}
+
+// ---------- files ----------
+function tb_files($id) { return tb_q('SELECT * FROM team_files WHERE brief_id = ? ORDER BY created', [$id])->fetchAll(PDO::FETCH_ASSOC); }
+
+// Save one upload. Returns '' on success or an error message.
+function tb_add_file($id, $f) {
+    if (!is_array($f) || ($f['error'] ?? 1) !== UPLOAD_ERR_OK) return ($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($f['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE ? 'That file is too big (' . TB_MAX_FILE_MB . ' MB at most).' : 'The upload did not work. Please try again.';
+    if ($f['size'] > TB_MAX_FILE_MB * 1048576) return 'That file is too big (' . TB_MAX_FILE_MB . ' MB at most).';
+    if (count(tb_files($id)) >= TB_MAX_FILES) return 'That is the most files one briefing can hold. Remove one first.';
+    $head = (string)file_get_contents($f['tmp_name'], false, null, 0, 8);
+    if (strncmp($head, '%PDF-', 5) === 0) $kind = 'pdf';
+    elseif (strncmp($head, "\xFF\xD8\xFF", 3) === 0) $kind = 'jpg';
+    elseif (strncmp($head, "\x89PNG\r\n\x1a\n", 8) === 0) $kind = 'png';
+    else return 'Only PDF, JPG and PNG files can be added.';
+    $name = tb_line(preg_replace('/\.[A-Za-z0-9]{1,5}$/', '', basename((string)$f['name'])), 80) ?: 'Document';
+    $fid = bin2hex(random_bytes(10));
+    if (!move_uploaded_file($f['tmp_name'], tb_dir() . '/' . $fid)) return 'The upload did not work. Please try again.';
+    tb_q('INSERT INTO team_files (id, brief_id, name, kind, size, created) VALUES (?,?,?,?,?,?)', [$fid, $id, $name, $kind, (int)$f['size'], gmdate('c')]);
+    return '';
+}
+function tb_del_file($id, $fid) {
+    $r = tb_q('SELECT id FROM team_files WHERE id = ? AND brief_id = ?', [$fid, $id])->fetchColumn();
+    if ($r && preg_match('/^[a-f0-9]{20}$/', $r)) { @unlink(tb_dir() . '/' . $r); tb_q('DELETE FROM team_files WHERE id = ?', [$r]); }
+}
+function tb_delete($id) {
+    foreach (tb_files($id) as $f) tb_del_file($id, $f['id']);
+    tb_q('DELETE FROM team_briefs WHERE id = ?', [$id]);
+}
+
+// Daily: remove briefings 60 days after their jump date (or 60 days after the last change when undated).
+function tb_cleanup() {
+    $cut = gmdate('Y-m-d', time() - TB_KEEP_DAYS * 86400);
+    $old = tb_q("SELECT id FROM team_briefs WHERE (day != '' AND day < ?) OR (day = '' AND updated < ?)", [$cut, gmdate('c', time() - TB_KEEP_DAYS * 86400)])->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($old as $id) tb_delete($id);
+    return count($old);
+}
+
+function tb_send_links($email, $id, $k, $title) {
+    $view = RM_SITE . '/winds/demo/team/?b=' . $id;
+    $edit = $view . '&k=' . $k;
+    $text = "Your team briefing \"$title\" is ready.\r\n\r\nSend this link to your team (they can see it, not change it):\r\n$view\r\n\r\n"
+          . "Your private edit link (keep it to yourself):\r\n$edit\r\n\r\nBriefings are deleted " . TB_KEEP_DAYS . " days after the jump date.";
+    $html = rm_html_wrap('Your team briefing is ready',
+        '<p>Your team briefing <b>' . rm_h($title) . '</b> is ready.</p><p><b>Send this link to your team</b> (they can see it, not change it):<br><a href="' . rm_h($view) . '">' . rm_h($view) . '</a></p>'
+        . rm_button($edit, 'Edit the briefing') . '<p style="font-size:13px;color:#555;">The edit button is your private link: keep it to yourself. Briefings are deleted ' . TB_KEEP_DAYS . ' days after the jump date.</p>');
+    return rm_mail($email, 'Team briefing: ' . $title, $text, $html);
+}
