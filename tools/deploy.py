@@ -68,6 +68,10 @@ def main():
     ap.add_argument("--base")
     a = ap.parse_args()
 
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").strip()
+    if branch != "main":
+        sys.exit(f"deploy: this deploys the LIVE site and only runs from main (you are on {branch}). "
+                 "For the test copy use tools/deploy_dev.py.")
     if git("status", "--porcelain", "--", "public_html").strip():
         sys.exit("deploy: public_html has uncommitted changes; commit first so the deploy matches git.")
     head = git("rev-parse", "HEAD").strip()

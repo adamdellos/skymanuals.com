@@ -5,3 +5,4 @@ public_html/download/*
 src/out/
 __pycache__/
 .DS_Store
+.dev-build/

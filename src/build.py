@@ -16,7 +16,7 @@ Usage: python3 -I build.py   (run from this folder)
 import html, json, os, re, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(os.path.dirname(HERE), "public_html")
+OUT = os.environ.get("SM_OUT") or os.path.join(os.path.dirname(HERE), "public_html")  # SM_OUT: dev builds (tools/deploy_dev.py)
 SITE = "https://www.skymanuals.com"
 E = html.escape
 
@@ -1595,6 +1595,8 @@ if HAS_SB:
     ht = ["# Built by src/build.py. Do not edit on the server.",
           "RewriteEngine On",
           "# (rewrite rules here replace the site-wide ones, so repeat the https + www redirect)",
+          "# The password-protected dev copy (dev.skymanuals.com) reads these same PDFs through a link: leave it be.",
+          "RewriteCond %{HTTP_HOST} ^dev\\.skymanuals\\.com$ [NC]", "RewriteRule ^ - [L]",
           "RewriteCond %{HTTPS} off [OR]", "RewriteCond %{HTTP_HOST} !^www\\. [NC]",
           "RewriteRule ^(.*)$ https://www.skymanuals.com/download/$1 [L,R=301]",
           "# Each PDF names its page as the canonical version, so search results lead to the page."]
