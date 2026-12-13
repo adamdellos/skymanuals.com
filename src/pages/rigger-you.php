@@ -28,7 +28,7 @@ if ($c && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if (!$c) {
-    $view = '<h1>Repack reminders</h1><p>That link doesn\'t work. It may have been copied only in part. Ask your rigger to send it again, or email <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a>.</p>';
+    $view = '<h1>Repack reminders</h1><p>That link doesn\'t work. It may have been copied only in part. Get a fresh one from <a href="/reminders/">Email me my links</a>, or ask your rigger to send it again.</p>';
 } else {
     $hid = '<input type="hidden" name="t" value="' . rm_h($t) . '">';
     $btn = function ($x, $label, $cls) use ($hid) { return '<form method="post" action="/riggers/you/">' . $hid . '<input type="hidden" name="a" value="' . $x . '"><button class="rm-btn ' . $cls . '">' . rm_h($label) . '</button></form>'; };

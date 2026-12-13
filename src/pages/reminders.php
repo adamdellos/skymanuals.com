@@ -4,10 +4,36 @@
 require '/home/skymanuals/reminders/riggers.php';   // loads lib.php too; riggers' records are joined by email
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
-$t = $_GET['t'] ?? $_POST['t'] ?? '';
-$a = $_GET['a'] ?? $_POST['a'] ?? '';
+$t = (string)($_GET['t'] ?? $_POST['t'] ?? '');
+$a = (string)($_GET['a'] ?? $_POST['a'] ?? '');
+// This device remembers the private link once it has been opened, so /reminders/ alone opens your page.
+const RM_COOKIE = 'smrm';
+function rm_remember($t) {
+    setcookie(RM_COOKIE, $t, ['expires' => $t === '' ? time() - 3600 : time() + 365 * 86400, 'path' => '/reminders/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+}
+$fromCookie = false;
+if ($t === '' && preg_match('/^[a-f0-9]{40}$/', (string)($_COOKIE[RM_COOKIE] ?? ''))) { $t = $_COOKIE[RM_COOKIE]; $fromCookie = true; }
+$signinMsg = ''; $signinErr = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signout') {
+    rm_remember(''); header('Location: /reminders/?out=1', true, 303); exit;
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signin') {
+    $em = strtolower(trim((string)($_POST['email'] ?? '')));
+    if (!empty($_POST['website'])) $signinMsg = 'Check your email.';
+    elseif (!filter_var($em, FILTER_VALIDATE_EMAIL) || strlen($em) > 120) $signinErr = 'Please enter a valid email address.';
+    elseif (!rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 6, 3600, 'signin') || !rm_rate_ok($em, 3, 86400, 'signin-to')) $signinErr = 'We already sent a few of these. Please check your inbox and spam folder, or try again later.';
+    else {
+        $ok = rm_send_signin($em);
+        rm_log(null, 'sign-in links ' . ($ok ? 'sent' : 'not sent (no match)'));
+        // the same answer either way, so nobody can test which addresses are signed up
+        $signinMsg = 'If that email has repack reminders or a rigger who keeps records for it, we just emailed you your private links. Check your inbox (and spam folder).';
+    }
+    $t = '';
+}
 $rid = (int)($_GET['r'] ?? $_POST['r'] ?? 0);
-$s = rm_get_by_token($t);
+$s = $t !== '' ? rm_get_by_token($t) : null;
+if ($s && !$fromCookie) rm_remember($t);
+if (!$s && $fromCookie) { rm_remember(''); $fromCookie = false; $t = ''; }
 $msg = ''; $err = ''; $view = '';
 $db = rm_db();
 
@@ -84,7 +110,17 @@ if ($s && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if (!$s) {
-    $view = '<h1>Repack reminders</h1><p>That link doesn\'t work. It may have been copied only in part. Sign up again from <a href="/#myrig">My Rig</a>, or email <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a>.</p>';
+    $view = '<h1>Your repack reminders</h1>'
+        . ($signinMsg ? '<p class="callout">' . rm_h($signinMsg) . '</p>' : '') . ($signinErr ? '<p class="callout rm-err">' . rm_h($signinErr) . '</p>' : '')
+        . ($t !== '' ? '<p class="callout rm-err">That link doesn\'t work. It may have been copied only in part. Enter your email below and we\'ll send a fresh one.</p>' : '')
+        . (isset($_GET['out']) ? '<p class="callout">Signed out on this device.</p>' : '')
+        . '<div class="rm-rig"><h2>Email me my links</h2><p>Enter the email you use for My Rig reminders or that your rigger has. We\'ll email you your private links: your own reminders and every rigger who keeps your repack records.</p>'
+        . '<form method="post" action="/reminders/"><input type="hidden" name="a" value="signin">'
+        . '<label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label>'
+        . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
+        . '<button class="rm-btn ok">Email me my links</button></form>'
+        . '<p class="meta">No password. Once you open a link on a device, that device remembers it, so next time this page opens straight to your reminders.</p></div>'
+        . '<p>Not signed up yet? Pick your gear and repack date in <a href="/#myrig">My Rig</a> and choose "Send me reminders".</p>';
 } else {
     $hid = '<input type="hidden" name="t" value="' . rm_h($t) . '">';
     $act = function ($x, $r = 0) use ($hid) { return '<form method="post" action="/reminders/">' . $hid . '<input type="hidden" name="a" value="' . $x . '">' . ($r ? '<input type="hidden" name="r" value="' . (int)$r . '">' : ''); };
@@ -162,6 +198,7 @@ if (!$s) {
     if (!$s['unsubscribed']) {
         $view .= '<h2>Stop all reminders</h2>' . $act('unsub') . '<button class="rm-btn stop">' . ($a === 'unsub' && !$msg ? 'Yes, unsubscribe me' : 'Unsubscribe') . '</button></form>';
     }
+    $view .= '<form method="post" action="/reminders/"><input type="hidden" name="a" value="signout"><p class="meta">This device remembers your reminders, so <b>skymanuals.com/reminders/</b> opens this page. On a shared computer? <button class="rm-link">Sign out on this device</button></p></form>';
     $view .= '<p class="meta">Keep this page bookmarked: it is your private link. Reminders are a courtesy. Your packing data card and your rigger are the official record. See our <a href="/privacy/" target="_blank" rel="noopener">privacy page</a>.</p>';
 }
 ?>

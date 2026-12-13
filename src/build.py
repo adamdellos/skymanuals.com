@@ -387,6 +387,7 @@ def myrig_html():
     return f"""<section id="myrig" class="panel">
 <h2 class="ptitle">&#9733; My Rig</h2>
 <p class="psub">Pick your gear once. We remember it on this device and show your manuals, every service bulletin that mentions your gear, and when your reserve repack is due.</p>
+<p class="rig-note">Already getting repack reminders, or does your rigger keep your records here? <a href="/reminders/">Open my reminders</a></p>
 <div class="rig-grid">{"".join(selects)}
 <label class="rig-f"><span>Last reserve repack</span><input type="date" id="rp-date"></label></div>
 <div id="rp-out" class="rp-out"></div>
@@ -1497,6 +1498,8 @@ if HAS_REMINDERS:
 		.rm-due.warn{{background-color:#c77700;}}.rm-due.over{{background-color:#d93025;}}
 		.rm-err{{border-color:#d93025;}}
 		a.rm-btn{{display:inline-block;text-decoration:none;}}
+		.rm-link{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}}
+		.rm-hp{{position:absolute;left:-9999px;}}
 		.rg-linked{{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}}
 		.rm-rig summary{{cursor:pointer;margin-top:8px;color:var(--tx2);}}
 		.rm-gear{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}}
