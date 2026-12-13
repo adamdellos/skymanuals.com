@@ -387,7 +387,7 @@ def myrig_html():
     return f"""<section id="myrig" class="panel">
 <h2 class="ptitle">&#9733; My Rig</h2>
 <p class="psub">Pick your gear once. We remember it on this device and show your manuals, every service bulletin that mentions your gear, and when your reserve repack is due.</p>
-<p class="rig-note">Already getting repack reminders, or does your rigger keep your records here? <a href="/reminders/">Open my reminders</a></p>
+<p class="rig-note rig-open">Already getting repack reminders, or does your rigger keep your records here? <a href="/reminders/">Open my reminders</a></p>
 <div class="rig-grid">{"".join(selects)}
 <label class="rig-f"><span>Last reserve repack</span><input type="date" id="rp-date"></label></div>
 <div id="rp-out" class="rp-out"></div>
@@ -510,6 +510,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 		#rig-out.all li.more{{display:list-item;}}
 		#rig-out .rmore{{display:block;margin:8px auto 0;}}
 		.rig-note{{font-family:Verdana,sans-serif;color:var(--tx2);}}
+		.rig-open{{margin-bottom:22px;}}
 		@media(max-width:900px){{
 			#catbar{{width:100%;}}
 			#catbar a{{font-size:3.4vw;}}
