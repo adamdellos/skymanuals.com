@@ -7,7 +7,7 @@ Run it from any branch (normally `dev`); uncommitted changes are included, so yo
 committing. The live site is never touched: production is tools/deploy.py, from main only.
 
 What makes the dev copy different from the live site (all done here, after a normal build):
-  - the whole site asks for a password (set in cPanel > Directory Privacy for dev.skymanuals.com);
+  - the whole site asks for a password (cPanel > Directory Privacy > public_html/dev.skymanuals.com);
   - search engines are told to stay out (robots.txt, a noindex tag on every page, an X-Robots-Tag header);
   - no Google Analytics and no Microsoft Clarity, so testing never shows up in the real numbers;
   - a "DEV" bar across the top of every page;
@@ -40,7 +40,7 @@ BAR_CSS = (".devbar{position:sticky;top:0;z-index:5000;background-color:#b3261e;
 BAR = '<div class="devbar">DEV SITE: for testing only. Changes here are not live. <a href="https://www.skymanuals.com/">Live site</a></div>'
 
 HTACCESS = """# DEV COPY of SkyManuals.com, written by tools/deploy_dev.py. Do not edit on the server.
-# Password: cPanel > Directory Privacy > dev.skymanuals.com (the password file lives outside the web root).
+# Password: cPanel > Directory Privacy > public_html/dev.skymanuals.com (the password file lives outside the web root).
 # With no password file the server refuses every request, so the copy is never open to the public.
 RewriteEngine On
 # The folder sits inside the live site's folder: only answer on the dev address.
@@ -52,7 +52,7 @@ RewriteRule ^(.*)$ https://dev.skymanuals.com/$1 [L,R=301]
 
 AuthType Basic
 AuthName "SkyManuals dev"
-AuthUserFile "/home/skymanuals/.htpasswds/dev.skymanuals.com/passwd"
+AuthUserFile "/home/skymanuals/.htpasswds/public_html/dev.skymanuals.com/passwd"
 # Certificate checks (AutoSSL) must still reach /.well-known/ without the password.
 SetEnvIf Request_URI "^/\\.well-known/" SM_WELLKNOWN
 <RequireAny>

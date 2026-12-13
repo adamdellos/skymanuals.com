@@ -12,7 +12,7 @@ Usage:
   python3 -I tools/deploy.py --dry-run  # show what would change
   python3 -I tools/deploy.py --base <commit>  # first deploy, or override the starting point
 """
-import argparse, json, os, subprocess, sys, urllib.parse, urllib.request
+import argparse, json, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 import uuid
 
 CP = "https://cpanel.skymanuals.com"
@@ -33,10 +33,18 @@ def api(path, params=None, data=None, files=None):
                          f'Content-Type: application/octet-stream\r\n\r\n'.encode() + content + b"\r\n")
         body = b"".join(parts) + f"--{boundary}--\r\n".encode()
         headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
-    req = urllib.request.Request(url, data=body, headers=headers, method="POST" if body else "GET")
-    with urllib.request.urlopen(req, timeout=300) as r:
-        out = json.load(r)
-    return out
+    # cPanel now and then answers with a redirect or an HTML page instead of JSON; every call here is safe
+    # to repeat (uploads overwrite, deletes of a missing file do nothing), so try again a few times.
+    for attempt in range(4):
+        req = urllib.request.Request(url, data=body, headers=headers, method="POST" if body else "GET")
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.load(r)
+        except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, ConnectionError) as e:
+            if attempt == 3:
+                raise
+            print(f"  (cPanel hiccup: {type(e).__name__}; retrying)", file=sys.stderr)
+            time.sleep(3 * (attempt + 1))
 
 
 def uapi_ok(res, what):

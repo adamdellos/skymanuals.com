@@ -37,6 +37,19 @@ Pages it makes: the homepage (rig drawing picker, maker cards, My Rig), `/manual
 - `server/stats/cron.php` runs hourly from cPanel cron and lives in `/home/skymanuals/stats/` (upload with `python3 -I tools/deploy_server.py stats`). It rebuilds the current and previous month from the access logs (monthly archive in `~/logs/` plus the live log) into `data/stats.sqlite`: daily counts only, no IP addresses. Per PDF: page views, direct opens (from Google or a link), downloads and prints, once per visitor per day. Also page views, visitors, sources, 404s and bot hits.
 - `/admin/` (built from `src/pages/admin.php`) shows the stats and the reminder signups. It is locked with cPanel Directory Privacy: the password file is `/home/skymanuals/.htpasswds/public_html/admin/passwd`, set by the owner in cPanel. With no password file the page stays locked.
 
+## Dev and live
+
+- **Live:** https://www.skymanuals.com, from the `main` branch. `tools/deploy.py` refuses to run from any other branch.
+- **Dev (test copy):** https://dev.skymanuals.com, normally from the `dev` branch: `python3 -I tools/deploy_dev.py`.
+  Uncommitted changes are included, so work can be tried before it is committed.
+- The dev copy asks for a password (cPanel > Directory Privacy > `public_html/dev.skymanuals.com`), tells search
+  engines to stay out, has no Google Analytics or Clarity, shows a red DEV bar, and uses its own data in
+  `~/dev-data/` (no real subscribers and no reminder cron). Its `/download` is a server-side link to the live PDFs.
+- The host only allows web roots inside `public_html`, so the dev copy lives in `public_html/dev.skymanuals.com/`;
+  requests that reach that folder through www.skymanuals.com get a 404.
+- Workflow: build features on `dev`, deploy to dev, test on desktop and phone. When approved, merge `dev` into `main`
+  and run `tools/deploy.py`. Merge `main` into `dev` now and then, so dev keeps the weekly content updates.
+
 ## Publishing
 
 - `python3 -I tools/deploy.py` sends the files that changed in git since the last deploy. Commit first (or `--dry-run`).
