@@ -12,8 +12,9 @@ const RG_MAX_CUSTOMERS = 3000;
 const RG_MAX_RIGS_PER_CUSTOMER = 12;
 const RG_CONSENT_PER_DAY = 40;   // "your rigger added you" emails one rigger can send in a day
 const RG_NOTE_DEFAULT = "{rigger} wanted to remind you that your reserve repack is {when}.\n\nBlue skies,\n{rigger}";
-const RG_PARTS = ['reserve' => 'Reserve canopy', 'container' => 'Harness and container', 'aad' => 'AAD'];
-const RG_FIELDS = ['mfr' => 'Manufacturer', 'model' => 'Model', 'serial' => 'Serial number', 'dom' => 'Date of manufacture'];
+const RG_PARTS = ['reserve' => 'Reserve canopy', 'main' => 'Main canopy', 'container' => 'Harness and container', 'aad' => 'AAD'];
+const RG_FIELDS = ['mfr' => 'Manufacturer', 'size' => 'Size (sq ft)', 'model' => 'Model', 'serial' => 'Serial number', 'dom' => 'Date of manufacture'];
+const RG_SIZED = ['reserve', 'main'];   // only canopies have a size
 // FAA parachute rigger certificates and type ratings (14 CFR 65.111 to 65.133).
 const RG_RATINGS = ['Certificate' => ['Senior', 'Master'], 'Type ratings' => ['Back', 'Chest', 'Seat', 'Lap']];
 
@@ -270,17 +271,39 @@ function rg_card_clean($in) {
     $out = [];
     if (!is_array($in)) return $out;
     foreach (RG_PARTS as $p => $_) foreach (RG_FIELDS as $f => $_2) {
-        $v = rg_text($in[$p][$f] ?? '', 60);
+        if ($f === 'size' && !in_array($p, RG_SIZED, true)) continue;
+        $v = rg_text($in[$p][$f] ?? '', $f === 'size' ? 10 : 60);
         if ($v !== '') $out[$p][$f] = $v;
     }
     return $out;
 }
 
+// "Performance Designs 150 Optimum": maker, size, model.
+function rg_part_text($q) {
+    return trim(preg_replace('/\s+/', ' ', ($q['mfr'] ?? '') . ' ' . (($q['size'] ?? '') !== '' ? $q['size'] . (ctype_digit($q['size']) ? ' sq ft' : '') : '') . ' ' . ($q['model'] ?? '')));
+}
+// A data card started from the jumper's own My Rig gear: maker, model and canopy sizes.
+function rg_card_from_parts($parts) {
+    $g = rm_gear(); $card = [];
+    if (!$g) return $card;
+    foreach ($g['opts'] as $part => $opts) {
+        if (!isset(RG_PARTS[$part])) continue;
+        foreach ($opts as $o) if (($parts[$part] ?? '') === $o[0]) {
+            $mk = $o[2] ?? ''; $model = $o[1];
+            if ($mk !== '' && stripos($model, $mk) === 0) $model = trim(substr($model, strlen($mk)));
+            $model = trim(preg_replace('/^(main|reserve)\b\s*/i', '', $model));
+            if ($model !== '' && $model[0] === '(') $model = '';   // "(PD Reserve, Optimum)": a list of models, not this one
+            $card[$part] = array_filter(['mfr' => $mk, 'model' => $model], 'strlen');
+        }
+        if (in_array($part, RG_SIZED, true) && !empty($parts[$part . '_size'])) $card[$part]['size'] = $parts[$part . '_size'];
+    }
+    return array_filter($card);
+}
 function rg_card_summary($card) {
     $bits = [];
     foreach (RG_PARTS as $p => $name) {
         $c = $card[$p] ?? [];
-        $t = trim(($c['mfr'] ?? '') . ' ' . ($c['model'] ?? ''));
+        $t = rg_part_text($c);
         if ($t !== '') $bits[] = $name . ': ' . $t;
     }
     return implode('; ', $bits);

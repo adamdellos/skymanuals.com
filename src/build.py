@@ -1529,7 +1529,7 @@ if HAS_REMINDERS:
     rm_page = page("/reminders/", "Repack Reminders | Sky Manuals", "Manage your reserve repack reminders.", "<?php echo $view; ?>",
                    csp=RCSP, robots='\n<meta name="robots" content="noindex">', scripts=PHOTO_JS).replace("</head>", RM_CSS + "\n</head>", 1)
     RM_NAMES = {"container": "Container", "main": "Main canopy", "reserve": "Reserve canopy", "aad": "AAD", "altimeter": "Altimeter"}
-    gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}},
+    gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"], MAKERS[c["maker"]]["name"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}},
                            separators=(",", ":"), ensure_ascii=False)
     gear_php = "<?php define('RM_GEAR', '" + gear_json.replace("\\", "\\\\").replace("'", "\\'") + "'); ?>\n"
     write("reminders/index.php", gear_php + rm_head.rstrip() + "\n" + rm_page)

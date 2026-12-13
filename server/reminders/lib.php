@@ -111,6 +111,7 @@ function rm_upsert_rig($sub_id, $label, $parts, $repack) {
 }
 
 // ---- gear choices: the same lists as My Rig (src/manuals.json), built into the page as RM_GEAR ----
+const RM_SIZED = ['main', 'reserve'];
 function rm_gear() {
     static $g = null;
     if ($g === null) $g = defined('RM_GEAR') ? json_decode(RM_GEAR, true) : false;
@@ -125,6 +126,10 @@ function rm_parts_clean($in) {
         $v = isset($in[$part]) ? (string)$in[$part] : '';
         foreach ($opts as $o) if ($o[0] === $v) $out[$part] = $v;
     }
+    foreach (RM_SIZED as $part) {   // canopy size in square feet, kept next to the canopy
+        $z = isset($in[$part . '_size']) ? preg_replace('/[^0-9]/', '', (string)$in[$part . '_size']) : '';
+        if ($z !== '' && (int)$z >= 20 && (int)$z <= 999) $out[$part . '_size'] = (string)(int)$z;
+    }
     return $out;
 }
 
@@ -132,7 +137,10 @@ function rm_parts_text($parts) {
     $g = rm_gear(); $bits = [];
     if (!$g) return '';
     foreach ($g['opts'] as $part => $opts) {
-        foreach ($opts as $o) if (($parts[$part] ?? '') === $o[0]) $bits[] = $g['names'][$part] . ': ' . $o[1];
+        $z = isset($parts[$part . '_size']) ? ' ' . $parts[$part . '_size'] . ' sq ft' : '';
+        $hit = false;
+        foreach ($opts as $o) if (($parts[$part] ?? '') === $o[0]) { $bits[] = $g['names'][$part] . ': ' . $o[1] . $z; $hit = true; }
+        if (!$hit && $z !== '') $bits[] = $g['names'][$part] . ':' . $z;
     }
     return implode('; ', $bits);
 }
@@ -167,6 +175,7 @@ function rm_gear_selects($parts) {
         $o = '<option value="">Not listed or none</option>';
         foreach ($opts as $x) $o .= '<option value="' . rm_h($x[0]) . '"' . (($parts[$part] ?? '') === $x[0] ? ' selected' : '') . '>' . rm_h($x[1]) . '</option>';
         $out .= '<label>' . rm_h($g['names'][$part]) . ' <select name="parts[' . $part . ']">' . $o . '</select></label>';
+        if (in_array($part, RM_SIZED, true)) $out .= '<label>' . rm_h($g['names'][$part]) . ' size (sq ft) <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" name="parts[' . $part . '_size]" value="' . rm_h($parts[$part . '_size'] ?? '') . '" placeholder="150"></label>';
     }
     return '<div class="rm-gear">' . $out . '</div>';
 }

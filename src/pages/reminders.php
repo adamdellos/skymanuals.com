@@ -137,6 +137,22 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$r) $err = 'That rig is no longer on your list.';
         elseif (!rg_link_rig($s, $r, (int)($_POST['g'] ?? 0))) $err = 'That rigger record is no longer available.';
         else { rm_log($s['id'], 'rig ' . $r['id'] . ' link ' . (int)($_POST['g'] ?? 0)); $msg = (int)($_POST['g'] ?? 0) ? 'Linked. ' . $r['label'] . ' now follows your rigger\'s repack dates.' : 'Unlinked ' . $r['label'] . '.'; }
+    } elseif ($a === 'rg_give') {
+        // the jumper hands one of their own rigs to a rigger: a data card in that rigger's portal, linked to this rig
+        $r = own_rig($s, $rid);
+        $x = rec_of($recs, $cid);
+        if (!$r || !$x) $err = 'That rig or rigger is no longer on your list.';
+        elseif (rg_linked_rig($s, $r)) $err = 'That rig is already linked to a rigger\'s record.';
+        elseif (count($x['rigs']) >= RG_MAX_RIGS_PER_CUSTOMER) $err = 'That rigger already keeps the most rigs we allow for one person.';
+        else {
+            rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, repack, created) VALUES (?,?,?,?,?,?)',
+                 [$x['c']['id'], $x['r']['id'], $r['label'], json_encode(rg_card_from_parts(rm_rig_parts($r))), $r['repack'], $now]);
+            $ng = (int)rg_db()->lastInsertId();
+            rg_link_rig($s, $r, $ng);
+            rg_check_moves(rg_rig_email(rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$ng])));
+            rm_log($s['id'], 'rig ' . $r['id'] . ' shared as rigger rig ' . $ng);
+            $msg = $r['label'] . ' is now in ' . rg_first_name($x['r']) . '\'s portal with your gear and repack date. Their reminders and pack log take it from here, and you get one email, not two.';
+        }
     } elseif ($a === 'photo_add') {
         $gid = (int)($_POST['g'] ?? 0);
         $r = $rid ? own_rig($s, $rid) : null;
@@ -286,6 +302,9 @@ if (!$p) {
             . '<p>Last reserve repack: <b>' . rm_h($r['repack']) . '</b><br>Due by: <b>' . rm_h(rm_fmt(rm_due($r['repack']))) . '</b></p>'
             . ($lk ? '<p class="rg-linked">Kept by ' . rm_h($lk['r']['name']) . ' as <b>' . rm_h($lk['g']['label']) . '</b>: a repack they log updates this rig.'
                 . (rg_customer_on($lk['c']) ? ' ' . rm_h(rg_first_name($lk['r'])) . ' sends its reminders, so you get one email, not two.' : '') . '</p>' : '')
+            . (!$lk && $recs ? implode('', array_map(function ($x) use ($act, $r) {
+                    return $act('rg_give', $r['id'], $x['c']['id']) . '<button class="rm-btn">Show this rig in ' . rm_h(rg_first_name($x['r'])) . '\'s rigger portal</button></form>'; }, $recs))
+                . '<p class="meta">Your riggers only see the rigs you choose to share. Sharing copies its name, gear and repack date onto a data card they keep.</p>' : '')
             . $photoBox(rg_photos($lk ? $lk['g']['id'] : 0, $r['id']), $r['id'], 0, 0, $lk ? rg_first_name($lk['r']) : '')
             . $act('date', $r['id']) . '<label>New repack date <input type="date" name="repack" value="' . ($hl ? $today : rm_h($r['repack'])) . '" max="' . $today . '" required></label>'
             . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>'
@@ -305,7 +324,7 @@ if (!$p) {
 
     // ---- what each rigger keeps for them: read only, the rigger's data card is the record ----
     if ($recs) {
-        $view .= '<h2>My riggers</h2><p class="meta">Your riggers keep these records. Only you see them together: your riggers don\'t see your own rigs or each other.</p>';
+        $view .= '<h2>My riggers</h2><p class="meta">Your riggers keep these records. Only you see them together: your riggers don\'t see each other, or your own rigs unless you share one.</p>';
         foreach ($recs as $x) {
             $c = $x['c']; $rr = $x['r']; $on = rg_customer_on($c);
             $info = '';
@@ -324,7 +343,7 @@ if (!$p) {
                 foreach (RG_PARTS as $pp => $pl) {
                     $q = $card[$pp] ?? [];
                     if (!$q) continue;
-                    $rows .= '<tr><th>' . rm_h($pl) . '</th><td>' . rm_h(trim(($q['mfr'] ?? '') . ' ' . ($q['model'] ?? ''))) . '</td><td>' . (!empty($q['serial']) ? 'SN ' . rm_h($q['serial']) : '') . '</td><td>' . (!empty($q['dom']) ? 'DOM ' . rm_h($q['dom']) : '') . '</td></tr>';
+                    $rows .= '<tr><th>' . rm_h($pl) . '</th><td>' . rm_h(rg_part_text($q)) . '</td><td>' . (!empty($q['serial']) ? 'SN ' . rm_h($q['serial']) : '') . '</td><td>' . (!empty($q['dom']) ? 'DOM ' . rm_h($q['dom']) : '') . '</td></tr>';
                 }
                 if ($rows) $view .= '<div class="rg-scroll"><table class="rg-log">' . $rows . '</table></div>';
                 if ($g['aad_eol']) $view .= '<p>AAD end of life or next service: <b>' . rm_h($g['aad_eol']) . '</b></p>';

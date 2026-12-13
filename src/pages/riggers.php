@@ -238,14 +238,14 @@ if ($me) {
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="skymanuals-customers.csv"');
         $o = fopen('php://output', 'w');
-        fputcsv($o, ['First', 'Last', 'Email', 'Phone', 'Reminders', 'Rig', 'Last repack', 'Due by', 'Reserve', 'Container', 'AAD', 'AAD end of life', 'Notes']);
+        fputcsv($o, ['First', 'Last', 'Email', 'Phone', 'Reminders', 'Rig', 'Last repack', 'Due by', 'Reserve', 'Main', 'Container', 'AAD', 'AAD end of life', 'Notes']);
         foreach (rg_rows('SELECT * FROM rg_customers WHERE rigger_id = ? ORDER BY last, first', [$mid]) as $c) {
             $st = $c['email'] === '' ? 'no email' : ($c['unsubscribed'] ? 'stopped' : ($c['consent'] == 1 ? 'on' : 'waiting'));
             $rigs = rg_rigs_of($c['id']) ?: [['label' => '', 'repack' => '', 'card' => '{}', 'aad_eol' => '']];
             foreach ($rigs as $g) {
                 $cd = rg_card($g);
-                $p = function ($x) use ($cd) { $y = $cd[$x] ?? []; return trim(implode(' ', array_filter([$y['mfr'] ?? '', $y['model'] ?? '', isset($y['serial']) ? 'SN ' . $y['serial'] : '', isset($y['dom']) ? 'DOM ' . $y['dom'] : '']))); };
-                fputcsv($o, [$c['first'], $c['last'], $c['email'], $c['phone'], $st, $g['label'], $g['repack'], $g['repack'] ? rm_due($g['repack'])->format('Y-m-d') : '', $p('reserve'), $p('container'), $p('aad'), $g['aad_eol'], $c['notes']]);
+                $p = function ($x) use ($cd) { $y = $cd[$x] ?? []; return trim(implode(' ', array_filter([rg_part_text($y), isset($y['serial']) ? 'SN ' . $y['serial'] : '', isset($y['dom']) ? 'DOM ' . $y['dom'] : '']))); };
+                fputcsv($o, [$c['first'], $c['last'], $c['email'], $c['phone'], $st, $g['label'], $g['repack'], $g['repack'] ? rm_due($g['repack'])->format('Y-m-d') : '', $p('reserve'), $p('main'), $p('container'), $p('aad'), $g['aad_eol'], $c['notes']]);
             }
         }
         exit;
@@ -276,7 +276,8 @@ if ($me) {
             $packs = rg_packs($g['id']);
             $eol = $g['aad_eol'] ? (int)floor((strtotime($g['aad_eol']) - strtotime($today)) / 86400) : null;
             $view .= '<div class="rm-rig" id="rig-' . (int)$g['id'] . '"><h3>' . rm_h($g['label']) . ' ' . due_chip($days) . '</h3>'
-                . ($g['repack'] ? '<p>Last repack <b>' . rm_h($g['repack']) . '</b>, due by <b>' . rm_h(rm_fmt(rm_due($g['repack']))) . '</b></p>' : '<p class="meta">No repack recorded yet. Record one below to start reminders.</p>')
+                . ($g['repack'] ? '<p>Last repack <b>' . rm_h($g['repack']) . '</b>, due by <b>' . rm_h(rm_fmt(rm_due($g['repack']))) . '</b></p>'
+                    . (!$packs ? '<p class="meta">This date came from ' . rm_h($c['first']) . '\'s own records. Record your repack below once you pack it.</p>' : '') : '<p class="meta">No repack recorded yet. Record one below to start reminders.</p>')
                 . (function () use ($g, $c) {
                     $pz = rg_rig_paused($g);
                     if ($pz) return '<p class="callout rm-err">' . rm_h($c['first']) . ' told us on ' . rm_h($pz[1]) . ' that this rig is now packed by another rigger. Your reminders to ' . rm_h($c['first']) . ' for it are paused. Log a repack here and they pick up again.</p>';
@@ -295,7 +296,7 @@ if ($me) {
             $view .= '</tr>';
             foreach (RG_PARTS as $p => $pl) {
                 $view .= '<tr><th>' . rm_h($pl) . '</th>';
-                foreach (RG_FIELDS as $fn => $fl) $view .= '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : rm_h($fl)) . '"></td>';
+                foreach (RG_FIELDS as $fn => $fl) $view .= ($fn === 'size' && !in_array($p, RG_SIZED, true)) ? '<td></td>' : '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : ($fn === 'size' ? 'sq ft' : rm_h($fl))) . '"></td>';
                 $view .= '</tr>';
             }
             $view .= '</table>' . f('aad_eol', 'AAD end of life or next service (optional)', $g['aad_eol'], 'date') . '<button class="rm-btn">Save data card</button></form></details>';
