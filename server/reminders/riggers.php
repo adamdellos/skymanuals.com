@@ -69,6 +69,18 @@ function rg_db() {
     // A My Rig rig can follow one of the person's rigger records: rigs.rg_rig_id points at rg_rigs.id.
     $cols = array_column($db->query('PRAGMA table_info(rigs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('rg_rig_id', $cols, true)) $db->exec('ALTER TABLE rigs ADD COLUMN rg_rig_id INTEGER NOT NULL DEFAULT 0');
+    // Same rig, more than one rigger: moved_at = the jumper said it moved; told = the newer repack date (or 'moved') this rigger was told about.
+    $gcols = array_column($db->query('PRAGMA table_info(rg_rigs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('moved_at', $gcols, true)) $db->exec('ALTER TABLE rg_rigs ADD COLUMN moved_at TEXT NOT NULL DEFAULT \'\'');
+    if (!in_array('told', $gcols, true)) $db->exec('ALTER TABLE rg_rigs ADD COLUMN told TEXT NOT NULL DEFAULT \'\'');
+    // Data card photos, shared on the rig: rg_rig_id = the rigger's record, rig_id = the jumper's own My Rig rig (either or both).
+    $db->exec('CREATE TABLE IF NOT EXISTS rg_photos (id INTEGER PRIMARY KEY, rg_rig_id INTEGER NOT NULL DEFAULT 0, rig_id INTEGER NOT NULL DEFAULT 0,
+        file TEXT NOT NULL, by_who TEXT NOT NULL, by_name TEXT NOT NULL DEFAULT \'\', created TEXT NOT NULL)');
+    $db->exec('CREATE INDEX IF NOT EXISTS rg_photos_rg ON rg_photos (rg_rig_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS rg_photos_rig ON rg_photos (rig_id)');
+    // share_history = the jumper lets this rigger see every rigger's pack log entries for the same rig
+    $ccols = array_column($db->query('PRAGMA table_info(rg_customers)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('share_history', $ccols, true)) $db->exec('ALTER TABLE rg_customers ADD COLUMN share_history INTEGER NOT NULL DEFAULT 0');
     $done = true;
     return $db;
 }
@@ -163,6 +175,20 @@ function rg_use_login($t) {
 
 function rg_set_cookie($v, $exp) {
     setcookie(RG_COOKIE, $v, ['expires' => $exp, 'path' => '/riggers/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    sm_marker('smr', $v !== '', $exp);
+}
+// A harmless "signed in" flag the whole site can read, so every page can show the Log out bar.
+// It holds no secret: the real sign-in stays in the HttpOnly cookie above.
+function sm_marker($name, $on, $exp) {
+    setcookie($name, $on ? '1' : '', ['expires' => $on ? $exp : time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => false, 'samesite' => 'Lax']);
+}
+// Jumper sign-in on this device (the private link, remembered). 30 days, then they ask for a fresh link.
+const RM_REMEMBER_DAYS = 30;
+const RM_COOKIE = 'smrm';
+function rm_remember($t) {
+    $exp = $t === '' ? time() - 3600 : time() + RM_REMEMBER_DAYS * 86400;
+    setcookie(RM_COOKIE, $t, ['expires' => $exp, 'path' => '/reminders/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    sm_marker('smj', $t !== '', $exp);
 }
 
 function rg_login_valid($t) {
@@ -267,10 +293,15 @@ function rg_days_left($rig) { return $rig['repack'] ? rm_days_left($rig['repack'
 function rg_sync_repack($rig_id) {
     $d = rg_q('SELECT MAX(day) FROM rg_packs WHERE rig_id = ?', [$rig_id])->fetchColumn();
     rg_q('UPDATE rg_rigs SET repack = ?, sent = \'\', updated = ? WHERE id = ?', [$d ?: '', gmdate('c'), $rig_id]);
-    // My Rig rigs that follow this record take the newer date and restart their reminders.
-    if ($d) rg_q('UPDATE rigs SET repack = ?, sent = \'\', updated = ? WHERE rg_rig_id = ? AND repack < ?
-                  AND sub_id IN (SELECT s.id FROM subs s JOIN rg_customers c ON lower(s.email) = c.email JOIN rg_rigs g ON g.customer_id = c.id WHERE g.id = ?)',
-                 [$d, gmdate('c'), $rig_id, $d, $rig_id]);
+    $g = rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$rig_id]);
+    if (!$g) return;
+    if ($d && $g['moved_at'] !== '') rg_q('UPDATE rg_rigs SET moved_at = \'\', told = \'\' WHERE id = ?', [$rig_id]);   // packed here again: it's back
+    // My Rig rigs that follow this rig (or another rigger's record of the same rig) take the newer date and restart their reminders.
+    if ($d) foreach (array_merge([$g], rg_same_rigs($g)) as $x)
+        rg_q('UPDATE rigs SET repack = ?, sent = \'\', updated = ? WHERE rg_rig_id = ? AND repack < ?
+              AND sub_id IN (SELECT s.id FROM subs s JOIN rg_customers c ON lower(s.email) = c.email JOIN rg_rigs g ON g.customer_id = c.id WHERE g.id = ?)',
+             [$d, gmdate('c'), $x['id'], $d, $x['id']]);
+    rg_check_moves(rg_rig_email($g));
 }
 
 // ---- Linking by email: one person, their own My Rig reminders and every rigger who keeps their records ----
@@ -320,6 +351,7 @@ function rg_link_rig($sub, $rig, $rg_rig_id) {
         if ($d && $d > $rig['repack']) rg_q('UPDATE rigs SET repack = ?, sent = \'\' WHERE id = ?', [$d, $rig['id']]);
     }
     rg_q('UPDATE rigs SET rg_rig_id = ?, updated = ? WHERE id = ?', [$rg_rig_id, gmdate('c'), $rig['id']]);
+    if ($rg_rig_id) rg_q('UPDATE rg_photos SET rg_rig_id = ? WHERE rig_id = ? AND rg_rig_id = 0', [$rg_rig_id, $rig['id']]);
     return true;
 }
 
@@ -429,6 +461,7 @@ function rg_cron() {
     $riggers = []; $custs = [];
     foreach ($rows as $g) {
         $n++;
+        if (rg_rig_paused($g)) continue;   // repacked by another rigger since, or the jumper moved it
         $days = rm_days_left($g['repack']);
         $done = array_filter(explode(',', $g['sent']));
         $stage = null;
@@ -452,6 +485,7 @@ function rg_cron() {
             $fail++;
         }
     }
+    foreach ($db->query("SELECT DISTINCT email FROM rg_customers WHERE email != ''")->fetchAll(PDO::FETCH_COLUMN) as $e) rg_check_moves($e);
     rg_q('DELETE FROM rg_logins WHERE expires < ?', [time()]);
     rg_q('DELETE FROM rg_sessions WHERE expires < ?', [time()]);
     return [$sent, $fail, $n];
@@ -476,3 +510,163 @@ function rm_send_signin($email) {
     return rm_mail($email, 'Your SkyManuals.com link', $text, rm_html_wrap('Your private link', $inner), $sub ? $sub['token'] : null);
 }
 
+// ---- One rig, more than one rigger ----
+// The same physical rig is the same jumper (email) and the same container serial number on the data card.
+// Reminders stay with the rigger the jumper has; only the jumper moves a rig ("I moved this rig"), which pauses that
+// rigger's reminders for it. When another rigger logs a newer repack, the earlier rigger is told once (when, not who)
+// and the jumper is asked whether the rig moved. Riggers see each other's pack log entries only if the jumper shares.
+
+function rg_serial($g) {
+    $c = rg_card($g);
+    return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($c['container']['serial'] ?? '')));
+}
+function rg_rig_email($g) {
+    $c = rg_row('SELECT email FROM rg_customers WHERE id = ?', [$g['customer_id']]);
+    return $c ? rg_norm_email($c['email']) : '';
+}
+// Other riggers' records of the same rig (approved riggers only).
+function rg_same_rigs($g) {
+    $sn = rg_serial($g);
+    $e = rg_rig_email($g);
+    if ($sn === '' || $e === '') return [];
+    $out = [];
+    foreach (rg_rows('SELECT g.* FROM rg_rigs g JOIN rg_customers c ON c.id = g.customer_id JOIN riggers r ON r.id = g.rigger_id
+                      WHERE c.email = ? AND r.status = \'approved\' AND g.rigger_id != ? AND g.id != ?', [$e, $g['rigger_id'], $g['id']]) as $x)
+        if (rg_serial($x) === $sn) $out[] = $x;
+    return $out;
+}
+// The newer repack date another rigger logged for this rig, or ''.
+function rg_newer_elsewhere($g) {
+    if ($g['repack'] === '') return '';   // nothing logged here yet: nothing to pause or report
+    $best = '';
+    foreach (rg_same_rigs($g) as $x) if ($x['repack'] !== '' && $x['repack'] > $g['repack'] && $x['repack'] > $best) $best = $x['repack'];
+    return $best;
+}
+// This rigger's reminders for the rig are paused only when the jumper moved it: ['moved', date], or null.
+function rg_rig_paused($g) {
+    return $g['moved_at'] !== '' ? ['moved', substr($g['moved_at'], 0, 10)] : null;
+}
+// The rigger record that reminds the jumper about this rig right now, or null.
+function rg_reminding_copy($g) {
+    $best = null;
+    foreach (array_merge([$g], rg_same_rigs($g)) as $x) {
+        if (rg_rig_paused($x)) continue;
+        $c = rg_row('SELECT * FROM rg_customers WHERE id = ?', [$x['customer_id']]);
+        if (rg_customer_on($c)) $best = $x;
+    }
+    return $best;
+}
+// Every rigger's pack log entries for this rig, newest first (only show with the jumper's OK).
+function rg_shared_packs($g) {
+    $ids = array_map(function ($x) { return (int)$x['id']; }, array_merge([$g], rg_same_rigs($g)));
+    return rg_rows('SELECT * FROM rg_packs WHERE rig_id IN (' . implode(',', $ids) . ') ORDER BY day DESC, id DESC');
+}
+// Tell each rigger once when a rig they keep was repacked elsewhere, or the jumper moved it.
+function rg_check_moves($email) {
+    if ($email === '') return 0;
+    $n = 0;
+    foreach (rg_rows('SELECT g.* FROM rg_rigs g JOIN rg_customers c ON c.id = g.customer_id JOIN riggers r ON r.id = g.rigger_id
+                      WHERE c.email = ? AND r.status = \'approved\'', [$email]) as $g) {
+        $p = rg_rig_paused($g);
+        if (!$p && ($nd = rg_newer_elsewhere($g)) !== '') $p = ['newer', $nd];
+        $key = $p ? ($p[0] === 'moved' ? 'moved' : $p[1]) : '';
+        if ($key === $g['told']) continue;
+        rg_q('UPDATE rg_rigs SET told = ? WHERE id = ?', [$key, $g['id']]);
+        if ($p && rg_send_moved_notice($g, $p)) $n++;
+    }
+    return $n;
+}
+function rg_send_moved_notice($g, $p) {
+    $r = rg_rigger($g['rigger_id']);
+    $c = rg_row('SELECT * FROM rg_customers WHERE id = ?', [$g['customer_id']]);
+    if (!$r || !$c) return false;
+    $who = trim($c['first'] . ' ' . $c['last']);
+    $sn = trim((string)(rg_card($g)['container']['serial'] ?? ''));
+    $what = $p[0] === 'moved'
+        ? "$who told us their " . $g['label'] . ($sn ? " (container SN $sn)" : '') . ' is now packed by another rigger.'
+        : "$who's " . $g['label'] . ($sn ? " (container SN $sn)" : '') . ' was repacked by another rigger on ' . $p[1] . '.';
+    $more = $p[0] === 'moved'
+        ? 'Your reminders to ' . $c['first'] . ' for this rig are paused. Your records stay as they are. If you pack it again, log the repack and your reminders pick up again.'
+        : 'It may have been a cutaway or a jump trip. Your reminders to ' . $c['first'] . ' for this rig carry on as before; if they tell us they have moved the rig to another rigger, they pause and we let you know.';
+    $url = RM_SITE . '/riggers/?v=c&id=' . (int)$c['id'];
+    $text = 'Hi ' . rg_first_name($r) . ",\r\n\r\n$what\r\n\r\n$more\r\n\r\nCustomer page: $url\r\n\r\nSkyManuals.com rigger portal";
+    $html = rm_html_wrap('A customer rig was repacked elsewhere', '<p>Hi ' . rm_h(rg_first_name($r)) . ',</p><p><b>' . rm_h($what) . '</b></p><p>' . rm_h($more) . '</p>' . rm_button($url, 'Open ' . $c['first'] . '\'s page'));
+    return rm_mail($r['email'], 'Repacked elsewhere: ' . $who . ', ' . $g['label'], $text, $html);
+}
+
+// ---------- data card photos ----------
+// Stored outside public_html next to the database, re-encoded as JPEG (which drops GPS and other photo metadata),
+// and only ever served through /reminders/ or /riggers/ after checking who is asking.
+const RG_PHOTO_MAX = 6;                 // per rig
+const RG_PHOTO_BYTES = 15 * 1024 * 1024;
+function rg_photo_dir() {
+    $d = __DIR__ . '/data/cards';
+    if (!is_dir($d)) @mkdir($d, 0700, true);
+    return $d;
+}
+function rg_photos($rg_rig_id, $rig_id = 0) {
+    return rg_rows('SELECT * FROM rg_photos WHERE (rg_rig_id = ? AND ? > 0) OR (rig_id = ? AND ? > 0) ORDER BY id', [(int)$rg_rig_id, (int)$rg_rig_id, (int)$rig_id, (int)$rig_id]);
+}
+function rg_photo($id) { return rg_row('SELECT * FROM rg_photos WHERE id = ?', [(int)$id]); }
+// Save an uploaded photo. Returns '' when saved, or what went wrong.
+function rg_photo_add($f, $rg_rig_id, $rig_id, $who, $name) {
+    if (!is_array($f) || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return 'Please choose a photo first.';
+    if (in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || ($f['size'] ?? 0) > RG_PHOTO_BYTES) return 'That photo is too big. Please try a smaller one.';
+    if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) return 'The upload did not come through. Please try again.';
+    if (count(rg_photos($rg_rig_id, $rig_id)) >= RG_PHOTO_MAX) return 'This rig already has ' . RG_PHOTO_MAX . ' photos. Remove one first.';
+    $info = @getimagesize($f['tmp_name']);
+    $types = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp', IMAGETYPE_GIF => 'imagecreatefromgif'];
+    if (!$info || !isset($types[$info[2]]) || !function_exists($types[$info[2]])) return 'Please upload a JPEG, PNG or WebP photo. (On an iPhone, choose "Most Compatible" or take the photo from this page.)';
+    if ($info[0] * $info[1] > 50000000) return 'That photo is too big. Please try a smaller one.';
+    $im = @call_user_func($types[$info[2]], $f['tmp_name']);
+    if (!$im) return 'We could not read that photo. Please try another.';
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {   // stand phone photos the right way up
+        $o = (int)(@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
+        if ($o === 3) $im = imagerotate($im, 180, 0); elseif ($o === 6) $im = imagerotate($im, -90, 0); elseif ($o === 8) $im = imagerotate($im, 90, 0);
+    }
+    $w = imagesx($im); $h = imagesy($im); $k = min(1, 2000 / max($w, $h));
+    $out = imagecreatetruecolor(max(1, (int)round($w * $k)), max(1, (int)round($h * $k)));
+    imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+    imagecopyresampled($out, $im, 0, 0, 0, 0, imagesx($out), imagesy($out), $w, $h);
+    $file = bin2hex(random_bytes(16)) . '.jpg';
+    $ok = imagejpeg($out, rg_photo_dir() . '/' . $file, 85);
+    imagedestroy($im); imagedestroy($out);
+    if (!$ok) return 'We could not save that photo just now. Please try again later.';
+    rg_q('INSERT INTO rg_photos (rg_rig_id, rig_id, file, by_who, by_name, created) VALUES (?,?,?,?,?,?)', [(int)$rg_rig_id, (int)$rig_id, $file, $who, rg_text($name, 60), gmdate('c')]);
+    return '';
+}
+function rg_photo_del($ph) {
+    if (!$ph) return;
+    if (preg_match('/^[0-9a-f]{32}\.jpg$/', $ph['file'])) @unlink(rg_photo_dir() . '/' . $ph['file']);
+    rg_q('DELETE FROM rg_photos WHERE id = ?', [$ph['id']]);
+}
+// A rig record goes away: photos the other side still holds stay with them; the rest are deleted.
+function rg_photos_drop($rg_rig_id, $rig_id = 0) {
+    foreach (rg_photos($rg_rig_id, $rig_id) as $ph) {
+        if ($rg_rig_id && (int)$ph['rg_rig_id'] === (int)$rg_rig_id && $ph['rig_id'] > 0 && (int)$ph['rig_id'] !== (int)$rig_id) rg_q('UPDATE rg_photos SET rg_rig_id = 0 WHERE id = ?', [$ph['id']]);
+        elseif ($rig_id && (int)$ph['rig_id'] === (int)$rig_id && $ph['rg_rig_id'] > 0 && (int)$ph['rg_rig_id'] !== (int)$rg_rig_id) rg_q('UPDATE rg_photos SET rig_id = 0 WHERE id = ?', [$ph['id']]);
+        else rg_photo_del($ph);
+    }
+}
+function rg_photo_send($ph) {
+    $path = rg_photo_dir() . '/' . $ph['file'];
+    if (!preg_match('/^[0-9a-f]{32}\.jpg$/', $ph['file']) || !is_file($path)) { http_response_code(404); exit; }
+    header('Content-Type: image/jpeg');
+    header('Content-Length: ' . filesize($path));
+    header('Cache-Control: private, max-age=3600');
+    header('X-Content-Type-Options: nosniff');
+    header('Content-Disposition: inline; filename="data-card-' . (int)$ph['id'] . '.jpg"');
+    readfile($path);
+    exit;
+}
+// The thumbnails, each opening full size in a new tab; $del($ph) returns a remove form or ''.
+function rg_photo_grid($photos, $url, $del) {
+    if (!$photos) return '';
+    $h = '<div class="rg-photos">';
+    foreach ($photos as $ph) {
+        $u = rm_h($url((int)$ph['id']));
+        $h .= '<div class="rg-photo"><a href="' . $u . '" target="_blank" rel="noopener"><img src="' . $u . '" alt="Data card photo" loading="lazy"></a>'
+            . '<span class="meta">' . rm_h(($ph['by_who'] === 'rigger' ? 'Rigger' : 'Jumper') . ', ' . substr($ph['created'], 0, 10)) . '</span>' . $del($ph) . '</div>';
+    }
+    return $h . '</div>';
+}

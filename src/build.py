@@ -52,7 +52,17 @@ CSP = grab(r'<meta http-equiv="Content-Security-Policy".*?">')
 GA = grab(r'<!-- Google tag \(gtag\.js\) -->.*?</script>\s*<script nonce="[^"]+">.*?</script>\s*<!-- Microsoft Clarity -->\s*<script nonce="[^"]+">.*?</script>')
 STYLE = grab(r'<style nonce="[^"]+">.*?</style>').replace("url(media/", "url(/media/")
 DARK = grab(r'<script nonce="[^"]+">\s*\(function \(\) \{.*?</script>')
+# Signed-in bar on every page: shows "My rigs", "Rigger portal" and "Log out" while a jumper or rigger is signed in on this
+# device. It reads only the harmless smj/smr flags; the real sign-in cookies are HttpOnly and never reach scripts.
+
 SNONCE = re.search(r'<style nonce="([^"]+)"', master).group(1)
+_AN = re.search(r'<script nonce="([^"]+)"', DARK).group(1)
+ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:14px Verdana,sans-serif;'
+        'padding:7px 12px;background-color:var(--bg2);border-bottom:1px solid var(--bt1);}}#acct span{{color:var(--tx2);}}#acct a{{font-weight:bold;}}</style>\n'
+        f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var c=document.cookie,j=/(?:^|; )smj=1/.test(c),r=/(?:^|; )smr=1/.test(c);'
+        'if(!j&&!r)return;var b=document.createElement("div");b.id="acct";'
+        'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/reminders/">My rigs</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
+        'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>')
 
 EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		header{{flex-direction:column;align-items:center;}}
@@ -189,6 +199,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 {EXTRA_CSS}
 
 {DARK.replace('media/moon.svg', '/media/moon.svg').replace('media/sun.svg', '/media/sun.svg')}
+{ACCT}
 </head>
 
 <body class="sub">
@@ -615,7 +626,7 @@ home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>
 home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
 home = home.replace("</style>", "</style>\n" + LIBRARY_CSS, 1)
-write("index.html", home)
+write("index.html", home.replace("</head>", ACCT + "\n</head>", 1))
 
 # ---------- start guide ----------
 start = read("pages/start.html") if HAS_START else ""
@@ -1485,7 +1496,7 @@ HAS_REMINDERS = os.path.exists(os.path.join(HERE, "pages", "reminders.php"))
 if HAS_REMINDERS:
     rm_src = read("pages/reminders.php")
     rm_head, _ = rm_src.split("<!-- REMINDERS_BODY -->")
-    RCSP = CSP.replace("form-action 'none'", "form-action 'self'")
+    RCSP = CSP.replace("form-action 'none'", "form-action 'self'").replace("img-src 'self' data:", "img-src 'self' data: blob:")
     assert RCSP != CSP
     RM_CSS = f"""<style nonce="{SNONCE}">
 		.rm-btn{{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}}
@@ -1505,14 +1516,18 @@ if HAS_REMINDERS:
 		.rg-rec{{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}}
 		.rg-rec h4{{margin:4px 0 6px;font-size:17px;}}
 		.rg-scroll{{overflow-x:auto;}}
-		.rg-log{{border-collapse:collapse;font-size:14px;}}.rg-log th,.rg-log td{{text-align:left;padding:3px 8px 3px 0;white-space:nowrap;}}
+		.rg-info{{border-collapse:collapse;margin:4px 0 10px;}}.rg-info th{{text-align:left;padding:2px 12px 2px 0;font-weight:600;vertical-align:top;}}.rg-info td{{padding:2px 0;}}.rg-photos{{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;}}.rg-photo{{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:13px;}}.rg-photo img{{width:140px;height:105px;object-fit:cover;border-radius:8px;border:1px solid var(--bt1);display:block;}}.article form input[type=file]{{width:100%;max-width:100%;box-sizing:border-box;}}.rg-log{{border-collapse:collapse;font-size:14px;}}.rg-log th,.rg-log td{{text-align:left;padding:3px 8px 3px 0;white-space:nowrap;}}
 		.rm-rig summary{{cursor:pointer;margin-top:8px;color:var(--tx2);}}
 		.rm-gear{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}}
 		.article form select{{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
 		.article form input{{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
 	</style>"""
+    PHOTO_JS = f"""<script nonce="{NONCE}">document.addEventListener("change",function(e){{var i=e.target;if(!i.matches||!i.matches("input[data-shrink]")||!i.files||!i.files[0]||!window.DataTransfer)return;
+    var f=i.files[0];if(!/^image\\//.test(f.type)||f.size<1500000)return;var u=URL.createObjectURL(f),m=new Image();m.onload=function(){{var k=Math.min(1,2000/Math.max(m.width,m.height)),c=document.createElement("canvas");
+    c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext("2d").drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){{if(!b)return;var d=new DataTransfer();
+    d.items.add(new File([b],"card.jpg",{{type:"image/jpeg"}}));i.files=d.files;}},"image/jpeg",0.85);}};m.src=u;}});</script>"""
     rm_page = page("/reminders/", "Repack Reminders | Sky Manuals", "Manage your reserve repack reminders.", "<?php echo $view; ?>",
-                   csp=RCSP, robots='\n<meta name="robots" content="noindex">').replace("</head>", RM_CSS + "\n</head>", 1)
+                   csp=RCSP, robots='\n<meta name="robots" content="noindex">', scripts=PHOTO_JS).replace("</head>", RM_CSS + "\n</head>", 1)
     RM_NAMES = {"container": "Container", "main": "Main canopy", "reserve": "Reserve canopy", "aad": "AAD", "altimeter": "Altimeter"}
     gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}},
                            separators=(",", ":"), ensure_ascii=False)
@@ -1553,12 +1568,15 @@ if HAS_RIGGERS:
     rg_head, _ = rg_src.split("<!-- RIGGERS_BODY -->")
     rg_page = page("/riggers/", "Rigger Portal: Repack Reminders for Your Customers | Sky Manuals",
                    "A free tool for parachute riggers: digital data cards, pack logs and repack reminders sent to your customers with your name on them.",
-                   "<?php echo $view; ?>", csp=RCSP).replace("</head>", RG_CSS + "\n</head>", 1)
+                   "<?php echo $view; ?>", csp=RCSP, scripts=PHOTO_JS).replace("</head>", RG_CSS + "\n</head>", 1)
     write("riggers/index.php", rg_head.rstrip() + "\n" + rg_page)
     ry_head, _ = read("pages/rigger-you.php").split("<!-- RIGGERS_BODY -->")
     ry_page = page("/riggers/you/", "Your Repack Reminders | Sky Manuals", "Your reserve repack dates from your rigger.", "<?php echo $view; ?>",
                    csp=RCSP, robots='\n<meta name="robots" content="noindex">').replace("</head>", RG_CSS + "\n</head>", 1)
     write("riggers/you/index.php", ry_head.rstrip() + "\n" + ry_page)
+    so_head, _ = read("pages/signout.php").split("<!-- SIGNOUT_BODY -->")
+    write("signout/index.php", so_head.rstrip() + "\n" + page("/signout/", "Logged Out | Sky Manuals", "You are logged out on this device.", "<?php echo $view; ?>",
+                                                              csp=RCSP, robots='\n<meta name="robots" content="noindex">'))
 
 # ---------- demo team briefings (/winds/demo/team/; server code in server/reminders/teams.php) ----------
 if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "team.php")):

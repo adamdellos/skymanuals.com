@@ -26,7 +26,7 @@ foreach ($subs as $s) {
         if ($stage === null) continue;
         // Following a rigger's record and that rigger already reminds them: one email, not two.
         $lk = rg_linked_rig($s, $r);
-        if ($lk && rg_customer_on($lk['c'])) { $linked++; continue; }
+        if ($lk && rg_reminding_copy($lk['g'])) { $linked++; continue; }
         if (rm_send_reminder($s, $r, $stage, count($rigs) > 1)) {
             $done[] = (string)$stage;
             $db->prepare('UPDATE rigs SET sent = ? WHERE id = ?')->execute([implode(',', $done), $r['id']]);
