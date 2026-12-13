@@ -14,6 +14,28 @@ const RG_CONSENT_PER_DAY = 40;   // "your rigger added you" emails one rigger ca
 const RG_NOTE_DEFAULT = "{rigger} wanted to remind you that your reserve repack is {when}.\n\nBlue skies,\n{rigger}";
 const RG_PARTS = ['reserve' => 'Reserve canopy', 'container' => 'Harness and container', 'aad' => 'AAD'];
 const RG_FIELDS = ['mfr' => 'Manufacturer', 'model' => 'Model', 'serial' => 'Serial number', 'dom' => 'Date of manufacture'];
+// FAA parachute rigger certificates and type ratings (14 CFR 65.111 to 65.133).
+const RG_RATINGS = ['Certificate' => ['Senior', 'Master'], 'Type ratings' => ['Back', 'Chest', 'Seat', 'Lap']];
+
+// Checked ratings from a form post, stored as "Senior, Back, Seat".
+function rg_ratings_post($v) {
+    $v = is_array($v) ? $v : [];
+    $out = [];
+    foreach (RG_RATINGS as $opts) foreach ($opts as $o) if (in_array($o, $v, true)) $out[] = $o;
+    return implode(', ', $out);
+}
+
+// The ratings checkboxes, with the rigger's saved ratings ticked.
+function rg_ratings_box($cur) {
+    $have = array_map('strtolower', preg_split('/[^A-Za-z]+/', (string)$cur, -1, PREG_SPLIT_NO_EMPTY));
+    $h = '<fieldset class="rg-ratings"><legend>Ratings</legend>';
+    foreach (RG_RATINGS as $group => $opts) {
+        $h .= '<div class="rg-rgroup"><span class="meta">' . rm_h($group) . '</span>';
+        foreach ($opts as $o) $h .= '<label class="rg-check"><input type="checkbox" name="ratings[]" value="' . rm_h($o) . '"' . (in_array(strtolower($o), $have, true) ? ' checked' : '') . '> ' . rm_h($o) . '</label>';
+        $h .= '</div>';
+    }
+    return $h . '</fieldset>';
+}
 
 function rg_db() {
     static $done = false;

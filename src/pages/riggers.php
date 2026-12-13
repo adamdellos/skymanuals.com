@@ -40,7 +40,7 @@ if ($post && $a === 'login') {
 } elseif ($post && $a === 'signup') {
     $f = ['name' => rg_text($_POST['name'] ?? '', 60), 'email' => rg_email($_POST['email'] ?? ''), 'loft' => rg_text($_POST['loft'] ?? '', 80),
           'city' => rg_text($_POST['city'] ?? '', 60), 'phone' => rg_text($_POST['phone'] ?? '', 30), 'cert' => rg_text($_POST['cert'] ?? '', 30),
-          'seal' => rg_text($_POST['seal'] ?? '', 12), 'ratings' => rg_text($_POST['ratings'] ?? '', 60)];
+          'seal' => rg_text($_POST['seal'] ?? '', 12), 'ratings' => rg_ratings_post($_POST['ratings'] ?? [])];
     if (!empty($_POST['website'])) { $msg = 'Thanks! We will email you once your account is approved.'; }
     elseif ($f['name'] === '' || $f['email'] === '' || $f['cert'] === '') $err = 'Please fill in your name, email and rigger certificate number.';
     elseif (empty($_POST['agree'])) $err = 'Please confirm you hold a current rigger certificate.';
@@ -75,7 +75,7 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
             $note = rg_lines($_POST['note'] ?? '', 600);
             $p = ['name' => rg_text($_POST['name'] ?? '', 60), 'loft' => rg_text($_POST['loft'] ?? '', 80), 'city' => rg_text($_POST['city'] ?? '', 60),
                   'phone' => rg_text($_POST['phone'] ?? '', 30), 'cert' => rg_text($_POST['cert'] ?? '', 30), 'seal' => rg_text($_POST['seal'] ?? '', 12),
-                  'ratings' => rg_text($_POST['ratings'] ?? '', 60)];
+                  'ratings' => rg_ratings_post($_POST['ratings'] ?? [])];
             if ($p['name'] === '') $err = 'Please enter your name.';
             elseif ($note === null) $err = 'The reminder note can\'t contain web links.';
             else {
@@ -238,7 +238,7 @@ if ($me) {
             . f('name', 'Your name', $me['name'], 'text', ' maxlength="60" required') . f('loft', 'Loft or business name', $me['loft'], 'text', ' maxlength="80"')
             . f('city', 'City and state', $me['city'], 'text', ' maxlength="60"') . f('phone', 'Phone (shown to customers)', $me['phone'], 'tel', ' maxlength="30"')
             . f('cert', 'Rigger certificate number', $me['cert'], 'text', ' maxlength="30"') . f('seal', 'Seal symbol', $me['seal'], 'text', ' maxlength="12"')
-            . f('ratings', 'Ratings (for example Senior, Master: back, seat)', $me['ratings'], 'text', ' maxlength="60"') . '</div>'
+            . '</div>' . rg_ratings_box($me['ratings'])
             . '<h2>Your reminder note</h2><p class="meta">This note goes in every reminder, in your words. <b>{rigger}</b> becomes your first name, <b>{first}</b> the customer\'s first name, '
             . '<b>{when}</b> "due in 12 days" (or "due tomorrow", "overdue"), and <b>{rig}</b> the rig name. Web links are not allowed.</p>'
             . '<label>Note <textarea name="note" rows="6" maxlength="600">' . rm_h(trim($me['note']) !== '' ? $me['note'] : RG_NOTE_DEFAULT) . '</textarea></label>'
@@ -356,7 +356,7 @@ if ($me) {
         . f('name', 'Your name', '', 'text', ' maxlength="60" required autocomplete="name"') . f('email', 'Email', '', 'email', ' maxlength="120" required autocomplete="email"')
         . f('loft', 'Loft or business name', '', 'text', ' maxlength="80"') . f('city', 'City and state', '', 'text', ' maxlength="60"')
         . f('phone', 'Phone (shown to your customers)', '', 'tel', ' maxlength="30"') . f('cert', 'Rigger certificate number', '', 'text', ' maxlength="30" required')
-        . f('seal', 'Seal symbol', '', 'text', ' maxlength="12"') . f('ratings', 'Ratings (for example Senior, Master: back, seat)', '', 'text', ' maxlength="60"')
+        . f('seal', 'Seal symbol', '', 'text', ' maxlength="12"') . rg_ratings_box('')
         . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
         . '<label class="rg-check"><input type="checkbox" name="agree" value="1" required> I hold a current parachute rigger certificate.</label>'
         . '<button class="rm-btn ok">Sign up</button></form><p class="meta">We check every rigger by hand before the account opens. See our <a href="/privacy/">privacy page</a>.</p></div></div>';

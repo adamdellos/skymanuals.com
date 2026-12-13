@@ -1522,6 +1522,11 @@ if HAS_RIGGERS:
 		.rg-two{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px;}}
 		.article form .rg-check{{font-weight:normal;display:flex;gap:8px;align-items:flex-start;}}
 		.article form .rg-check input{{margin-top:3px;}}
+		.rg-ratings{{border:2px solid var(--bt1);border-radius:10px;padding:6px 12px 8px;margin:4px 0 12px;}}
+		.rg-ratings legend{{font-weight:bold;padding:0 4px;}}
+		.rg-rgroup{{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;margin:4px 0;}}
+		.rg-rgroup .meta{{flex-basis:100%;}}
+		.rg-rgroup .rg-check{{margin:0;}}
 		.article form input[type=text],.article form input[type=email],.article form input[type=tel],.article form input[type=search]{{width:100%;max-width:100%;box-sizing:border-box;}}
 		.article form textarea{{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;font-family:inherit;}}
 		.rg-card,.rg-log{{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}}
