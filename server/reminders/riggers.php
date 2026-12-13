@@ -6,7 +6,7 @@
 require_once __DIR__ . '/lib.php';
 
 const RG_COOKIE = 'smrig';
-const RG_SESSION_DAYS = 30;
+const RG_SESSION_HOURS = 24;   // then sign in again with a fresh emailed link
 const RG_LOGIN_MINUTES = 20;
 const RG_MAX_CUSTOMERS = 3000;
 const RG_MAX_RIGS_PER_CUSTOMER = 12;
@@ -74,6 +74,7 @@ function rg_db() {
     $gcols = array_column($db->query('PRAGMA table_info(rg_rigs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('moved_at', $gcols, true)) $db->exec('ALTER TABLE rg_rigs ADD COLUMN moved_at TEXT NOT NULL DEFAULT \'\'');
     if (!in_array('told', $gcols, true)) $db->exec('ALTER TABLE rg_rigs ADD COLUMN told TEXT NOT NULL DEFAULT \'\'');
+    $db->exec('CREATE TABLE IF NOT EXISTS rm_sessions (hash TEXT PRIMARY KEY, token TEXT NOT NULL, expires INTEGER NOT NULL)');
     // Data card photos, shared on the rig: rg_rig_id = the rigger's record, rig_id = the jumper's own My Rig rig (either or both).
     $db->exec('CREATE TABLE IF NOT EXISTS rg_photos (id INTEGER PRIMARY KEY, rg_rig_id INTEGER NOT NULL DEFAULT 0, rig_id INTEGER NOT NULL DEFAULT 0,
         file TEXT NOT NULL, by_who TEXT NOT NULL, by_name TEXT NOT NULL DEFAULT \'\', created TEXT NOT NULL)');
@@ -168,9 +169,9 @@ function rg_use_login($t) {
     $r = rg_rigger($row['rigger_id']);
     if (!$r || $r['status'] !== 'approved') return null;
     $s = rg_token();
-    rg_q('INSERT INTO rg_sessions (hash, rigger_id, expires, created) VALUES (?, ?, ?, ?)', [rg_hash($s), $r['id'], time() + RG_SESSION_DAYS * 86400, gmdate('c')]);
+    rg_q('INSERT INTO rg_sessions (hash, rigger_id, expires, created) VALUES (?, ?, ?, ?)', [rg_hash($s), $r['id'], time() + RG_SESSION_HOURS * 3600, gmdate('c')]);
     rg_q('UPDATE riggers SET last_login = ? WHERE id = ?', [gmdate('c'), $r['id']]);
-    rg_set_cookie($s, time() + RG_SESSION_DAYS * 86400);
+    rg_set_cookie($s, time() + RG_SESSION_HOURS * 3600);
     return $r;
 }
 
@@ -183,13 +184,30 @@ function rg_set_cookie($v, $exp) {
 function sm_marker($name, $on, $exp) {
     setcookie($name, $on ? '1' : '', ['expires' => $on ? $exp : time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => false, 'samesite' => 'Lax']);
 }
-// Jumper sign-in on this device (the private link, remembered). 30 days, then they ask for a fresh link.
-const RM_REMEMBER_DAYS = 30;
+// Jumper sign-in on this device (the private link, remembered). 24 hours from opening it, then they ask for a fresh link.
+const RM_REMEMBER_HOURS = 24;
 const RM_COOKIE = 'smrm';
+// The cookie holds a random session id, never the private link itself; the server checks its 24 hours,
+// so a copied cookie stops working on time and Log out ends it everywhere it was copied to.
 function rm_remember($t) {
-    $exp = $t === '' ? time() - 3600 : time() + RM_REMEMBER_DAYS * 86400;
-    setcookie(RM_COOKIE, $t, ['expires' => $exp, 'path' => '/reminders/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    $old = (string)($_COOKIE[RM_COOKIE] ?? '');
+    if ($old !== '') rg_q('DELETE FROM rm_sessions WHERE hash = ?', [rg_hash($old)]);
+    rg_q('DELETE FROM rm_sessions WHERE expires < ?', [time()]);
+    $exp = $t === '' ? time() - 3600 : time() + RM_REMEMBER_HOURS * 3600;
+    $sid = '';
+    if ($t !== '') {
+        $sid = bin2hex(random_bytes(20));
+        rg_q('INSERT INTO rm_sessions (hash, token, expires) VALUES (?, ?, ?)', [rg_hash($sid), $t, $exp]);
+    }
+    setcookie(RM_COOKIE, $sid, ['expires' => $exp, 'path' => '/reminders/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
     sm_marker('smj', $t !== '', $exp);
+}
+// The private link this device is signed in with, or '' (none, expired or logged out).
+function rm_remembered() {
+    $sid = (string)($_COOKIE[RM_COOKIE] ?? '');
+    if (!preg_match('/^[a-f0-9]{40}$/', $sid)) return '';
+    $row = rg_row('SELECT token, expires FROM rm_sessions WHERE hash = ?', [rg_hash($sid)]);
+    return $row && $row['expires'] >= time() ? $row['token'] : '';
 }
 
 function rg_login_valid($t) {

@@ -7,9 +7,9 @@ header('X-Robots-Tag: noindex');
 $t = (string)($_GET['t'] ?? $_POST['t'] ?? '');
 $a = (string)($_GET['a'] ?? $_POST['a'] ?? '');
 // This device remembers the private link once it has been opened, so /reminders/ alone opens your page.
-// (rm_remember and RM_COOKIE live in riggers.php: 30 days, plus the site-wide Log out flag)
+// (rm_remember and RM_COOKIE live in riggers.php: 24 hours, plus the site-wide Log out flag)
 $fromCookie = false;
-if ($t === '' && preg_match('/^[a-f0-9]{40}$/', (string)($_COOKIE[RM_COOKIE] ?? ''))) { $t = $_COOKIE[RM_COOKIE]; $fromCookie = true; }
+if ($t === '' && isset($_COOKIE[RM_COOKIE])) { $t = rm_remembered(); $fromCookie = true; if ($t === '') { rm_remember(''); $fromCookie = false; } }
 $signinMsg = ''; $signinErr = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signout') {
     rm_remember(''); header('Location: /reminders/?out=1', true, 303); exit;
@@ -242,7 +242,7 @@ if (!$p) {
         . '<label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label>'
         . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
         . '<button class="rm-btn ok">Email me my link</button></form>'
-        . '<p class="meta">No password. Once you open the link on a device, that device remembers it for 30 days, so this page opens straight to your rigs.</p></div>'
+        . '<p class="meta">No password. Once you open the link on a device, that device keeps you signed in for 24 hours, so this page opens straight to your rigs.</p></div>'
         . '<p>Not signed up yet? Pick your gear and repack date in <a href="/#myrig">My Rig</a> and choose "Send me reminders".</p>';
 } else {
     $hid = '<input type="hidden" name="t" value="' . rm_h($t) . '">';
@@ -382,7 +382,7 @@ if (!$p) {
         if (!$s['unsubscribed'] && $rigs) $view .= '<h2>Stop My Rig reminders</h2>' . $act('unsub') . '<button class="rm-btn stop">' . (!$via && $a === 'unsub' && !$msg ? 'Yes, stop my My Rig reminders' : 'Stop My Rig reminders') . '</button></form>'
             . ($recs ? '<p class="meta">This stops emails about your own rigs. Each rigger\'s reminders have their own button above.</p>' : '');
     }
-    $view .= '<form method="post" action="/reminders/"><input type="hidden" name="a" value="signout"><p class="meta">This device remembers your reminders, for 30 days, so <b>skymanuals.com/reminders/</b> opens this page. On a shared computer? <button class="rm-link">Log out on this device</button></p></form>';
+    $view .= '<form method="post" action="/reminders/"><input type="hidden" name="a" value="signout"><p class="meta">This device keeps you signed in for 24 hours from when you opened your link, so <b>skymanuals.com/reminders/</b> opens this page. On a shared computer? <button class="rm-link">Log out on this device</button></p></form>';
     $view .= '<p class="meta">Keep this page bookmarked: it is your private link. Reminders are a courtesy. Your packing data card and your rigger are the official record. See our <a href="/privacy/" target="_blank" rel="noopener">privacy page</a>.</p>';
 }
 ?>

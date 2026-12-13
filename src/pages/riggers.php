@@ -394,7 +394,7 @@ if ($me) {
         . '<p class="meta">The paper data card that stays with the rig is still the official record. This is your copy and your customers\' reminder service.</p>'
         . '<div class="rg-two"><div class="rm-rig"><h2>Sign in</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="signin">'
         . f('email', 'Email', '', 'email', ' maxlength="120" required autocomplete="email"') . '<button class="rm-btn ok">Email me a sign-in link</button></form>'
-        . '<p class="meta">No password to remember: we email you a link that signs you in on this device for 30 days.</p></div>'
+        . '<p class="meta">No password to remember: we email you a link that signs you in on this device for 24 hours.</p></div>'
         . '<div class="rm-rig"><h2>Sign up</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="signup">'
         . f('name', 'Your name', '', 'text', ' maxlength="60" required autocomplete="name"') . f('email', 'Email', '', 'email', ' maxlength="120" required autocomplete="email"')
         . f('loft', 'Loft or business name', '', 'text', ' maxlength="80"') . f('city', 'City and state', '', 'text', ' maxlength="60"')
