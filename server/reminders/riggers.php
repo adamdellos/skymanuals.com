@@ -462,24 +462,17 @@ function rg_cron() {
 function rm_send_signin($email) {
     $email = rg_norm_email($email);
     $sub = rg_sub_by_email($email);
-    if ($sub && $sub['unsubscribed']) $sub = null;
     $recs = rg_records_by_email($email);
     if (!$sub && !$recs) return false;
+    // every link for this email opens the same page, so one is enough
+    $u = $sub ? rm_link($sub['token']) : rg_customer_link($recs[0]['c']);
     $name = $sub ? $sub['name'] : $recs[0]['c']['first'];
-    $text = "Hi $name,\r\n\r\nSomeone (hopefully you) asked for your private SkyManuals.com links. Here they are:\r\n\r\n";
-    $inner = '<p>Hi ' . rm_h($name) . ',</p><p>Someone (hopefully you) asked for your private SkyManuals.com links. Here they are:</p>';
-    if ($sub) {
-        $u = rm_link($sub['token']);
-        $text .= "Your My Rig repack reminders:\r\n$u\r\n\r\n";
-        $inner .= '<p><b>Your My Rig repack reminders</b></p>' . rm_button($u, 'Open my reminders');
-    }
-    foreach ($recs as $x) {
-        $u = rg_customer_link($x['c']);
-        $text .= $x['r']['name'] . " keeps your repack records:\r\n$u\r\n\r\n";
-        $inner .= '<p><b>' . rm_h($x['r']['name']) . '</b> keeps your repack records</p>' . rm_button($u, 'Open my rigger records', '#2ea372');
-    }
-    $text .= "Each link opens your own page. Once you open one, that device remembers it: next time just go to " . RM_SITE . "/reminders/\r\n\r\nDidn't ask for this? You can ignore it: nothing changes.";
-    $inner .= '<p style="font-size:13px;color:#555;">Each link opens your own page. Once you open one, that device remembers it. Didn\'t ask for this? You can ignore it: nothing changes.</p>';
-    return rm_mail($email, 'Your SkyManuals.com links', $text, rm_html_wrap('Your private links', $inner), $sub ? $sub['token'] : null);
+    $what = $recs ? 'your own rigs and what ' . ($recs[1] ?? null ? 'your riggers keep' : $recs[0]['r']['name'] . ' keeps') . ' for you' : 'your rigs and repack reminders';
+    $text = "Hi $name,\r\n\r\nSomeone (hopefully you) asked for your private SkyManuals.com link. It opens $what:\r\n\r\n$u\r\n\r\n"
+          . "Once you open it, that device remembers it: next time just go to " . RM_SITE . "/reminders/\r\n\r\nDidn't ask for this? You can ignore it: nothing changes.";
+    $inner = '<p>Hi ' . rm_h($name) . ',</p><p>Someone (hopefully you) asked for your private SkyManuals.com link. It opens ' . rm_h($what) . '.</p>'
+           . rm_button($u, 'Open my rigs')
+           . '<p style="font-size:13px;color:#555;">Once you open it, that device remembers it. Didn\'t ask for this? You can ignore it: nothing changes.</p>';
+    return rm_mail($email, 'Your SkyManuals.com link', $text, rm_html_wrap('Your private link', $inner), $sub ? $sub['token'] : null);
 }
 

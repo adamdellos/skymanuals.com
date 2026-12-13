@@ -1502,6 +1502,10 @@ if HAS_REMINDERS:
 		.rm-link{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}}
 		.rm-hp{{position:absolute;left:-9999px;}}
 		.rg-linked{{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}}
+		.rg-rec{{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}}
+		.rg-rec h4{{margin:4px 0 6px;font-size:17px;}}
+		.rg-scroll{{overflow-x:auto;}}
+		.rg-log{{border-collapse:collapse;font-size:14px;}}.rg-log th,.rg-log td{{text-align:left;padding:3px 8px 3px 0;white-space:nowrap;}}
 		.rm-rig summary{{cursor:pointer;margin-top:8px;color:var(--tx2);}}
 		.rm-gear{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}}
 		.article form select{{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
