@@ -96,8 +96,9 @@
   var BRIEF = [
     { k: "Jump altitude", sub: "13,000 ft AGL", alts: [13000] },
     { k: "Deployment", sub: "6,000 ft AGL", alts: [6000] },
-    { k: "Pattern", sub: "2,000 ft AGL", alts: [2000] },
-    { k: "Final", sub: "500 to 1,000 ft AGL", alts: [500, 1000] }
+    { k: "Decision altitude", sub: "2,500 ft AGL", alts: [2500] },
+    { k: "Pattern", sub: "1,000 to 300 ft AGL", alts: [300, 1000] },
+    { k: "Final", sub: "300 ft AGL to landing", alts: [0, 300] }
   ];
   function angDiff(a, b) { return Math.abs(((b - a + 540) % 360) - 180); }
   function isoAt(m) { return new Date(m * 60000).toISOString().slice(0, 16); }
@@ -130,7 +131,7 @@
     var d = state.data, h = d.hourly, n = h.time.length, u = state.unit;
     var i0 = baseIndex(), i1 = Math.min(n - 1, i0 + 0.5);
     var m0 = state.hour === 0 ? WX.mins(WX.localNow(d)) : WX.mins(h.time[i0]), m1 = m0 + 30;
-    var alts = [13000, 6000, 2000, 1000, 500];
+    var alts = [13000, 6000, 2500, 1000, 300, 0];
     function byAlt(pr) { var o = {}; pr.forEach(function (p) { o[p.alt] = p; }); return o; }
     var now = byAlt(WX.profile(d, i0, alts)), later = byAlt(WX.profile(d, i1, alts));
     var wrap = el("div", "wbrief");
