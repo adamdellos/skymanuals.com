@@ -8,7 +8,7 @@ require __DIR__ . '/teams.php';
 
 $db = rm_db();
 $subs = $db->query('SELECT * FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchAll(PDO::FETCH_ASSOC);
-$sent = 0; $fail = 0; $nrigs = 0;
+$sent = 0; $fail = 0; $nrigs = 0; $linked = 0;
 foreach ($subs as $s) {
     $rigs = rm_rigs($s['id']);
     $nrigs += count($rigs);
@@ -24,6 +24,9 @@ foreach ($subs as $s) {
             }
         }
         if ($stage === null) continue;
+        // Following a rigger's record and that rigger already reminds them: one email, not two.
+        $lk = rg_linked_rig($s, $r);
+        if ($lk && rg_customer_on($lk['c'])) { $linked++; continue; }
         if (rm_send_reminder($s, $r, $stage, count($rigs) > 1)) {
             $done[] = (string)$stage;
             $db->prepare('UPDATE rigs SET sent = ? WHERE id = ?')->execute([implode(',', $done), $r['id']]);
@@ -47,6 +50,6 @@ foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) {
 [$rgSent, $rgFail, $rgRigs] = rg_cron();
 $tbGone = tb_cleanup();   // team briefings 60 days after the jump
 $tot = $db->query('SELECT COUNT(*) FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchColumn();
-$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail briefings_removed=$tbGone\n";
+$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent left_to_rigger=$linked failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail briefings_removed=$tbGone\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $line);
 echo $line;

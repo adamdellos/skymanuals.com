@@ -65,7 +65,25 @@ if (!$c) {
     }
     $view .= '<p>Something wrong or out of date? Your rigger keeps this list: contact ' . rm_h(rg_first_name($r)) . ($r['phone'] ? ' at ' . rm_h($r['phone']) : '') . ' or reply to any reminder email.</p>';
     if ($on) $view .= '<h2>Stop reminder emails</h2>' . $btn('unsub', $a === 'unsub' ? 'Yes, stop my reminder emails' : 'Stop reminder emails', 'stop');
-    $view .= '<p class="meta">Reminders are a courtesy. The packing data card that stays with your rig and your rigger are the official record. See our <a href="/privacy/">privacy page</a>. Want reminders for gear you look after yourself? Use <a href="/#myrig">My Rig</a>.</p>';
+    // The same person elsewhere on SkyManuals, joined by email: their own My Rig list and their other riggers.
+    $sub = rg_sub_by_email($c['email']);
+    $others = array_values(array_filter(rg_records_by_email($c['email']), function ($x) use ($c) { return (int)$x['c']['id'] !== (int)$c['id']; }));
+    if (($sub && $sub['confirmed'] && !$sub['unsubscribed']) || $others) {
+        $view .= '<h2>Also yours on SkyManuals</h2><p class="meta">Linked by your email address. Only you see this: your rigger doesn\'t.</p>';
+        if ($sub && $sub['confirmed'] && !$sub['unsubscribed']) {
+            $mine = rm_rigs($sub['id']);
+            $view .= '<div class="rm-rig"><h3>Your My Rig reminders</h3><p>' . count($mine) . ' rig' . (count($mine) === 1 ? '' : 's') . ' you look after yourself'
+                . ($mine ? ': ' . rm_h(implode(', ', array_column($mine, 'label'))) : '') . '.</p>'
+                . '<p><a class="rm-btn" href="/reminders/?t=' . rm_h($sub['token']) . '">Open My Rig reminders</a></p>'
+                . '<p class="meta">There you can link a rig to ' . rm_h(rg_first_name($r)) . '\'s record, so a repack ' . rm_h(rg_first_name($r)) . ' logs updates it and you get one reminder, not two.</p></div>';
+        }
+        foreach ($others as $x) {
+            $view .= '<div class="rm-rig"><h3>' . rm_h($x['r']['name']) . '</h3><p>' . count($x['rigs']) . ' rig' . (count($x['rigs']) === 1 ? '' : 's') . ': ' . rm_h(implode(', ', array_column($x['rigs'], 'label'))) . '</p>'
+                . '<p><a class="rm-btn" href="/riggers/you/?t=' . rm_h($x['c']['token']) . '">Open</a></p></div>';
+        }
+    }
+    $view .= '<p class="meta">Reminders are a courtesy. The packing data card that stays with your rig and your rigger are the official record. See our <a href="/privacy/">privacy page</a>.'
+        . ($sub ? '' : ' Want reminders for gear you look after yourself? Use <a href="/#myrig">My Rig</a> with this same email and the two link up.') . '</p>';
 }
 ?>
 <!-- RIGGERS_BODY -->

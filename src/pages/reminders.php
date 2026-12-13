@@ -1,7 +1,7 @@
 <?php
 // /reminders/?t=TOKEN[&a=confirm|unsub|repacked&r=RIG|&add=...] : confirm, manage rigs, or stop repack reminders.
 // Links only show a button; changes happen on POST, so email scanners that open links change nothing.
-require '/home/skymanuals/reminders/lib.php';
+require '/home/skymanuals/reminders/riggers.php';   // loads lib.php too; riggers' records are joined by email
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 $t = $_GET['t'] ?? $_POST['t'] ?? '';
@@ -58,6 +58,11 @@ if ($s && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $l = rm_clean_text($_POST['label'] ?? '', 40);
         if ($r && $l !== '') { $db->prepare('UPDATE rigs SET label = ? WHERE id = ?')->execute([$l, $r['id']]); rm_save_parts($r['id'], rm_parts_clean($_POST['parts'] ?? [])); $msg = 'Saved ' . $l . '.'; }
         else $err = 'Please give the rig a name.';
+    } elseif ($a === 'link') {
+        $r = own_rig($s, $rid);
+        if (!$r) $err = 'That rig is no longer on your list.';
+        elseif (!rg_link_rig($s, $r, (int)($_POST['g'] ?? 0))) $err = 'That rigger record is no longer available.';
+        else { rm_log($s['id'], 'rig ' . $r['id'] . ' link ' . (int)($_POST['g'] ?? 0)); $msg = (int)($_POST['g'] ?? 0) ? 'Linked. ' . $r['label'] . ' now follows your rigger\'s repack dates.' : 'Unlinked ' . $r['label'] . '.'; }
     } elseif ($a === 'remove') {
         $r = own_rig($s, $rid);
         if ($r) { $db->prepare('DELETE FROM rigs WHERE id = ?')->execute([$r['id']]); rm_log($s['id'], 'rig ' . $r['id'] . ' removed'); $msg = 'Removed ' . $r['label'] . '.'; }
@@ -86,6 +91,9 @@ if (!$s) {
     $status = $s['unsubscribed'] ? 'Reminders are <b>off</b>.' : (!$s['confirmed'] ? 'Reminders are <b>waiting for you to confirm</b>.' : 'Reminders are <b>on</b>.');
     $rigs = rm_rigs($s['id']);
     $today = gmdate('Y-m-d');
+    $recs = rg_records_by_email($s['email']);   // the same person, as their riggers know them
+    $rgopts = [];
+    foreach ($recs as $x) foreach ($x['rigs'] as $g) $rgopts[(int)$g['id']] = rg_first_name($x['r']) . ': ' . $g['label'];
     $view = '<h1>Your repack reminders</h1>'
         . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '')
         . '<p>Hi ' . rm_h($s['name']) . '. ' . $status . '</p>';
@@ -112,6 +120,17 @@ if (!$s) {
             . '<p>Last reserve repack: <b>' . rm_h($r['repack']) . '</b><br>Due by: <b>' . rm_h(rm_fmt(rm_due($r['repack']))) . '</b></p>'
             . $act('date', $r['id']) . '<label>New repack date <input type="date" name="repack" value="' . ($hl ? $today : rm_h($r['repack'])) . '" max="' . $today . '" required></label>'
             . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>'
+            . (function () use ($s, $r, $rgopts, $act) {
+                $lk = rg_linked_rig($s, $r);
+                $h = '';
+                if ($lk) $h .= '<p class="rg-linked">Linked to ' . rm_h($lk['r']['name']) . '\'s record for <b>' . rm_h($lk['g']['label']) . '</b>: a repack they log updates this rig.'
+                    . (rg_customer_on($lk['c']) ? ' ' . rm_h(rg_first_name($lk['r'])) . ' sends the reminders for it, so you get one email, not two.' : '') . '</p>';
+                if (!$rgopts) return $h;
+                $o = '<option value="0">Not linked</option>';
+                foreach ($rgopts as $id => $l) $o .= '<option value="' . $id . '"' . ((int)$r['rg_rig_id'] === $id && $lk ? ' selected' : '') . '>' . rm_h($l) . '</option>';
+                return $h . '<details><summary>Link to your rigger\'s record</summary>' . $act('link', $r['id'])
+                    . '<label>This rig is <select name="g">' . $o . '</select></label><button class="rm-btn">Save</button></form></details>';
+            })()
             . '<details><summary>Edit gear, rename or remove</summary>'
             . $act('rename', $r['id']) . '<label>Rig name <input type="text" name="label" maxlength="40" value="' . rm_h($r['label']) . '" required></label>'
             . rm_gear_selects($parts) . '<button class="rm-btn">Save</button></form>'
@@ -123,6 +142,21 @@ if (!$s) {
             . rm_gear_selects([])
             . '<label>Last reserve repack <input type="date" name="repack" max="' . $today . '" required></label>'
             . '<button class="rm-btn ok">Add rig</button></form></details>';
+    }
+    if ($recs) {
+        $view .= '<h2>From your riggers</h2><p class="meta">Riggers who keep your repack records under this same email. Only you see this list together: your riggers don\'t see your My Rig list or each other.</p>';
+        foreach ($recs as $x) {
+            $c = $x['c']; $rr = $x['r'];
+            $bits = array_filter([$rr['loft'], $rr['city']]);
+            $view .= '<div class="rm-rig"><h3>' . rm_h($rr['name']) . ($bits ? ' <span class="meta">' . rm_h(implode(', ', $bits)) . '</span>' : '') . '</h3>'
+                . '<p>Reminders from ' . rm_h(rg_first_name($rr)) . ': <b>' . (rg_customer_on($c) ? 'on' : 'off') . '</b></p>';
+            foreach ($x['rigs'] as $g) {
+                $days = rg_days_left($g);
+                $chip = $days === null ? '' : ($days < 0 ? '<span class="rm-due over">Overdue by ' . (-$days) . ' days</span>' : '<span class="rm-due' . ($days <= 30 ? ' warn' : '') . '">' . $days . ' days left</span>');
+                $view .= '<p><b>' . rm_h($g['label']) . '</b> ' . $chip . '<br>' . ($g['repack'] ? 'Last reserve repack ' . rm_h($g['repack']) . ', due by ' . rm_h(rm_fmt(rm_due($g['repack']))) : '<span class="meta">No repack recorded yet.</span>') . '</p>';
+            }
+            $view .= '<p><a class="rm-btn" href="/riggers/you/?t=' . rm_h($c['token']) . '">Data card and pack log</a></p></div>';
+        }
     }
     $view .= '<h2>Your name</h2>' . $act('name') . '<label>First name <input type="text" name="name" maxlength="60" value="' . rm_h($s['name']) . '" required></label><button class="rm-btn">Save</button></form>';
     if (!$s['unsubscribed']) {

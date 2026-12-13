@@ -64,6 +64,11 @@ function rg_db() {
         place TEXT NOT NULL DEFAULT \'\', remarks TEXT NOT NULL DEFAULT \'\', cert TEXT NOT NULL DEFAULT \'\', seal TEXT NOT NULL DEFAULT \'\',
         by_name TEXT NOT NULL DEFAULT \'\', created TEXT NOT NULL)');
     $db->exec('CREATE INDEX IF NOT EXISTS rg_packs_rig ON rg_packs (rig_id)');
+    // The email address is the key that joins a person's own My Rig reminders (subs) and their riggers' records (rg_customers).
+    $db->exec('CREATE INDEX IF NOT EXISTS rg_customers_email ON rg_customers (email)');
+    // A My Rig rig can follow one of the person's rigger records: rigs.rg_rig_id points at rg_rigs.id.
+    $cols = array_column($db->query('PRAGMA table_info(rigs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('rg_rig_id', $cols, true)) $db->exec('ALTER TABLE rigs ADD COLUMN rg_rig_id INTEGER NOT NULL DEFAULT 0');
     $done = true;
     return $db;
 }
@@ -262,6 +267,60 @@ function rg_days_left($rig) { return $rig['repack'] ? rm_days_left($rig['repack'
 function rg_sync_repack($rig_id) {
     $d = rg_q('SELECT MAX(day) FROM rg_packs WHERE rig_id = ?', [$rig_id])->fetchColumn();
     rg_q('UPDATE rg_rigs SET repack = ?, sent = \'\', updated = ? WHERE id = ?', [$d ?: '', gmdate('c'), $rig_id]);
+    // My Rig rigs that follow this record take the newer date and restart their reminders.
+    if ($d) rg_q('UPDATE rigs SET repack = ?, sent = \'\', updated = ? WHERE rg_rig_id = ? AND repack < ?
+                  AND sub_id IN (SELECT s.id FROM subs s JOIN rg_customers c ON lower(s.email) = c.email JOIN rg_rigs g ON g.customer_id = c.id WHERE g.id = ?)',
+                 [$d, gmdate('c'), $rig_id, $d, $rig_id]);
+}
+
+// ---- Linking by email: one person, their own My Rig reminders and every rigger who keeps their records ----
+
+function rg_norm_email($e) { return strtolower(trim((string)$e)); }
+
+// The person's own My Rig sign-up for this email, if any.
+function rg_sub_by_email($e) {
+    $e = rg_norm_email($e);
+    return $e === '' ? null : rg_row('SELECT * FROM subs WHERE lower(email) = ?', [$e]);
+}
+
+// Every record approved riggers keep for this email: [['c' => customer, 'r' => rigger, 'rigs' => [...]], ...]
+function rg_records_by_email($e) {
+    $e = rg_norm_email($e);
+    if ($e === '') return [];
+    $out = [];
+    foreach (rg_rows('SELECT c.* FROM rg_customers c JOIN riggers r ON r.id = c.rigger_id WHERE c.email = ? AND r.status = \'approved\' ORDER BY c.id', [$e]) as $c) {
+        $out[] = ['c' => $c, 'r' => rg_rigger($c['rigger_id']), 'rigs' => rg_rigs_of($c['id'])];
+    }
+    return $out;
+}
+
+// Does this rigger customer get reminder emails right now?
+function rg_customer_on($c) { return $c && $c['consent'] == 1 && !$c['unsubscribed'] && $c['email'] !== ''; }
+
+// The rigger rig a My Rig rig follows, checked again every time: same email, approved rigger. Else null.
+function rg_linked_rig($sub, $rig) {
+    $id = (int)($rig['rg_rig_id'] ?? 0);
+    if (!$id) return null;
+    $g = rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$id]);
+    if (!$g) return null;
+    $c = rg_row('SELECT * FROM rg_customers WHERE id = ?', [$g['customer_id']]);
+    $r = $c ? rg_rigger($c['rigger_id']) : null;
+    if (!$c || !$r || $r['status'] !== 'approved' || $c['email'] === '' || $c['email'] !== rg_norm_email($sub['email'])) return null;
+    return ['g' => $g, 'c' => $c, 'r' => $r];
+}
+
+// Point a My Rig rig at a rigger rig (0 to unlink). The rigger rig must belong to the same email.
+function rg_link_rig($sub, $rig, $rg_rig_id) {
+    $rg_rig_id = (int)$rg_rig_id;
+    if ($rg_rig_id) {
+        $tmp = $rig; $tmp['rg_rig_id'] = $rg_rig_id;
+        $l = rg_linked_rig($sub, $tmp);
+        if (!$l) return false;
+        $d = $l['g']['repack'];
+        if ($d && $d > $rig['repack']) rg_q('UPDATE rigs SET repack = ?, sent = \'\' WHERE id = ?', [$d, $rig['id']]);
+    }
+    rg_q('UPDATE rigs SET rg_rig_id = ?, updated = ? WHERE id = ?', [$rg_rig_id, gmdate('c'), $rig['id']]);
+    return true;
 }
 
 function rg_customer_link($c, $a = '') { return RM_SITE . '/riggers/you/?t=' . $c['token'] . ($a ? '&a=' . $a : ''); }

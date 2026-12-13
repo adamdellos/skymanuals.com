@@ -1496,6 +1496,8 @@ if HAS_REMINDERS:
 		.rm-due{{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}}
 		.rm-due.warn{{background-color:#c77700;}}.rm-due.over{{background-color:#d93025;}}
 		.rm-err{{border-color:#d93025;}}
+		a.rm-btn{{display:inline-block;text-decoration:none;}}
+		.rg-linked{{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}}
 		.rm-rig summary{{cursor:pointer;margin-top:8px;color:var(--tx2);}}
 		.rm-gear{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}}
 		.article form select{{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
