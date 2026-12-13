@@ -387,7 +387,7 @@ def myrig_html():
     return f"""<section id="myrig" class="panel">
 <h2 class="ptitle">&#9733; My Rig</h2>
 <p class="psub">Pick your gear once. We remember it on this device and show your manuals, every service bulletin that mentions your gear, and when your reserve repack is due.</p>
-<p class="rig-note rig-open">Already getting repack reminders, or does your rigger keep your records here? <a href="/reminders/">Open my reminders</a></p>
+<p class="rig-note rig-open">Already getting repack reminders, or does your rigger keep your records here? <a href="/reminders/" target="_blank" rel="noopener">Open my reminders</a></p>
 <div class="rig-grid">{"".join(selects)}
 <label class="rig-f"><span>Last reserve repack</span><input type="date" id="rp-date"></label></div>
 <div id="rp-out" class="rp-out"></div>
