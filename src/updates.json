@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-14",
+    "text": "New: My SkyManuals dashboard. Pick your roles, track your USPA rating and membership expirations with email reminders, and read the dates straight from a photo or PDF of your USPA card (it never leaves your device)",
+    "url": "/my/"
+  },
+  {
+    "date": "2026-12-14",
+    "text": "New: Rigger portal. Riggers keep a digital data card and pack log for each customer and send branded repack reminders",
+    "url": "/riggers/"
+  },
+  {
+    "date": "2026-12-14",
+    "text": "New: Cutaway finder. Tap where you cut away and see where your main, free bag and handles likely landed, using live winds",
+    "url": "/cutaway/"
+  },
+  {
+    "date": "2026-12-14",
+    "text": "New: Team briefings for demo jumps. Send one link and your team gets the location, winds at time on target, contacts, schedule and paperwork",
+    "url": "/winds/demo/team/"
+  },
+  {
+    "date": "2026-12-14",
+    "text": "My Rig has its own page: an \"Am I good to jump?\" check, manuals and bulletins for each rig, and your rigger",
+    "url": "/myrig/"
+  },
+  {
+    "date": "2026-12-14",
+    "text": "Added 13 more gear makers: about 330 manuals and rigger documents plus 65 service bulletins, and new menus by role (jumper, instructor, rigger, pilot, DZO and more)",
+    "url": "/manuals/"
+  },
+  {
     "date": "2026-12-11",
     "text": "Demo Jump Planner: setup for final now shows a 90° turn onto final (or straight in), a WDI is read as the live wind, and a one-tap refresh if the page ever stops updating",
     "url": "/winds/demo/"
