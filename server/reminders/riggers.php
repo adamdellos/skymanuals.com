@@ -357,11 +357,20 @@ function rg_parts_from_card($card, $keep = []) {
         unset($out[$part], $out[$part . '_other']);
         $model = (string)($q['model'] ?? '');
         if ($mk === RG_OTHER) { $out[$part] = 'other'; $t = trim(($q['mfr_other'] ?? '') . ' ' . $model); if ($t !== '') $out[$part . '_other'] = $t; continue; }
-        // the library's gear for this maker: the only one, or the one whose name has the model in it
+        // the library's gear for this maker, only when it is certain: the maker's only entry (with no model, or a model
+        // its name holds), the entry named exactly maker + model, or the one entry whose name holds the model as whole words.
+        // Anything less certain is kept as typed text, never a guess.
         $hits = array_values(array_filter($opts, function ($o) use ($mk) { return strcasecmp($o[2] ?? '', $mk) === 0; }));
-        $pick = count($hits) === 1 ? $hits[0][0] : '';
-        if (count($hits) > 1 && $model !== '') foreach ($hits as $o) if (stripos($o[1], $model) !== false) $pick = $o[0];
-        foreach (rm_gear_options($part) as $o) if ($o[0] === 'mk:' . $mk) $pick = $o[0];
+        $norm = function ($t) { return strtolower(trim(preg_replace('/[^a-z0-9]+/i', ' ', $t))); };
+        $pick = '';
+        foreach ($hits as $o) if ($model !== '' && $norm($o[1]) === $norm($mk . ' ' . $model)) $pick = $o[0];
+        // no model on the card: only a library entry that names no model itself ("Performance Designs main")
+        if ($pick === '' && $model === '' && count($hits) === 1 && preg_match('/^(main|reserve)\b/i', trim(substr($hits[0][1], strlen($mk))))) $pick = $hits[0][0];
+        if ($pick === '' && $model !== '') {
+            $w = array_values(array_filter($hits, function ($o) use ($norm, $model) { return strpos(' ' . $norm($o[1]) . ' ', ' ' . $norm($model) . ' ') !== false; }));
+            if (count($w) === 1 && (count($hits) === 1 || $norm($model) !== '' && !ctype_digit(str_replace(' ', '', $norm($model))))) $pick = $w[0][0];
+        }
+        if ($model === '') foreach (rm_gear_options($part) as $o) if ($o[0] === 'mk:' . $mk) $pick = $o[0];   // maker only: no model to lose
         if ($pick !== '') $out[$part] = $pick;
         else { $out[$part] = 'other'; $out[$part . '_other'] = trim($mk . ' ' . $model); }
     }
