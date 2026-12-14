@@ -3,14 +3,16 @@
   "listings": [
     {
       "id": "az-desert-skies-rigging",
-      "business": "Desert Skies Rigging",
+      "business": "Desert Skies Rigging (Pin Check LLC)",
       "city": "Eloy",
       "state": "AZ",
       "dz": "Skydive Arizona (Eloy, AZ)",
       "lat": 32.80405,
       "lng": -111.58194,
-      "services": ["reserve"],
-      "note": "Rigging loft on the Skydive Arizona field: reserve repacks and gear maintenance.",
+      "services": [
+        "reserve"
+      ],
+      "note": "The \"Pin Check Rigging Loft\" on the Skydive Arizona field: reserve repacks and gear maintenance.",
       "phone": "",
       "website": "",
       "contact_url": "https://www.skydiveaz.com/facilities/",
@@ -25,12 +27,35 @@
       "dz": "",
       "lat": 33.4484,
       "lng": -112.074,
-      "services": ["reserve", "repair", "sales"],
+      "services": [
+        "reserve",
+        "repair",
+        "sales"
+      ],
       "note": "Parachute repacking and repair, custom sewing, new and used rigs. Sport, pilot bailout and military gear. No street address published; pin is approximate.",
       "phone": "602-617-4464",
       "website": "https://westernparachuteservice.com/",
       "contact_url": "",
       "source": "https://westernparachuteservice.com/",
+      "checked": "2026-12-14"
+    },
+    {
+      "id": "az-rigger-please",
+      "business": "Rigger Please LLC",
+      "city": "Phoenix area",
+      "state": "AZ",
+      "dz": "",
+      "lat": 33.4484,
+      "lng": -112.074,
+      "services": [
+        "reserve",
+        "inspect"
+      ],
+      "note": "Reserve inspection and repack for sport and pilot rigs; repairs quoted per job. Contact through the website form. The site has not been updated in a while, so call ahead. No street address published; pin is approximate.",
+      "phone": "",
+      "website": "http://riggerpleasellc.com/",
+      "contact_url": "http://riggerpleasellc.com/?page_id=12",
+      "source": "http://riggerpleasellc.com/?page_id=18",
       "checked": "2026-12-14"
     }
   ]
