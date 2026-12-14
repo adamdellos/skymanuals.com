@@ -67,6 +67,11 @@ def write(rel, text):
             else:
                 inc = '<!--#include virtual="/_inc/%s.html" -->' % name
             text = text.replace(piece, inc)
+    # PHP pages get a fresh random CSP nonce on every request: the page is sent through a filter that swaps the
+    # fixed build-time nonces (also in /_inc/ pieces read at run time) for new ones. Static pages keep the fixed ones.
+    if rel.endswith(".php") and any(n in text for n in FIXED_NONCES):
+        text = ("<?php $_smn = [" + ", ".join("'%s' => bin2hex(random_bytes(16))" % n for n in FIXED_NONCES)
+                + "]; ob_start(function ($b) use ($_smn) { return strtr($b, $_smn); }); unset($_smn); ?>\n" + text)
     p = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
@@ -96,6 +101,8 @@ DARK = grab(r'<script nonce="[^"]+">\s*\(function \(\) \{.*?</script>')
 # device. It reads only the harmless smj/smr flags; the real sign-in cookies are HttpOnly and never reach scripts.
 
 SNONCE = re.search(r'<style nonce="([^"]+)"', master).group(1)
+FIXED_NONCES = sorted(set(re.findall(r'nonce[=-]"?([0-9a-f]{8}-[0-9a-f-]{27})', master)))
+assert len(FIXED_NONCES) >= 2, FIXED_NONCES
 _AN = re.search(r'<script nonce="([^"]+)"', DARK).group(1)
 ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:14px Verdana,sans-serif;'
         f'padding:7px 12px;background-color:var(--bg2);border-bottom:1px solid var(--bt1);}}#acct span{{color:var(--tx2);}}#acct a{{font-weight:bold;}}</style>\n'
@@ -282,6 +289,18 @@ for _n, _piece in SHARED:
     write("_inc/%s.html" % _n, ext_links(_piece))
 
 
+# Private pages (sign-in, rigs, customers, team edit links) never load Google Analytics or Clarity: those scripts
+# report the full address, which can hold an edit key or a sign-in code, and Clarity would record personal details.
+def no_analytics_csp(c):
+    """Without analytics a page has no reason to allow Google's or Microsoft's script hosts."""
+    out = re.sub(r" https://[^ ;']*(googletagmanager|clarity|google-analytics|analytics\.google|c\.bing)\.[^ ;']*", "", c)
+    assert "googletagmanager" not in out and "clarity" not in out, out
+    return out
+
+
+NO_ANALYTICS = {"/myrig/", "/my/", "/riggers/", "/riggers/you/", "/signout/", "/winds/demo/team/"}
+
+
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
     url = SITE + path
     if len(description) > 158:
@@ -306,9 +325,9 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <meta name="twitter:site" content="@dankswoops">
 <meta name="twitter:image" content="{SITE}/media/twitter.jpg">
 
-{csp or CSP}
+{no_analytics_csp(csp or CSP) if path in NO_ANALYTICS else (csp or CSP)}
 
-{GA}
+{"" if path in NO_ANALYTICS else GA}
 
 {STYLE}
 {EXTRA_CSS}
@@ -547,7 +566,7 @@ def myrig_html():
                              "a": b.get("applies_to", ""), "ty": (b.get("type") or "").lower()[:4], "x": bool(b.get("superseded")),
                              "u": ("/viewer/?file=" + urllib.parse.quote("/download/" + b["file"], safe="/")) if b.get("file") else b.get("official", "")}
                             for b, _ in maker_bulletins(slug)]
-    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")   # also lands in .php pages: no "<?" or "</" from data
     return f"""<section id="myrig" class="panel">
 <h2 class="ptitle">&#9733; My Rig</h2>
 <p class="psub">Pick your gear once. We remember it on this device and show your manuals, every service bulletin that mentions your gear, and when your reserve repack is due.</p>
@@ -879,6 +898,13 @@ if HAS_DZ:
     known = {(d["name"].lower(), d["state"]) for d in uspa_dzs}
     extra_dzs = [d for d in extra_dzs if (d["name"].lower(), d["state"]) not in known]
     dzs = uspa_dzs + extra_dzs
+    # Scraped listings are untrusted: no markup or server-side include in any text, a two-letter state, a numeric USPA id.
+    for _d in dzs:
+        for _k, _v in list(_d.items()):
+            if isinstance(_v, str) and _k not in ("website",):
+                _d[_k] = re.sub(r"[<>]", "", _v)
+        _d["state"] = _d["state"] if re.fullmatch(r"[A-Z]{2}", str(_d.get("state", ""))) else "XX"
+        if _d.get("uspa_id") is not None: _d["uspa_id"] = int(_d["uspa_id"]) if re.fullmatch(r"\d+", str(_d["uspa_id"])) else None
     DCSP = (CSP.replace("script-src 'nonce-", "script-src 'self' 'nonce-")
                .replace("script-src-elem 'nonce-", "script-src-elem 'self' 'nonce-")
                .replace("style-src-elem 'nonce-", "style-src-elem 'self' 'nonce-")
@@ -2086,6 +2112,9 @@ if HAS_SB:
           "RewriteCond %{HTTP_HOST} ^dev\\.skymanuals\\.com$ [NC]", "RewriteRule ^ - [L]",
           "RewriteCond %{HTTPS} off [OR]", "RewriteCond %{HTTP_HOST} !^www\\. [NC]",
           "RewriteRule ^(.*)$ https://www.skymanuals.com/download/$1 [L,R=301]",
+          "# Only documents live here: nothing in this folder ever runs as a program or a page.",
+          "Options -Indexes -ExecCGI -Includes",
+          '<FilesMatch "\\.(php\\d?|phtml|phar|pht|shtml|s?html?|cgi|pl|py|sh|svg|js)$">', "Require all denied", "</FilesMatch>",
           "# Each PDF names its page as the canonical version, so search results lead to the page."]
     for f, d in DOCS.items():
         ht.append(f'SetEnvIf Request_URI "{_rx("/download/" + f)}" SMDOC={d["url"]}')

@@ -178,7 +178,8 @@ function rg_use_login($t) {
     if (!is_string($t) || !preg_match('/^[a-f0-9]{40}$/', $t)) return null;
     $row = rg_row('SELECT * FROM rg_logins WHERE hash = ?', [rg_hash($t)]);
     if (!$row) return null;
-    rg_q('DELETE FROM rg_logins WHERE hash = ?', [rg_hash($t)]);
+    // Whoever deletes the row uses the link: two requests at once can't both sign in.
+    if (rg_q('DELETE FROM rg_logins WHERE hash = ?', [rg_hash($t)])->rowCount() !== 1) return null;
     if ($row['expires'] < time()) return null;
     $r = rg_rigger($row['rigger_id']);
     if (!$r || $r['status'] !== 'approved') return null;
@@ -746,6 +747,9 @@ function rg_same_rigs($g) {
     $sn = rg_serial($g);
     $e = rg_rig_email($g);
     if ($sn === '' || $e === '') return [];
+    // Only once this jumper has said yes to this rigger too: otherwise a rigger could probe other riggers' records
+    // by typing someone's email and guessing serials.
+    if (!(int)rg_q('SELECT consent FROM rg_customers WHERE id = ?', [$g['customer_id']])->fetchColumn()) return [];
     $out = [];
     foreach (rg_rows('SELECT g.* FROM rg_rigs g JOIN rg_customers c ON c.id = g.customer_id JOIN riggers r ON r.id = g.rigger_id
                       WHERE c.email = ? AND c.consent = 1 AND r.status = \'approved\' AND g.rigger_id != ? AND g.id != ?', [$e, $g['rigger_id'], $g['id']]) as $x)
@@ -834,7 +838,7 @@ function rg_photo_add($f, $rg_rig_id, $rig_id, $who, $name) {
     $info = @getimagesize($f['tmp_name']);
     $types = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_WEBP => 'imagecreatefromwebp', IMAGETYPE_GIF => 'imagecreatefromgif'];
     if (!$info || !isset($types[$info[2]]) || !function_exists($types[$info[2]])) return 'Please upload a JPEG, PNG or WebP photo. (On an iPhone, choose "Most Compatible" or take the photo from this page.)';
-    if ($info[0] * $info[1] > 50000000) return 'That photo is too big. Please try a smaller one.';
+    if ($info[0] * $info[1] > 40000000) return 'That photo is too big. Please try a smaller one.';
     $im = @call_user_func($types[$info[2]], $f['tmp_name']);
     if (!$im) return 'We could not read that photo. Please try another.';
     if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {   // stand phone photos the right way up
@@ -858,6 +862,15 @@ function rg_photo_del($ph) {
     rg_q('DELETE FROM rg_photos WHERE id = ?', [$ph['id']]);
 }
 // A rig record goes away: photos the other side still holds stay with them; the rest are deleted.
+// Remove a person's rigs with their data card photos, and anything that could later be read through a reused number.
+function rm_delete_rigs($sub_id) {
+    foreach (rm_rigs($sub_id) as $r) rg_photos_drop(0, (int)$r['id']);
+    rm_db()->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$sub_id]);
+}
+function rm_forget_sub($s) {   // the account itself is going: end its sign-ins too
+    rm_db()->prepare('DELETE FROM rm_sessions WHERE token = ?')->execute([$s['token']]);
+    rm_db()->prepare('DELETE FROM rm_logins WHERE token = ?')->execute([$s['token']]);
+}
 function rg_photos_drop($rg_rig_id, $rig_id = 0) {
     foreach (rg_photos($rg_rig_id, $rig_id) as $ph) {
         if ($rg_rig_id && (int)$ph['rg_rig_id'] === (int)$rg_rig_id && $ph['rig_id'] > 0 && (int)$ph['rig_id'] !== (int)$rig_id) rg_q('UPDATE rg_photos SET rg_rig_id = 0 WHERE id = ?', [$ph['id']]);
@@ -870,7 +883,7 @@ function rg_photo_send($ph) {
     if (!preg_match('/^[0-9a-f]{32}\.jpg$/', $ph['file']) || !is_file($path)) { http_response_code(404); exit; }
     header('Content-Type: image/jpeg');
     header('Content-Length: ' . filesize($path));
-    header('Cache-Control: private, max-age=3600');
+    header('Cache-Control: private, no-store');   // not left in a shared computer's cache after signing out
     header('X-Content-Type-Options: nosniff');
     header('Content-Disposition: inline; filename="data-card-' . (int)$ph['id'] . '.jpg"');
     readfile($path);

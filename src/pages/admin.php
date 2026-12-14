@@ -166,7 +166,7 @@ code{font-size:12px;}
 
 <div class="two">
 <div><h2>Most viewed pages</h2><div class="box"><table><tr><th>Page</th><th class="n">Views</th></tr>
-<?php foreach ($pages as $p) echo '<tr><td><a href="' . h($p['path']) . '">' . h($p['path']) . '</a></td><td class="n">' . n($p['v']) . '</td></tr>'; ?>
+<?php foreach ($pages as $p) echo '<tr><td><a href="' . h('/' . ltrim($p['path'], '/\\')) . '">' . h($p['path']) . '</a></td><td class="n">' . n($p['v']) . '</td></tr>'; ?>
 </table></div></div>
 <div><h2>Where visitors come from</h2><div class="box"><table><tr><th>Source</th><th class="n">Visits</th></tr>
 <?php foreach ($refs as $p) echo '<tr><td>' . h($p['source']) . '</td><td class="n">' . n($p['v']) . '</td></tr>'; if (!$refs) echo '<tr><td colspan="2" class="meta">None yet (typed in or bookmarked visits are not listed).</td></tr>'; ?>

@@ -202,7 +202,7 @@ function ac_file_cron() {
     $rows = ac_q("SELECT b.*, s.email AS owner_email FROM team_briefs b LEFT JOIN subs s ON s.id = b.owner_sub WHERE b.day != '' AND b.day < ? AND b.id IN (SELECT brief_id FROM team_files)", [$cut])->fetchAll(PDO::FETCH_ASSOC);
     foreach ($rows as $b) {
         $files = tb_files($b['id']);
-        $to = $b['owner_email'] ?: $b['email'];
+        $to = (string)($b['owner_email'] ?? '');   // only to a signed-in owner's own address: a typed-in address was never checked
         $d = json_decode($b['data'], true) ?: [];
         if ($to !== '' && $b['files_sent'] === '') {
             $title = $d['title'] ?? 'Demo jump';
@@ -252,6 +252,7 @@ function ac_delete_account($s) {
     foreach (ac_jumps($s['id']) as $j) tb_delete($j['id']);
     ac_q('DELETE FROM ac_ratings WHERE sub_id = ?', [$s['id']]);
     ac_q('DELETE FROM ac_people WHERE sub_id = ?', [$s['id']]);
-    rm_db()->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$s['id']]);
+    rm_delete_rigs($s['id']);
+    rm_forget_sub($s);
     rm_db()->prepare('DELETE FROM subs WHERE id = ?')->execute([$s['id']]);
 }

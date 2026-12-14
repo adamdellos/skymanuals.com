@@ -18,7 +18,7 @@ if (!$p && isset($_COOKIE[RM_COOKIE])) rm_remember('');
 $s = ac_sub_of($p);
 $msg = ''; $err = '';
 function go($u) { header('Location: ' . $u, true, 303); exit; }
-$same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin';
+$same = rm_same_origin();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$same) $err = 'That form did not come from this page.';

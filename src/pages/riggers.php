@@ -17,6 +17,8 @@ $OK = ['in' => 'You are signed in.', 'out' => 'You are signed out.', 'outall' =>
        'rig' => 'Rig added.', 'photo' => 'Photo added. Your customer sees it on their page too.', 'test' => 'Test reminder sent to your email.', 'profile' => 'Profile saved.'];
 if (isset($_GET['ok'], $OK[$_GET['ok']])) $msg = $OK[$_GET['ok']];
 
+// Spreadsheet apps run a cell that starts with = + - @ as a formula: make those plain text.
+function csv_safe($row) { return array_map(function ($v) { $v = (string)$v; return preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v; }, $row); }
 function go($q = '') { header('Location: /riggers/' . ($q !== '' ? '?' . $q : ''), true, 303); exit; }
 function ip() { return $_SERVER['REMOTE_ADDR'] ?? ''; }
 
@@ -42,7 +44,7 @@ if ($post && $a === 'login') {
     elseif (!rm_rate_ok(ip(), 8, 3600, 'rg-in')) $err = 'Too many tries from here. Please wait an hour and try again.';
     else {
         $r = rg_rigger_by_email($e);
-        if ($r && $r['status'] === 'approved') rg_send_login($r);
+        if ($r && $r['status'] === 'approved' && rm_rate_ok($r['email'], 3, 3600, 'rg-in-to')) rg_send_login($r);   // 3 an hour to one rigger
         $msg = 'If that email belongs to an approved rigger account, a sign-in link is on its way. It works once, within ' . RM_LINK_HOURS . ' hours.';
     }
 } elseif ($post && $a === 'signup') {
@@ -243,14 +245,14 @@ if ($me) {
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="skymanuals-customers.csv"');
         $o = fopen('php://output', 'w');
-        fputcsv($o, ['First', 'Last', 'Email', 'Phone', 'Reminders', 'Rig', 'Last repack', 'Due by', 'Reserve', 'Main', 'Container', 'AAD', 'AAD end of life', 'Notes']);
+        fputcsv($o, csv_safe(['First', 'Last', 'Email', 'Phone', 'Reminders', 'Rig', 'Last repack', 'Due by', 'Reserve', 'Main', 'Container', 'AAD', 'AAD end of life', 'Notes']));
         foreach (rg_rows('SELECT * FROM rg_customers WHERE rigger_id = ? ORDER BY last, first', [$mid]) as $c) {
             $st = $c['email'] === '' ? 'no email' : ($c['unsubscribed'] ? 'stopped' : ($c['consent'] == 1 ? 'on' : 'waiting'));
             $rigs = rg_rigs_of($c['id']) ?: [['label' => '', 'repack' => '', 'card' => '{}', 'aad_eol' => '']];
             foreach ($rigs as $g) {
                 $cd = rg_card($g);
                 $p = function ($x) use ($cd) { $y = $cd[$x] ?? []; return trim(implode(' ', array_filter([rg_part_text($y), isset($y['serial']) ? 'SN ' . $y['serial'] : '', isset($y['dom']) ? 'DOM ' . $y['dom'] : '']))); };
-                fputcsv($o, [$c['first'], $c['last'], $c['email'], $c['phone'], $st, $g['label'], $g['repack'], $g['repack'] ? rm_due($g['repack'])->format('Y-m-d') : '', $p('reserve'), $p('main'), $p('container'), $p('aad'), $g['aad_eol'], $c['notes']]);
+                fputcsv($o, csv_safe([$c['first'], $c['last'], $c['email'], $c['phone'], $st, $g['label'], $g['repack'], $g['repack'] ? rm_due($g['repack'])->format('Y-m-d') : '', $p('reserve'), $p('main'), $p('container'), $p('aad'), $g['aad_eol'], $c['notes']]));
             }
         }
         exit;

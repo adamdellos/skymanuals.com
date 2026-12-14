@@ -3,8 +3,8 @@
 // Feeds come from src/feeds.json (embedded below by the builder as FEEDS_JSON).
 // Results are cached for 30 minutes outside the web root, so visitors never wait on slow feeds.
 $feeds = json_decode(FEEDS_JSON, true);
-$home = getenv('HOME') ?: dirname($_SERVER['DOCUMENT_ROOT']);
-$cacheDir = is_writable($home) ? $home . '/news-cache' : sys_get_temp_dir() . '/skymanuals-news';
+// Public headlines only: the cache sits outside the web root whatever the server sets (dev and live share it).
+$cacheDir = is_writable('/home/skymanuals') ? '/home/skymanuals/news-cache' : sys_get_temp_dir() . '/skymanuals-news';
 $cacheFile = $cacheDir . '/headlines.json';
 $ttl = 1800;
 
@@ -13,7 +13,7 @@ function sm_fetch_all($feeds) {
     $handles = [];
     foreach ($feeds as $i => $f) {
         $c = curl_init($f['url']);
-        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
             CURLOPT_TIMEOUT => 10, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_ENCODING => '',
             CURLOPT_USERAGENT => 'SkyManuals.com headline reader (+https://www.skymanuals.com/news/)']);
         curl_multi_add_handle($mh, $c);

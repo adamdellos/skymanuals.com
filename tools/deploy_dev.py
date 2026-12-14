@@ -68,8 +68,21 @@ AddHandler application/x-httpd-alt-php83___lsphp .php
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow"
 <FilesMatch "\\.(html|php)$">
-Header set Cache-Control "no-cache"
+Header merge Cache-Control "no-cache"
 </FilesMatch>
+</IfModule>
+
+# Security: never serve dotfiles, sources, databases, backups or logs if one ever lands here by mistake
+# (/.well-known/ stays open for certificate checks).
+<FilesMatch "(^\\.(?!well-known)|\\.(sqlite|sqlite3|db|py|md|bak|orig|old|swp|log|ini|sh|sql|zip|tar)$|~$)">
+Require all denied
+</FilesMatch>
+Options -Indexes
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)"
 </IfModule>
 """
 

@@ -8,6 +8,7 @@ require_once __DIR__ . '/lib.php';
 const TB_MAX_FILES = 12;
 const TB_MAX_FILE_MB = 10;
 const TB_KEEP_DAYS = 60;
+const TB_MAX_TOTAL_MB = 3000;   // all briefing files together
 
 function tb_db() {
     static $done = false;
@@ -99,7 +100,9 @@ function tb_clean($in) {
     $d = [];
     foreach (['title' => 80, 'place' => 120, 'meet_place' => 160, 'aircraft' => 80, 'pilot' => 80, 'radio' => 40, 'organizer' => 80] as $k => $m) $d[$k] = tb_line($in[$k] ?? '', $m);
     foreach (['schedule' => 2000, 'jumpers' => 2000, 'lz' => 2000, 'notes' => 3000] as $k => $m) $d[$k] = tb_text($in[$k] ?? '', $m);
-    $d['date'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($in['date'] ?? '')) ? $in['date'] : '';
+    // A real jump date: up to a year back, two years ahead (so nothing can be parked here forever).
+    $dt = (string)($in['date'] ?? '');
+    $d['date'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $dt) && $dt >= gmdate('Y-m-d', time() - 366 * 86400) && $dt <= gmdate('Y-m-d', time() + 731 * 86400) ? $dt : '';
     foreach (['tot', 'meet_time'] as $k) $d[$k] = preg_match('/^\d{2}:\d{2}$/', (string)($in[$k] ?? '')) ? $in[$k] : '';
     $d['exit'] = (int)($in['exit'] ?? 0) > 0 ? min(30000, (int)$in['exit']) : '';
     $d['plan'] = tb_plan($in['plan'] ?? '');
@@ -126,6 +129,9 @@ function tb_add_file($id, $f) {
     if (!is_array($f) || ($f['error'] ?? 1) !== UPLOAD_ERR_OK) return ($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE || ($f['error'] ?? 0) === UPLOAD_ERR_FORM_SIZE ? 'That file is too big (' . TB_MAX_FILE_MB . ' MB at most).' : 'The upload did not work. Please try again.';
     if ($f['size'] > TB_MAX_FILE_MB * 1048576) return 'That file is too big (' . TB_MAX_FILE_MB . ' MB at most).';
     if (count(tb_files($id)) >= TB_MAX_FILES) return 'That is the most files one briefing can hold. Remove one first.';
+    // Site-wide limits, so the briefing files can't be used as free file hosting or fill the server's disk.
+    if ((int)tb_q('SELECT COALESCE(SUM(size), 0) FROM team_files')->fetchColumn() > TB_MAX_TOTAL_MB * 1048576) return 'Briefing file storage is full right now. Please share the file another way.';
+    if (!rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 40, 86400, 'tbup')) return 'That is the most files we can take from here today. Please try again tomorrow.';
     $head = (string)file_get_contents($f['tmp_name'], false, null, 0, 8);
     if (strncmp($head, '%PDF-', 5) === 0) $kind = 'pdf';
     elseif (strncmp($head, "\xFF\xD8\xFF", 3) === 0) $kind = 'jpg';
@@ -134,15 +140,17 @@ function tb_add_file($id, $f) {
     $name = tb_line(preg_replace('/\.[A-Za-z0-9]{1,5}$/', '', basename((string)$f['name'])), 80) ?: 'Document';
     $fid = bin2hex(random_bytes(10));
     if (!move_uploaded_file($f['tmp_name'], tb_dir() . '/' . $fid)) return 'The upload did not work. Please try again.';
-    if ($kind !== 'pdf') tb_strip_photo(tb_dir() . '/' . $fid, $kind);
+    if ($kind !== 'pdf' && !tb_strip_photo(tb_dir() . '/' . $fid, $kind)) { @unlink(tb_dir() . '/' . $fid); return 'That photo could not be read. Please save it again as a JPG or PNG.'; }
     tb_q('INSERT INTO team_files (id, brief_id, name, kind, size, created) VALUES (?,?,?,?,?,?)', [$fid, $id, $name, $kind, (int)filesize(tb_dir() . '/' . $fid), gmdate('c')]);
     return '';
 }
 // Save photos again so their GPS position and other camera data are not shared with the team.
 function tb_strip_photo($path, $kind) {
-    if (!function_exists('imagecreatefromjpeg')) return;
+    if (!function_exists('imagecreatefromjpeg')) return true;   // no image library on this server: keep the file as sent
+    $sz = @getimagesize($path);
+    if (!$sz || $sz[0] * $sz[1] > 40000000) return false;   // not a real image, or too big to open safely
     $im = $kind === 'jpg' ? @imagecreatefromjpeg($path) : @imagecreatefrompng($path);
-    if (!$im) return;
+    if (!$im) return false;
     if ($kind === 'jpg' && function_exists('exif_read_data')) {   // keep phone photos the right way up
         $o = (int)(@exif_read_data($path)['Orientation'] ?? 1);
         if ($o === 3) $im = imagerotate($im, 180, 0); elseif ($o === 6) $im = imagerotate($im, -90, 0); elseif ($o === 8) $im = imagerotate($im, 90, 0);
@@ -150,6 +158,7 @@ function tb_strip_photo($path, $kind) {
     if ($kind === 'png') { imagesavealpha($im, true); $ok = imagepng($im, $path . '.tmp', 6); } else $ok = imagejpeg($im, $path . '.tmp', 88);
     imagedestroy($im);
     if ($ok) { rename($path . '.tmp', $path); clearstatcache(); } else @unlink($path . '.tmp');
+    return (bool)$ok;
 }
 function tb_del_file($id, $fid) {
     $r = tb_q('SELECT id FROM team_files WHERE id = ? AND brief_id = ?', [$fid, $id])->fetchColumn();
@@ -171,6 +180,7 @@ function tb_cleanup() {
 }
 
 function tb_send_links($email, $id, $k, $title) {
+    if (!rm_rate_ok($email, 3, 86400, 'tbmail')) return false;   // at most 3 of these to one address a day
     $view = RM_SITE . '/winds/demo/team/?b=' . $id;
     $edit = $view . '&k=' . $k;
     $text = "Your team briefing \"$title\" is ready.\r\n\r\nSend this link to your team (they can see it, not change it):\r\n$view\r\n\r\n"

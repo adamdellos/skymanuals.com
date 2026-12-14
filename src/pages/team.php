@@ -26,10 +26,10 @@ function here($b, $k, $ok = '', $hash = '') { return '/winds/demo/team/?b=' . $b
 function go($u) { header('Location: ' . $u, true, 303); exit; }
 
 // Accept a pasted planner link as the plan.
-if (isset($_POST['plan_url']) && trim($_POST['plan_url']) !== '' && ($q = parse_url(trim($_POST['plan_url']), PHP_URL_QUERY))) $_POST['plan'] = $q;
+if (isset($_POST['plan_url']) && is_string($_POST['plan_url']) && trim($_POST['plan_url']) !== '' && ($q = parse_url(trim($_POST['plan_url']), PHP_URL_QUERY))) $_POST['plan'] = $q;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $a = (string)($_POST['a'] ?? '');
-    $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin';
+    $same = rm_same_origin();
     if (!$same) $err = 'That form did not come from this page.';
     elseif ($a === 'create') {
         $d = tb_clean($_POST);

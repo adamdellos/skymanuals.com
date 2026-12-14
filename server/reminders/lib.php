@@ -3,6 +3,13 @@
 // Lives OUTSIDE public_html at /home/skymanuals/reminders/ (uploaded by tools/deploy_server.py).
 // The database sits next to it in data/, never in the web root.
 
+// Visitors never see PHP's error details (they show file paths); errors still go to the server's error log.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+// No page takes a list in its address: a "?x[]=" trick would only turn a text check into a crash.
+foreach ($_GET as $_k => $_v) if (is_array($_v)) unset($_GET[$_k], $_REQUEST[$_k]);
+unset($_k, $_v);
+
 const RM_SITE = 'https://www.skymanuals.com';
 const RM_FROM = 'noreply@skymanuals.com';
 const RM_FROM_NAME = 'SkyManuals.com';
@@ -104,7 +111,8 @@ function rm_rigs($sub_id) {
 
 function rm_clean_text($s, $max) {
     $s = trim(preg_replace('/\s+/', ' ', (string)$s));
-    if (mb_strlen($s) > $max || preg_match('/[<>]|https?:/i', $s)) return '';
+    // No markup and no web addresses (these words go into emails), and nothing a spreadsheet would run as a formula.
+    if (mb_strlen($s) > $max || preg_match('/[<>]|https?:|www\.|[a-z0-9-]\.(com|net|org|info|io|co|xyz|ru|top|app|link|me|biz|us|site|online|shop|click|ly|gg)\b|^[=+@\-\t]/i', $s)) return '';
     return $s;
 }
 
@@ -353,9 +361,11 @@ function rm_footer_text($token) {
         . "Reminders are a courtesy: your packing data card and your rigger are the official record.";
 }
 
-function rm_send_confirm($s) {
-    $url = rm_link($s['token'], 'confirm');
+// $add: a rig to offer once confirmed (sign-ups for an address we already know never change the account directly).
+function rm_send_confirm($s, $add = null) {
+    $url = rm_link($s['token'], 'confirm', 0, $add ? '&add=' . rtrim(strtr(base64_encode(json_encode($add)), '+/', '-_'), '=') : '');
     $rigs = rm_rigs($s['id']);
+    if ($add) $rigs[] = ['label' => $add['l'], 'gear' => rm_parts_text($add['p']), 'repack' => $add['d']];
     $text = "Hi " . $s['name'] . ",\r\n\r\nPlease confirm you want reserve repack reminders from SkyManuals.com for:\r\n" . rm_rig_lines_text($rigs)
           . "\r\nConfirm here: $url\r\n\r\n"
           . "This link works once, within 24 hours. Later, sign in any time at " . RM_SITE . "/myrig/ to add more rigs, update a repack date, edit your gear or unsubscribe.\r\n\r\n"
@@ -444,10 +454,34 @@ function rm_send_reminder($s, $r, $stage, $many) {
     return rm_mail($s['email'], $subject, $text, $html, $s['token']);
 }
 
-// Simple rate limit per IP (stored as a salted hash, never the raw address).
+// What a rate limit counts by. One IPv6 network (/64) counts as one address, since one person gets a whole /64.
+// One mailbox counts once however it is written: name+anything@ and, for Gmail, dots in the name are the same inbox.
+function rm_rate_key($x) {
+    $x = strtolower(trim((string)$x));
+    if (filter_var($x, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) return substr(bin2hex(inet_pton($x)), 0, 16) . '/64';
+    if (strpos($x, '@') !== false) {
+        [$u, $d] = explode('@', $x, 2);
+        $u = preg_replace('/\+.*$/', '', $u);
+        if ($d === 'gmail.com' || $d === 'googlemail.com') { $u = str_replace('.', '', $u); $d = 'gmail.com'; }
+        return $u . '@' . $d;
+    }
+    return $x;
+}
+
+// Did this POST come from one of our own pages? Browsers say so in Sec-Fetch-Site; older ones send Origin or Referer.
+// With none of them we refuse, except where the caller allows it (mail apps' one-click unsubscribe sends none).
+function rm_same_origin($allow_bare = false) {
+    $sfs = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
+    if ($sfs !== '') return $sfs === 'same-origin';
+    $from = (string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? '');
+    if ($from === '' || $from === 'null') return $allow_bare;
+    return strtolower((string)parse_url($from, PHP_URL_HOST)) === strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+}
+
+// Simple rate limit per IP or address (stored as a salted hash, never the raw value).
 function rm_rate_ok($ip, $max = 6, $window = 3600, $kind = 'rm') {
     $db = rm_db();
-    $h = hash('sha256', 'sm-' . $kind . '|' . $ip);
+    $h = hash('sha256', 'sm-' . $kind . '|' . rm_rate_key($ip));
     $now = time();
     $db->prepare('DELETE FROM hits WHERE ts < ?')->execute([$now - 86400]);
     $st = $db->prepare('SELECT COUNT(*) FROM hits WHERE ip = ? AND ts > ?');

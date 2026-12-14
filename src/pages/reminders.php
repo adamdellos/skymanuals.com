@@ -7,7 +7,7 @@ header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 header('Referrer-Policy: no-referrer');   // a sign-in or unsubscribe link can be in the address
 // Changes come only from this site's own pages (the dev copy is a different origin, too).
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') { http_response_code(403); header('Content-Type: text/plain'); exit('Please use the form on this page.'); }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !rm_same_origin(($_POST['List-Unsubscribe'] ?? '') === 'One-Click')) { http_response_code(403); header('Content-Type: text/plain'); exit('Please use the form on this page.'); }
 $a = (string)($_GET['a'] ?? $_POST['a'] ?? '');
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 // Who is signed in comes ONLY from this device's session cookie (24 hours from signing in, checked on the server).
@@ -154,7 +154,8 @@ function rec_rig($recs, $gid) {
 function photo_mine($p, $ph) {
     if (!$p || !$ph) return false;
     if ($ph['rg_rig_id'] > 0 && rec_rig(person_recs($p), $ph['rg_rig_id'])) return true;
-    return $ph['rig_id'] > 0 && $p['s'] && own_rig($p['s'], (int)$ph['rig_id']);
+    $r = $ph['rig_id'] > 0 && $p['s'] ? own_rig($p['s'], (int)$ph['rig_id']) : null;
+    return $r && strcmp((string)$ph['created'], (string)$r['created']) >= 0;   // a photo older than the rig belonged to an earlier rig with that number
 }
 // a calendar file for a repack due date (nothing personal: just the date and rig name in the link)
 if (isset($_GET['ics'])) {

@@ -21,6 +21,8 @@ def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     sub = sys.argv[1].strip("/")
+    if not sub or ".." in sub.split("/") or sub.startswith("."):
+        sys.exit("upload: the folder must be a plain path under download/")
     files = sys.argv[2:]
     man_path = os.path.join(REPO, "downloads-manifest.json")
     manifest = json.load(open(man_path))
@@ -29,7 +31,7 @@ def main():
     mkdirs("download/" + sub, made)
     for f in files:
         data = open(f, "rb").read()
-        if not data.startswith(b"%PDF"):
+        if not f.lower().endswith(".pdf") or not data.startswith(b"%PDF"):
             sys.exit(f"upload: {f} is not a PDF")
         name = os.path.basename(f)
         res = api("/execute/Fileman/upload_files", data={"dir": f"public_html/download/{sub}", "overwrite": 1},

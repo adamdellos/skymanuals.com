@@ -46,8 +46,11 @@ $old = $db->prepare('SELECT id FROM subs WHERE (confirmed = 0 AND COALESCE(updat
 $old->execute([gmdate('c', time() - 7 * 86400), gmdate('c', time() - 30 * 86400)]);
 foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) {
     // stopping repack reminders removes the rigs; an account that also keeps ratings or demo jumps stays
-    if (ac_has_more($id)) { $db->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$id]); continue; }
-    $db->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$id]);
+    rm_delete_rigs($id);
+    if (ac_has_more($id)) continue;
+    ac_q('DELETE FROM ac_people WHERE sub_id = ?', [$id]);
+    $tk = $db->prepare('SELECT token FROM subs WHERE id = ?'); $tk->execute([$id]);
+    if (($tok = $tk->fetchColumn()) !== false) rm_forget_sub(['token' => $tok]);
     $db->prepare('DELETE FROM subs WHERE id = ?')->execute([$id]);
 }
 // riggers' customers who said yes
