@@ -672,15 +672,15 @@ if (!$s) {
 
   // Most specific first: an examiner line also says "Tandem", "AFF" and so on.
   var KEYS = [
-    [/tandem[^\n]{0,30}examiner|\bTIE\b/i, "USPA Tandem Instructor Examiner"],
+    [/tandem[^\n]{0,30}examiner|\bTIE\b|\bTAN-?IE\b/i, "USPA Tandem Instructor Examiner"],
     [/\bAFF[^\n]{0,30}examiner|\bAFF-?IE\b/i, "USPA AFF Instructor Examiner"],
     [/\bIAD[^\n]{0,30}examiner|\bIAD-?IE\b/i, "USPA IAD Instructor Examiner"],
     [/static[ -]?line[^\n]{0,30}examiner|\bSL-?IE\b/i, "USPA Static-Line Instructor Examiner"],
     [/coach[^\n]{0,30}examiner/i, "USPA Coach Examiner"],
-    [/tandem/i, "USPA Tandem Instructor"],
+    [/tandem|\bTAN\b/i, "USPA Tandem Instructor"],
     [/\bAFF\b|accelerated free ?fall/i, "USPA AFF Instructor"],
     [/\bIAD\b|instructor[- ]assisted/i, "USPA IAD Instructor"],
-    [/static[ -]?line|\bSL-?I\b/i, "USPA Static-Line Instructor"],
+    [/static[ -]?line|\bSL\b/i, "USPA Static-Line Instructor"],
     [/\bcoach\b/i, "USPA Coach"],
     [/\bPRO\b|professional exhibition/i, "USPA PRO rating"],
     [/S\s?&\s?TA\b|safety (and|&) training/i, "USPA Safety and Training Advisor"],
@@ -723,6 +723,7 @@ if (!$s) {
     var L = text.split(/\r?\n/).map(function (s) { return s.replace(/\s+/g, " ").trim(); }).filter(Boolean);
     var found = {}, order = [];
     L.forEach(function (line, i) {
+      if (/=/.test(line)) return;   // the key on the back of the card ("TAN = Tandem", "E = Examiner") is no rating
       for (var j = 0; j < KEYS.length; j++) {
         if (!KEYS[j][0].test(line)) continue;
         var lab = KEYS[j][1];
@@ -782,16 +783,57 @@ if (!$s) {
         workerBlobURL: false,
         logger: function (m) { if (m.status === "recognizing text") say("Reading the card... " + Math.round(m.progress * 100) + "%"); }
       }));
-    }).then(function (w) { ocrWorker = Promise.resolve(w); return w.recognize(img); })
+    // Mode 4 reads the card as one column of lines, which keeps each rating beside its own date.
+    }).then(function (w) { ocrWorker = Promise.resolve(w); return w.setParameters({ tessedit_pageseg_mode: "4" }).then(function () { return w.recognize(img); }); })
       .then(function (r) { return r.data.text || ""; });
   }
-  // Big phone photos are slow to read and no more accurate: scale to at most 2200 px on the long side.
+  // The reader picks one light/dark cut-off for the whole picture. A card sitting in a white page (a PDF or a screenshot
+  // of the USPA card page) then splits into "white page" and "grey card", and the text inside the card is lost.
+  // So cut away the plain light margins first, then size the card to about 2200 px on its long side
+  // (big phone photos are slow to read and no more accurate; small ones read better a little larger).
+  function fit(src, w, h) {
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+    g.drawImage(src, 0, 0, w, h);
+    var d = g.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+    var rowMin = Math.max(2, w * 0.004), colMin = Math.max(2, h * 0.004), cols = new Uint32Array(w);
+    for (var y = 0; y < h; y++) {
+      var n = 0;
+      for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4;
+        if (d[i] < 236 || d[i + 1] < 236 || d[i + 2] < 236) { n++; cols[x]++; }
+      }
+      if (n >= rowMin) { if (y < y0) y0 = y; y1 = y; }
+    }
+    for (x = 0; x < w; x++) if (cols[x] >= colMin) { if (x < x0) x0 = x; x1 = x; }
+    if (x1 < 0 || y1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+    var m = Math.round(Math.max(w, h) * 0.01);
+    x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w - 1, x1 + m); y1 = Math.min(h - 1, y1 + m);
+    var cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.min(3, 2200 / Math.max(cw, ch)), out = document.createElement("canvas");
+    out.width = Math.round(cw * k); out.height = Math.round(ch * k);
+    var og = out.getContext("2d");
+    og.imageSmoothingQuality = "high";
+    og.drawImage(c, x0, y0, cw, ch, 0, 0, out.width, out.height);
+    // Grey cards (the USPA card is light grey with dark grey text) confuse the reader's own light/dark guess:
+    // turn the picture grey-scale and stretch it so the card's background reads as white and the text as near black.
+    var im = og.getImageData(0, 0, out.width, out.height), px = im.data, hist = new Uint32Array(256), L = new Uint8Array(px.length / 4);
+    for (i = 0, n = 0; i < px.length; i += 4, n++) { L[n] = (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000; hist[L[n]]++; }
+    function pct(q) { var want = L.length * q, acc = 0; for (var v = 0; v < 256; v++) { acc += hist[v]; if (acc >= want) return v; } return 255; }
+    var lo = pct(0.01), bg = pct(0.5) - 6;   // most of a card is background: the middle value is the background shade
+    if (bg > 110 && bg - lo > 30) {
+      for (i = 0, n = 0; i < px.length; i += 4, n++) {
+        var v = Math.max(0, Math.min(255, Math.round((L[n] - lo) * 255 / (bg - lo))));
+        px[i] = px[i + 1] = px[i + 2] = v;
+      }
+      og.putImageData(im, 0, 0);
+    }
+    return out;
+  }
   function imageCanvas(file) {
     return createImageBitmap(file).then(function (bm) {
-      var k = Math.min(1, 2200 / Math.max(bm.width, bm.height)), c = document.createElement("canvas");
-      c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
-      c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
-      return c;
+      var k = Math.min(1, 2200 / Math.max(bm.width, bm.height));   // keep the trim step quick on big photos
+      return fit(bm, Math.round(bm.width * k), Math.round(bm.height * k));
     });
   }
   function pdfText(file) {
@@ -805,9 +847,9 @@ if (!$s) {
           var t = tc.items.map(function (it) { return it.str + (it.hasEOL ? "\n" : " "); }).join("");
           if (t.replace(/\s/g, "").length > 15) return t;
           // A scanned PDF has no text layer: draw the page and read it like a photo.
-          var vp = pg.getViewport({ scale: 2 }), c = document.createElement("canvas");
+          var vp = pg.getViewport({ scale: 3 }), c = document.createElement("canvas");
           c.width = vp.width; c.height = vp.height;
-          return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () { return ocr(c); });
+          return pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.then(function () { return ocr(fit(c, c.width, c.height)); });
         });
       }));
       return Promise.all(jobs).then(function (a) { return a.join("\n"); });
