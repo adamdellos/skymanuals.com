@@ -39,6 +39,14 @@ BAR_CSS = (".devbar{position:sticky;top:0;z-index:5000;background-color:#b3261e;
            "font:bold 13px Verdana,sans-serif;padding:4px 8px;}.devbar a{color:#fff;text-decoration:underline;}")
 BAR = '<div class="devbar">DEV SITE: for testing only. Changes here are not live. <a href="https://www.skymanuals.com/">Live site</a></div>'
 
+ADMIN_HTACCESS = """# Dev admin page, written by tools/deploy_dev.py: same password as the live admin page.
+AuthType Basic
+AuthName "SkyManuals admin"
+AuthUserFile "/home/skymanuals/.htpasswds/public_html/admin/passwd"
+Require valid-user
+Options -Indexes
+"""
+
 HTACCESS = """# DEV COPY of SkyManuals.com, written by tools/deploy_dev.py. Do not edit on the server.
 # Password: cPanel > Directory Privacy > public_html/dev.skymanuals.com (the password file lives outside the web root).
 # With no password file the server refuses every request, so the copy is never open to the public.
@@ -105,6 +113,14 @@ def build():
     print(sh(sys.executable, "-I", os.path.join(REPO, "src", "build.py"), env=env).strip())
     for top in SKIP_TOP:
         shutil.rmtree(os.path.join(BUILD, top), ignore_errors=True)
+    # Live, the admin page has its own address (admin.skymanuals.com). Dev keeps it at /admin/,
+    # behind the dev password and then the admin password.
+    adm = os.path.join(BUILD, "admin.skymanuals.com")
+    os.makedirs(os.path.join(BUILD, "admin"), exist_ok=True)
+    shutil.move(os.path.join(adm, "index.php"), os.path.join(BUILD, "admin", "index.php"))
+    shutil.rmtree(adm)
+    with open(os.path.join(BUILD, "admin", ".htaccess"), "w") as f:
+        f.write(ADMIN_HTACCESS)
 
 
 def devify():
@@ -134,6 +150,8 @@ def devify():
             if rel == os.path.join("admin", "index.php"):
                 s = s.replace("$home = '/home/skymanuals';", "$home = '/home/skymanuals/dev-data';")
                 s = s.replace("$home . '/public_html/manuals/catalog.json'", "'/home/skymanuals/public_html/dev.skymanuals.com/manuals/catalog.json'")
+                s = s.replace("https://www.skymanuals.com", HOST)
+                s = s.replace(HOST + '/">Live site', 'https://www.skymanuals.com/">Live site')  # the dev bar
             if "gtag/js?id=" in s or "clarity.ms/tag" in s:
                 sys.exit(f"deploy_dev: analytics still in {rel}; refusing to upload")
             if "/home/skymanuals/reminders/" in s or "$home = '/home/skymanuals';" in s:
@@ -190,7 +208,9 @@ def server_side():
     files = [("lib.php", s.encode())]
     for name in sorted(os.listdir(os.path.join(REPO, "server", "reminders"))):
         if name.endswith(".php") and name != "lib.php":
-            files.append((name, open(os.path.join(REPO, "server", "reminders", name), "rb").read()))
+            b = open(os.path.join(REPO, "server", "reminders", name), "rb").read()
+            b = b.replace(b"'https://admin.skymanuals.com/", b"'" + HOST.encode() + b"/admin/")
+            files.append((name, b))
     upload(DATA + "/reminders", files)
 
 

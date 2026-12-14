@@ -9,6 +9,9 @@ RewriteRule ^(.*)$ https://www.skymanuals.com/$1 [L,R=301]
 Options +IncludesNOEXEC
 AddOutputFilter INCLUDES .html
 
+# PHP 8.3 for the whole site (the host picks the version per folder this way; 7.4 stopped getting security fixes in 2022).
+AddHandler application/x-httpd-alt-php83___lsphp .php
+
 # Pages: browsers must check for a newer copy every time (cheap: unchanged pages answer 304).
 # Without this, phones can keep running an old copy of a page for hours.
 <IfModule mod_headers.c>

@@ -134,7 +134,7 @@ code{font-size:12px;}
 </style></head><body>
 <header><h1>SkyManuals admin</h1>
 <div class="range"><?php foreach ($ranges as $k => $lab) echo '<a class="' . ($k === $r ? 'on' : '') . '" href="?days=' . $k . '">' . h($lab) . '</a>'; ?></div>
-<div class="meta">Signed in as <?= h($user) ?> &middot; <a href="/">Site</a></div></header>
+<div class="meta">Signed in as <?= h($user) ?> &middot; <a href="https://www.skymanuals.com/">Site</a></div></header>
 <main>
 <?php if (!$st): ?><p class="box warn">The stats haven't been collected yet. The hourly job fills them in; check back after it runs.</p><?php endif; ?>
 <div class="cards">
@@ -159,14 +159,14 @@ code{font-size:12px;}
 <p class="meta"><b>Page</b>: opened its page on the site. <b>Direct</b>: opened the PDF file straight from Google, a bookmark or a shared link. <b>Download</b> and <b>Print</b>: the buttons. <?= n(count($catalog) - count($docs)) ?> of <?= n(count($catalog)) ?> documents had no use in this period. <a href="?days=<?= h($r) ?>&amp;csv=manuals">Download as a spreadsheet (CSV)</a></p>
 <div class="box"><table><tr><th>#</th><th>Document</th><th>Maker</th><th class="n">Page</th><th class="n">Direct</th><th class="n">Download</th><th class="n">Print</th><th class="n">Total</th></tr>
 <?php foreach ($docs as $i => $d): $c = $cat[$d['file']] ?? null; ?>
-<tr><td class="n"><?= $i + 1 ?></td><td><?= $c ? '<a href="' . h($c['url']) . '">' . h($c['title']) . '</a>' . ($c['kind'] === 'bulletin' ? ' <span class="meta">bulletin</span>' : '') : '<code>' . h($d['file']) . '</code>' ?></td>
+<tr><td class="n"><?= $i + 1 ?></td><td><?= $c ? '<a href="' . h('https://www.skymanuals.com' . $c['url']) . '">' . h($c['title']) . '</a>' . ($c['kind'] === 'bulletin' ? ' <span class="meta">bulletin</span>' : '') : '<code>' . h($d['file']) . '</code>' ?></td>
 <td><?= h($c['maker'] ?? '') ?></td><td class="n"><?= n($d['v']) ?></td><td class="n"><?= n($d['x']) ?></td><td class="n"><?= n($d['d']) ?></td><td class="n"><?= n($d['p']) ?></td><td class="n"><b><?= n($d['t']) ?></b></td></tr>
 <?php endforeach; if (!$docs) echo '<tr><td colspan="8" class="meta">No manual use in this period yet.</td></tr>'; ?>
 </table></div>
 
 <div class="two">
 <div><h2>Most viewed pages</h2><div class="box"><table><tr><th>Page</th><th class="n">Views</th></tr>
-<?php foreach ($pages as $p) echo '<tr><td><a href="' . h('/' . ltrim($p['path'], '/\\')) . '">' . h($p['path']) . '</a></td><td class="n">' . n($p['v']) . '</td></tr>'; ?>
+<?php foreach ($pages as $p) echo '<tr><td><a href="' . h('https://www.skymanuals.com/' . ltrim($p['path'], '/\\')) . '">' . h($p['path']) . '</a></td><td class="n">' . n($p['v']) . '</td></tr>'; ?>
 </table></div></div>
 <div><h2>Where visitors come from</h2><div class="box"><table><tr><th>Source</th><th class="n">Visits</th></tr>
 <?php foreach ($refs as $p) echo '<tr><td>' . h($p['source']) . '</td><td class="n">' . n($p['v']) . '</td></tr>'; if (!$refs) echo '<tr><td colspan="2" class="meta">None yet (typed in or bookmarked visits are not listed).</td></tr>'; ?>
@@ -194,7 +194,7 @@ code{font-size:12px;}
 
 <h2 id="riggers">Rigger portal</h2>
 <?php if ($rgMsg !== ''): ?><p class="box ok"><?= h($rgMsg) ?></p><?php endif; ?>
-<p class="meta">Riggers sign up at <a href="/riggers/">/riggers/</a>. Check their certificate number (for example in the FAA Airmen Inquiry) before you approve. Approved riggers sign in with an emailed link. Only they see their customers; this list shows counts only.</p>
+<p class="meta">Riggers sign up at <a href="https://www.skymanuals.com/riggers/">/riggers/</a>. Check their certificate number (for example in the FAA Airmen Inquiry) before you approve. Approved riggers sign in with an emailed link. Only they see their customers; this list shows counts only.</p>
 <div class="box"><table><tr><th>Rigger</th><th>Certificate and seal</th><th>Loft</th><th>Status</th><th class="n">Customers</th><th class="n">Reminders on</th><th class="n">Rigs</th><th>Signed up</th><th></th></tr>
 <?php foreach ($rgList ?: [] as $g):
     $stt = $g['status'] === 'approved' ? '<span class="ok">Approved</span>' : ($g['status'] === 'pending' ? '<span class="warn">Waiting for you</span>' : '<span class="bad">Off</span>'); ?>

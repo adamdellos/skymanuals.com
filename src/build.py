@@ -2124,18 +2124,38 @@ if HAS_SB:
            '</IfModule>']
     write("download/.htaccess", "\n".join(ht) + "\n")
 
-# ---------- private admin page (/admin/, locked with cPanel Directory Privacy) ----------
-write("admin/index.php", read("pages/admin.php"))
-write("admin/.htaccess", """# Password set in cPanel > Directory Privacy (the password file lives outside the web root).
-# With no password file the server refuses every request, so the page is never open.
-AuthType Basic
+# ---------- private admin page: its own address, https://admin.skymanuals.com/ ----------
+# A separate origin, so nothing on www (where the public pages live) can read or drive it. The host keeps every
+# web root inside public_html, so it lives in public_html/admin.skymanuals.com and answers only on its own name.
+# Locked with the same password file cPanel Directory Privacy made for the old /admin/ folder (outside the web root).
+ADMIN_AUTH = """AuthType Basic
 AuthName "SkyManuals admin"
 AuthUserFile "/home/skymanuals/.htpasswds/public_html/admin/passwd"
+"""
+write("admin.skymanuals.com/index.php", read("pages/admin.php"))
+write("admin.skymanuals.com/.htaccess", """# admin.skymanuals.com, written by src/build.py. Do not edit on the server.
+# With no password file the server refuses every request, so the page is never open.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^admin\\.skymanuals\\.com$ [NC]
+RewriteRule ^ - [R=404,L]
+RewriteCond %{HTTPS} off
+RewriteCond %{REQUEST_URI} !^/\\.well-known/
+RewriteRule ^(.*)$ https://admin.skymanuals.com/$1 [L,R=301]
+""" + ADMIN_AUTH + """# Certificate checks (AutoSSL) must still reach /.well-known/ without the password.
+SetEnvIf Request_URI "^/\\.well-known/" SM_WELLKNOWN
+<RequireAny>
+Require env SM_WELLKNOWN
 Require valid-user
+</RequireAny>
 Options -Indexes
 <IfModule mod_headers.c>
-Header set X-Robots-Tag "noindex, nofollow"
+Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>
+""")
+# The old address forwards to the new one.
+write("admin/.htaccess", """# The admin page moved to https://admin.skymanuals.com/ (written by src/build.py).
+RewriteEngine On
+RewriteRule ^(.*)$ https://admin.skymanuals.com/$1 [L,R=301]
 """)
 
 # ---------- sitemap ----------

@@ -313,7 +313,7 @@ function rg_csrf_ok() { return hash_equals(rg_csrf(), (string)($_POST['k'] ?? ''
 
 // ---------- sign-up and approval ----------
 function rg_notify_owner_signup($r) {
-    $url = RM_SITE . '/admin/#riggers';
+    $url = 'https://admin.skymanuals.com/#riggers';
     $text = "A rigger signed up for the rigger portal and is waiting for your approval:\r\n\r\n"
           . "Name: {$r['name']}\r\nEmail: {$r['email']}\r\nLoft: {$r['loft']}\r\nCity: {$r['city']}\r\nCertificate: {$r['cert']}  Seal: {$r['seal']}\r\n\r\nApprove or turn down: $url";
     $html = rm_html_wrap('New rigger waiting for approval',
