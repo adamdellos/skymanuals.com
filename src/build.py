@@ -148,6 +148,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#updates ul{{list-style:none;}}
 		#updates li,.article{{font-family:Verdana,sans-serif;line-height:1.55;}}
 		#updates .d{{color:var(--tx2);font-weight:bold;}}
+		#updates .more{{font-family:Verdana,sans-serif;font-weight:bold;margin:0 0 4px;}}
 		#updates a,.article a{{color:#0057b8;text-decoration:underline;}}
 		.dark #updates a,.dark .article a{{color:#7fb8ff;}}
 		.article{{margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}}
@@ -277,11 +278,12 @@ def updates_box(limit=6):
         if u.get("url"):
             text = f'<a href="{E(u["url"])}">{text}</a>'
         rows.append(f'<li><span class="d">{E(fmt_date(u["date"]))}:</span> {text}</li>')
-    return '<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n' + "\n".join(rows) + "\n</ul>\n</section>"
+    return ('<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n' + "\n".join(rows) + "\n</ul>\n"
+            '<p class="more"><a href="/updates/">See all updates</a> &middot; <a href="/suggest/">Send us a suggestion</a></p>\n</section>')
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
-          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
 
 
 SHARED[:] = [("acct", ACCT), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
@@ -298,7 +300,7 @@ def no_analytics_csp(c):
     return out
 
 
-NO_ANALYTICS = {"/myrig/", "/my/", "/riggers/", "/riggers/you/", "/signout/", "/winds/demo/team/"}
+NO_ANALYTICS = {"/myrig/", "/my/", "/riggers/", "/riggers/you/", "/signout/", "/winds/demo/team/", "/suggest/"}
 
 
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
@@ -1709,6 +1711,34 @@ if HAS_SUPPORT:
     write("support/index.html", page("/support/", sp_title, sp_desc, sp, scripts=sp_js).replace("</head>", SP_CSS + "\n</head>", 1))
 
 
+# ---------- /updates/: every Recently Updated entry, newest first, by month ----------
+if updates:
+    UP_CSS = f"""<style nonce="{SNONCE}">
+		.up-list{{list-style:none;padding-left:0 !important;}}
+		.up-list li{{border-left:4px solid var(--bt1);padding:4px 0 4px 12px;margin:0 0 10px;}}
+		.up-list .d{{color:var(--tx2);font-weight:bold;font-size:0.9em;display:block;}}
+		.up-cta{{border:2px solid var(--bt1);border-radius:16px;padding:10px 16px;margin:1.2em 0;}}
+	</style>"""
+    _ups = sorted(updates, key=lambda x: x["date"], reverse=True)
+    _months, _out = [], []
+    for u in _ups:
+        mk = u["date"][:7]
+        if mk not in _months:
+            if _months: _out.append("</ul>")
+            _months.append(mk)
+            _out.append(f'<h2>{datetime.date(int(mk[:4]), int(mk[5:7]), 1).strftime("%B %Y")}</h2>\n<ul class="up-list">')
+        t = E(u["text"])
+        if u.get("url"): t = f'<a href="{E(u["url"])}">{t}</a>'
+        _out.append(f'<li><span class="d">{E(fmt_date(u["date"]))}</span>{t}</li>')
+    _out.append("</ul>")
+    up_body = ('<h1>What\'s New on SkyManuals.com</h1>\n'
+               f'<p>Every manual, tool and fix we have added, newest first. {len(_ups)} updates so far, and the library is checked for new editions every week.</p>\n'
+               '<p class="up-cta">Have an idea, or is a manual missing? <a href="/suggest/">Send us a suggestion</a>. Many of the tools below started as one.</p>\n'
+               + "\n".join(_out))
+    write("updates/index.html", page("/updates/", "What's New: Every Update to SkyManuals.com | Sky Manuals",
+                                     "Every manual, bulletin, tool and fix added to SkyManuals.com, newest first.", up_body).replace("</head>", UP_CSS + "\n</head>", 1))
+
+
 # ---------- repack reminders (PHP; server code in server/reminders/) ----------
 HAS_REMINDERS = os.path.exists(os.path.join(HERE, "pages", "reminders.php"))
 if HAS_REMINDERS:
@@ -1883,6 +1913,17 @@ if HAS_RIGGERS:
     so_head, _ = read("pages/signout.php").split("<!-- SIGNOUT_BODY -->")
     write("signout/index.php", so_head.rstrip() + "\n" + page("/signout/", "Logged Out | Sky Manuals", "You are logged out on this device.", "<?php echo $view; ?>",
                                                               csp=RCSP, robots='\n<meta name="robots" content="noindex">'))
+    SG_CSS = RM_CSS.replace("</style>", """
+		.sg-form label{display:block;font-weight:bold;margin:14px 0 4px;}
+		.sg-form select,.sg-form input,.sg-form textarea{display:block;width:100%;max-width:640px;box-sizing:border-box;font-size:16px;padding:8px;border:2px solid var(--bt1);border-radius:8px;background-color:var(--bg2);color:var(--tx1);font-family:Verdana,sans-serif;}
+		.sg-form .rm-btn{display:block;margin-top:16px;border:0;}
+		.sg-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+		.sg-err{border:2px solid #d93025;border-radius:10px;padding:8px 12px;font-weight:bold;}
+	</style>""", 1)
+    sg_head, _ = read("pages/suggest.php").split("<!-- SUGGEST_BODY -->")
+    write("suggest/index.php", sg_head.rstrip() + "\n" + page("/suggest/", "Send a Suggestion | Sky Manuals",
+                                                              "Tell us about a missing manual, a tool you would like, or anything that is wrong on SkyManuals.com.",
+                                                              "<?php echo $view; ?>", csp=RCSP).replace("</head>", SG_CSS + "\n</head>", 1))
 
 # ---------- demo team briefings (/winds/demo/team/; server code in server/reminders/teams.php) ----------
 if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "team.php")):
@@ -2168,6 +2209,8 @@ if HAS_DZ: urls += [("/dropzones/", newest_dz)] + DZ_STATE_PAGES
 if HAS_WINDS: urls += [("/winds/", today), ("/winds/demo/", today)] + ([("/cutaway/", today)] if HAS_CUTAWAY else [])
 if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
+if updates: urls.append(("/updates/", max(u["date"] for u in updates)))
+if HAS_RIGGERS: urls.append(("/suggest/", today))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))
 if HAS_RIGGERS: urls.append(("/riggers/", today))
 if HAS_SB: urls.append(("/bulletins/", sbd.get("checked") or datetime.date.today().isoformat()))

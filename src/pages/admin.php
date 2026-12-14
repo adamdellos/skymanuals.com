@@ -14,6 +14,20 @@ date_default_timezone_set('America/Phoenix');
 $home = '/home/skymanuals';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
+// Suggestions from /suggest/: mark done, reopen or delete (POST from this page only).
+$sgList = null;
+if (@is_file($home . '/reminders/suggest.php')) {
+    require_once $home . '/reminders/suggest.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sg'])) {
+        $from = parse_url((string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
+        $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin' || ($from && $from === preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+        if ($same) sg_set((int)($_POST['sid'] ?? 0), (string)$_POST['sg']);
+        header('Location: ?days=' . rawurlencode($_GET['days'] ?? '30') . '#suggestions', true, 303);
+        exit;
+    }
+    $sgList = sg_list();
+}
+
 // Rigger portal: approve or switch off riggers (POST from this page only).
 $rgList = null; $rgMsg = '';
 if (@is_file($home . '/reminders/riggers.php')) {
@@ -204,6 +218,18 @@ code{font-size:12px;}
 <td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="rid" value="<?= (int)$g['id'] ?>">
 <?php if ($g['status'] !== 'approved'): ?><button name="rg" value="approve">Approve</button><?php else: ?><button name="rg" value="off">Switch off</button><?php endif; ?></form></td></tr>
 <?php endforeach; if ($rgList === null) echo '<tr><td colspan="9" class="meta">The rigger portal is not installed on this server yet.</td></tr>'; elseif (!$rgList) echo '<tr><td colspan="9" class="meta">No riggers yet.</td></tr>'; ?>
+</table></div>
+
+<h2 id="suggestions">Suggestions</h2>
+<p class="meta">From the form at <a href="https://www.skymanuals.com/suggest/">/suggest/</a>. Each one is also emailed to suggestions@skymanuals.com. Name and email are optional; reply only to people who left an email.</p>
+<div class="box"><table><tr><th>When</th><th>About</th><th>Suggestion</th><th>From</th><th>Status</th><th></th></tr>
+<?php foreach ($sgList ?: [] as $g): ?>
+<tr><td><?= h(date('M j, Y g:i a', strtotime($g['created']))) ?></td><td><?= h(SG_TOPICS[$g['topic']] ?? $g['topic']) ?><?= $g['page'] !== '' ? '<br><span class="meta">from ' . h($g['page']) . '</span>' : '' ?></td>
+<td><?= nl2br(h($g['message'])) ?></td><td><?= h($g['name'] !== '' ? $g['name'] : 'No name') ?><?= $g['email'] !== '' ? '<br><a href="mailto:' . h($g['email']) . '?subject=' . rawurlencode('Your SkyManuals.com suggestion') . '">' . h($g['email']) . '</a>' : '<br><span class="meta">no email</span>' ?></td>
+<td><?= $g['status'] === 'new' ? '<span class="warn">New</span>' : '<span class="ok">Done</span>' ?></td>
+<td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="sid" value="<?= (int)$g['id'] ?>">
+<?php if ($g['status'] === 'new'): ?><button name="sg" value="done">Mark done</button><?php else: ?><button name="sg" value="new">Reopen</button><?php endif; ?> <button name="sg" value="delete">Delete</button></form></td></tr>
+<?php endforeach; if ($sgList === null) echo '<tr><td colspan="6" class="meta">The suggestion form is not installed on this server yet.</td></tr>'; elseif (!$sgList) echo '<tr><td colspan="6" class="meta">No suggestions yet.</td></tr>'; ?>
 </table></div>
 
 <h2>Behind the scenes</h2>
