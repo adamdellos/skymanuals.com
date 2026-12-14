@@ -2,19 +2,20 @@
 // /riggers/ : the rigger portal. Signed out: what it is, sign up, sign in by emailed link.
 // Signed in: due-soon list, customers, rigs with digital data cards, pack log, reminder note.
 // Every change is a POST with a form key; sign-in links only show a button (mail scanners open links).
-require '/home/skymanuals/reminders/riggers.php';
+require '/home/skymanuals/reminders/myrigger.php';   // loads riggers.php too (jumpers who name their rigger in My Rig)
 header('Cache-Control: no-store');
 header('Referrer-Policy: same-origin');
 
 $me = rg_current();
-$msg = ''; $err = ''; $view = '';
+$msg = ''; $err = ''; $view = ''; $invBox = '';
 $v = (string)($_GET['v'] ?? '');
 $id = (int)($_GET['id'] ?? 0);
 $OK = ['in' => 'You are signed in.', 'out' => 'You are signed out.', 'outall' => 'You are signed out everywhere. Every device that was signed in, and every sign-in link not used yet, no longer works.', 'saved' => 'Saved.', 'added' => 'Customer added.',
        'added-asked' => 'Customer added. We emailed them to ask if they want reminders.', 'added-noask' => 'Customer added. No email was sent.',
        'added-limit' => 'Customer added, but you have sent the most "do you want reminders" emails for today. Use "Ask again" tomorrow.',
        'asked' => 'We emailed them to ask if they want reminders.', 'deleted' => 'Deleted.', 'packed' => 'Repack saved. Their reminders start over from this date.',
-       'rig' => 'Rig added.', 'photo' => 'Photo added. Your customer sees it on their page too.', 'test' => 'Test reminder sent to your email.', 'profile' => 'Profile saved.'];
+       'rig' => 'Rig added.', 'named-added' => 'Customer added. We emailed them to ask if they want reminders from you.', 'named-noask' => 'Customer added. You have sent the most "do you want reminders" emails for today: use "Ask again" tomorrow.',
+       'named-gone' => 'Hidden from your list.', 'photo' => 'Photo added. Your customer sees it on their page too.', 'test' => 'Test reminder sent to your email.', 'profile' => 'Profile saved.'];
 if (isset($_GET['ok'], $OK[$_GET['ok']])) $msg = $OK[$_GET['ok']];
 
 // Spreadsheet apps run a cell that starts with = + - @ as a formula: make those plain text.
@@ -34,6 +35,18 @@ if ($me && isset($_GET['photo'])) {
 $tooBig = $post && !$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;   // over the server's upload limit: PHP drops the whole form
 if ($tooBig) $err = 'That photo is too big for the upload. Please try a smaller one.';
 
+// "Don't email me again" from a My Rig invitation (?inv=TOKEN). Mail apps' one-click unsubscribe POSTs here too.
+if (isset($_GET['inv'])) {
+    $inv = mr_by_token((string)$_GET['inv']);
+    if ($post && $inv && (($_POST['a'] ?? '') === 'inv_optout' || isset($_POST['List-Unsubscribe']))) {
+        mr_optout($inv); rm_log(null, 'rigger invitation ' . $inv['id'] . ' opted out');
+        if (isset($_POST['List-Unsubscribe'])) { echo 'Unsubscribed'; exit; }
+        $msg = 'Done. We won\'t email you again about joining SkyManuals.com.';
+    } elseif ($inv && $inv['status'] === 'optout') $msg = 'You are already off our list. We won\'t email you again about joining.';
+    elseif ($inv) $invBox = '<div class="rm-rig rm-new"><h2>Stop these emails?</h2><p>We won\'t send another invitation to this address, however many jumpers name you as their rigger.</p>'
+        . '<form method="post" action="/riggers/?inv=' . rm_h($_GET['inv']) . '"><input type="hidden" name="a" value="inv_optout"><button class="rm-btn stop">Don\'t email me again</button></form></div>';
+    else $err = 'That link doesn\'t work any more. If you want us to stop emailing you, reply to the email and say so.';
+}
 if ($post && $a === 'login') {
     if (rg_use_login((string)($_POST['t'] ?? ''))) go('ok=in');
     $err = 'That sign-in link has expired or was already used. Enter your email below and we will send a new one.';
@@ -90,8 +103,8 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
             if ($p['name'] === '') $err = 'Please enter your name.';
             elseif ($note === null) $err = 'The reminder note can\'t contain web links.';
             else {
-                rg_q('UPDATE riggers SET name=?, loft=?, city=?, phone=?, cert=?, seal=?, ratings=?, note=?, updated=? WHERE id=?',
-                     [$p['name'], $p['loft'], $p['city'], $p['phone'], $p['cert'], $p['seal'], $p['ratings'], $note === rtrim(RG_NOTE_DEFAULT) ? '' : $note, $now, $mid]);
+                rg_q('UPDATE riggers SET name=?, loft=?, city=?, phone=?, cert=?, seal=?, ratings=?, note=?, findable=?, updated=? WHERE id=?',
+                     [$p['name'], $p['loft'], $p['city'], $p['phone'], $p['cert'], $p['seal'], $p['ratings'], $note === rtrim(RG_NOTE_DEFAULT) ? '' : $note, empty($_POST['findable']) ? 0 : 1, $now, $mid]);
                 if (!empty($_POST['test'])) {
                     $me = rg_rigger($mid);
                     $fc = ['id' => 0, 'first' => rg_first_name($me), 'token' => str_repeat('0', 40), 'email' => $me['email']];
@@ -102,6 +115,23 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
             }
         }
 
+        if ($a === 'named_add' || $a === 'named_hide') {   // a jumper named you as their rigger in My Rig
+            $nid = (int)($_POST['nid'] ?? 0);
+            $x = null; foreach (mr_for_rigger($me) as $y) if ((int)$y['id'] === $nid) $x = $y;
+            if (!$x) $err = 'That jumper is no longer waiting on your list.';
+            elseif ($a === 'named_hide') { mr_dismiss($me, $nid); go('ok=named-gone'); }
+            elseif ((int)rg_q('SELECT COUNT(*) FROM rg_customers WHERE rigger_id = ?', [$mid])->fetchColumn() >= RG_MAX_CUSTOMERS) $err = 'You have reached the most customers we can keep for one rigger.';
+            else {
+                $first = $x['name'] !== '' && $x['name'] !== 'there' ? rg_text($x['name'], 40) : 'Jumper';
+                rg_q('INSERT INTO rg_customers (rigger_id, first, last, email, phone, notes, token, created) VALUES (?,?,?,?,?,?,?,?)',
+                     [$mid, $first, '', rg_norm_email($x['email']), '', 'Named you as their rigger on SkyManuals.com', rg_token(), $now]);
+                $newc = (int)rg_db()->lastInsertId();
+                rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, created) VALUES (?,?,?,?,?)', [$newc, $mid, 'Main rig', '{}', $now]);
+                rm_log(null, "rigger $mid added a jumper who named them");
+                $ok = rg_consent_budget_ok($me) && rg_send_consent($me, rg_customer($mid, $newc)) ? 'named-added' : 'named-noask';
+                go('v=c&id=' . $newc . '&ok=' . $ok);
+            }
+        }
         if ($a === 'cust_add') {
             $c = ['first' => rg_text($_POST['first'] ?? '', 40), 'last' => rg_text($_POST['last'] ?? '', 40), 'email' => trim((string)($_POST['email'] ?? '')),
                   'phone' => rg_text($_POST['phone'] ?? '', 30), 'notes' => rg_text($_POST['notes'] ?? '', 300)];
@@ -238,7 +268,7 @@ if ($me) {
     $out = $form('signout') . '<button class="rg-link">Sign out</button></form>'
          . $form('signout_all') . '<button class="rg-link" title="Ends every signed-in device and every sign-in link not used yet">Sign out everywhere</button></form>';
     $view = '<div class="rg-top"><h1>Rigger portal</h1>' . $out . '</div>' . $nav
-        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '') . $invBox;
     $mid = (int)$me['id'];
 
     if ($v === 'csv') {
@@ -266,6 +296,7 @@ if ($me) {
             . f('city', 'City and state', $me['city'], 'text', ' maxlength="60"') . f('phone', 'Phone (shown to customers)', $me['phone'], 'tel', ' maxlength="30"')
             . f('cert', 'Rigger certificate number', $me['cert'], 'text', ' maxlength="30"') . f('seal', 'Seal symbol', $me['seal'], 'text', ' maxlength="12"')
             . '</div>' . rg_ratings_box($me['ratings'])
+            . '<label class="rg-check"><input type="checkbox" name="findable" value="1"' . ((int)($me['findable'] ?? 1) ? ' checked' : '') . '> Let jumpers find me by name, loft or city in My Rig, so they can name me as their rigger. (They see only your name, loft and city.)</label>'
             . '<h2>Your reminder note</h2><p class="meta">This note goes in every reminder, in your words. <b>{rigger}</b> becomes your first name, <b>{first}</b> the customer\'s first name, '
             . '<b>{when}</b> "due in 12 days" (or "due tomorrow", "overdue"), and <b>{rig}</b> the rig name. Web links are not allowed.</p>'
             . '<label>Note <textarea name="note" rows="6" maxlength="600">' . rm_h(trim($me['note']) !== '' ? $me['note'] : RG_NOTE_DEFAULT) . '</textarea></label>'
@@ -356,6 +387,14 @@ if ($me) {
         usort($soon, function ($x, $y) { return $x[0] <=> $y[0]; });
         $on = 0; foreach ($custs as $c) if ($c['consent'] == 1 && !$c['unsubscribed'] && $c['email'] !== '') $on++;
         $view .= '<p>Hi ' . rm_h(rg_first_name($me)) . '. You have <b>' . count($custs) . '</b> customers and <b>' . count($allRigs) . '</b> rigs. <b>' . $on . '</b> customers get reminders.</p>';
+        $named = mr_for_rigger($me);
+        if ($named) {
+            $view .= '<h2>Jumpers who named you as their rigger</h2><p class="meta">They picked you in My Rig. Add them and we email them once to ask if they want repack reminders from you.</p><table class="rg-log">';
+            foreach ($named as $x) $view .= '<tr><td>' . rm_h($x['name'] !== 'there' ? $x['name'] : '') . '</td><td><a href="mailto:' . rm_h($x['email']) . '">' . rm_h($x['email']) . '</a></td><td>'
+                . $form('named_add') . '<input type="hidden" name="nid" value="' . (int)$x['id'] . '"><button class="rm-btn ok">Add as customer</button></form> '
+                . $form('named_hide') . '<input type="hidden" name="nid" value="' . (int)$x['id'] . '"><button class="rm-link">Not my customer</button></form></td></tr>';
+            $view .= '</table>';
+        }
         $view .= '<h2>Due in the next 45 days</h2>';
         if (!$soon) $view .= '<p class="meta">Nothing due soon.</p>';
         else {
@@ -389,7 +428,7 @@ if ($me) {
 } else {
     // signed out
     $t = (string)($_GET['login'] ?? '');
-    $view = '<h1>Rigger portal</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+    $view = '<h1>Rigger portal</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '') . $invBox;
     if ($t !== '' && !$post) {
         $view .= rg_login_valid($t)
             ? '<div class="rm-rig rm-new"><h2>Sign in</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="login"><input type="hidden" name="t" value="' . rm_h($t) . '"><button class="rm-btn ok">Sign me in</button></form></div>'
@@ -405,8 +444,8 @@ if ($me) {
         . '<div class="rg-two"><div class="rm-rig"><h2>Sign in</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="signin">'
         . f('email', 'Email', '', 'email', ' maxlength="120" required autocomplete="email"') . '<button class="rm-btn ok">Email me a sign-in link</button></form>'
         . '<p class="meta">No password to remember: we email you a link that signs you in on this device for 24 hours.</p></div>'
-        . '<div class="rm-rig"><h2>Sign up</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="signup">'
-        . f('name', 'Your name', '', 'text', ' maxlength="60" required autocomplete="name"') . f('email', 'Email', '', 'email', ' maxlength="120" required autocomplete="email"')
+        . '<div class="rm-rig" id="signup"><h2>Sign up</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="signup">'
+        . f('name', 'Your name', '', 'text', ' maxlength="60" required autocomplete="name"') . f('email', 'Email', rg_email($_GET['join'] ?? ''), 'email', ' maxlength="120" required autocomplete="email"')
         . f('loft', 'Loft or business name', '', 'text', ' maxlength="80"') . f('city', 'City and state', '', 'text', ' maxlength="60"')
         . f('phone', 'Phone (shown to your customers)', '', 'tel', ' maxlength="30"') . f('cert', 'Rigger certificate number', '', 'text', ' maxlength="30" required')
         . f('seal', 'Seal symbol', '', 'text', ' maxlength="12"') . rg_ratings_box('')

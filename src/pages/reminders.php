@@ -2,7 +2,8 @@
 // /myrig/ : a jumper's page (own rigs, riggers' records, reminders). Sign-in comes only from the session cookie; email links are
 // one-time sign-in links (?k=), or unsubscribe-only (?t=...&a=unsub). See the top of this file.
 // Links only show a button; changes happen on POST, so email scanners that open links change nothing.
-require '/home/skymanuals/reminders/riggers.php';   // loads lib.php too; riggers' records are joined by email
+require '/home/skymanuals/reminders/myrigger.php';   // loads riggers.php, locator.php and lib.php too; riggers' records are joined by email
+const MR_UNC = '/*UNC_JSON*/';   // unclaimed rigging lofts (src/riggers-unclaimed.json), written by src/build.py, for "Add your rigger"
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 header('Referrer-Policy: no-referrer');   // a sign-in or unsubscribe link can be in the address
@@ -335,6 +336,36 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
             rm_log($s['id'], 'rig ' . $nr . ' added from rigger rig ' . $g['id']);
             $msg = 'Added ' . $g['label'] . ' to your rigs. Add your gear to it below; a repack ' . rg_first_name($x['r']) . ' logs keeps updating it.';
         }
+    } elseif ($a === 'mr_pick' || $a === 'mr_invite' || $a === 'mr_remove') {   // "My rigger": name who packs your reserve
+        $unc = json_decode(MR_UNC, true) ?: [];
+        if (!($s = ensure_sub($p))) $err = 'We need an email address for you first.';
+        elseif ($a === 'mr_remove') { mr_remove($s['id'], (int)($_POST['nid'] ?? 0)); $msg = 'Removed from your riggers.'; }
+        elseif (mr_count($s['id']) >= MR_MAX_PER_JUMPER) $err = 'That is the most riggers we keep for one person. Remove one first.';
+        elseif ($a === 'mr_pick') {
+            $kind = (string)($_POST['kind'] ?? ''); $ref = (string)($_POST['ref'] ?? '');
+            $f = in_array($kind, ['portal', 'listing', 'unclaimed'], true) && preg_match('/^[a-z0-9-]{1,80}$/', $ref) ? mr_lookup($kind, $ref, $unc) : null;
+            if (!$f) $err = 'That rigger is no longer listed. Search again, or invite them below.';
+            else { mr_add($s['id'], $kind, $ref, $f); rm_log($s['id'], "named rigger ($kind)"); $msg = 'Saved: ' . $f['name'] . ' is your rigger.' . ($kind === 'portal' ? ' They can now add you to their customers.' : ''); }
+        } else {
+            $nm = rm_clean_text($_POST['rname'] ?? '', 60);
+            $em = rg_email($_POST['remail'] ?? '');
+            $loft = rm_clean_text($_POST['rloft'] ?? '', 80);
+            $me = rm_clean_text($_POST['myname'] ?? '', 60);
+            if (!empty($_POST['website'])) $msg = 'Saved.';   // a bot filled the hidden field
+            elseif ($nm === '') $err = 'Please enter your rigger\'s name.';
+            elseif ($em === '') $err = 'Please enter your rigger\'s email address, so we can invite them.';
+            elseif ($em === rg_norm_email($s['email'])) $err = 'That is your own email address. Please enter your rigger\'s.';
+            elseif ($me === '') $err = 'Please enter your name, so your rigger knows who named them.';
+            elseif (!rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 6, 3600, 'mr-ip')) $err = 'Too many from here in the last hour. Please try again later.';
+            else {
+                if ($s['name'] === '' || $s['name'] === 'there') { $db->prepare('UPDATE subs SET name = ?, updated = ? WHERE id = ?')->execute([$me, $now, $s['id']]); }
+                [$iid, $how] = mr_invite($s, $em, $nm, $loft, $me);
+                mr_add($s['id'], 'invite', $iid, ['name' => $nm, 'loft' => $loft, 'city' => '']);
+                rm_log($s['id'], 'named rigger by email: ' . $how);
+                $msg = $how === 'sent' ? 'Saved, and we emailed ' . $nm . ' a free invitation to join. Nothing is set up for them unless they choose to sign up.'
+                     : 'Saved to your riggers. We did not send an email this time' . ($how === 'cap' ? ' (we send only a few invitations a day; try again tomorrow if you like).' : '.');
+            }
+        }
     }
     $p = person_from($t);
     $s = $p ? $p['s'] : null;
@@ -500,9 +531,55 @@ if (!$p) {
             . '<button class="rm-btn ok">Add rig</button></form></details>';
     }
 
-    // ---- 3. My riggers: what each rigger keeps for them; the rigger's data card is the record ----
+    // ---- 3. My riggers: who packs your reserve (you name them), then what each rigger keeps for you ----
+    $view .= '<h2 id="my-riggers">My riggers</h2>';
+    $unc = json_decode(MR_UNC, true) ?: [];
+    $named = $s ? mr_named($s['id']) : [];
+    $recIds = array_map(function ($x) { return (int)$x['r']['id']; }, $recs);
+    $nh = '';
+    foreach ($named as $n) {
+        [$st, $det, $src] = mr_status($n, $unc);
+        if ($st === 'portal' && $src && in_array((int)$src['id'], $recIds, true)) continue;   // they already keep your records: shown below
+        if ($st === 'portal' && $src && $s && ($cx = rg_row('SELECT * FROM rg_customers WHERE rigger_id = ? AND email = ?', [$src['id'], rg_norm_email($s['email'])]))) {
+            $det = $cx['unsubscribed'] ? 'Has you as a customer (you stopped their reminder emails)' : 'Added you to their customers: check your email to say yes to repack reminders from them';
+        }
+        $contact = '';
+        if ($src && $st === 'portal') $contact = ($src['phone'] !== '' ? '<a href="tel:' . rm_h(preg_replace('/[^0-9+]/', '', $src['phone'])) . '">' . rm_h($src['phone']) . '</a> &middot; ' : '') . '<a href="mailto:' . rm_h($src['email']) . '">' . rm_h($src['email']) . '</a>';
+        elseif ($src && $st === 'listing') $contact = implode(' &middot; ', array_filter([$src['phone'] !== '' ? '<a href="tel:' . rm_h(preg_replace('/[^0-9+]/', '', $src['phone'])) . '">' . rm_h($src['phone']) . '</a>' : '',
+            $src['show_email'] ? '<a href="mailto:' . rm_h($src['email']) . '">' . rm_h($src['email']) . '</a>' : '', $src['website'] !== '' ? '<a href="' . rm_h($src['website']) . '" target="_blank" rel="noopener">Website</a>' : '']));
+        elseif ($src && $st === 'unclaimed') $contact = implode(' &middot; ', array_filter([$src['phone'] !== '' ? rm_h($src['phone']) : '', $src['website'] !== '' ? '<a href="' . rm_h($src['website']) . '" target="_blank" rel="noopener">Website</a>' : '',
+            $src['contact_url'] !== '' ? '<a href="' . rm_h($src['contact_url']) . '" target="_blank" rel="noopener">Contact details</a>' : '']));
+        $nh .= '<tr><td><b>' . rm_h($n['name']) . '</b>' . ($n['loft'] !== '' ? '<br><span class="meta">' . rm_h($n['loft']) . '</span>' : '') . ($n['city'] !== '' ? '<br><span class="meta">' . rm_h($n['city']) . '</span>' : '') . '</td>'
+            . '<td>' . rm_h($det) . ($contact !== '' ? '<br>' . $contact : '') . '</td>'
+            . '<td>' . $act('mr_remove') . '<input type="hidden" name="nid" value="' . (int)$n['id'] . '"><button class="rm-link">Remove</button></form></td></tr>';
+    }
+    if ($nh !== '') $view .= '<div class="rg-scroll"><table class="rg-log mr-list"><tr><th>Rigger</th><th>Status</th><th></th></tr>' . $nh . '</table></div>';
+    $rq = trim((string)($_GET['rq'] ?? ''));
+    $found = mb_strlen($rq) >= 2 ? mr_search(mb_substr($rq, 0, 60), $unc) : [];
+    $view .= '<details class="rm-rig" id="add-rigger"' . ($rq !== '' || (!$named && !$recs) ? ' open' : '') . '><summary><b>+ Add your rigger</b></summary>'
+        . '<p>Who packs your reserve? Find them here. If they use SkyManuals.com, they can add you to their customers and send your repack reminders.</p>'
+        . '<form method="get" action="/myrig/#add-rigger" class="rg-search"><label>Rigger, loft, dropzone or town <input type="search" name="rq" value="' . rm_h($rq) . '" maxlength="60" minlength="2" required></label> <button class="rm-btn">Search</button></form>';
+    if ($rq !== '') {
+        if ($found) {
+            $view .= '<div class="rg-scroll"><table class="rg-log mr-list"><tr><th>Rigger</th><th>Where</th><th></th></tr>';
+            foreach ($found as $f) $view .= '<tr><td><b>' . rm_h($f['name']) . '</b>' . ($f['loft'] !== '' ? '<br><span class="meta">' . rm_h($f['loft']) . '</span>' : '') . '<br><span class="meta">' . rm_h($f['note']) . '</span></td><td>' . rm_h($f['city']) . '</td>'
+                . '<td>' . $act('mr_pick') . '<input type="hidden" name="kind" value="' . rm_h($f['kind']) . '"><input type="hidden" name="ref" value="' . rm_h($f['ref']) . '"><button class="rm-btn ok">This is my rigger</button></form></td></tr>';
+            $view .= '</table></div>';
+        } else $view .= '<p class="callout">No rigger found for "' . rm_h($rq) . '". Try a last name, a loft or a town, or invite them below.</p>';
+        $myname = $s && $s['name'] !== 'there' ? $s['name'] : '';
+        $view .= '<h3>Not listed? Invite your rigger</h3><p>Give us their name and email and we\'ll send them one friendly invitation to join SkyManuals.com, free. Nothing is set up or published for them unless they choose to sign up.</p>'
+            . $act('mr_invite') . '<div class="rg-grid">'
+            . '<label>Rigger\'s name <input type="text" name="rname" maxlength="60" required></label>'
+            . '<label>Rigger\'s email <input type="email" name="remail" maxlength="120" required></label>'
+            . '<label>Loft or dropzone <span class="meta">(optional)</span> <input type="text" name="rloft" maxlength="80"></label>'
+            . '<label>Your name <span class="meta">(we tell them who named them)</span> <input type="text" name="myname" maxlength="60" value="' . rm_h($myname) . '" required></label></div>'
+            . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
+            . '<button class="rm-btn ok">Save and invite my rigger</button></form>'
+            . '<p class="meta">If they join, they see your name and email so they can add you to their customers. We invite an address once at most every ' . MR_INVITE_GAP_DAYS . ' days, and every invitation has a "don\'t email me again" link.</p>';
+    }
+    $view .= '</details>';
     if ($recs) {
-        $view .= '<h2>My riggers</h2><p class="meta">Your riggers keep these records. Only you see them together: your riggers don\'t see each other, or your own rigs unless you share one.</p>';
+        $view .= '<p class="meta">Your riggers keep the records below. Only you see them together: your riggers don\'t see each other, or your own rigs unless you share one.</p>';
         foreach ($recs as $x) {
             $c = $x['c']; $rr = $x['r']; $on = rg_customer_on($c);
             $info = '';
