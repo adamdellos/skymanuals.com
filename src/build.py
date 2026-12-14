@@ -1883,7 +1883,7 @@ if HAS_RIGGERS:
     RG_CSS = RM_CSS.replace("</style>", """
 		.rm-due.none{{background-color:#777;}}
 		.rg-sb td,.rg-log td a b{{white-space:normal;}} .rg-sb td{{vertical-align:top;}} .rg-sb select,.rg-sb input[type=text]{{font-size:14px;padding:4px;max-width:220px;}}
-		tr.rg-done td{{opacity:.6;}} .rg-attn{{border-color:#d93025;}} .rg-attn ul{{margin:4px 0;}} .rg-attn h2{{margin-top:0;}}
+		tr.rg-done td{{opacity:.6;}} .rg-attn{{border-color:#d93025;}} .rg-attn ul{{margin:4px 0;}} .rg-attn h2{{margin-top:0;}} .gl-row{{display:flex;gap:10px;flex-wrap:wrap;}} .gl-hist td{{white-space:normal;}} .gl-list details summary{{white-space:nowrap;}}
 		.rg-top{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}}
 		.rg-nav{{font-family:Verdana,sans-serif;font-size:15px;}}
 		.rg-link{{background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}}

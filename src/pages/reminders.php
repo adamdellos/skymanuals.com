@@ -2,7 +2,8 @@
 // /myrig/ : a jumper's page (own rigs, riggers' records, reminders). Sign-in comes only from the session cookie; email links are
 // one-time sign-in links (?k=), or unsubscribe-only (?t=...&a=unsub). See the top of this file.
 // Links only show a button; changes happen on POST, so email scanners that open links change nothing.
-require '/home/skymanuals/reminders/myrigger.php';   // loads riggers.php, locator.php and lib.php too; riggers' records are joined by email
+require '/home/skymanuals/reminders/myrigger.php';
+require '/home/skymanuals/reminders/gearlog.php';    // My gear: inventory, which rig each piece is in, jump counts, history   // loads riggers.php, locator.php and lib.php too; riggers' records are joined by email
 const MR_UNC = '/*UNC_JSON*/';   // unclaimed rigging lofts (src/riggers-unclaimed.json), written by src/build.py, for "Add your rigger"
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -297,7 +298,7 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($ph && $ph['by_who'] === 'jumper' && photo_mine($p, $ph)) { rg_photo_del($ph); $msg = 'Photo removed.'; }
     } elseif ($a === 'remove') {
         $r = own_rig($s, $rid);
-        if ($r) { rg_photos_drop(0, $r['id']); $db->prepare('DELETE FROM rigs WHERE id = ?')->execute([$r['id']]); rm_log($s['id'], 'rig ' . $r['id'] . ' removed'); $msg = 'Removed ' . $r['label'] . '.'; }
+        if ($r) { rg_photos_drop(0, $r['id']); gl_rig_removed($s['id'], $r['id'], $r['label']); $db->prepare('DELETE FROM rigs WHERE id = ?')->execute([$r['id']]); rm_log($s['id'], 'rig ' . $r['id'] . ' removed'); $msg = 'Removed ' . $r['label'] . '.'; }
     } elseif ($a === 'add') {
         $l = rm_clean_text($_POST['label'] ?? '', 40);
         $g = rm_parts_clean($_POST['parts'] ?? []);
@@ -355,6 +356,39 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
             rg_link_rig($s, own_rig($s, $nr), (int)$g['id']);
             rm_log($s['id'], 'rig ' . $nr . ' added from rigger rig ' . $g['id']);
             $msg = 'Added ' . $g['label'] . ' to your rigs. Add your gear to it below; a repack ' . rg_first_name($x['r']) . ' logs keeps updating it.';
+        }
+    } elseif (in_array($a, ['gl_add', 'gl_move', 'gl_jumps', 'gl_count', 'gl_edit', 'gl_retire', 'gl_back'], true)) {   // My gear
+        $gid = (int)($_POST['gid'] ?? 0);
+        $fields = function () {
+            return ['name' => rm_clean_text($_POST['name'] ?? '', 60), 'serial' => rm_clean_text($_POST['serial'] ?? '', 40),
+                    'dom' => rm_clean_text($_POST['dom'] ?? '', 20), 'notes' => rm_clean_text($_POST['notes'] ?? '', 200)];
+        };
+        if (!$s) $err = 'Please sign in first.';
+        elseif ($a === 'gl_add') {
+            $f = $fields() + ['kind' => (string)($_POST['kind'] ?? ''), 'jumps' => max(0, min(100000, (int)($_POST['jumps'] ?? 0))), 'rig_id' => (int)($_POST['gr'] ?? 0)];
+            if (!isset(GL_KINDS[$f['kind']])) $err = 'Pick what kind of gear it is.';
+            elseif ($f['name'] === '') $err = 'Give it a name, like "Sabre3 170 (blue)".';
+            elseif (!gl_own_rig($s['id'], $f['rig_id'])) $err = 'That rig is no longer on your list.';
+            elseif (!gl_add($s['id'], $f)) $err = 'That is the most gear we keep for one person. Retire something first.';
+            else { $msg = 'Added ' . $f['name'] . ' to your gear.'; rm_log($s['id'], 'gear added'); }
+        } elseif ($a === 'gl_move') {
+            $msg = gl_move($s['id'], $gid, (int)($_POST['gr'] ?? 0)) ? 'Moved. The change is in your gear history.' : 'Nothing to change.';
+        } elseif ($a === 'gl_jumps') {
+            $n = (int)($_POST['n'] ?? 0); $day = gl_date($_POST['day'] ?? '') ?: gmdate('Y-m-d');
+            if ($n < 1 || $n > GL_MAX_JUMPS_AT_ONCE) $err = 'Enter between 1 and ' . GL_MAX_JUMPS_AT_ONCE . ' jumps.';
+            else {
+                $done = gl_jumps($s['id'], $rid, $n, $day, rm_clean_text($_POST['note'] ?? '', 60));
+                $msg = $done ? 'Logged ' . $n . ' jump' . ($n === 1 ? '' : 's') . ': ' . implode(', ', array_map(function ($i) { return $i['name'] . ' now ' . $i['jumps']; }, $done)) . '.'
+                             : 'Put a main, AAD or container from My gear in this rig first, so the jumps have something to count on.';
+            }
+        } elseif ($a === 'gl_count') {
+            $msg = gl_set_count($s['id'], $gid, (int)($_POST['count'] ?? -1)) ? 'Count corrected.' : 'Nothing to change.';
+        } elseif ($a === 'gl_edit') {
+            $f = $fields();
+            if ($f['name'] === '') $err = 'Give it a name.';
+            else $msg = gl_edit($s['id'], $gid, $f) ? 'Saved.' : 'That gear is no longer on your list.';
+        } else {
+            $msg = gl_retire($s['id'], $gid, $a === 'gl_back') ? ($a === 'gl_back' ? 'Back in your gear.' : 'Retired. It stays in your gear history.') : 'Nothing to change.';
         }
     } elseif ($a === 'mr_rigs') {   // which of my rigs this rigger packs (ticked = theirs; unticking a rig only clears it if it was theirs)
         $nid = (int)($_POST['nid'] ?? 0);
@@ -434,6 +468,28 @@ if (!$p) {
     $namedAll = $s ? mr_named($s['id']) : [];
     $rigMap = $s ? mr_rig_map($s['id']) : [];
     $nameOf = []; foreach ($namedAll as $n) $nameOf[(int)$n['id']] = $n['name'];
+    // ---- My gear: what is in each rig, jump counts, swaps ----
+    $gearAll = $s ? gl_items($s['id']) : [];
+    $rigLabel = []; foreach ($rigs as $r0) $rigLabel[(int)$r0['id']] = $r0['label'];
+    $gName = function ($i) { return rm_h($i['name']) . ' <span class="meta">(' . rm_h(strtolower(GL_KINDS[$i['kind']] ?? $i['kind'])) . ')</span>'; };
+    $rigGear = function ($r) use ($act, $gearAll, $rigLabel, $gName, $today) {
+        $in = array_values(array_filter($gearAll, function ($i) use ($r) { return (int)$i['rig_id'] === (int)$r['id']; }));
+        $h = '<h4>Jumps and gear in this rig</h4>';
+        if ($in) {
+            $h .= '<table class="rg-log gl-in"><tr><th>Gear</th><th>Jumps</th></tr>';
+            foreach ($in as $i) $h .= '<tr><td>' . $gName($i) . '</td><td>' . (in_array($i['kind'], GL_COUNTS, true) ? '<b>' . number_format((int)$i['jumps']) . '</b>' : '<span class="meta">&ndash;</span>') . '</td></tr>';
+            $h .= '</table>';
+            if (array_filter($in, function ($i) { return in_array($i['kind'], GL_COUNTS, true); }))
+                $h .= $act('gl_jumps', $r['id']) . '<div class="gl-row"><label>Jumps made <input type="number" name="n" value="1" min="1" max="' . GL_MAX_JUMPS_AT_ONCE . '" inputmode="numeric" required></label>'
+                    . '<label>On <input type="date" name="day" value="' . $today . '" max="' . $today . '"></label>'
+                    . '<label>Note <span class="meta">(optional)</span> <input type="text" name="note" maxlength="60" placeholder="Boogie, demo at..."></label></div>'
+                    . '<button class="rm-btn ok">Log jumps</button></form><p class="meta">Adds them to the main, AAD and container in this rig.</p>';
+        } else $h .= '<p class="meta">No gear from <a href="#my-gear">My gear</a> in this rig yet. Add your main and AAD there to count jumps on them.</p>';
+        $opts = '';
+        foreach ($gearAll as $i) if ((int)$i['rig_id'] !== (int)$r['id']) $opts .= '<option value="' . (int)$i['id'] . '">' . rm_h($i['name'] . ' (' . strtolower(GL_KINDS[$i['kind']] ?? '') . ', ' . ($i['rig_id'] ? 'in ' . ($rigLabel[(int)$i['rig_id']] ?? 'another rig') : 'spare') . ')') . '</option>';
+        if ($opts !== '') $h .= $act('gl_move') . '<input type="hidden" name="gr" value="' . (int)$r['id'] . '"><label class="mr-who">Swap in gear <select name="gid">' . $opts . '</select></label> <button class="rm-btn ghost">Put in this rig</button></form>';
+        return $h;
+    };
     // the rigger line on each of your own rigs: who packs it, and a picker
     $rigRigger = function ($r) use ($act, $namedAll, $rigMap, $nameOf) {
         $cur = isset($rigMap[(int)$r['id']]) ? (int)$rigMap[(int)$r['id']]['nid'] : 0;
@@ -564,7 +620,8 @@ if (!$p) {
                 . '<p class="meta">Repacked early, rode your reserve, or had it opened for an inspection? Set the new date: the 180 days start over and your reminders reset.</p>')
             . '<p>' . $cal($r['repack'], $r['label']) . '</p>'
             . ($lk ? '' : $rigRigger($r))
-            . '<h4>Gear</h4>' . ($o['gear'] ? '<p>' . rm_h($o['gear']) . '</p>' : '<p class="meta">No gear picked yet: add it under "Edit gear, rename or remove".</p>')
+            . ($s ? $rigGear($r) : '')
+            . '<h4>Makes and models <span class="meta">(for manuals and bulletins)</span></h4>' . ($o['gear'] ? '<p>' . rm_h($o['gear']) . '</p>' : '<p class="meta">No gear picked yet: add it under "Edit gear, rename or remove".</p>')
             . $refsBox($o['refs'], 'rig-' . (int)$r['id'] . '-refs')
             . $photoBox(rg_photos($lk ? $lk['g']['id'] : 0, $r['id']), $r['id'], 0, 0, $lk ? rg_first_name($lk['r']) : '')
             . '<details><summary>Edit gear, rename or remove</summary>'
@@ -584,6 +641,62 @@ if (!$p) {
             . rm_gear_selects([])
             . '<label>Last reserve repack <input type="date" name="repack" max="' . $today . '" required></label>'
             . '<button class="rm-btn ok">Add rig</button></form></details>';
+    }
+
+    // ---- 2b. My gear: everything you own, where it is, jump counts and the history of every change ----
+    if ($s) {
+        $view .= '<h2 id="my-gear">My gear</h2><p>Every main, reserve, AAD and container you own, which rig it is in, and its jump count. Swap a main between rigs and the history keeps track. Only you see this.</p>';
+        $rigSel = function ($cur) use ($rigs) {
+            $o = '<option value="0"' . (!$cur ? ' selected' : '') . '>Spare (not in a rig)</option>';
+            foreach ($rigs as $rr) $o .= '<option value="' . (int)$rr['id'] . '"' . ((int)$cur === (int)$rr['id'] ? ' selected' : '') . '>' . rm_h($rr['label']) . '</option>';
+            return $o;
+        };
+        if ($gearAll) {
+            $view .= '<div class="rg-scroll"><table class="rg-log gl-list"><tr><th>Gear</th><th>In rig</th><th>Jumps</th><th></th></tr>';
+            foreach ($gearAll as $i) {
+                $meta = array_filter([$i['serial'] !== '' ? 'SN ' . $i['serial'] : '', $i['dom'] !== '' ? 'DOM ' . $i['dom'] : '']);
+                $hist = '';
+                foreach (gl_history($s['id'], $i['id'], 30) as $hl) $hist .= '<tr><td>' . rm_h($hl['day']) . '</td><td>' . rm_h($hl['what']) . '</td><td>' . (int)$hl['jumps'] . '</td></tr>';
+                $view .= '<tr><td><b>' . rm_h($i['name']) . '</b><br><span class="meta">' . rm_h(GL_KINDS[$i['kind']] ?? $i['kind']) . ($meta ? ' &middot; ' . rm_h(implode(' &middot; ', $meta)) : '') . '</span>'
+                    . ($i['notes'] !== '' ? '<br><span class="meta">' . rm_h($i['notes']) . '</span>' : '') . '</td>'
+                    . '<td>' . $act('gl_move') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><select name="gr" aria-label="Rig for ' . rm_h($i['name']) . '">' . $rigSel($i['rig_id']) . '</select> <button class="rm-link">Move</button></form></td>'
+                    . '<td>' . (in_array($i['kind'], GL_COUNTS, true) || (int)$i['jumps'] ? '<b>' . number_format((int)$i['jumps']) . '</b>' : '<span class="meta">&ndash;</span>') . '</td>'
+                    . '<td><details><summary>History and edit</summary>'
+                    . ($hist !== '' ? '<table class="rg-log gl-hist"><tr><th>Date</th><th>What</th><th>Jumps after</th></tr>' . $hist . '</table>' : '')
+                    . $act('gl_count') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><label>Correct the jump count <span class="meta">(say, to what your AAD shows)</span> <input type="number" name="count" min="0" max="100000" value="' . (int)$i['jumps'] . '" inputmode="numeric"></label> <button class="rm-btn ghost">Save count</button></form>'
+                    . $act('gl_edit') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><div class="rg-grid">'
+                    . '<label>Name <input type="text" name="name" maxlength="60" value="' . rm_h($i['name']) . '" required></label>'
+                    . '<label>Serial number <input type="text" name="serial" maxlength="40" value="' . rm_h($i['serial']) . '"></label>'
+                    . '<label>Date of manufacture <input type="text" name="dom" maxlength="20" value="' . rm_h($i['dom']) . '" placeholder="2024-03"></label>'
+                    . '<label>Notes <input type="text" name="notes" maxlength="200" value="' . rm_h($i['notes']) . '"></label></div><button class="rm-btn">Save</button></form>'
+                    . $act('gl_retire') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><button class="rm-link">Retire (sold, worn out or gone)</button></form>'
+                    . '</details></td></tr>';
+            }
+            $view .= '</table></div>';
+        } else $view .= '<p class="meta">No gear added yet.</p>';
+        $kinds = ''; foreach (GL_KINDS as $k => $l) $kinds .= '<option value="' . $k . '">' . rm_h($l) . '</option>';
+        $view .= '<details class="rm-rig"' . (!$gearAll ? ' open' : '') . '><summary><b>+ Add gear</b></summary>' . $act('gl_add') . '<div class="rg-grid">'
+            . '<label>What it is <select name="kind">' . $kinds . '</select></label>'
+            . '<label>Name <input type="text" name="name" maxlength="60" placeholder="Sabre3 170 (blue)" required></label>'
+            . '<label>Jumps on it so far <input type="number" name="jumps" min="0" max="100000" value="0" inputmode="numeric"></label>'
+            . '<label>In rig <select name="gr">' . $rigSel(0) . '</select></label>'
+            . '<label>Serial number <span class="meta">(optional)</span> <input type="text" name="serial" maxlength="40"></label>'
+            . '<label>Date of manufacture <span class="meta">(optional)</span> <input type="text" name="dom" maxlength="20" placeholder="2024-03"></label></div>'
+            . '<label>Notes <span class="meta">(optional)</span> <input type="text" name="notes" maxlength="200" placeholder="Relined at 600 jumps"></label>'
+            . '<button class="rm-btn ok">Add gear</button></form></details>';
+        $recent = gl_history($s['id'], 0, 15);
+        $retired = gl_items($s['id'], true);
+        if ($recent) {
+            $view .= '<details><summary>Recent gear history</summary><div class="rg-scroll"><table class="rg-log gl-hist"><tr><th>Date</th><th>Gear</th><th>What</th><th>Jumps after</th></tr>';
+            foreach ($recent as $hl) $view .= '<tr><td>' . rm_h($hl['day']) . '</td><td>' . rm_h($hl['name']) . '</td><td>' . rm_h($hl['what']) . '</td><td>' . (int)$hl['jumps'] . '</td></tr>';
+            $view .= '</table></div></details>';
+        }
+        if ($retired) {
+            $view .= '<details><summary>Retired gear (' . count($retired) . ')</summary><table class="rg-log">';
+            foreach ($retired as $i) $view .= '<tr><td>' . rm_h($i['name']) . ' <span class="meta">' . rm_h(GL_KINDS[$i['kind']] ?? '') . ', ' . number_format((int)$i['jumps']) . ' jumps</span></td><td>'
+                . $act('gl_back') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><button class="rm-link">Bring back</button></form></td></tr>';
+            $view .= '</table></details>';
+        }
     }
 
     // ---- 3. My riggers: who packs your reserve (you name them), then what each rigger keeps for you ----
