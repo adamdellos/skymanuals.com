@@ -213,7 +213,9 @@ function rm_remember($t) {
         $sid = bin2hex(random_bytes(20));
         rg_q('INSERT INTO rm_sessions (hash, token, expires) VALUES (?, ?, ?)', [rg_hash($sid), $t, $exp]);
     }
-    setcookie(RM_COOKIE, $sid, ['expires' => $exp, 'path' => '/reminders/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    // path / since My Rig moved to /myrig/ (the homepage reads it through /reminders/me.php); clear the old /reminders/ one
+    setcookie(RM_COOKIE, $sid, ['expires' => $exp, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    setcookie(RM_COOKIE, '', ['expires' => time() - 3600, 'path' => '/reminders/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
     sm_marker('smj', $t !== '', $exp);
 }
 // The private link this device is signed in with, or '' (none, expired or logged out).
@@ -656,7 +658,7 @@ function rm_send_signin($email) {
     $name = $sub ? $sub['name'] : $recs[0]['c']['first'];
     $what = $recs ? 'your own rigs and what ' . ($recs[1] ?? null ? 'your riggers keep' : $recs[0]['r']['name'] . ' keeps') . ' for you' : 'your rigs and repack reminders';
     $text = "Hi $name,\r\n\r\nSomeone (hopefully you) asked for your private SkyManuals.com link. It opens $what:\r\n\r\n$u\r\n\r\n"
-          . "Once you open it, that device remembers it: next time just go to " . RM_SITE . "/reminders/\r\n\r\nDidn't ask for this? You can ignore it: nothing changes.";
+          . "Once you open it, that device remembers it: next time just go to " . RM_SITE . "/myrig/\r\n\r\nDidn't ask for this? You can ignore it: nothing changes.";
     $inner = '<p>Hi ' . rm_h($name) . ',</p><p>Someone (hopefully you) asked for your private SkyManuals.com link. It opens ' . rm_h($what) . '.</p>'
            . rm_button($u, 'Open my rigs')
            . '<p style="font-size:13px;color:#555;">Once you open it, that device remembers it. Didn\'t ask for this? You can ignore it: nothing changes.</p>';
@@ -749,7 +751,7 @@ function rg_send_moved_notice($g, $p) {
 
 // ---------- data card photos ----------
 // Stored outside public_html next to the database, re-encoded as JPEG (which drops GPS and other photo metadata),
-// and only ever served through /reminders/ or /riggers/ after checking who is asking.
+// and only ever served through /myrig/ or /riggers/ after checking who is asking.
 const RG_PHOTO_MAX = 6;                 // per rig
 const RG_PHOTO_BYTES = 15 * 1024 * 1024;
 function rg_photo_dir() {

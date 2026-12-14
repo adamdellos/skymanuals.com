@@ -7,6 +7,6 @@ header('X-Robots-Tag: noindex');
 rg_sign_out();
 rm_remember('');
 $view = '<h1>You\'re logged out</h1><p>This device no longer remembers your rigs or your rigger portal sign-in.</p>'
-    . '<p><a href="/reminders/">Open my rigs</a> (we email you a fresh link) &middot; <a href="/riggers/">Rigger sign in</a> &middot; <a href="/">Back to the manuals</a></p>';
+    . '<p><a href="/myrig/">Open My Rig</a> (we email you a fresh link) &middot; <a href="/riggers/">Rigger sign in</a> &middot; <a href="/">Back to the manuals</a></p>';
 ?>
 <!-- SIGNOUT_BODY -->

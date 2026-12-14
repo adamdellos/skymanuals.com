@@ -1,18 +1,18 @@
 <?php
-// /reminders/?t=TOKEN[&a=confirm|unsub|repacked&r=RIG|&add=...] : confirm, manage rigs, or stop repack reminders.
+// /myrig/?t=TOKEN[&a=confirm|unsub|repacked&r=RIG|&add=...] : confirm, manage rigs, or stop repack reminders.
 // Links only show a button; changes happen on POST, so email scanners that open links change nothing.
 require '/home/skymanuals/reminders/riggers.php';   // loads lib.php too; riggers' records are joined by email
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 $t = (string)($_GET['t'] ?? $_POST['t'] ?? '');
 $a = (string)($_GET['a'] ?? $_POST['a'] ?? '');
-// This device remembers the private link once it has been opened, so /reminders/ alone opens your page.
+// This device remembers the private link once it has been opened, so /myrig/ alone opens your page.
 // (rm_remember and RM_COOKIE live in riggers.php: 24 hours, plus the site-wide Log out flag)
 $fromCookie = false;
 if ($t === '' && isset($_COOKIE[RM_COOKIE])) { $t = rm_remembered(); $fromCookie = true; if ($t === '') { rm_remember(''); $fromCookie = false; } }
 $signinMsg = ''; $signinErr = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signout') {
-    rm_remember(''); header('Location: /reminders/?out=1', true, 303); exit;
+    rm_remember(''); header('Location: /myrig/?out=1', true, 303); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signin') {
     $em = strtolower(trim((string)($_POST['email'] ?? '')));
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signin') {
 $rid = (int)($_GET['r'] ?? $_POST['r'] ?? 0);
 $cid = (int)($_GET['cid'] ?? $_POST['cid'] ?? 0);
 
-// person_from() and person_recs() live in riggers.php: the homepage's My Rig (/reminders/me.php) uses them too.
+// person_from() and person_recs() live in riggers.php: the homepage's My Rig (/reminders/me.php, which stays put) uses them too.
 function own_rig($s, $rid) {
     if (!$s) return null;
     foreach (rm_rigs($s['id']) as $r) if ((int)$r['id'] === $rid) return $r;
@@ -64,6 +64,24 @@ function photo_mine($p, $ph) {
     if (!$p || !$ph) return false;
     if ($ph['rg_rig_id'] > 0 && rec_rig(person_recs($p), $ph['rg_rig_id'])) return true;
     return $ph['rig_id'] > 0 && $p['s'] && own_rig($p['s'], (int)$ph['rig_id']);
+}
+// a calendar file for a repack due date (nothing personal: just the date and rig name in the link)
+if (isset($_GET['ics'])) {
+    $d = (string)($_GET['d'] ?? '');
+    if (!rm_valid_date($d)) { http_response_code(404); exit; }
+    $due = rm_due($d); $end = (clone $due)->modify('+1 day');
+    $l = trim(preg_replace('/[^\p{L}\p{N} .,\'&()\/-]/u', '', mb_substr((string)($_GET['l'] ?? ''), 0, 40)));
+    $ics = implode("\r\n", ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SkyManuals.com//My Rig//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        'BEGIN:VEVENT', 'UID:repack-' . $due->format('Ymd') . '-' . substr(sha1($l), 0, 8) . '@skymanuals.com', 'DTSTAMP:' . gmdate('Ymd\THis\Z'),
+        'DTSTART;VALUE=DATE:' . $due->format('Ymd'), 'DTEND;VALUE=DATE:' . $end->format('Ymd'),
+        'SUMMARY:Reserve repack due' . ($l !== '' ? ': ' . str_replace([',', ';'], ['\\,', '\\;'], $l) : ''),
+        'DESCRIPTION:Your reserve repack is due today (180 days since ' . $d . '). Book your rigger. https://www.skymanuals.com/myrig/',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reserve repack due in 2 weeks', 'TRIGGER:-P14D', 'END:VALARM',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reserve repack due tomorrow', 'TRIGGER:-P1D', 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR']) . "\r\n";
+    header('Content-Type: text/calendar; charset=utf-8');
+    header('Content-Disposition: attachment; filename="reserve-repack.ics"');
+    echo $ics; exit;
 }
 if (isset($_GET['photo'])) {
     $ph = rg_photo((int)$_GET['photo']);
@@ -231,31 +249,61 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if (!$p) {
-    $view = '<h1>Your rigs</h1>'
+    $view = '<h1>My Rig</h1>'
         . ($signinMsg ? '<p class="callout">' . rm_h($signinMsg) . '</p>' : '') . ($signinErr ? '<p class="callout rm-err">' . rm_h($signinErr) . '</p>' : '')
         . ($t !== '' ? '<p class="callout rm-err">That link doesn\'t work. It may have been copied only in part. Enter your email below and we\'ll send a fresh one.</p>' : '')
         . (isset($_GET['out']) ? '<p class="callout">Signed out on this device.</p>' : '')
-        . '<div class="rm-rig"><h2>Email me my link</h2><p>Enter the email you use for My Rig reminders or that your rigger has. We\'ll email you a private link to your rigs: your own reminders and every rigger who keeps your repack records, all on one page.</p>'
-        . '<form method="post" action="/reminders/"><input type="hidden" name="a" value="signin">'
+        . '<p>Your reserve repack dates and reminders, your gear with its manuals and service bulletins, and your riggers, all in one place.</p>'
+        . '<div class="rm-rig" id="signin"><h2>Already signed up? Email me my link</h2><p>Enter the email you use for repack reminders, or the one your rigger has. We\'ll email you a private link that opens your rigs: your own reminders and every rigger who keeps your repack records.</p>'
+        . '<form method="post" action="/myrig/"><input type="hidden" name="a" value="signin">'
         . '<label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label>'
         . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
         . '<button class="rm-btn ok">Email me my link</button></form>'
-        . '<p class="meta">No password. Once you open the link on a device, that device keeps you signed in for 24 hours, so this page opens straight to your rigs.</p></div>'
-        . '<p>Not signed up yet? Pick your gear and repack date in <a href="/#myrig">My Rig</a> and choose "Send me reminders".</p>';
+        . '<p class="meta">No password. Once you open the link on a device, it stays signed in for 24 hours.</p></div>'
+        . '<p><b>New here?</b> Pick your gear and repack date below. You\'ll see your manuals, the service bulletins that mention your gear, and when your repack is due. Nothing leaves this device until you choose "Send me reminders".</p>';
 } else {
     $hid = '<input type="hidden" name="t" value="' . rm_h($t) . '">';
-    $act = function ($x, $r = 0, $c = 0) use ($hid) { return '<form method="post" action="/reminders/">' . $hid . '<input type="hidden" name="a" value="' . $x . '">' . ($r ? '<input type="hidden" name="r" value="' . (int)$r . '">' : '') . ($c ? '<input type="hidden" name="cid" value="' . (int)$c . '">' : ''); };
+    $act = function ($x, $r = 0, $c = 0) use ($hid) { return '<form method="post" action="/myrig/">' . $hid . '<input type="hidden" name="a" value="' . $x . '">' . ($r ? '<input type="hidden" name="r" value="' . (int)$r . '">' : '') . ($c ? '<input type="hidden" name="cid" value="' . (int)$c . '">' : ''); };
     $rigs = $s ? rm_rigs($s['id']) : [];
     $today = gmdate('Y-m-d');
     // photo thumbnails and the upload form for one rig: $r = own rig id, $g = rigger rig id
     $photoBox = function ($photos, $r, $g, $cid, $who) use ($act, $hid, $t) {
-        $grid = rg_photo_grid($photos, function ($i) use ($t) { return '/reminders/?photo=' . $i . '&t=' . $t; }, function ($ph) use ($act, $r, $cid) {
+        $grid = rg_photo_grid($photos, function ($i) use ($t) { return '/myrig/?photo=' . $i . '&t=' . $t; }, function ($ph) use ($act, $r, $cid) {
             return $ph['by_who'] === 'jumper' ? $act('photo_del', $r, $cid) . '<input type="hidden" name="phid" value="' . (int)$ph['id'] . '"><button class="rg-link">Remove</button></form>' : ''; });
         $up = count($photos) < RG_PHOTO_MAX ? str_replace('<form method="post"', '<form method="post" enctype="multipart/form-data"', $act('photo_add', $r, $cid))
             . ($g ? '<input type="hidden" name="g" value="' . (int)$g . '">' : '') . '<label>Add a photo of the data card <input type="file" name="photo" accept="image/*" data-shrink required></label><button class="rm-btn">Upload photo</button></form>' : '';
         return '<details' . ($photos ? ' open' : '') . '><summary>Data card photos (' . count($photos) . ')</summary>' . $grid . $up
             . '<p class="meta">' . ($who !== '' ? rm_h($who) . ' sees these photos too. ' : 'Only you see these. Link this rig to your rigger\'s record to share them. ') . 'Photos you add, you can remove.</p></details>';
     };
+    // manuals and service bulletins for one rig's gear
+    $refsBox = function ($refs, $id) {
+        $n = count($refs['sb']); $mand = count(array_filter($refs['sb'], function ($b) { return $b[4] === 'mand' && !$b[5]; }));
+        $h = '<details class="rm-refs" id="' . $id . '"><summary>Manuals and service bulletins for this gear (' . count($refs['docs']) . ' manuals, ' . $n . ' bulletins' . ($mand ? ', ' . $mand . ' mandatory' : '') . ')</summary>';
+        if ($refs['docs']) {
+            $h .= '<h4>Manuals</h4><ul class="rm-list">';
+            foreach ($refs['docs'] as $d) $h .= '<li><span class="meta">' . rm_h($d[0]) . '</span><br><a href="' . rm_h($d[2]) . '">' . rm_h($d[1]) . '</a></li>';
+            $h .= '</ul>';
+        }
+        $h .= '<h4>Service bulletins that mention this gear</h4>';
+        if (!$refs['sb']) $h .= '<p class="meta">None found for these models. Your rigger can confirm by serial number.</p>';
+        else {
+            $h .= '<ul class="rm-list">';
+            foreach ($refs['sb'] as $b) {
+                $tg = ($b[4] === 'mand' ? '<span class="rm-tag mand">Mandatory</span>' : ($b[4] === 'adv' ? '<span class="rm-tag adv">Advisory</span>' : '')) . ($b[5] ? '<span class="rm-tag old">Superseded</span>' : '');
+                $tt = $b[3] !== '' ? '<a href="' . rm_h($b[3]) . '">' . rm_h($b[2]) . '</a>' : rm_h($b[2]);
+                $h .= '<li' . ($b[5] ? ' class="rm-sup"' : '') . '><span class="meta">' . rm_h($b[1]) . ' &middot; ' . rm_h($b[0]) . '</span><br>' . $tt . ' ' . $tg . '</li>';
+            }
+            $h .= '</ul>';
+        }
+        if ($refs['typed']) $h .= '<p class="meta">Gear typed in by hand (not picked from our lists) can\'t be matched to bulletins. Your rigger can check by serial number.</p>';
+        return $h . '<p class="meta"><a href="/bulletins/">All service bulletins and FAA ADs</a></p></details>';
+    };
+    $sbBadge = function ($refs, $id) {
+        $n = count($refs['sb']); $mand = count(array_filter($refs['sb'], function ($b) { return $b[4] === 'mand' && !$b[5]; }));
+        return '<a href="#' . $id . '" class="rm-sbl">' . ($n ? $n . ' bulletin' . ($n === 1 ? '' : 's') . ($mand ? ' <span class="rm-tag mand">' . $mand . ' mandatory</span>' : '') : 'None found') . '</a>';
+    };
+    $cal = function ($repack, $label) { return rm_valid_date($repack) ? '<a class="rm-btn ghost" href="/myrig/?ics=1&amp;d=' . rm_h($repack) . '&amp;l=' . rawurlencode($label) . '">&#128197; Add to my calendar</a>' : ''; };
+    $tel = function ($rr) { return $rr['phone'] !== '' ? ' &middot; <a href="tel:' . rm_h(preg_replace('/[^0-9+]/', '', $rr['phone'])) . '">' . rm_h($rr['phone']) . '</a>' : ''; };
     $recs = person_recs($p);
     $rgopts = []; $linkedG = [];
     foreach ($recs as $x) foreach ($x['rigs'] as $g) $rgopts[(int)$g['id']] = rg_first_name($x['r']) . ': ' . $g['label'];
@@ -263,9 +311,26 @@ if (!$p) {
     $name = $s ? $s['name'] : $p['via']['first'];
     $chip = function ($days) { return $days === null ? '' : ($days < 0 ? '<span class="rm-due over">Overdue by ' . (-$days) . ' days</span>' : '<span class="rm-due' . ($days <= 30 ? ' warn' : '') . '">' . $days . ' days left</span>'); };
     $via = $p['via'];
-    $view = '<h1>Your rigs</h1>'
+
+    // gather every rig once: their own (synced from a linked rigger record) and rigger records not linked to one of theirs
+    $own = [];
+    foreach ($rigs as $r) {
+        $lk = rg_linked_rig($s, $r);
+        if ($lk) { rg_sync_card($lk['g']['id']); $r = own_rig($s, $r['id']); }   // pick up the rigger's latest data card
+        $parts = rm_rig_parts($r);
+        $gear = $parts ? rm_parts_text($parts) : $r['gear'];
+        if ($lk) {   // shown straight from the rigger's data card, plus what it doesn't cover (the altimeter)
+            $extra = array_diff_key($parts, array_flip(array_merge(array_keys(RG_PARTS), array_map(function ($p) { return $p . '_size'; }, array_keys(RG_PARTS)), array_map(function ($p) { return $p . '_other'; }, array_keys(RG_PARTS)))));
+            $gear = implode('; ', array_filter([rg_card_summary(rg_card($lk['g'])), $extra ? rm_parts_text($extra) : '']));
+        }
+        $own[] = ['r' => $r, 'lk' => $lk, 'parts' => $parts, 'gear' => $gear, 'refs' => rm_rig_refs($parts)];
+    }
+    $theirs = [];
+    foreach ($recs as $x) foreach ($x['rigs'] as $g) if (!isset($linkedG[(int)$g['id']])) $theirs[(int)$g['id']] = rm_rig_refs(rg_parts_from_card(rg_card($g)));
+
+    $view = '<h1>My Rig</h1>'
         . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '')
-        . '<p>Hi ' . rm_h($name) . '. Your own rigs and what your riggers keep for you, in one place.</p>';
+        . '<p>Hi ' . rm_h($name) . '. Everything about your rigs in one place: when each reserve is due, what to do next, your gear and its bulletins, and your riggers.</p>';
     // arrived from a rigger's email: "yes, remind me" or "stop" for that rigger, front and center
     if ($via && !$msg && ($a === 'yes' || $a === 'unsub')) {
         $x = rec_of($recs, (int)$via['id']);
@@ -273,7 +338,7 @@ if (!$p) {
         if ($x && $a === 'unsub' && rg_customer_on($x['c'])) $view .= '<div class="rm-rig rm-new"><p>Stop reminder emails from ' . rm_h($x['r']['name']) . '? They still keep your repack dates.</p>' . $act('rg_stop', 0, $via['id']) . '<button class="rm-btn stop">Yes, stop these emails</button></form></div>';
     }
     if ($s && !$s['confirmed'] && !$s['unsubscribed'] && !$msg) {
-        $view .= '<p>Your My Rig reminders are <b>waiting for you to confirm</b>.</p>' . $act('confirm') . '<button class="rm-btn">Confirm my reminders</button></form>';
+        $view .= '<p>Your repack reminders are <b>waiting for you to confirm</b>.</p>' . $act('confirm') . '<button class="rm-btn">Confirm my reminders</button></form>';
     }
     if ($add && !$msg) {
         $view .= '<div class="rm-rig rm-new"><h2>Add this rig?</h2>' . $act('add')
@@ -283,40 +348,55 @@ if (!$p) {
             . '<button class="rm-btn ok">Add this rig</button></form></div>';
     }
 
-    // ---- the rigs they look after themselves (My Rig): all editable ----
-    $view .= '<h2>My rigs</h2>'
-        . ($s ? '<p>My Rig reminders are <b>' . ($s['unsubscribed'] ? 'off' : ($s['confirmed'] ? 'on' : 'waiting for you to confirm')) . '</b>.</p>' : '')
-        . '<p class="meta">Your gear and repack dates. Repacked early, rode your reserve, or had it opened for an inspection? Just set the new date: the 180 days start over and your reminders reset.</p>';
-    if (!$rigs) $view .= '<p>No rigs of your own yet.' . ($recs ? ' Add one below, or use "Add to my rigs" on a rig your rigger keeps.' : ' Add one below.') . '</p>';
-    foreach ($rigs as $r) {
-        $lk = rg_linked_rig($s, $r);
-        if ($lk) { rg_sync_card($lk['g']['id']); $r = own_rig($s, $r['id']); }   // pick up the rigger's latest data card
-        $parts = rm_rig_parts($r);
-        $r['gear'] = $parts ? rm_parts_text($parts) : $r['gear'];
-        if ($lk) {   // shown straight from the rigger's data card, plus what it doesn't cover (the altimeter)
-            $extra = array_diff_key($parts, array_flip(array_merge(array_keys(RG_PARTS), array_map(function ($p) { return $p . '_size'; }, array_keys(RG_PARTS)), array_map(function ($p) { return $p . '_other'; }, array_keys(RG_PARTS)))));
-            $r['gear'] = implode('; ', array_filter([rg_card_summary(rg_card($lk['g'])), $extra ? rm_parts_text($extra) : '']));
+    // ---- 1. Am I good to jump? Every rig at a glance ----
+    if ($own || $theirs) {
+        $view .= '<h2>Am I good to jump?</h2><div class="rg-scroll"><table class="rm-glance"><tr><th>Rig</th><th>Reserve repack</th><th>Repacked by</th><th>Service bulletins</th></tr>';
+        foreach ($own as $o) {
+            $r = $o['r']; $lk = $o['lk']; $eol = $lk ? $lk['g']['aad_eol'] : '';
+            $view .= '<tr><td><a href="#rig-' . (int)$r['id'] . '"><b>' . rm_h($r['label']) . '</b></a></td>'
+                . '<td>' . $chip(rm_days_left($r['repack'])) . '<br><span class="meta">Due ' . rm_h(rm_fmt(rm_due($r['repack']))) . '</span>' . ($eol ? '<br><span class="meta">AAD: ' . rm_h($eol) . '</span>' : '') . '</td>'
+                . '<td>' . ($lk ? rm_h($lk['r']['name']) . $tel($lk['r']) : '<span class="meta">You keep this date</span>') . '</td>'
+                . '<td>' . $sbBadge($o['refs'], 'rig-' . (int)$r['id'] . '-refs') . '</td></tr>';
         }
+        foreach ($recs as $x) foreach ($x['rigs'] as $g) {
+            if (!isset($theirs[(int)$g['id']])) continue;
+            $view .= '<tr><td><a href="#g-' . (int)$g['id'] . '"><b>' . rm_h($g['label']) . '</b></a></td>'
+                . '<td>' . ($g['repack'] ? $chip(rg_days_left($g)) . '<br><span class="meta">Due ' . rm_h(rm_fmt(rm_due($g['repack']))) . '</span>' : '<span class="meta">No repack recorded yet</span>') . ($g['aad_eol'] ? '<br><span class="meta">AAD: ' . rm_h($g['aad_eol']) . '</span>' : '') . '</td>'
+                . '<td>' . rm_h($x['r']['name']) . $tel($x['r']) . '</td>'
+                . '<td>' . $sbBadge($theirs[(int)$g['id']], 'g-' . (int)$g['id'] . '-refs') . '</td></tr>';
+        }
+        $view .= '</table></div><p class="meta">In the US a reserve must have been packed by a certificated rigger within the last 180 days (FAA 14 CFR 105.43). Your AAD has its own service schedule in its manual.</p>';
+    }
+
+    // ---- 2. My rigs: what to do next, then the gear, its manuals and bulletins, photos and settings ----
+    $view .= '<h2>My rigs</h2>';
+    if (!$rigs) $view .= '<p>No rigs of your own yet.' . ($recs ? ' Add one below, or use "Add to my rigs" on a rig your rigger keeps.' : ' Add one below.') . '</p>';
+    foreach ($own as $o) {
+        $r = $o['r']; $lk = $o['lk']; $parts = $o['parts'];
         $hl = ($a === 'repacked' && (int)$r['id'] === $rid) ? ' rm-hl' : '';
-        $o = '';
-        if ($rgopts) { $o = '<option value="0">Not linked</option>'; foreach ($rgopts as $id => $l) $o .= '<option value="' . $id . '"' . ($lk && (int)$r['rg_rig_id'] === $id ? ' selected' : '') . '>' . rm_h($l) . '</option>'; }
+        $sel = '';
+        if ($rgopts) { $sel = '<option value="0">Not linked</option>'; foreach ($rgopts as $id => $l) $sel .= '<option value="' . $id . '"' . ($lk && (int)$r['rg_rig_id'] === $id ? ' selected' : '') . '>' . rm_h($l) . '</option>'; }
         $view .= '<div class="rm-rig' . $hl . '" id="rig-' . (int)$r['id'] . '"><h3>' . rm_h($r['label']) . ' ' . $chip(rm_days_left($r['repack'])) . '</h3>'
-            . ($r['gear'] ? '<p class="meta">' . rm_h($r['gear']) . '</p>' : '<p class="meta">No gear picked yet: add it under "Edit gear".</p>')
             . '<p>Last reserve repack: <b>' . rm_h($r['repack']) . '</b><br>Due by: <b>' . rm_h(rm_fmt(rm_due($r['repack']))) . '</b></p>'
             . ($lk ? '<p class="rg-linked">Kept by ' . rm_h($lk['r']['name']) . ' as <b>' . rm_h($lk['g']['label']) . '</b>: a repack they log updates this rig.'
-                . (rg_customer_on($lk['c']) ? ' ' . rm_h(rg_first_name($lk['r'])) . ' sends its reminders, so you get one email, not two.' : '') . '</p>' : '')
-            . (!$lk && $recs ? implode('', array_map(function ($x) use ($act, $r) {
-                    return $act('rg_give', $r['id'], $x['c']['id']) . '<button class="rm-btn">Show this rig in ' . rm_h(rg_first_name($x['r'])) . '\'s rigger portal</button></form>'; }, $recs))
-                . '<p class="meta">Your riggers only see the rigs you choose to share. Sharing copies its name, gear and repack date onto a data card they keep.</p>' : '')
+                . (rg_customer_on($lk['c']) ? ' ' . rm_h(rg_first_name($lk['r'])) . ' sends its reminders, so you get one email, not two.' : '') . '</p>'
+                : $act('date', $r['id']) . '<label>Repacked? Set the new date <input type="date" name="repack" value="' . ($hl ? $today : rm_h($r['repack'])) . '" max="' . $today . '" required></label>'
+                . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>'
+                . '<p class="meta">Repacked early, rode your reserve, or had it opened for an inspection? Set the new date: the 180 days start over and your reminders reset.</p>')
+            . '<p>' . $cal($r['repack'], $r['label']) . '</p>'
+            . '<h4>Gear</h4>' . ($o['gear'] ? '<p>' . rm_h($o['gear']) . '</p>' : '<p class="meta">No gear picked yet: add it under "Edit gear, rename or remove".</p>')
+            . $refsBox($o['refs'], 'rig-' . (int)$r['id'] . '-refs')
             . $photoBox(rg_photos($lk ? $lk['g']['id'] : 0, $r['id']), $r['id'], 0, 0, $lk ? rg_first_name($lk['r']) : '')
-            . ($lk ? '' : $act('date', $r['id']) . '<label>New repack date <input type="date" name="repack" value="' . ($hl ? $today : rm_h($r['repack'])) . '" max="' . $today . '" required></label>'
-                . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>')
-            . '<details' . (!$r['gear'] && $a === '' ? '' : '') . '><summary>Edit gear, rename or remove</summary>'
+            . '<details><summary>Edit gear, rename or remove</summary>'
             . $act('rename', $r['id']) . '<label>Rig name <input type="text" name="label" maxlength="40" value="' . rm_h($r['label']) . '" required></label>'
             . ($lk ? '<p class="meta">You and ' . rm_h(rg_first_name($lk['r'])) . ' share one data card for this rig. A change you save here shows on theirs too, and we email them what changed.</p>' : '')
             . rm_gear_selects($parts) . '<button class="rm-btn">Save</button></form>'
-            . ($o ? $act('link', $r['id']) . '<label>Your rigger\'s record for this rig <select name="g">' . $o . '</select></label><button class="rm-btn">Save</button></form>' : '')
-            . $act('remove', $r['id']) . '<button class="rm-btn stop">Remove this rig</button></form></details></div>';
+            . ($sel ? $act('link', $r['id']) . '<label>Your rigger\'s record for this rig <select name="g">' . $sel . '</select></label><button class="rm-btn">Save</button></form>' : '')
+            . $act('remove', $r['id']) . '<button class="rm-btn stop">Remove this rig</button></form></details>'
+            . (!$lk && $recs ? '<details><summary>Share this rig with your rigger</summary>' . implode('', array_map(function ($x) use ($act, $r) {
+                    return $act('rg_give', $r['id'], $x['c']['id']) . '<button class="rm-btn">Show this rig in ' . rm_h(rg_first_name($x['r'])) . '\'s rigger portal</button></form>'; }, $recs))
+                . '<p class="meta">Your riggers only see the rigs you choose to share. Sharing copies its name, gear and repack date onto a data card they keep.</p></details>' : '')
+            . '</div>';
     }
     if (count($rigs) < RM_MAX_RIGS && !($add && !$msg) && ($s || $p['email'] !== '')) {
         $view .= '<details class="rm-rig"' . (!$rigs && !$recs ? ' open' : '') . '><summary><b>+ Add a rig</b></summary>' . $act('add')
@@ -326,7 +406,7 @@ if (!$p) {
             . '<button class="rm-btn ok">Add rig</button></form></details>';
     }
 
-    // ---- what each rigger keeps for them: read only, the rigger's data card is the record ----
+    // ---- 3. My riggers: what each rigger keeps for them; the rigger's data card is the record ----
     if ($recs) {
         $view .= '<h2>My riggers</h2><p class="meta">Your riggers keep these records. Only you see them together: your riggers don\'t see each other, or your own rigs unless you share one.</p>';
         foreach ($recs as $x) {
@@ -341,8 +421,9 @@ if (!$p) {
                 . '<p>Reminder emails from ' . rm_h(rg_first_name($rr)) . ' are <b>' . ($on ? 'on' : 'off') . '</b>.</p>';
             foreach ($x['rigs'] as $g) {
                 $card = rg_card($g);
-                $view .= '<div class="rg-rec"><h4>' . rm_h($g['label']) . ' ' . $chip(rg_days_left($g)) . '</h4>'
+                $view .= '<div class="rg-rec" id="g-' . (int)$g['id'] . '"><h4>' . rm_h($g['label']) . ' ' . $chip(rg_days_left($g)) . '</h4>'
                     . ($g['repack'] ? '<p>Last reserve repack: <b>' . rm_h($g['repack']) . '</b><br>Due by: <b>' . rm_h(rm_fmt(rm_due($g['repack']))) . '</b></p>' : '<p class="meta">No repack recorded yet.</p>');
+                if (isset($theirs[(int)$g['id']])) $view .= '<p>' . $cal($g['repack'], $g['label']) . '</p>';
                 $rows = '';
                 foreach (RG_PARTS as $pp => $pl) {
                     $q = $card[$pp] ?? [];
@@ -351,6 +432,7 @@ if (!$p) {
                 }
                 if ($rows) $view .= '<div class="rg-scroll"><table class="rg-log">' . $rows . '</table></div>';
                 if ($g['aad_eol']) $view .= '<p>AAD end of life or next service: <b>' . rm_h($g['aad_eol']) . '</b></p>';
+                if (isset($theirs[(int)$g['id']])) $view .= $refsBox($theirs[(int)$g['id']], 'g-' . (int)$g['id'] . '-refs');
                 $view .= $photoBox(rg_photos($g['id']), 0, $g['id'], $c['id'], rg_first_name($rr));
                 $packs = rg_packs($g['id']);
                 if ($packs) {
@@ -367,7 +449,7 @@ if (!$p) {
                     . $act('rg_back', 0, $c['id']) . '<input type="hidden" name="g" value="' . (int)$g['id'] . '"><button class="rm-btn">' . rm_h(rg_first_name($rr)) . ' packs it again</button></form>';
                 else $view .= '<details><summary>Moved this rig to another rigger?</summary><p class="meta">Pauses ' . rm_h(rg_first_name($rr)) . '\'s reminders for it. We tell them it moved, not who packs it now.</p>'
                     . $act('rg_moved', 0, $c['id']) . '<input type="hidden" name="g" value="' . (int)$g['id'] . '"><button class="rm-btn">I moved this rig</button></form></details>';
-                if (isset($linkedG[(int)$g['id']])) $view .= '<p class="meta">In your rigs as ' . rm_h($linkedG[(int)$g['id']]) . '.</p>';
+                if (isset($linkedG[(int)$g['id']])) $view .= '<p class="meta">In your rigs as <a href="#rig-' . (int)array_search($linkedG[(int)$g['id']], array_column(array_column($own, 'r'), 'label', 'id')) . '">' . rm_h($linkedG[(int)$g['id']]) . '</a>.</p>';
                 elseif (rm_valid_date($g['repack']) && $p['email'] !== '') $view .= $act('rg_track', 0, $c['id']) . '<input type="hidden" name="g" value="' . (int)$g['id'] . '"><button class="rm-btn">Add to my rigs</button></form>';
                 $view .= '</div>';
             }
@@ -381,13 +463,17 @@ if (!$p) {
             $view .= '</div>';
         }
     }
+
+    // ---- 4. Reminders and account ----
+    $view .= '<h2>Reminders and account</h2>';
     if ($s) {
-        $view .= '<h2>Your name</h2>' . $act('name') . '<label>First name <input type="text" name="name" maxlength="60" value="' . rm_h($s['name']) . '" required></label><button class="rm-btn">Save</button></form>';
-        if (!$s['unsubscribed'] && $rigs) $view .= '<h2>Stop My Rig reminders</h2>' . $act('unsub') . '<button class="rm-btn stop">' . (!$via && $a === 'unsub' && !$msg ? 'Yes, stop my My Rig reminders' : 'Stop My Rig reminders') . '</button></form>'
-            . ($recs ? '<p class="meta">This stops emails about your own rigs. Each rigger\'s reminders have their own button above.</p>' : '');
+        $view .= '<p>Your repack reminders (30 days, 7 days and 1 day before each repack is due) are <b>' . ($s['unsubscribed'] ? 'off' : ($s['confirmed'] ? 'on' : 'waiting for you to confirm')) . '</b>.'
+            . ($recs ? ' Each rigger\'s reminders have their own button under My riggers.' : '') . '</p>';
+        if (!$s['unsubscribed'] && $rigs) $view .= $act('unsub') . '<button class="rm-btn stop">' . (!$via && $a === 'unsub' && !$msg ? 'Yes, stop my repack reminders' : 'Stop my repack reminders') . '</button></form>';
+        $view .= $act('name') . '<label>Your first name <input type="text" name="name" maxlength="60" value="' . rm_h($s['name']) . '" required></label><button class="rm-btn">Save</button></form>';
     }
-    $view .= '<form method="post" action="/reminders/"><input type="hidden" name="a" value="signout"><p class="meta">This device keeps you signed in for 24 hours from when you opened your link, so <b>skymanuals.com/reminders/</b> opens this page. On a shared computer? <button class="rm-link">Log out on this device</button></p></form>';
-    $view .= '<p class="meta">Keep this page bookmarked: it is your private link. Reminders are a courtesy. Your packing data card and your rigger are the official record. See our <a href="/privacy/" target="_blank" rel="noopener">privacy page</a>.</p>';
+    $view .= '<form method="post" action="/myrig/"><input type="hidden" name="a" value="signout"><p class="meta">This device keeps you signed in for 24 hours from when you opened your link, so <b>skymanuals.com/myrig/</b> opens this page. On a shared computer? <button class="rm-link">Log out on this device</button></p></form>';
+    $view .= '<p class="meta">Keep this page bookmarked. Reminders are a courtesy: your packing data card and your rigger are the official record. Want to try other gear without changing your rigs? Use <a href="/#myrig">My Rig on the homepage</a>. See our <a href="/privacy/">privacy page</a>.</p>';
 }
 ?>
 <!-- REMINDERS_BODY -->

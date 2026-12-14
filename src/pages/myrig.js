@@ -190,7 +190,7 @@
             +(r.gear?'<br><span class="me-g">'+esc(r.gear)+'</span>':'')
             +(i===cur?'<br><span class="me-k">Shown below</span>':'<br><button type="button" class="rbtn me-use" data-i="'+i+'">Show this rig below</button>')+'</li>';
         });
-        meBox.innerHTML=h+'</ul><p class="rig-note"><a href="/reminders/" target="_blank" rel="noopener">Edit my rigs</a> &middot; <a href="/signout/">Log out</a></p>';
+        meBox.innerHTML=h+'</ul><p class="rig-note"><a href="/myrig/">Open My Rig</a> &middot; <a href="/signout/">Log out</a></p>';
         meBox.classList.add("show");
         var ro=document.querySelector(".rig-open"); if(ro) ro.classList.add("hide");
       }

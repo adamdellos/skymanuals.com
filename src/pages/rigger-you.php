@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['List-Unsubscribe'])) 
     echo 'Unsubscribed'; exit;
 }
 $q = preg_match('/^[a-f0-9]{40}$/', $t) ? '?t=' . $t . (in_array($a, ['yes', 'unsub'], true) ? '&a=' . $a : '') : '';
-header('Location: /reminders/' . $q, true, 303);
+header('Location: /myrig/' . $q, true, 303);
 exit;
 ?>
 <!-- RIGGERS_BODY -->

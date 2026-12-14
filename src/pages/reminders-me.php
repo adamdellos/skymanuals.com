@@ -1,6 +1,6 @@
 <?php
 // GET /reminders/me.php (JSON) : the signed-in jumper's rigs, for My Rig on the homepage.
-// Answers only with this device's sign-in cookie (path /reminders/, HttpOnly, 24 hours), never with a link token.
+// Answers only with this device's sign-in cookie (path /, HttpOnly, 24 hours), never with a link token.
 require '/home/skymanuals/reminders/riggers.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');

@@ -73,7 +73,7 @@ function rm_days_left($repack) {
 function rm_fmt($d) { return $d->format('l, F j, Y'); }
 
 function rm_link($token, $action = '', $rig = 0) {
-    return RM_SITE . '/reminders/?t=' . rawurlencode($token) . ($action ? '&a=' . $action : '') . ($rig ? '&r=' . (int)$rig : '');
+    return RM_SITE . '/myrig/?t=' . rawurlencode($token) . ($action ? '&a=' . $action : '') . ($rig ? '&r=' . (int)$rig : '');
 }
 
 const RM_MAX_RIGS = 12;
@@ -132,6 +132,27 @@ function rm_gear_options($part) {
     usort($out, function ($a, $b) { return strcasecmp($a[1], $b[1]); });
     $out[] = ['other', RG_OTHER];
     return $out;
+}
+// Manuals and service bulletins for a rig's gear, matched at build time the same way My Rig on the homepage does
+// (src/build.py writes sbmatch.php). Only gear picked from our lists matches; typed-in gear can't be matched.
+function rm_sb() {
+    static $m = null;
+    if ($m === null) { if (!defined('RM_SB') && is_file(__DIR__ . '/sbmatch.php')) require __DIR__ . '/sbmatch.php'; $m = defined('RM_SB') ? json_decode(RM_SB, true) : []; }
+    return $m;
+}
+// ['docs' => [[part name, title, href]], 'sb' => [[part name, date, title, url, type, superseded, sortdate]], 'typed' => bool]
+function rm_rig_refs($parts) {
+    $m = rm_sb(); $g = rm_gear(); $docs = []; $sb = []; $seen = []; $seenB = []; $typed = false;
+    foreach (['container', 'main', 'reserve', 'aad', 'altimeter'] as $p) {
+        $v = (string)($parts[$p] ?? '');
+        if ($v === '') continue;
+        if (!isset($m[$v])) { $typed = true; continue; }
+        $pn = $g['names'][$p] ?? $p;
+        foreach ($m[$v]['d'] as $d) if (!isset($seen[$d[1]])) { $seen[$d[1]] = 1; $docs[] = [$pn, $d[0], $d[1]]; }
+        foreach ($m[$v]['b'] as $b) { $k = $b[1] . '|' . $b[0]; if (!isset($seenB[$k])) { $seenB[$k] = 1; $sb[] = array_merge([$pn], $b); } }
+    }
+    usort($sb, function ($x, $y) { return strcmp($y[6], $x[6]); });
+    return ['docs' => $docs, 'sb' => $sb, 'typed' => $typed];
 }
 function rm_gear() {
     static $g = null;
@@ -241,7 +262,7 @@ function rm_mail($to, $subject, $text, $html, $token = null, $opt = []) {
         $h[] = 'List-Unsubscribe: <' . $opt['unsub'] . '>';
         $h[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
     } elseif ($token) {
-        $h[] = 'List-Unsubscribe: <' . RM_SITE . '/reminders/?t=' . rawurlencode($token) . '&a=unsub>';
+        $h[] = 'List-Unsubscribe: <' . RM_SITE . '/myrig/?t=' . rawurlencode($token) . '&a=unsub>';
         $h[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
     }
     $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" . $text

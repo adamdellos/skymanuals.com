@@ -99,7 +99,7 @@ foreach ($sources as $src) {
         }
         // Pages people look at
         $isPage = substr($path, -1) === '/' || preg_match('~\.(html|php)$~', $path);
-        if (!$isPage || strpos($path, '/admin/') === 0 || strpos($path, '/winds/metar.php') === 0 || strpos($path, '/reminders/') === 0) continue;
+        if (!$isPage || strpos($path, '/admin/') === 0 || strpos($path, '/winds/metar.php') === 0 || strpos($path, '/reminders/') === 0 || strpos($path, '/myrig/') === 0) continue;
         if ($st === 404) { bump($miss, $day . '|' . substr($path, 0, 200)); continue; }
         if ($st !== 200 && $st !== 304) continue;
         $site[$day][0]++;

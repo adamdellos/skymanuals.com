@@ -67,7 +67,7 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'padding:7px 12px;background-color:var(--bg2);border-bottom:1px solid var(--bt1);}}#acct span{{color:var(--tx2);}}#acct a{{font-weight:bold;}}</style>\n'
         f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var c=document.cookie,j=/(?:^|; )smj=1/.test(c),r=/(?:^|; )smr=1/.test(c);'
         'if(!j&&!r)return;var b=document.createElement("div");b.id="acct";'
-        'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/reminders/">My rigs</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
+        'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/myrig/">My Rig</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
         f'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>\n'
         f'<script nonce="{_AN}">(function(){{function rs(){{return document.querySelectorAll("#roles details[open]");}}'
         f'function shut(k){{rs().forEach(function(d){{if(d!==k)d.open=false;}});}}'
@@ -187,7 +187,7 @@ def nav(active):
 # Second header row: the same site, sorted by who you are. Each role opens a short list (a <details>, so it works
 # without scripts; the small script in ACCT closes the others, and closes on Escape or a tap outside).
 ROLES = [
-    ("Jumper", [("/reminders/", "My rigs and repack reminders"), ("/#myrig", "My Rig: gear and bulletin check"), ("/winds/", "Winds aloft"),
+    ("Jumper", [("/myrig/", "My Rig: repack dates, gear, manuals and bulletins"), ("/winds/", "Winds aloft"),
                 ("/cutaway/", "Cutaway finder"), ("/dropzones/", "Find a dropzone"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
                 ("/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Instructor", [("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
@@ -467,7 +467,7 @@ def myrig_html():
 <h2 class="ptitle">&#9733; My Rig</h2>
 <p class="psub">Pick your gear once. We remember it on this device and show your manuals, every service bulletin that mentions your gear, and when your reserve repack is due.</p>
 <div id="rig-me" class="rig-me"></div>
-<p class="rig-note rig-open">Already getting repack reminders, or does your rigger keep your records here? <a href="/reminders/" target="_blank" rel="noopener">Open my reminders</a></p>
+<p class="rig-note rig-open">Already getting repack reminders, or does your rigger keep your records here? <a href="/myrig/#signin">Open My Rig</a></p>
 <div class="rig-grid">{"".join(selects)}
 <label class="rig-f"><span>Last reserve repack</span><input type="date" id="rp-date"></label></div>
 <div id="rp-out" class="rp-out"></div>
@@ -1578,6 +1578,28 @@ if HAS_REMINDERS:
 		.rm-btn{{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}}
 		.rm-btn.ok{{background-color:#2ea372;}}
 		.rm-btn.stop{{background-color:#d93025;}}
+		.rm-btn.ghost{{display:inline-block;background-color:var(--bg2);color:var(--tx1) !important;border:2px solid var(--bt1);text-decoration:none !important;font-size:15px;padding:8px 16px;}}
+		.rm-glance{{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}}
+		.rm-glance th,.rm-glance td{{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bt1);vertical-align:top;}}
+		.rm-glance .meta{{font-size:13px;}}
+		.rm-tag{{white-space:nowrap;}}
+		@media(max-width:700px){{
+			.rm-glance tr:first-child{{display:none;}}
+			.rm-glance tr{{display:block;border:2px solid var(--bt1);border-radius:12px;padding:8px 12px;margin:0 0 10px;}}
+			.rm-glance td{{display:block;border:0;padding:3px 0;}}
+			.rm-glance td:nth-child(1){{font-size:1.1em;}}
+			.rm-glance td:nth-child(3)::before{{content:"Repacked by: ";color:var(--tx2);}}
+			.rm-glance td:nth-child(4)::before{{content:"Service bulletins: ";color:var(--tx2);}}
+			.rm-glance .meta{{display:inline;}}
+			.rm-glance br{{display:none;}}
+			.rm-glance .meta::before{{content:" \\00b7  ";}}
+		}}
+		.rm-tag{{display:inline-block;font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;}}
+		.rm-tag.mand{{background-color:#d93025;}} .rm-tag.adv{{background-color:#c99a00;}} .rm-tag.old{{background-color:#777;}}
+		.rm-list{{list-style:none;padding-left:0 !important;}}
+		.rm-list li{{margin:0 0 10px;}}
+		.rm-sup{{opacity:0.6;}}
+		.rm-refs h4{{margin:10px 0 4px;}}
 		.rm-form label,.article form label{{display:block;margin:8px 0;font-weight:bold;}}
 		.rm-rig{{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}}
 		.rm-rig h3{{margin-top:0;}}
@@ -1603,8 +1625,15 @@ if HAS_REMINDERS:
     var f=i.files[0];if(!/^image\\//.test(f.type)||f.size<1500000)return;var u=URL.createObjectURL(f),m=new Image();m.onload=function(){{var k=Math.min(1,2000/Math.max(m.width,m.height)),c=document.createElement("canvas");
     c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext("2d").drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){{if(!b)return;var d=new DataTransfer();
     d.items.add(new File([b],"card.jpg",{{type:"image/jpeg"}}));i.files=d.files;}},"image/jpeg",0.85);}};m.src=u;}});</script>"""
-    rm_page = page("/reminders/", "Repack Reminders | Sky Manuals", "Manage your reserve repack reminders.", "<?php echo $view; ?>",
-                   csp=RCSP, robots='\n<meta name="robots" content="noindex">', scripts=PHOTO_JS).replace("</head>", RM_CSS + "\n</head>", 1)
+    # /myrig/: one page for a jumper's rigs. Signed in: their rigs, reminders, riggers, manuals and bulletins (from PHP).
+    # Not signed in: the same My Rig tool as the homepage (browser only) plus "Email me my link".
+    rm_page = page("/myrig/", "My Rig: Repack Dates, Gear, Manuals and Bulletins | Sky Manuals",
+                   "Your reserve repack dates and reminders, your gear, its manuals and service bulletins, and your riggers, in one place.", "<?php echo $view; ?>",
+                   csp=RCSP, robots='\n<meta name="robots" content="noindex">',
+                   scripts=PHOTO_JS + '\n<script nonce="' + NONCE + '">(function(){function op(){var e=location.hash&&document.getElementById(location.hash.slice(1));if(e&&e.tagName==="DETAILS"){e.open=true;e.scrollIntoView();}}window.addEventListener("hashchange",op);op();})();</script>'
+                   + '\n<?php if (!$p) { ?>\n<script nonce="' + NONCE + '">\n' + read("pages/myrig.js") + '\n</script>\n<?php } ?>')
+    rm_page = rm_page.replace("</head>", RM_CSS + "\n<?php if (!$p) { ?>\n" + LIB_CSS + "\n<?php } ?>\n</head>", 1)
+    rm_page = rm_page.replace("</main>", "</main>\n<?php if (!$p) { ?>\n" + myrig_html() + "\n<?php } ?>", 1)
     RM_NAMES = {"container": "Container", "main": "Main canopy", "reserve": "Reserve canopy", "aad": "AAD", "altimeter": "Altimeter"}
     gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"], MAKERS[c["maker"]]["name"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}},
                            separators=(",", ":"), ensure_ascii=False)
@@ -1612,7 +1641,25 @@ if HAS_REMINDERS:
     # one copy of the gear lists, next to the server code, so every page and the cron job read the same lists
     with open(os.path.join(HERE, "..", "server", "reminders", "gear.php"), "w", encoding="utf-8") as gf:
         gf.write("<?php\n// Generated by src/build.py from src/manuals.json: do not edit by hand.\n" + gear_php[len("<?php "):].replace(" ?>", ""))
-    write("reminders/index.php", rm_head.rstrip() + "\n" + rm_page)
+    write("myrig/index.php", rm_head.rstrip() + "\n" + rm_page)
+    write("reminders/index.php", read("pages/reminders-forward.php"))
+    # manuals and service bulletins for every gear choice, matched exactly as My Rig on the homepage matches them
+    sbm = {}
+    _dl = {i["href"]: i["label"] for sx in LIBD["sections"] for gx in sx["groups"] for i in gx["items"]}
+    for _p, _cs in LIBD["my_rig"].items():
+        for c in _cs:
+            _kw = [k.lower() for k in c["kw"]]; _nx = [k.lower() for k in c.get("nx", [])]
+            _b = []
+            for b, _ in maker_bulletins(c["maker"]):
+                hay = (b["title"] + " " + b.get("applies_to", "") + " " + b.get("id", "")).lower()
+                if any(k in hay for k in _kw) and not any(k in hay for k in _nx):
+                    _b.append([b.get("date_display") or b.get("date") or "Undated", b["title"],
+                               ("/viewer/?file=" + urllib.parse.quote("/download/" + b["file"], safe="/")) if b.get("file") else b.get("official", ""),
+                               (b.get("type") or "").lower()[:4], bool(b.get("superseded")), b.get("date") or ""])
+            sbm[slugify(c["label"])] = {"d": [[_dl[h], "/viewer/?file=" + urllib.parse.quote("/" + h, safe="/")] for h in c["docs"]], "b": _b}
+    _sbj = json.dumps(sbm, separators=(",", ":"), ensure_ascii=False)
+    with open(os.path.join(HERE, "..", "server", "reminders", "sbmatch.php"), "w", encoding="utf-8") as gf:
+        gf.write("<?php\n// Generated by src/build.py from src/manuals.json and src/bulletins.json: do not edit by hand.\ndefine('RM_SB', '" + _sbj.replace("\\", "\\\\").replace("'", "\\'") + "');\n")
     write("reminders/api.php", read("pages/reminders-api.php"))
     write("reminders/me.php", read("pages/reminders-me.php"))
 
