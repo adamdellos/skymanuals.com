@@ -28,6 +28,11 @@ function mr_db() {
     // riggers in the portal can choose not to show up in the jumper search (on by default; they can switch it off in their profile)
     $cols = array_column($db->query('PRAGMA table_info(riggers)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('findable', $cols, true)) $db->exec('ALTER TABLE riggers ADD COLUMN findable INTEGER NOT NULL DEFAULT 1');
+    // which named rigger packs each of the jumper's own rigs (a jumper with four rigs can have a different rigger for each).
+    // rg_rig_id: the data card made in that rigger's portal for this rig when they added the jumper (linked once the jumper says yes).
+    $db->exec("CREATE TABLE IF NOT EXISTS mr_rig_named (rig_id INTEGER PRIMARY KEY, sub_id INTEGER NOT NULL, nid INTEGER NOT NULL,
+        rg_rig_id INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL)");
+    $db->exec('CREATE INDEX IF NOT EXISTS mr_rig_named_nid ON mr_rig_named (nid)');
     $done = true;
     return $db;
 }
@@ -78,7 +83,49 @@ function mr_add($sub_id, $kind, $ref, $f) {
     mr_q('INSERT OR IGNORE INTO mr_named (sub_id, kind, ref, name, loft, city, created) VALUES (?,?,?,?,?,?,?)',
         [(int)$sub_id, $kind, (string)$ref, $f['name'], $f['loft'] ?? '', $f['city'] ?? '', gmdate('c')]);
 }
-function mr_remove($sub_id, $id) { mr_q('DELETE FROM mr_named WHERE id = ? AND sub_id = ?', [(int)$id, (int)$sub_id]); }
+function mr_remove($sub_id, $id) {
+    mr_q('DELETE FROM mr_named WHERE id = ? AND sub_id = ?', [(int)$id, (int)$sub_id]);
+    mr_q('DELETE FROM mr_rig_named WHERE nid = ? AND sub_id = ?', [(int)$id, (int)$sub_id]);
+}
+function mr_named_id($sub_id, $kind, $ref) {
+    return (int)mr_q('SELECT id FROM mr_named WHERE sub_id = ? AND kind = ? AND ref = ?', [(int)$sub_id, $kind, (string)$ref])->fetchColumn();
+}
+
+// ---- Rigger per rig ----
+// rig_id => row (nid, rg_rig_id) for the jumper's rigs that have a rigger picked; rigs that are gone are dropped
+function mr_rig_map($sub_id) {
+    $out = [];
+    foreach (mr_q('SELECT m.* FROM mr_rig_named m JOIN rigs r ON r.id = m.rig_id AND r.sub_id = m.sub_id WHERE m.sub_id = ?', [(int)$sub_id])->fetchAll(PDO::FETCH_ASSOC) as $x)
+        $out[(int)$x['rig_id']] = $x;
+    return $out;
+}
+// Set (or clear, $nid = 0) the rigger for one of the jumper's rigs. Both must be theirs.
+function mr_rig_assign($sub_id, $rig_id, $nid) {
+    $sub_id = (int)$sub_id; $rig_id = (int)$rig_id; $nid = (int)$nid;
+    if (!mr_q('SELECT id FROM rigs WHERE id = ? AND sub_id = ?', [$rig_id, $sub_id])->fetchColumn()) return false;
+    if ($nid && !mr_q('SELECT id FROM mr_named WHERE id = ? AND sub_id = ?', [$nid, $sub_id])->fetchColumn()) return false;
+    $have = mr_q('SELECT * FROM mr_rig_named WHERE rig_id = ?', [$rig_id])->fetch(PDO::FETCH_ASSOC);
+    if (!$nid) { mr_q('DELETE FROM mr_rig_named WHERE rig_id = ?', [$rig_id]); return true; }
+    if ($have && (int)$have['nid'] === $nid) return true;
+    if ($have) mr_q('UPDATE mr_rig_named SET nid = ?, rg_rig_id = 0, sub_id = ? WHERE rig_id = ?', [$nid, $sub_id, $rig_id]);
+    else mr_q('INSERT INTO mr_rig_named (rig_id, sub_id, nid, created) VALUES (?,?,?,?)', [$rig_id, $sub_id, $nid, gmdate('c')]);
+    return true;
+}
+// The jumper's rigs a named rigger packs (rig rows)
+function mr_rigs_for_named($nid) {
+    return mr_q('SELECT r.*, m.rg_rig_id AS m_rg FROM mr_rig_named m JOIN rigs r ON r.id = m.rig_id AND r.sub_id = m.sub_id WHERE m.nid = ? ORDER BY r.id', [(int)$nid])->fetchAll(PDO::FETCH_ASSOC);
+}
+// A rigger added the jumper: their data cards for the rigs were made then. Once the jumper says yes to that rigger,
+// link each rig to its card (one shared card, the rigger's repacks update it). Called when My Rig loads.
+function mr_link_pending($sub) {
+    $did = 0;
+    foreach (mr_q('SELECT m.*, r.rg_rig_id AS cur FROM mr_rig_named m JOIN rigs r ON r.id = m.rig_id AND r.sub_id = m.sub_id WHERE m.sub_id = ? AND m.rg_rig_id > 0', [(int)$sub['id']])->fetchAll(PDO::FETCH_ASSOC) as $x) {
+        if ((int)$x['cur']) continue;
+        $rig = rg_row('SELECT * FROM rigs WHERE id = ?', [(int)$x['rig_id']]);
+        if ($rig && rg_link_rig($sub, $rig, (int)$x['rg_rig_id'])) $did++;
+    }
+    return $did;
+}
 
 // How a named rigger stands now, for the jumper's list: [label, detail html-safe text, contact rows]
 function mr_status($n, $unc) {
@@ -166,6 +213,7 @@ function mr_for_rigger($r) {
         [(string)$r['id'], rg_norm_email($r['email']), (int)$r['id'], rg_norm_email($r['email'])])->fetchAll(PDO::FETCH_ASSOC);
     foreach ($rows as $x) {
         if (rg_row('SELECT id FROM rg_customers WHERE rigger_id = ? AND email = ?', [$r['id'], rg_norm_email($x['email'])])) continue;
+        $x['rigs'] = mr_rigs_for_named($x['id']);
         $out[] = $x;
     }
     return $out;

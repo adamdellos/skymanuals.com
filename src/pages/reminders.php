@@ -125,6 +125,34 @@ function own_rig($s, $rid) {
     foreach (rm_rigs($s['id']) as $r) if ((int)$r['id'] === $rid) return $r;
     return null;
 }
+// Put one of the jumper's own rigs on a data card in the portal of a rigger who already keeps their records, linked to it.
+function give_rig($s, $r, $x) {
+    rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, repack, created) VALUES (?,?,?,?,?,?)',
+         [$x['c']['id'], $x['r']['id'], $r['label'], json_encode(rg_card_from_parts(rm_rig_parts($r))), $r['repack'], gmdate('c')]);
+    $ng = (int)rg_db()->lastInsertId();
+    rg_link_rig($s, $r, $ng);
+    rg_check_moves(rg_rig_email(rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$ng])));
+    rm_log($s['id'], 'rig ' . $r['id'] . ' shared as rigger rig ' . $ng);
+    return $ng;
+}
+// The rigger a jumper picked for a rig already keeps their records here: put the rig in that rigger's portal too.
+function give_to_named($s, $rig_id, $nid, $recs) {
+    $n = mr_q('SELECT * FROM mr_named WHERE id = ? AND sub_id = ?', [(int)$nid, (int)$s['id']])->fetch(PDO::FETCH_ASSOC);
+    $r = own_rig($s, (int)$rig_id);
+    if (!$n || !$r || rg_linked_rig($s, $r)) return false;
+    [$st, , $src] = mr_status($n, []);
+    if ($st !== 'portal' || !$src) return false;
+    foreach ($recs as $x) if ((int)$x['r']['id'] === (int)$src['id'] && rg_customer_on($x['c']) && count($x['rigs']) < RG_MAX_RIGS_PER_CUSTOMER) { give_rig($s, $r, $x); return true; }
+    return false;
+}
+// After the jumper names a rigger: with just one rig that has no rigger yet, it is theirs; with more, ask which.
+function mr_after_add($s, $nid, $recs) {
+    if (!$nid) return '';
+    $rigs = rm_rigs($s['id']); $map = mr_rig_map($s['id']);
+    $free = array_values(array_filter($rigs, function ($r) use ($map, $s) { return !isset($map[(int)$r['id']]) && !rg_linked_rig($s, $r); }));
+    if (count($rigs) === 1 && count($free) === 1) { mr_rig_assign($s['id'], $free[0]['id'], $nid); give_to_named($s, $free[0]['id'], $nid, $recs); return ' We set them as the rigger for ' . $free[0]['label'] . '.'; }
+    return count($rigs) > 1 ? ' Tick which of your rigs they pack, under My riggers.' : '';
+}
 function rec_of($recs, $cid) { foreach ($recs as $x) if ((int)$x['c']['id'] === $cid) return $x; return null; }
 // A My Rig sign-up for someone who came in through a rigger's link (the link was emailed to them, so the address is theirs).
 function ensure_sub($p) {
@@ -253,15 +281,7 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$r || !$x) $err = 'That rig or rigger is no longer on your list.';
         elseif (rg_linked_rig($s, $r)) $err = 'That rig is already linked to a rigger\'s record.';
         elseif (count($x['rigs']) >= RG_MAX_RIGS_PER_CUSTOMER) $err = 'That rigger already keeps the most rigs we allow for one person.';
-        else {
-            rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, repack, created) VALUES (?,?,?,?,?,?)',
-                 [$x['c']['id'], $x['r']['id'], $r['label'], json_encode(rg_card_from_parts(rm_rig_parts($r))), $r['repack'], $now]);
-            $ng = (int)rg_db()->lastInsertId();
-            rg_link_rig($s, $r, $ng);
-            rg_check_moves(rg_rig_email(rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$ng])));
-            rm_log($s['id'], 'rig ' . $r['id'] . ' shared as rigger rig ' . $ng);
-            $msg = $r['label'] . ' is now in ' . rg_first_name($x['r']) . '\'s portal with your gear and repack date. Their reminders and pack log take it from here, and you get one email, not two.';
-        }
+        else { give_rig($s, $r, $x); $msg = $r['label'] . ' is now in ' . rg_first_name($x['r']) . '\'s portal with your gear and repack date. Their reminders and pack log take it from here, and you get one email, not two.'; }
     } elseif ($a === 'photo_add') {
         $gid = (int)($_POST['g'] ?? 0);
         $r = $rid ? own_rig($s, $rid) : null;
@@ -336,6 +356,24 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
             rm_log($s['id'], 'rig ' . $nr . ' added from rigger rig ' . $g['id']);
             $msg = 'Added ' . $g['label'] . ' to your rigs. Add your gear to it below; a repack ' . rg_first_name($x['r']) . ' logs keeps updating it.';
         }
+    } elseif ($a === 'mr_rigs') {   // which of my rigs this rigger packs (ticked = theirs; unticking a rig only clears it if it was theirs)
+        $nid = (int)($_POST['nid'] ?? 0);
+        $tick = array_map('intval', (array)($_POST['rig'] ?? []));
+        if (!$s || !mr_q('SELECT id FROM mr_named WHERE id = ? AND sub_id = ?', [$nid, $s['id']])->fetchColumn()) $err = 'That rigger is no longer on your list.';
+        else {
+            $map = mr_rig_map($s['id']); $gave = 0;
+            foreach (rm_rigs($s['id']) as $r) {
+                $rid2 = (int)$r['id']; $mine = isset($map[$rid2]) && (int)$map[$rid2]['nid'] === $nid;
+                if (in_array($rid2, $tick, true) && !$mine) { mr_rig_assign($s['id'], $rid2, $nid); if (give_to_named($s, $rid2, $nid, $recs)) $gave++; }
+                elseif (!in_array($rid2, $tick, true) && $mine) mr_rig_assign($s['id'], $rid2, 0);
+            }
+            rm_log($s['id'], 'rigs per rigger saved');
+            $msg = 'Saved which rigs they pack.' . ($gave ? ' ' . $gave . ' rig' . ($gave === 1 ? ' is' : 's are') . ' now in their rigger portal too.' : '');
+        }
+    } elseif ($a === 'mr_assign') {   // the rigger for one rig, from the rig's own card
+        $r = own_rig($s, $rid); $nid = (int)($_POST['nid'] ?? 0);
+        if (!$r || !mr_rig_assign($s['id'], $rid, $nid)) $err = 'That rig or rigger is no longer on your list.';
+        else { $msg = $nid ? 'Saved your rigger for ' . $r['label'] . '.' . (give_to_named($s, $rid, $nid, $recs) ? ' It is now in their rigger portal too.' : '') : 'Cleared the rigger for ' . $r['label'] . '.'; rm_log($s['id'], 'rig ' . $rid . ' rigger set'); }
     } elseif ($a === 'mr_pick' || $a === 'mr_invite' || $a === 'mr_remove') {   // "My rigger": name who packs your reserve
         $unc = json_decode(MR_UNC, true) ?: [];
         if (!($s = ensure_sub($p))) $err = 'We need an email address for you first.';
@@ -345,7 +383,10 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $kind = (string)($_POST['kind'] ?? ''); $ref = (string)($_POST['ref'] ?? '');
             $f = in_array($kind, ['portal', 'listing', 'unclaimed'], true) && preg_match('/^[a-z0-9-]{1,80}$/', $ref) ? mr_lookup($kind, $ref, $unc) : null;
             if (!$f) $err = 'That rigger is no longer listed. Search again, or invite them below.';
-            else { mr_add($s['id'], $kind, $ref, $f); rm_log($s['id'], "named rigger ($kind)"); $msg = 'Saved: ' . $f['name'] . ' is your rigger.' . ($kind === 'portal' ? ' They can now add you to their customers.' : ''); }
+            else {
+                mr_add($s['id'], $kind, $ref, $f); rm_log($s['id'], "named rigger ($kind)");
+                $msg = 'Saved: ' . $f['name'] . ' is your rigger.' . ($kind === 'portal' ? ' They can now add you to their customers.' : '') . mr_after_add($s, mr_named_id($s['id'], $kind, $ref), $recs);
+            }
         } else {
             $nm = rm_clean_text($_POST['rname'] ?? '', 60);
             $em = rg_email($_POST['remail'] ?? '');
@@ -362,8 +403,9 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 [$iid, $how] = mr_invite($s, $em, $nm, $loft, $me);
                 mr_add($s['id'], 'invite', $iid, ['name' => $nm, 'loft' => $loft, 'city' => '']);
                 rm_log($s['id'], 'named rigger by email: ' . $how);
-                $msg = $how === 'sent' ? 'Saved, and we emailed ' . $nm . ' a free invitation to join. Nothing is set up for them unless they choose to sign up.'
-                     : 'Saved to your riggers. We did not send an email this time' . ($how === 'cap' ? ' (we send only a few invitations a day; try again tomorrow if you like).' : '.');
+                $msg = ($how === 'sent' ? 'Saved, and we emailed ' . $nm . ' a free invitation to join. Nothing is set up for them unless they choose to sign up.'
+                     : 'Saved to your riggers. We did not send an email this time' . ($how === 'cap' ? ' (we send only a few invitations a day; try again tomorrow if you like).' : '.'))
+                     . mr_after_add($s, mr_named_id($s['id'], 'invite', $iid), $recs);
             }
         }
     }
@@ -386,8 +428,20 @@ if (!$p) {
 } else {
     $hid = '';   // forms carry no link or token: the session cookie says who you are
     $act = function ($x, $r = 0, $c = 0) use ($hid) { return '<form method="post" action="/myrig/">' . $hid . '<input type="hidden" name="a" value="' . $x . '">' . ($r ? '<input type="hidden" name="r" value="' . (int)$r . '">' : '') . ($c ? '<input type="hidden" name="cid" value="' . (int)$c . '">' : ''); };
+    if ($s) mr_link_pending($s);   // a rigger added you and you said yes: their data cards now follow the rigs you gave them
     $rigs = $s ? rm_rigs($s['id']) : [];
     $today = gmdate('Y-m-d');
+    $namedAll = $s ? mr_named($s['id']) : [];
+    $rigMap = $s ? mr_rig_map($s['id']) : [];
+    $nameOf = []; foreach ($namedAll as $n) $nameOf[(int)$n['id']] = $n['name'];
+    // the rigger line on each of your own rigs: who packs it, and a picker
+    $rigRigger = function ($r) use ($act, $namedAll, $rigMap, $nameOf) {
+        $cur = isset($rigMap[(int)$r['id']]) ? (int)$rigMap[(int)$r['id']]['nid'] : 0;
+        if (!$namedAll) return '<p class="meta">Rigger: not set. <a href="#my-riggers">Add your rigger</a> to say who packs this one.</p>';
+        $o = '<option value="0">Not set</option>';
+        foreach ($namedAll as $n) $o .= '<option value="' . (int)$n['id'] . '"' . ($cur === (int)$n['id'] ? ' selected' : '') . '>' . rm_h($n['name']) . '</option>';
+        return $act('mr_assign', $r['id']) . '<label class="mr-who">Rigger for this rig <select name="nid">' . $o . '</select></label> <button class="rm-btn ghost">Save</button></form>';
+    };
     // photo thumbnails and the upload form for one rig: $r = own rig id, $g = rigger rig id
     $photoBox = function ($photos, $r, $g, $cid, $who) use ($act, $hid) {
         $grid = rg_photo_grid($photos, function ($i) { return '/myrig/?photo=' . $i; }, function ($ph) use ($act, $r, $cid) {
@@ -480,7 +534,7 @@ if (!$p) {
             $r = $o['r']; $lk = $o['lk']; $eol = $lk ? $lk['g']['aad_eol'] : '';
             $view .= '<tr><td><a href="#rig-' . (int)$r['id'] . '"><b>' . rm_h($r['label']) . '</b></a></td>'
                 . '<td>' . $chip(rm_days_left($r['repack'])) . '<br><span class="meta">Due ' . rm_h(rm_fmt(rm_due($r['repack']))) . '</span>' . ($eol ? '<br><span class="meta">AAD: ' . rm_h($eol) . '</span>' : '') . '</td>'
-                . '<td>' . ($lk ? rm_h($lk['r']['name']) . $tel($lk['r']) : '<span class="meta">You keep this date</span>') . '</td>'
+                . '<td>' . ($lk ? rm_h($lk['r']['name']) . $tel($lk['r']) : (isset($rigMap[(int)$r['id']], $nameOf[(int)$rigMap[(int)$r['id']]['nid']]) ? rm_h($nameOf[(int)$rigMap[(int)$r['id']]['nid']]) . '<br>' : '') . '<span class="meta">You keep this date</span>') . '</td>'
                 . '<td>' . $sbBadge($o['refs'], 'rig-' . (int)$r['id'] . '-refs') . '</td></tr>';
         }
         foreach ($recs as $x) foreach ($x['rigs'] as $g) {
@@ -509,6 +563,7 @@ if (!$p) {
                 . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>'
                 . '<p class="meta">Repacked early, rode your reserve, or had it opened for an inspection? Set the new date: the 180 days start over and your reminders reset.</p>')
             . '<p>' . $cal($r['repack'], $r['label']) . '</p>'
+            . ($lk ? '' : $rigRigger($r))
             . '<h4>Gear</h4>' . ($o['gear'] ? '<p>' . rm_h($o['gear']) . '</p>' : '<p class="meta">No gear picked yet: add it under "Edit gear, rename or remove".</p>')
             . $refsBox($o['refs'], 'rig-' . (int)$r['id'] . '-refs')
             . $photoBox(rg_photos($lk ? $lk['g']['id'] : 0, $r['id']), $r['id'], 0, 0, $lk ? rg_first_name($lk['r']) : '')
@@ -534,7 +589,7 @@ if (!$p) {
     // ---- 3. My riggers: who packs your reserve (you name them), then what each rigger keeps for you ----
     $view .= '<h2 id="my-riggers">My riggers</h2>';
     $unc = json_decode(MR_UNC, true) ?: [];
-    $named = $s ? mr_named($s['id']) : [];
+    $named = $namedAll;
     $recIds = array_map(function ($x) { return (int)$x['r']['id']; }, $recs);
     $nh = '';
     foreach ($named as $n) {
@@ -549,11 +604,23 @@ if (!$p) {
             $src['show_email'] ? '<a href="mailto:' . rm_h($src['email']) . '">' . rm_h($src['email']) . '</a>' : '', $src['website'] !== '' ? '<a href="' . rm_h($src['website']) . '" target="_blank" rel="noopener">Website</a>' : '']));
         elseif ($src && $st === 'unclaimed') $contact = implode(' &middot; ', array_filter([$src['phone'] !== '' ? rm_h($src['phone']) : '', $src['website'] !== '' ? '<a href="' . rm_h($src['website']) . '" target="_blank" rel="noopener">Website</a>' : '',
             $src['contact_url'] !== '' ? '<a href="' . rm_h($src['contact_url']) . '" target="_blank" rel="noopener">Contact details</a>' : '']));
+        $packs = '';
+        if ($rigs) {
+            $boxes = '';
+            foreach ($rigs as $rr2) {
+                if (rg_linked_rig($s, $rr2)) continue;   // kept by a rigger already: shown on the rig
+                $on = isset($rigMap[(int)$rr2['id']]) && (int)$rigMap[(int)$rr2['id']]['nid'] === (int)$n['id'];
+                $other = isset($rigMap[(int)$rr2['id']]) && !$on ? ' <span class="meta">(now ' . rm_h($nameOf[(int)$rigMap[(int)$rr2['id']]['nid']] ?? 'another rigger') . ')</span>' : '';
+                $boxes .= '<label class="rg-check"><input type="checkbox" name="rig[]" value="' . (int)$rr2['id'] . '"' . ($on ? ' checked' : '') . '> ' . rm_h($rr2['label']) . $other . '</label>';
+            }
+            if ($boxes !== '') $packs = $act('mr_rigs') . '<input type="hidden" name="nid" value="' . (int)$n['id'] . '">' . $boxes . '<button class="rm-link">Save</button></form>';
+        }
         $nh .= '<tr><td><b>' . rm_h($n['name']) . '</b>' . ($n['loft'] !== '' ? '<br><span class="meta">' . rm_h($n['loft']) . '</span>' : '') . ($n['city'] !== '' ? '<br><span class="meta">' . rm_h($n['city']) . '</span>' : '') . '</td>'
             . '<td>' . rm_h($det) . ($contact !== '' ? '<br>' . $contact : '') . '</td>'
+            . '<td>' . $packs . '</td>'
             . '<td>' . $act('mr_remove') . '<input type="hidden" name="nid" value="' . (int)$n['id'] . '"><button class="rm-link">Remove</button></form></td></tr>';
     }
-    if ($nh !== '') $view .= '<div class="rg-scroll"><table class="rg-log mr-list"><tr><th>Rigger</th><th>Status</th><th></th></tr>' . $nh . '</table></div>';
+    if ($nh !== '') $view .= '<div class="rg-scroll"><table class="rg-log mr-list"><tr><th>Rigger</th><th>Status</th><th>Packs which rigs</th><th></th></tr>' . $nh . '</table></div>';
     $rq = trim((string)($_GET['rq'] ?? ''));
     $found = mb_strlen($rq) >= 2 ? mr_search(mb_substr($rq, 0, 60), $unc) : [];
     $view .= '<details class="rm-rig" id="add-rigger"' . ($rq !== '' || (!$named && !$recs) ? ' open' : '') . '><summary><b>+ Add your rigger</b></summary>'

@@ -161,7 +161,14 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
                 rg_q('INSERT INTO rg_customers (rigger_id, first, last, email, phone, notes, token, created) VALUES (?,?,?,?,?,?,?,?)',
                      [$mid, $first, '', rg_norm_email($x['email']), '', 'Named you as their rigger on SkyManuals.com', rg_token(), $now]);
                 $newc = (int)rg_db()->lastInsertId();
-                rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, created) VALUES (?,?,?,?,?)', [$newc, $mid, 'Main rig', '{}', $now]);
+                // a data card for each rig the jumper said you pack, with their gear and repack date; it links to their rig once they say yes
+                $given = array_slice($x['rigs'], 0, RG_MAX_RIGS_PER_CUSTOMER);
+                foreach ($given as $jr) {
+                    rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, repack, created) VALUES (?,?,?,?,?,?)',
+                         [$newc, $mid, $jr['label'], json_encode(rg_card_from_parts(rm_rig_parts($jr))), $jr['repack'], $now]);
+                    mr_q('UPDATE mr_rig_named SET rg_rig_id = ? WHERE rig_id = ? AND nid = ?', [(int)rg_db()->lastInsertId(), (int)$jr['id'], (int)$x['id']]);
+                }
+                if (!$given) rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, created) VALUES (?,?,?,?,?)', [$newc, $mid, 'Main rig', '{}', $now]);
                 rm_log(null, "rigger $mid added a jumper who named them");
                 $ok = rg_consent_budget_ok($me) && rg_send_consent($me, rg_customer($mid, $newc)) ? 'named-added' : 'named-noask';
                 go('v=c&id=' . $newc . '&ok=' . $ok);
@@ -482,8 +489,9 @@ if ($me) {
         if ($items) $view .= '<div class="rm-rig rg-attn"><h2>Needs your attention</h2><ul>' . implode('', $items) . '</ul></div>';
         $named = mr_for_rigger($me);
         if ($named) {
-            $view .= '<h2>Jumpers who named you as their rigger</h2><p class="meta">They picked you in My Rig. Add them and we email them once to ask if they want repack reminders from you.</p><table class="rg-log">';
-            foreach ($named as $x) $view .= '<tr><td>' . rm_h($x['name'] !== 'there' ? $x['name'] : '') . '</td><td><a href="mailto:' . rm_h($x['email']) . '">' . rm_h($x['email']) . '</a></td><td>'
+            $view .= '<h2>Jumpers who named you as their rigger</h2><p class="meta">They picked you in My Rig, for the rigs shown. Add them and you get a data card for each of those rigs with their gear and repack date, and we email them once to ask if they want repack reminders from you.</p><table class="rg-log">';
+            foreach ($named as $x) $view .= '<tr><td>' . rm_h($x['name'] !== 'there' ? $x['name'] : '') . '</td><td><a href="mailto:' . rm_h($x['email']) . '">' . rm_h($x['email']) . '</a></td>'
+                . '<td>' . ($x['rigs'] ? 'For: ' . rm_h(implode(', ', array_column($x['rigs'], 'label'))) : '<span class="meta">No rigs picked yet</span>') . '</td><td>'
                 . $form('named_add') . '<input type="hidden" name="nid" value="' . (int)$x['id'] . '"><button class="rm-btn ok">Add as customer</button></form> '
                 . $form('named_hide') . '<input type="hidden" name="nid" value="' . (int)$x['id'] . '"><button class="rm-link">Not my customer</button></form></td></tr>';
             $view .= '</table>';
