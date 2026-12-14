@@ -1420,7 +1420,9 @@ if HAS_WINDS:
 <h2>The cutaway</h2>
 <div class="c-row"><label>Date <input type="date" id="c-date"></label><label>Time <input type="time" id="c-time" step="60"></label><span id="c-tz" class="meta"></span><button id="c-now" type="button" class="wbtn wbtn2">Now</button></div>
 <div class="c-row"><label>Cutaway altitude <input id="c-alt" type="number" value="2500" min="100" max="15000" step="100" inputmode="numeric"> ft AGL</label>
-<label>Spot is good to within <input id="c-unc" type="number" value="300" min="0" max="5000" step="50" inputmode="numeric"> ft</label></div>
+<label>Spot is good to within <input id="c-unc" type="number" value="150" min="0" max="5000" step="50" inputmode="numeric"> ft</label></div>
+<div class="c-row"><label>Malfunction <select id="c-mal"></select></label></div>
+<p id="c-malnote" class="meta"></p>
 <div class="c-row"><label>Main canopy size <input id="c-size" type="number" value="170" min="60" max="400" step="1" inputmode="numeric"> sq ft</label><span class="meta">about <span id="c-mainlb"></span> with risers, D-bag and pilot chute</span></div>
 <h3>What are you looking for?</h3>
 <div id="c-items"></div>

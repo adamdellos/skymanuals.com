@@ -11,13 +11,28 @@
   var LB_KG = 0.45359237, SQFT_M2 = 0.09290304, G = 9.80665;
   // Starting numbers, all editable under "Weights and drag". Drag area is Cd x A (sq ft): low = falls fast, high = falls slow.
   var ITEMS = [
-    { id: "main", name: "Main canopy", color: "#e53935", lb: 7.5, lo: 10, hi: 40,
+    { id: "main", name: "Main canopy", color: "#e53935", lb: 7.5, lo: 5, hi: 45,
       note: "Canopy, slider, lines, risers, D-bag and pilot chute together. A cutaway main can partly reinflate and glide, so search well past the area downwind." },
     { id: "bag", name: "Reserve free bag and pilot chute", color: "#8e24aa", lb: 1.5, lo: 2, hi: 6,
       note: "On most current rigs the free bag stays on the reserve bridle and lands with you. Only include it if yours came off." },
     { id: "cut", name: "Cutaway handle", color: "#fdd835", lb: 0.25, lo: 0.08, hi: 0.25, note: "The pillow and its cables tumble and fall fast." },
     { id: "res", name: "Reserve handle", color: "#43a047", lb: 0.2, lo: 0.05, hi: 0.2, note: "Small and heavy for its size: it lands closest to below where you let go." }
   ];
+  // What the main was doing when it was cut away sets how fast it falls and how straight it drifts.
+  // lo/hi: the main's drag area range (sq ft). rot: how far (degrees) the drift may turn off the wind line. sc: how much the wind may be off (+/-).
+  var MALS = [
+    { id: "unknown", name: "Not sure", lo: 5, hi: 45, rot: 10, sc: 0.12,
+      note: "A wide range, from a main still in its bag to one that partly reinflates." },
+    { id: "baglock", name: "Bag lock", lo: 3, hi: 8, rot: 4, sc: 0.08,
+      note: "The canopy never left its bag: only the pilot chute slows it. It falls fast and lands close to straight downwind of the cutaway." },
+    { id: "streamer", name: "Streamer or horseshoe", lo: 6, hi: 20, rot: 7, sc: 0.1,
+      note: "Out of the bag but barely open: it falls fairly fast and mostly straight." },
+    { id: "lineover", name: "Lineover or partial inflation", lo: 12, hi: 40, rot: 10, sc: 0.12,
+      note: "Part of the canopy holds air: it falls slower and wanders more. It can reinflate and glide, so look past the area downwind too." },
+    { id: "twists", name: "Line twists or spinning", lo: 15, hi: 50, rot: 12, sc: 0.12,
+      note: "A mostly open canopy: the slowest fall and the most drift. It often reinflates and can glide well past the area downwind." }
+  ];
+  function mal() { var v = $("c-mal") ? $("c-mal").value : "unknown"; return MALS.filter(function (m) { return m.id === v; })[0] || MALS[0]; }
   var S = { spot: null, data: null, dataFor: null, timeSet: false };
 
   function num(id, def, lo, hi) { var v = parseFloat($(id).value); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; }
@@ -130,7 +145,7 @@
     var hi = hourIndex(d);
     if (!hi.ok) { $("c-status").textContent = "We only have winds from 2 days ago to 2 days ahead. Pick a date and time in that window."; $("c-res").classList.add("hidden"); return; }
     var H = num("c-alt", 2500, 100, 15000), Hh = $("c-hsame").checked ? H : num("c-halt", H, 0, 15000);
-    var R = num("c-unc", 300, 0, 5000), elevFt = (d.elevation || 0) * FT;
+    var R = num("c-unc", 150, 0, 5000), elevFt = (d.elevation || 0) * FT;
     var alts = []; for (var a = 0; a <= Math.max(H, Hh) + 250; a += 250) alts.push(a);
     var prof = WX.profile(d, hi.i, alts);
     if (prof.length < 2) { $("c-status").textContent = "No wind data for this spot."; return; }
@@ -147,9 +162,11 @@
       if (it.id === "main" && skyhook) { var b = settings(ITEMS[1]); lb += b.lb; lo += Math.min(b.lo, b.hi); hiA += Math.max(b.lo, b.hi); }
       var h = (it.id === "cut" || it.id === "res") ? Hh : H;
       var mid = Math.sqrt(lo * hiA), best = fall(prof, elevFt, h, lb, mid, 1, 0), pts = [];
+      // how wide the cone is: the main's depends on the malfunction; the small, dense handles fall fast and true
+      var m = mal(), rotS = it.id === "main" ? m.rot : (it.id === "bag" ? 10 : 6), scS = it.id === "main" ? m.sc : 0.1;
       [lo, mid, hiA].forEach(function (A) {
-        [0.8, 1, 1.2].forEach(function (sc) {
-          [-20, 0, 20].forEach(function (r) {
+        [1 - scS, 1, 1 + scS].forEach(function (sc) {
+          [-rotS, 0, rotS].forEach(function (r) {
             var f = fall(prof, elevFt, h, lb, A, sc, r * Math.PI / 180);
             ring.forEach(function (o) { pts.push([f[0] + o[0], f[1] + o[1]]); });
           });
@@ -193,6 +210,16 @@
   }
 
   // ---------- settings table ----------
+  // the malfunction picker: sets the main's drag range and shows what it means
+  function buildMals() {
+    var sel = $("c-mal");
+    MALS.forEach(function (m) { var o = el("option", null, m.name); o.value = m.id; sel.appendChild(o); });
+  }
+  function setMal() {
+    var m = mal();
+    $("c-lo-main").value = m.lo; $("c-hi-main").value = m.hi;
+    $("c-malnote").textContent = m.note;
+  }
   function buildItems() {
     var list = $("c-items"), tb = $("c-wtbody");
     ITEMS.forEach(function (it) {
@@ -224,12 +251,13 @@
     var p = new URLSearchParams();
     if (S.spot) { p.set("lat", S.spot.lat.toFixed(6)); p.set("lng", S.spot.lng.toFixed(6)); }
     p.set("alt", $("c-alt").value); p.set("d", $("c-date").value); p.set("t", $("c-time").value);
-    if ($("c-unc").value !== "300") p.set("unc", $("c-unc").value);
+    if ($("c-unc").value !== "150") p.set("unc", $("c-unc").value);
     if ($("c-size").value !== "170") p.set("size", $("c-size").value);
     if (!$("c-hsame").checked) p.set("halt", $("c-halt").value);
     if ($("c-skyhook").checked) p.set("sky", "1");
+    if ($("c-mal").value !== "unknown") p.set("mal", $("c-mal").value);
     p.set("items", ITEMS.filter(function (it) { return $("c-on-" + it.id).checked; }).map(function (it) { return it.id; }).join("."));
-    ITEMS.forEach(function (it) { ["lb", "lo", "hi"].forEach(function (k) { var v = $("c-" + k + "-" + it.id).value; if (String(v) !== String(it[k]) && !(it.id === "main" && k === "lb")) p.set(k + "-" + it.id, v); }); });
+    ITEMS.forEach(function (it) { ["lb", "lo", "hi"].forEach(function (k) { var v = $("c-" + k + "-" + it.id).value; var dv = it.id === "main" && k !== "lb" ? mal()[k] : it[k]; if (String(v) !== String(dv) && !(it.id === "main" && k === "lb")) p.set(k + "-" + it.id, v); }); });
     history.replaceState(null, "", "?" + p.toString());
   }
   function loadURL() {
@@ -238,6 +266,7 @@
     if (p.get("d") && p.get("t")) { $("c-date").value = p.get("d"); $("c-time").value = p.get("t"); S.timeSet = true; }
     if (p.get("halt")) $("c-hsame").checked = false;
     if (p.get("sky")) $("c-skyhook").checked = true;
+    if (p.get("mal") && MALS.some(function (m) { return m.id === p.get("mal"); })) { $("c-mal").value = p.get("mal"); setMal(); }
     if (p.get("items") !== null) { var on = (p.get("items") || "").split("."); ITEMS.forEach(function (it) { $("c-on-" + it.id).checked = on.indexOf(it.id) >= 0; }); }
     mainWeight();
     ITEMS.forEach(function (it) { ["lb", "lo", "hi"].forEach(function (k) { var v = p.get(k + "-" + it.id); if (v) $("c-" + k + "-" + it.id).value = v; }); });
@@ -301,6 +330,7 @@
 
   // ---------- wire up ----------
   buildItems();
+  buildMals(); setMal();
   $("c-tools").classList.remove("hidden");
   $("c-qform").addEventListener("submit", search);
   $("c-near").addEventListener("click", function () {
@@ -315,11 +345,12 @@
   $("c-size").addEventListener("change", function () { mainWeight(); rates(); compute(); });
   $("c-hsame").addEventListener("change", function () { $("c-haltrow").classList.toggle("hidden", $("c-hsame").checked); if (!$("c-hsame").checked && !$("c-halt").value) $("c-halt").value = $("c-alt").value; compute(); });
   $("c-skyhook").addEventListener("change", compute);
+  $("c-mal").addEventListener("change", function () { setMal(); rates(); compute(); track("cutaway_malfunction", { type: $("c-mal").value }); });
   ITEMS.forEach(function (it) {
     $("c-on-" + it.id).addEventListener("change", compute);
     ["lb", "lo", "hi"].forEach(function (k) { $("c-" + k + "-" + it.id).addEventListener("change", function () { rates(); compute(); }); });
   });
-  $("c-reset").addEventListener("click", function () { ITEMS.forEach(function (it) { ["lo", "hi", "lb"].forEach(function (k) { $("c-" + k + "-" + it.id).value = it[k]; }); }); mainWeight(); rates(); compute(); });
+  $("c-reset").addEventListener("click", function () { ITEMS.forEach(function (it) { ["lo", "hi", "lb"].forEach(function (k) { $("c-" + k + "-" + it.id).value = it[k]; }); }); setMal(); mainWeight(); rates(); compute(); });
   $("c-share").addEventListener("click", function () { saveURL(); copy(location.href, $("c-share")); track("cutaway_share"); });
   var now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString();
   $("c-date").value = now.slice(0, 10); $("c-time").value = now.slice(11, 16);
