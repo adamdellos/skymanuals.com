@@ -1556,7 +1556,7 @@ if HAS_RIGGERS:
 		.article form textarea{{display:block;width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;font-family:inherit;}}
 		.rg-card,.rg-log{{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}}
 		.rg-card th,.rg-card td,.rg-log th,.rg-log td{{text-align:left;padding:4px 6px;border-bottom:1px solid var(--bt1);vertical-align:middle;}}
-		.rg-card input{{width:100%;box-sizing:border-box;margin:0;}}
+		.rg-card input,.article form .rg-card select{{width:100%;box-sizing:border-box;margin:0;}}
 		.rm-rig details{{margin:8px 0;}}
 		.rg-scroll{{overflow-x:auto;}}.rg-log td{{white-space:nowrap;}}
 		.rg-st{{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#777;}}

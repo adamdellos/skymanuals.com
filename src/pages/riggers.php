@@ -92,7 +92,7 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
                 if (!empty($_POST['test'])) {
                     $me = rg_rigger($mid);
                     $fc = ['id' => 0, 'first' => rg_first_name($me), 'token' => str_repeat('0', 40), 'email' => $me['email']];
-                    $fr = ['label' => 'Sport rig', 'repack' => gmdate('Y-m-d', time() - (RM_REPACK_DAYS - 7) * 86400), 'card' => json_encode(['container' => ['mfr' => 'Sun Path', 'model' => 'Javelin J4'], 'reserve' => ['mfr' => 'Precision', 'model' => 'Raven II'], 'aad' => ['mfr' => 'Airtec', 'model' => 'Cypres 2']])];
+                    $fr = ['label' => 'Sport rig', 'repack' => gmdate('Y-m-d', time() - (RM_REPACK_DAYS - 7) * 86400), 'card' => json_encode(['container' => ['mfr' => 'Sun Path', 'model' => 'Javelin J4'], 'reserve' => ['mfr' => 'Precision Aerodynamics', 'model' => 'Raven II'], 'aad' => ['mfr' => 'Cypres', 'model' => 'Cypres 2']])];
                     if (rg_send_reminder($me, $fc, $fr, 7, $me['email'])) go('v=profile&ok=test');
                     $err = 'We could not send the test email just now. Please try again later.';
                 } else go('v=profile&ok=profile');
@@ -172,7 +172,7 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
         if (in_array($a, ['rig_save', 'rig_del', 'pack_add', 'pack_del', 'photo_add', 'photo_del'], true) && !$g) $err = 'That rig is no longer on your list.';
         elseif ($a === 'rig_save') {
             rg_q('UPDATE rg_rigs SET label=?, card=?, aad_eol=?, updated=? WHERE id=?',
-                 [rg_text($_POST['label'] ?? '', 40) ?: $g['label'], json_encode(rg_card_clean($_POST['card'] ?? [])), rg_future_date($_POST['aad_eol'] ?? ''), $now, $rid]);
+                 [rg_text($_POST['label'] ?? '', 40) ?: $g['label'], json_encode(rg_card_clean($_POST['card'] ?? [], rg_card($g))), rg_future_date($_POST['aad_eol'] ?? ''), $now, $rid]);
             rg_check_moves(rg_rig_email($g));   // a serial number may now match another rigger's record of the same rig
             go('v=c&id=' . $g['customer_id'] . '&ok=saved#rig-' . $rid);
         } elseif ($a === 'rig_del') {
@@ -296,7 +296,8 @@ if ($me) {
             $view .= '</tr>';
             foreach (RG_PARTS as $p => $pl) {
                 $view .= '<tr><th>' . rm_h($pl) . '</th>';
-                foreach (RG_FIELDS as $fn => $fl) $view .= ($fn === 'size' && !in_array($p, RG_SIZED, true)) ? '<td></td>' : '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : ($fn === 'size' ? 'sq ft' : rm_h($fl))) . '"></td>';
+                foreach (RG_FIELDS as $fn => $fl) $view .= ($fn === 'size' && !in_array($p, RG_SIZED, true)) ? '<td></td>'
+                    : ($fn === 'mfr' ? '<td>' . rg_maker_select($p, 'card[' . $p . '][mfr]', (string)($card[$p]['mfr'] ?? ''), $pl . ' ' . $fl) . '</td>' : '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : ($fn === 'size' ? 'sq ft' : rm_h($fl))) . '"></td>');
                 $view .= '</tr>';
             }
             $view .= '</table>' . f('aad_eol', 'AAD end of life or next service (optional)', $g['aad_eol'], 'date') . '<button class="rm-btn">Save data card</button></form></details>';

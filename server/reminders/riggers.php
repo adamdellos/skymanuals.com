@@ -15,6 +15,24 @@ const RG_NOTE_DEFAULT = "{rigger} wanted to remind you that your reserve repack 
 const RG_PARTS = ['reserve' => 'Reserve canopy', 'main' => 'Main canopy', 'container' => 'Harness and container', 'aad' => 'AAD'];
 const RG_FIELDS = ['mfr' => 'Manufacturer', 'size' => 'Size (sq ft)', 'model' => 'Model', 'serial' => 'Serial number', 'dom' => 'Date of manufacture'];
 const RG_SIZED = ['reserve', 'main'];   // only canopies have a size
+// Manufacturer is picked from a list, so every card spells each maker the same way.
+// Names match the manual library where we have one (My Rig gear shared by a jumper fills these in).
+const RG_OTHER = 'Other (not listed)';
+const RG_MAKERS = [
+    'reserve' => ['Aerodyne', 'Atair', 'Firebird', 'NZ Aerosports (Icarus)', 'Para-Phernalia', 'Paraflite', 'Performance Designs', 'Precision Aerodynamics', 'Strong (Paradigm)'],
+    'main' => ['Aerodyne', 'Atair', 'Firebird', 'Fluid Wings', 'Jyro', 'NZ Aerosports (Icarus)', 'Paraflite', 'Performance Designs', 'Precision Aerodynamics', 'Squirrel', 'Strong (Paradigm)'],
+    'container' => ['Aerodyne', 'Basik Air Concept', 'Jump Shack', 'Mirage', 'Para-Phernalia', 'Parachutes de France', 'Peregrine', 'Rigging Innovations', 'Strong (Paradigm)', 'Sun Path', 'UPT', 'Velocity', 'Wings'],
+    'aad' => ['Cypres', 'FXC', 'MarS m2', 'Vigil'],
+];
+// The manufacturer dropdown for one part; a value typed before the list existed stays selectable.
+function rg_maker_select($part, $name, $cur, $label) {
+    $opts = RG_MAKERS[$part] ?? [];
+    $h = '<select name="' . $name . '" aria-label="' . rm_h($label) . '"><option value="">Choose</option>';
+    $found = false;
+    foreach (array_merge($opts, [RG_OTHER]) as $m) { $sel = strcasecmp($m, $cur) === 0; $found = $found || $sel; $h .= '<option' . ($sel ? ' selected' : '') . '>' . rm_h($m) . '</option>'; }
+    if (!$found && $cur !== '') $h .= '<option selected value="' . rm_h($cur) . '">' . rm_h($cur) . ' (entered before; pick from the list)</option>';
+    return $h . '</select>';
+}
 // FAA parachute rigger certificates and type ratings (14 CFR 65.111 to 65.133).
 const RG_RATINGS = ['Certificate' => ['Senior', 'Master'], 'Type ratings' => ['Back', 'Chest', 'Seat', 'Lap']];
 
@@ -285,12 +303,18 @@ function rg_packs($rig_id) { return rg_rows('SELECT * FROM rg_packs WHERE rig_id
 
 function rg_card($rig) { $c = json_decode($rig['card'] ?: '{}', true); return is_array($c) ? $c : []; }
 
-function rg_card_clean($in) {
+function rg_card_clean($in, $old = []) {
     $out = [];
     if (!is_array($in)) return $out;
     foreach (RG_PARTS as $p => $_) foreach (RG_FIELDS as $f => $_2) {
         if ($f === 'size' && !in_array($p, RG_SIZED, true)) continue;
         $v = rg_text($in[$p][$f] ?? '', $f === 'size' ? 10 : 60);
+        if ($f === 'mfr' && $v !== '') {   // only a listed maker, "Other", or the value already on this card
+            $ok = null;
+            foreach (array_merge(RG_MAKERS[$p] ?? [], [RG_OTHER]) as $m) if (strcasecmp($m, $v) === 0) $ok = $m;
+            if ($ok === null && strcasecmp($v, (string)($old[$p]['mfr'] ?? '')) === 0) $ok = $old[$p]['mfr'];
+            $v = (string)$ok;
+        }
         if ($v !== '') $out[$p][$f] = $v;
     }
     return $out;
