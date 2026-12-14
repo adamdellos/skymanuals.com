@@ -2,6 +2,7 @@
 // Live headlines for /news/. Built into public_html/news/index.php by src/build.py.
 // Feeds come from src/feeds.json (embedded below by the builder as FEEDS_JSON).
 // Results are cached for 30 minutes outside the web root, so visitors never wait on slow feeds.
+header('Cache-Control: no-cache');   // browsers check for fresh headlines each visit
 $feeds = json_decode(FEEDS_JSON, true);
 // Public headlines only: the cache sits outside the web root whatever the server sets (dev and live share it).
 $cacheDir = is_writable('/home/skymanuals') ? '/home/skymanuals/news-cache' : sys_get_temp_dir() . '/skymanuals-news';

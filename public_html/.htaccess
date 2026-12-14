@@ -12,9 +12,9 @@ AddOutputFilter INCLUDES .html
 # Pages: browsers must check for a newer copy every time (cheap: unchanged pages answer 304).
 # Without this, phones can keep running an old copy of a page for hours.
 <IfModule mod_headers.c>
-# "merge" adds no-cache without replacing a page's own stronger "no-store" (sign-in and customer pages).
-<FilesMatch "\.(html|php)$">
-Header merge Cache-Control "no-cache"
+# (PHP pages send their own: sign-in and customer pages say no-store, which this must not replace.)
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
 
@@ -27,6 +27,5 @@ Options -Indexes
 <IfModule mod_headers.c>
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "SAMEORIGIN"
-Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set Permissions-Policy "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)"
 </IfModule>
