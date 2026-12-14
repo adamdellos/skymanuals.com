@@ -24,17 +24,20 @@ $same = rm_same_origin();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$same) $err = 'That form did not come from this page.';
     elseif ($a === 'start') {
-        $em = strtolower(trim((string)($_POST['email'] ?? ''))); $nm = rm_clean_text($_POST['name'] ?? '', 60);
+        $em = strtolower(trim((string)($_POST['email'] ?? '')));
         if (!empty($_POST['website'])) $msg = 'Check your email.';
         elseif (!filter_var($em, FILTER_VALIDATE_EMAIL) || strlen($em) > 120) $err = 'Please enter a valid email address.';
         elseif (!rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 6, 3600, 'signin') || !rm_rate_ok($em, 3, 86400, 'signin-to')) $err = 'We already sent a few of these. Please check your inbox and spam folder, or try again later.';
         else {
-            ac_start($em, $nm !== '' ? $nm : 'there', $_POST['roles'] ?? []);
+            ac_start($em, 'there', $_POST['roles'] ?? []);   // roles apply to a new account only; the name is asked on the dashboard
             rm_log(null, 'dashboard link requested');
             $msg = 'Check your email: we sent you a sign-in link for your dashboard. It works once, within ' . RM_LINK_HOURS . ' hours, and keeps that device signed in for 24 hours.';
         }
     } elseif (!$s) $err = 'Please sign in again: sign-ins last 24 hours.';
-    elseif ($a === 'roles') { ac_set_roles($s, $_POST['roles'] ?? []); go('/my/?ok=roles'); }
+    elseif ($a === 'roles') {
+        if (isset($_POST['name']) && ($nm = rm_clean_text($_POST['name'], 60)) !== '') ac_set_name($s, $nm);
+        ac_set_roles($s, $_POST['roles'] ?? []); go('/my/?ok=roles');
+    }
     elseif ($a === 'rating') {
         if (!ac_rating_save($s['id'], (int)($_POST['id'] ?? 0), ($_POST['label'] ?? '') === 'other' ? ($_POST['label_other'] ?? '') : ($_POST['label'] ?? ''), (string)($_POST['expires'] ?? '')))
             $err = 'Please pick or type the rating, and use a real date.';
@@ -66,10 +69,10 @@ $roleBoxes = function ($have) {
 
 if (!$s) {
     $view .= '<p>One free sign-in for everything you keep here: your rigs and repack dates, your USPA membership and rating expirations (with reminders before they lapse), your demo jumps, and quick links for every rating you hold.</p>'
-        . '<form method="post" action="/my/" class="rm-box" id="signin"><input type="hidden" name="a" value="start"><h2>Sign in or make your free account</h2>'
-        . '<p class="meta">No password. We email you a sign-in link that works once, within ' . RM_LINK_HOURS . ' hours. Press its button and that device stays signed in for 24 hours.</p>'
-        . '<div class="rm-fields"><label>First name <input type="text" name="name" maxlength="60" autocomplete="given-name"></label><label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label></div>'
-        . '<p><b>What do you do?</b> Pick all that apply. You can change it any time.</p>' . $roleBoxes([])
+        . '<form method="post" action="/my/" class="rm-box" id="signin"><input type="hidden" name="a" value="start"><h2>Sign in</h2>'
+        . '<p class="meta">Just your email, no password. We email you a sign-in link that works once, within ' . RM_LINK_HOURS . ' hours. Press its button and that device stays signed in for 24 hours. New here? The same link makes your free account.</p>'
+        . '<div class="rm-fields"><label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label></div>'
+        . '<p><b>What do you do?</b> Pick all that apply: your dashboard and the menus on every page are set up around them. Already have an account? You can skip this.</p>' . $roleBoxes([])
         . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
         . '<button class="rm-btn ok">Email me a sign-in link</button></form>'
         . '<p class="meta">Already get repack reminders, or does your rigger keep your records here? Use the same email: it is the same account. <a href="/privacy/">Privacy</a></p>';
@@ -77,11 +80,14 @@ if (!$s) {
     $roles = ac_roles($s);
     ac_roles_cookie($roles);
     $links = json_decode(MY_LINKS, true) ?: [];
-    $view .= '<p class="meta">Signed in as ' . rm_h($s['name']) . '. <a href="/myrig/">My Rig</a> &middot; <a href="/signout/">Log out</a></p>';
+    $noName = in_array(trim((string)$s['name']), ['', 'there'], true);
+    $view .= '<p class="meta">Signed in as ' . rm_h($noName ? $s['email'] : $s['name']) . '. <a href="/myrig/">My Rig</a> &middot; <a href="/signout/">Log out</a></p>';
     $signoutAll = '<form method="post" action="/my/"><input type="hidden" name="a" value="signout_all"><p class="meta">Lost a phone, or signed in somewhere you shouldn\'t have? <button class="rg-link">Sign out everywhere</button> ends every signed-in device and every sign-in link not used yet.</p></form>';
     // what they do
-    $view .= '<details class="rm-box my-pick"' . ($roles ? '' : ' open') . '><summary><b>What do you do?</b> ' . ($roles ? rm_h(implode(', ', $roles)) : 'Pick your roles') . '</summary>'
-        . '<form method="post" action="/my/"><input type="hidden" name="a" value="roles"><p class="meta">Each role adds its tools to this page, and puts its menu first at the top of every page.</p>'
+    $view .= '<details class="rm-box my-pick"' . ($roles && !$noName ? '' : ' open') . '><summary><b>' . ($noName ? 'Welcome! Tell us a little about you' : 'What do you do?') . '</b> ' . ($roles ? rm_h(implode(', ', $roles)) : 'Pick your roles') . '</summary>'
+        . '<form method="post" action="/my/"><input type="hidden" name="a" value="roles">'
+        . ($noName ? '<div class="rm-fields"><label>First name <span class="meta">(optional, for your reminder emails)</span> <input type="text" name="name" maxlength="60" autocomplete="given-name"></label></div><p><b>What do you do?</b> Pick all that apply.</p>' : '')
+        . '<p class="meta">Each role adds its tools to this page, and puts its menu first at the top of every page.</p>'
         . $roleBoxes($roles) . '<button class="rm-btn ok">Save</button></form></details>';
     $order = $roles ?: [];
 
