@@ -26,7 +26,13 @@ def read(p):
         return f.read()
 
 
+_EXT_A = re.compile(r'<a\s(?![^>]*\btarget=)([^>]*\bhref="https?://(?![^"/]*skymanuals\.com[/"])[^"]*"[^>]*)>')
+
+
 def write(rel, text):
+    # Links to other sites always open in a new tab, so people keep their place here.
+    if rel.endswith((".html", ".php")):
+        text = _EXT_A.sub(lambda m: '<a ' + m.group(1) + (' target="_blank"' if 'rel=' in m.group(1) else ' target="_blank" rel="noopener"') + '>', text)
     p = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
@@ -67,7 +73,9 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'function shut(k){{rs().forEach(function(d){{if(d!==k)d.open=false;}});}}'
         f'document.addEventListener("toggle",function(e){{var d=e.target;if(d.matches&&d.matches("#roles details")&&d.open)shut(d);}},true);'
         f'document.addEventListener("click",function(e){{if(!e.target.closest||!e.target.closest("#roles"))shut(null);}});'
-        f'document.addEventListener("keydown",function(e){{if(e.key==="Escape")shut(null);}});}})();</script>')
+        f'document.addEventListener("keydown",function(e){{if(e.key==="Escape")shut(null);}});'
+        f'document.addEventListener("click",function(e){{var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target||!/^https?:$/.test(a.protocol))return;'
+        f'if(!/(^|\\.)skymanuals\\.com$/.test(a.hostname)&&a.hostname!==location.hostname){{a.target="_blank";a.rel="noopener";}}}},true);}})();</script>')
 
 EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		header{{flex-direction:column;align-items:center;}}
@@ -83,6 +91,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#roles .rolep{{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;background-color:var(--bg1);border:1px solid var(--bt1);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.25);box-sizing:border-box;text-align:left;}}
 		#roles .rolep b{{color:var(--tx2);font-weight:bold;text-transform:uppercase;letter-spacing:0.04em;}}
 		#roles .rolep a{{color:var(--tx1);text-decoration:none;border-radius:8px;}}
+		#roles .ext{{color:var(--tx2);font-size:0.85em;}}
 		#roles .rolep a:hover{{background-color:var(--bg2);text-decoration:underline;}}
 		#updates{{display:none;margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}}
 		body.sub #updates{{display:block;}}
@@ -116,7 +125,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 			#nav.n7 a{{font-size:2.95vw;}}
 			#nav.n7 .nl{{display:none;}}
 			#roles{{gap:0 1.2vw;padding:1vw 1vw;}}
-			#roles summary{{font-size:3vw;padding:1.2vw 1.6vw;}}
+			#roles summary{{font-size:2.9vw;padding:1.2vw 1.1vw;}}
 			#roles .rolep{{width:92vw;padding:2.5vw 3vw;gap:0.5vw;}}
 			#roles .rolep b{{font-size:2.6vw;padding:0 1.5vw 1vw;}}
 			#roles .rolep a{{font-size:3.8vw;padding:2vw 1.5vw;}}
@@ -180,26 +189,33 @@ def nav(active):
 ROLES = [
     ("Jumper", [("/reminders/", "My rigs and repack reminders"), ("/#myrig", "My Rig: gear and bulletin check"), ("/winds/", "Winds aloft"),
                 ("/cutaway/", "Cutaway finder"), ("/dropzones/", "Find a dropzone"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
-                ("/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)")]),
+                ("/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Instructor", [("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
                     ("/manuals/uspa/", "Proficiency cards: AFF, Coach, Tandem and more"), ("/manuals/training/", "Training manuals"),
-                    ("/safety/", "Load organizing and safety"), ("/winds/", "Winds aloft"), ("/start/", "Start Skydiving: send it to your students")]),
+                    ("/safety/", "Load organizing and safety"), ("/winds/", "Winds aloft"), ("/start/", "Start Skydiving: send it to your students"), ("https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
+    ("Examiner", [("https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"), ("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/proficiency-card-examiner/", "Examiner proficiency card"),
+                  ("/manuals/uspa/proficiency-card-irm-evaluation/", "IRM evaluation card"), ("/manuals/uspa/", "All proficiency cards"),
+                  ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Rigger", [("/riggers/", "Rigger portal: customers, data cards, reminders"), ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/", "Manuals by maker"),
-                ("/manuals/faa/parachute-rigger-handbook/", "Parachute Rigger Handbook"), ("/manuals/faa/faa-parachute-rigger-practical-test-standards/", "Rigger Practical Test Standards")]),
+                ("/manuals/faa/parachute-rigger-handbook/", "Parachute Rigger Handbook"), ("/manuals/faa/faa-parachute-rigger-practical-test-standards/", "Rigger Practical Test Standards"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Pilot", [("/winds/", "Winds aloft"), ("/safety/", "Exit order and separation"), ("/winds/demo/", "Demo jump planner"),
-               ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/dropzones/", "Dropzones")]),
+               ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/dropzones/", "Dropzones"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("DZO", [("/dropzones/", "Dropzones"), ("/safety/", "Load organizing and safety"), ("/winds/demo/team/", "Demo team briefings"),
-             ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/riggers/", "Rigger portal for your loft")]),
+             ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/riggers/", "Rigger portal for your loft"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("S&TA", [("/manuals/uspa/sta-handbook/", "S&TA Handbook"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"), ("/safety/", "Load organizing and safety"),
-              ("/bulletins/", "Service bulletins and FAA ADs"), ("/cutaway/", "Cutaway finder"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting")]),
+              ("/bulletins/", "Service bulletins and FAA ADs"), ("/cutaway/", "Cutaway finder"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
+    ("Demo", [("/winds/demo/", "Demo jump planner: winds at time on target"), ("/winds/demo/team/", "Team briefings: one link for the whole team"), ("/winds/", "Winds aloft"),
+              ("/manuals/uspa/proficiency-card-pro/", "PRO rating proficiency card"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"),
+              ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
 ]
 
 
 def roles_nav():
     out = []
     for name, links in ROLES:
-        items = "".join(f'<a href="{u}">{E(t)}</a>' for u, t in links)
-        out.append(f'<details class="role"><summary>{E(name)}</summary><div class="rolep"><b>For {E(name if name in ("DZO", "S&TA") else name.lower())}s</b>{items}</div></details>')
+        items = "".join(f'<a href="{u}" target="_blank" rel="noopener">{E(t)} <span class="ext" aria-label="opens a new tab">&#8599;</span></a>' if u.startswith("http") else f'<a href="{u}">{E(t)}</a>' for u, t in links)
+        who = {"DZO": "DZOs", "S&TA": "S&TAs", "Demo": "demo jumpers"}.get(name, name.lower() + "s")
+        out.append(f'<details class="role"><summary>{E(name)}</summary><div class="rolep"><b>For {E(who)}</b>{items}</div></details>')
     return '<nav id="roles" aria-label="By role">' + "".join(out) + '</nav>'
 
 
