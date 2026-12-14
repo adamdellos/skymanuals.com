@@ -118,7 +118,9 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($a === 'repacked' || $a === 'date') {
         $r = own_rig($s, $rid);
         $d = (string)($_POST['repack'] ?? '');
+        $lk = $r ? rg_linked_rig($s, $r) : null;
         if (!$r) $err = 'That rig is no longer on your list.';
+        elseif ($lk) { $err = rg_first_name($lk['r']) . ' keeps the repack date for ' . $r['label'] . ': it updates here when they log a repack. Repacked by someone else? Use "Moved this rig to another rigger?" under ' . rg_first_name($lk['r']) . ' below.'; $a = ''; }
         elseif (!rm_valid_date($d)) $err = 'Please pick a real date, today or within the last two years.';
         else {
             $db->prepare('UPDATE rigs SET repack = ?, sent = \'\', updated = ? WHERE id = ?')->execute([$d, $now, $r['id']]);
@@ -130,7 +132,18 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($a === 'rename') {
         $r = own_rig($s, $rid);
         $l = rm_clean_text($_POST['label'] ?? '', 40);
-        if ($r && $l !== '') { $db->prepare('UPDATE rigs SET label = ? WHERE id = ?')->execute([$l, $r['id']]); rm_save_parts($r['id'], rm_parts_clean($_POST['parts'] ?? [])); $msg = 'Saved ' . $l . '.'; }
+        if ($r && $l !== '') {
+            $db->prepare('UPDATE rigs SET label = ? WHERE id = ?')->execute([$l, $r['id']]);
+            $lk = rg_linked_rig($s, $r);
+            $new = rm_parts_clean($_POST['parts'] ?? []);
+            if ($lk) {   // linked: the rigger's data card is the gear record; only parts it doesn't cover change here
+                $keep = rm_rig_parts($r);
+                foreach (array_diff(array_keys(rm_gear()['opts']), array_keys(RG_PARTS)) as $pt) { unset($keep[$pt], $keep[$pt . '_other']); if (isset($new[$pt])) $keep[$pt] = $new[$pt]; if (isset($new[$pt . '_other'])) $keep[$pt . '_other'] = $new[$pt . '_other']; }
+                $new = rg_parts_from_card(rg_card($lk['g']), $keep);
+            }
+            rm_save_parts($r['id'], $new);
+            $msg = 'Saved ' . $l . '.';
+        }
         else $err = 'Please give the rig a name.';
     } elseif ($a === 'link') {
         $r = own_rig($s, $rid);
@@ -291,10 +304,15 @@ if (!$p) {
         . '<p class="meta">Your gear and repack dates. Repacked early, rode your reserve, or had it opened for an inspection? Just set the new date: the 180 days start over and your reminders reset.</p>';
     if (!$rigs) $view .= '<p>No rigs of your own yet.' . ($recs ? ' Add one below, or use "Add to my rigs" on a rig your rigger keeps.' : ' Add one below.') . '</p>';
     foreach ($rigs as $r) {
+        $lk = rg_linked_rig($s, $r);
+        if ($lk) { rg_sync_card($lk['g']['id']); $r = own_rig($s, $r['id']); }   // pick up the rigger's latest data card
         $parts = rm_rig_parts($r);
         $r['gear'] = $parts ? rm_parts_text($parts) : $r['gear'];
+        if ($lk) {   // shown straight from the rigger's data card, plus what it doesn't cover (the altimeter)
+            $extra = array_diff_key($parts, array_flip(array_merge(array_keys(RG_PARTS), array_map(function ($p) { return $p . '_size'; }, array_keys(RG_PARTS)), array_map(function ($p) { return $p . '_other'; }, array_keys(RG_PARTS)))));
+            $r['gear'] = implode('; ', array_filter([rg_card_summary(rg_card($lk['g'])), $extra ? rm_parts_text($extra) : '']));
+        }
         $hl = ($a === 'repacked' && (int)$r['id'] === $rid) ? ' rm-hl' : '';
-        $lk = rg_linked_rig($s, $r);
         $o = '';
         if ($rgopts) { $o = '<option value="0">Not linked</option>'; foreach ($rgopts as $id => $l) $o .= '<option value="' . $id . '"' . ($lk && (int)$r['rg_rig_id'] === $id ? ' selected' : '') . '>' . rm_h($l) . '</option>'; }
         $view .= '<div class="rm-rig' . $hl . '" id="rig-' . (int)$r['id'] . '"><h3>' . rm_h($r['label']) . ' ' . $chip(rm_days_left($r['repack'])) . '</h3>'
@@ -306,11 +324,12 @@ if (!$p) {
                     return $act('rg_give', $r['id'], $x['c']['id']) . '<button class="rm-btn">Show this rig in ' . rm_h(rg_first_name($x['r'])) . '\'s rigger portal</button></form>'; }, $recs))
                 . '<p class="meta">Your riggers only see the rigs you choose to share. Sharing copies its name, gear and repack date onto a data card they keep.</p>' : '')
             . $photoBox(rg_photos($lk ? $lk['g']['id'] : 0, $r['id']), $r['id'], 0, 0, $lk ? rg_first_name($lk['r']) : '')
-            . $act('date', $r['id']) . '<label>New repack date <input type="date" name="repack" value="' . ($hl ? $today : rm_h($r['repack'])) . '" max="' . $today . '" required></label>'
-            . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>'
+            . ($lk ? '' : $act('date', $r['id']) . '<label>New repack date <input type="date" name="repack" value="' . ($hl ? $today : rm_h($r['repack'])) . '" max="' . $today . '" required></label>'
+                . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>')
             . '<details' . (!$r['gear'] && $a === '' ? '' : '') . '><summary>Edit gear, rename or remove</summary>'
             . $act('rename', $r['id']) . '<label>Rig name <input type="text" name="label" maxlength="40" value="' . rm_h($r['label']) . '" required></label>'
-            . rm_gear_selects($parts) . '<button class="rm-btn">Save</button></form>'
+            . ($lk ? '<p class="meta">' . rm_h(rg_first_name($lk['r'])) . ' keeps this rig\'s data card (reserve, main, container and AAD), so those show exactly what is on it. Something wrong? Ask ' . rm_h(rg_first_name($lk['r'])) . ' to update it.</p>' . rm_gear_selects($parts, ['altimeter'])
+                   : rm_gear_selects($parts)) . '<button class="rm-btn">Save</button></form>'
             . ($o ? $act('link', $r['id']) . '<label>Your rigger\'s record for this rig <select name="g">' . $o . '</select></label><button class="rm-btn">Save</button></form>' : '')
             . $act('remove', $r['id']) . '<button class="rm-btn stop">Remove this rig</button></form></details></div>';
     }

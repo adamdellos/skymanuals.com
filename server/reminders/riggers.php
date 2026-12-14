@@ -15,23 +15,18 @@ const RG_NOTE_DEFAULT = "{rigger} wanted to remind you that your reserve repack 
 const RG_PARTS = ['reserve' => 'Reserve canopy', 'main' => 'Main canopy', 'container' => 'Harness and container', 'aad' => 'AAD'];
 const RG_FIELDS = ['mfr' => 'Manufacturer', 'size' => 'Size (sq ft)', 'model' => 'Model', 'serial' => 'Serial number', 'dom' => 'Date of manufacture'];
 const RG_SIZED = ['reserve', 'main'];   // only canopies have a size
-// Manufacturer is picked from a list, so every card spells each maker the same way.
-// Names match the manual library where we have one (My Rig gear shared by a jumper fills these in).
-const RG_OTHER = 'Other (not listed)';
-const RG_MAKERS = [
-    'reserve' => ['Aerodyne', 'Atair', 'Firebird', 'NZ Aerosports (Icarus)', 'Para-Phernalia', 'Paraflite', 'Performance Designs', 'Precision Aerodynamics', 'Strong (Paradigm)'],
-    'main' => ['Aerodyne', 'Atair', 'Firebird', 'Fluid Wings', 'Jyro', 'NZ Aerosports (Icarus)', 'Paraflite', 'Performance Designs', 'Precision Aerodynamics', 'Squirrel', 'Strong (Paradigm)'],
-    'container' => ['Aerodyne', 'Basik Air Concept', 'Jump Shack', 'Mirage', 'Para-Phernalia', 'Parachutes de France', 'Peregrine', 'Rigging Innovations', 'Strong (Paradigm)', 'Sun Path', 'UPT', 'Velocity', 'Wings'],
-    'aad' => ['Cypres', 'FXC', 'MarS m2', 'Vigil'],
-];
-// The manufacturer dropdown for one part; a value typed before the list existed stays selectable.
-function rg_maker_select($part, $name, $cur, $label) {
-    $opts = RG_MAKERS[$part] ?? [];
-    $h = '<select name="' . $name . '" aria-label="' . rm_h($label) . '"><option value="">Choose</option>';
-    $found = false;
-    foreach (array_merge($opts, [RG_OTHER]) as $m) { $sel = strcasecmp($m, $cur) === 0; $found = $found || $sel; $h .= '<option' . ($sel ? ' selected' : '') . '>' . rm_h($m) . '</option>'; }
-    if (!$found && $cur !== '') $h .= '<option selected value="' . rm_h($cur) . '">' . rm_h($cur) . ' (entered before; pick from the list)</option>';
-    return $h . '</select>';
+// RG_OTHER and RG_MAKERS (the manufacturer lists) live in lib.php: jumpers and riggers pick from the same lists.
+// The manufacturer dropdown for one part. "Other (not listed)" shows a text box for the name (CSS :has, no script).
+// A name typed in before the list existed opens as Other with that name filled in.
+function rg_maker_select($part, $cur, $other, $label) {
+    $listed = '';
+    foreach (RG_MAKERS[$part] ?? [] as $m) if (strcasecmp($m, $cur) === 0) $listed = $m;
+    if ($listed === '' && $cur !== '' && strcasecmp($cur, RG_OTHER) !== 0) { $other = $cur; $cur = RG_OTHER; }
+    $isOther = strcasecmp($cur, RG_OTHER) === 0;
+    $h = '<span class="rg-mk"><select name="card[' . $part . '][mfr]" aria-label="' . rm_h($label) . '"><option value="">Choose</option>';
+    foreach (RG_MAKERS[$part] ?? [] as $m) $h .= '<option' . ($m === $listed ? ' selected' : '') . '>' . rm_h($m) . '</option>';
+    $h .= '<option class="rg-o"' . ($isOther ? ' selected' : '') . '>' . RG_OTHER . '</option></select>';
+    return $h . '<input type="text" class="rg-other" name="card[' . $part . '][mfr_other]" maxlength="60" value="' . rm_h($other) . '" placeholder="Manufacturer name" aria-label="' . rm_h($label) . ' name"></span>';
 }
 // FAA parachute rigger certificates and type ratings (14 CFR 65.111 to 65.133).
 const RG_RATINGS = ['Certificate' => ['Senior', 'Master'], 'Type ratings' => ['Back', 'Chest', 'Seat', 'Lap']];
@@ -314,6 +309,8 @@ function rg_card_clean($in, $old = []) {
             foreach (array_merge(RG_MAKERS[$p] ?? [], [RG_OTHER]) as $m) if (strcasecmp($m, $v) === 0) $ok = $m;
             if ($ok === null && strcasecmp($v, (string)($old[$p]['mfr'] ?? '')) === 0) $ok = $old[$p]['mfr'];
             $v = (string)$ok;
+            $o = rg_text($in[$p]['mfr_other'] ?? '', 60);
+            if ($v === RG_OTHER && $o !== '') $out[$p]['mfr_other'] = $o;   // the typed name, only with Other
         }
         if ($v !== '') $out[$p][$f] = $v;
     }
@@ -322,7 +319,8 @@ function rg_card_clean($in, $old = []) {
 
 // "Performance Designs 150 Optimum": maker, size, model.
 function rg_part_text($q) {
-    return trim(preg_replace('/\s+/', ' ', ($q['mfr'] ?? '') . ' ' . (($q['size'] ?? '') !== '' ? $q['size'] . (ctype_digit($q['size']) ? ' sq ft' : '') : '') . ' ' . ($q['model'] ?? '')));
+    $mk = ($q['mfr'] ?? '') === RG_OTHER ? (($q['mfr_other'] ?? '') !== '' ? $q['mfr_other'] : 'Other') : ($q['mfr'] ?? '');
+    return trim(preg_replace('/\s+/', ' ', $mk . ' ' . (($q['size'] ?? '') !== '' ? $q['size'] . (ctype_digit($q['size']) ? ' sq ft' : '') : '') . ' ' . ($q['model'] ?? '')));
 }
 // A data card started from the jumper's own My Rig gear: maker, model and canopy sizes.
 function rg_card_from_parts($parts) {
@@ -330,7 +328,10 @@ function rg_card_from_parts($parts) {
     if (!$g) return $card;
     foreach ($g['opts'] as $part => $opts) {
         if (!isset(RG_PARTS[$part])) continue;
-        foreach ($opts as $o) if (($parts[$part] ?? '') === $o[0]) {
+        $v = (string)($parts[$part] ?? '');
+        if (strpos($v, 'mk:') === 0) $card[$part] = ['mfr' => substr($v, 3)];
+        elseif ($v === 'other') $card[$part] = array_filter(['mfr' => RG_OTHER, 'mfr_other' => (string)($parts[$part . '_other'] ?? '')], 'strlen');
+        else foreach ($opts as $o) if ($v === $o[0]) {
             $mk = $o[2] ?? ''; $model = $o[1];
             if ($mk !== '' && stripos($model, $mk) === 0) $model = trim(substr($model, strlen($mk)));
             $model = trim(preg_replace('/^(main|reserve)\b\s*/i', '', $model));
@@ -340,6 +341,46 @@ function rg_card_from_parts($parts) {
         if (in_array($part, RG_SIZED, true) && !empty($parts[$part . '_size'])) $card[$part]['size'] = $parts[$part . '_size'];
     }
     return array_filter($card);
+}
+// The other way round: a rigger's data card as My Rig gear, so a linked rig reads the same on both sides.
+// Parts the card doesn't cover (the altimeter, or a part left blank) keep what the jumper had.
+function rg_parts_from_card($card, $keep = []) {
+    $g = rm_gear(); $out = is_array($keep) ? $keep : [];
+    if (!$g) return $out;
+    foreach ($g['opts'] as $part => $opts) {
+        if (!isset(RG_PARTS[$part])) continue;
+        $q = $card[$part] ?? [];
+        unset($out[$part . '_size']);
+        if (in_array($part, RG_SIZED, true) && ($q['size'] ?? '') !== '' && ctype_digit($q['size'])) $out[$part . '_size'] = $q['size'];
+        $mk = (string)($q['mfr'] ?? '');
+        if ($mk === '') continue;
+        unset($out[$part], $out[$part . '_other']);
+        $model = (string)($q['model'] ?? '');
+        if ($mk === RG_OTHER) { $out[$part] = 'other'; $t = trim(($q['mfr_other'] ?? '') . ' ' . $model); if ($t !== '') $out[$part . '_other'] = $t; continue; }
+        // the library's gear for this maker: the only one, or the one whose name has the model in it
+        $hits = array_values(array_filter($opts, function ($o) use ($mk) { return strcasecmp($o[2] ?? '', $mk) === 0; }));
+        $pick = count($hits) === 1 ? $hits[0][0] : '';
+        if (count($hits) > 1 && $model !== '') foreach ($hits as $o) if (stripos($o[1], $model) !== false) $pick = $o[0];
+        foreach (rm_gear_options($part) as $o) if ($o[0] === 'mk:' . $mk) $pick = $o[0];
+        if ($pick !== '') $out[$part] = $pick;
+        else { $out[$part] = 'other'; $out[$part . '_other'] = trim($mk . ' ' . $model); }
+    }
+    return rm_parts_clean($out);
+}
+// Keep every My Rig rig linked to this rigger record identical to it: the gear from the data card, and the
+// repack date = the latest repack any rigger on the site logged for this rig (same container serial).
+// Only writes when something differs.
+function rg_sync_card($rg_rig_id) {
+    $g = rg_row('SELECT * FROM rg_rigs WHERE id = ?', [(int)$rg_rig_id]);
+    if (!$g) return;
+    $d = $g['repack'];
+    foreach (rg_same_rigs($g) as $x) if ($x['repack'] > $d) $d = $x['repack'];
+    foreach (rg_rows('SELECT r.* FROM rigs r JOIN subs s ON s.id = r.sub_id JOIN rg_customers c ON lower(s.email) = c.email
+                      WHERE r.rg_rig_id = ? AND c.id = ?', [$g['id'], $g['customer_id']]) as $r) {
+        $parts = rg_parts_from_card(rg_card($g), rm_rig_parts($r));
+        if (json_encode($parts) !== json_encode(rm_rig_parts($r))) rm_save_parts($r['id'], $parts);
+        if ($d !== '' && $d !== $r['repack']) rg_q('UPDATE rigs SET repack = ?, sent = \'\', updated = ? WHERE id = ?', [$d, gmdate('c'), $r['id']]);
+    }
 }
 function rg_card_summary($card) {
     $bits = [];
@@ -362,10 +403,7 @@ function rg_sync_repack($rig_id) {
     if (!$g) return;
     if ($d && $g['moved_at'] !== '') rg_q('UPDATE rg_rigs SET moved_at = \'\', told = \'\' WHERE id = ?', [$rig_id]);   // packed here again: it's back
     // My Rig rigs that follow this rig (or another rigger's record of the same rig) take the newer date and restart their reminders.
-    if ($d) foreach (array_merge([$g], rg_same_rigs($g)) as $x)
-        rg_q('UPDATE rigs SET repack = ?, sent = \'\', updated = ? WHERE rg_rig_id = ? AND repack < ?
-              AND sub_id IN (SELECT s.id FROM subs s JOIN rg_customers c ON lower(s.email) = c.email JOIN rg_rigs g ON g.customer_id = c.id WHERE g.id = ?)',
-             [$d, gmdate('c'), $x['id'], $d, $x['id']]);
+    foreach (array_merge([$g], rg_same_rigs($g)) as $x) rg_sync_card($x['id']);
     rg_check_moves(rg_rig_email($g));
 }
 
@@ -416,6 +454,7 @@ function rg_link_rig($sub, $rig, $rg_rig_id) {
         if ($d && $d > $rig['repack']) rg_q('UPDATE rigs SET repack = ?, sent = \'\' WHERE id = ?', [$d, $rig['id']]);
     }
     rg_q('UPDATE rigs SET rg_rig_id = ?, updated = ? WHERE id = ?', [$rg_rig_id, gmdate('c'), $rig['id']]);
+    if ($rg_rig_id) rg_sync_card($rg_rig_id);   // linked: the rigger's data card is the gear record from now on
     if ($rg_rig_id) rg_q('UPDATE rg_photos SET rg_rig_id = ? WHERE rig_id = ? AND rg_rig_id = 0', [$rg_rig_id, $rig['id']]);
     return true;
 }

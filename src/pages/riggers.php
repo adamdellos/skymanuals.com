@@ -174,6 +174,7 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
             rg_q('UPDATE rg_rigs SET label=?, card=?, aad_eol=?, updated=? WHERE id=?',
                  [rg_text($_POST['label'] ?? '', 40) ?: $g['label'], json_encode(rg_card_clean($_POST['card'] ?? [], rg_card($g))), rg_future_date($_POST['aad_eol'] ?? ''), $now, $rid]);
             rg_check_moves(rg_rig_email($g));   // a serial number may now match another rigger's record of the same rig
+            rg_sync_card($rid);                  // the customer's own linked rig shows the same gear
             go('v=c&id=' . $g['customer_id'] . '&ok=saved#rig-' . $rid);
         } elseif ($a === 'rig_del') {
             rg_q('DELETE FROM rg_packs WHERE rig_id = ?', [$rid]);
@@ -297,7 +298,7 @@ if ($me) {
             foreach (RG_PARTS as $p => $pl) {
                 $view .= '<tr><th>' . rm_h($pl) . '</th>';
                 foreach (RG_FIELDS as $fn => $fl) $view .= ($fn === 'size' && !in_array($p, RG_SIZED, true)) ? '<td></td>'
-                    : ($fn === 'mfr' ? '<td>' . rg_maker_select($p, 'card[' . $p . '][mfr]', (string)($card[$p]['mfr'] ?? ''), $pl . ' ' . $fl) . '</td>' : '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : ($fn === 'size' ? 'sq ft' : rm_h($fl))) . '"></td>');
+                    : ($fn === 'mfr' ? '<td>' . rg_maker_select($p, (string)($card[$p]['mfr'] ?? ''), (string)($card[$p]['mfr_other'] ?? ''), $pl . ' ' . $fl) . '</td>' : '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : ($fn === 'size' ? 'sq ft' : rm_h($fl))) . '"></td>');
                 $view .= '</tr>';
             }
             $view .= '</table>' . f('aad_eol', 'AAD end of life or next service (optional)', $g['aad_eol'], 'date') . '<button class="rm-btn">Save data card</button></form></details>';

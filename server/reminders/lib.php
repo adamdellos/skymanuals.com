@@ -112,8 +112,30 @@ function rm_upsert_rig($sub_id, $label, $parts, $repack) {
 
 // ---- gear choices: the same lists as My Rig (src/manuals.json), built into the page as RM_GEAR ----
 const RM_SIZED = ['main', 'reserve'];
+// Manufacturer is picked from a list, so every card spells each maker the same way.
+// Names match the manual library where we have one (My Rig gear shared by a jumper fills these in).
+const RG_OTHER = 'Other (not listed)';
+const RG_MAKERS = [   // current makers plus older ones riggers still see on reserves and data cards
+    'reserve' => ['Aerodyne', 'Butler Parachute Systems', 'Firebird', 'Flight Concepts', 'Icarus Canopies (NZ Aerosports)', 'MarS', 'Para-Phernalia', 'Parachute Systems',
+                  'Paraflite', 'Paratec', 'Performance Designs', 'Precision Aerodynamics', 'Strong (Paradigm)', 'UPT'],
+    'main' => ['Aerodyne', 'Atair', 'Firebird', 'Flight Concepts', 'Fluid Wings', 'Icarus Canopies (NZ Aerosports)', 'JYRO', 'MarS', 'Parachute Systems', 'Paraflite',
+               'Paratec', 'Performance Designs', 'Precision Aerodynamics', 'Squirrel', 'Strong (Paradigm)', 'UPT'],
+    'container' => ['Aerodyne', 'Basik Air Concept', 'Jump Shack', 'Mirage', 'Para-Phernalia', 'Parachutes de France', 'Peregrine', 'Rigging Innovations', 'Strong (Paradigm)', 'Sun Path', 'UPT', 'Velocity', 'Wings'],
+    'aad' => ['Cypres', 'FXC', 'MarS m2', 'Vigil'],
+];
+// Every choice for one part of a jumper's own rig: the library's gear (it links manuals and bulletins),
+// then each listed manufacturer the library doesn't cover ("mk:Name"), A to Z, then Other with a typed name.
+function rm_gear_options($part) {
+    $g = rm_gear(); $out = []; $have = [];
+    foreach ($g['opts'][$part] ?? [] as $o) { $out[] = [$o[0], $o[1]]; $have[strtolower($o[2] ?? '')] = 1; }
+    foreach (RG_MAKERS[$part] ?? [] as $m) if (!isset($have[strtolower($m)])) $out[] = ['mk:' . $m, $m];
+    usort($out, function ($a, $b) { return strcasecmp($a[1], $b[1]); });
+    $out[] = ['other', RG_OTHER];
+    return $out;
+}
 function rm_gear() {
     static $g = null;
+    if (!defined('RM_GEAR') && is_file(__DIR__ . '/gear.php')) require __DIR__ . '/gear.php';   // written by src/build.py
     if ($g === null) $g = defined('RM_GEAR') ? json_decode(RM_GEAR, true) : false;
     return $g;
 }
@@ -122,9 +144,11 @@ function rm_gear() {
 function rm_parts_clean($in) {
     $g = rm_gear(); $out = [];
     if (!$g || !is_array($in)) return $out;
-    foreach ($g['opts'] as $part => $opts) {
+    foreach ($g['opts'] as $part => $_) {
         $v = isset($in[$part]) ? (string)$in[$part] : '';
-        foreach ($opts as $o) if ($o[0] === $v) $out[$part] = $v;
+        foreach (rm_gear_options($part) as $o) if ($o[0] === $v) $out[$part] = $v;
+        $t = rm_clean_text($in[$part . '_other'] ?? '', 60);
+        if ($v === 'other' && $t !== '') $out[$part . '_other'] = $t;
     }
     foreach (RM_SIZED as $part) {   // canopy size in square feet, kept next to the canopy
         $z = isset($in[$part . '_size']) ? preg_replace('/[^0-9]/', '', (string)$in[$part . '_size']) : '';
@@ -136,10 +160,11 @@ function rm_parts_clean($in) {
 function rm_parts_text($parts) {
     $g = rm_gear(); $bits = [];
     if (!$g) return '';
-    foreach ($g['opts'] as $part => $opts) {
+    foreach ($g['opts'] as $part => $_) {
         $z = isset($parts[$part . '_size']) ? ' ' . $parts[$part . '_size'] . ' sq ft' : '';
         $hit = false;
-        foreach ($opts as $o) if (($parts[$part] ?? '') === $o[0]) { $bits[] = $g['names'][$part] . ': ' . $o[1] . $z; $hit = true; }
+        foreach (rm_gear_options($part) as $o) if (($parts[$part] ?? '') === $o[0]) {
+            $bits[] = $g['names'][$part] . ': ' . ($o[0] === 'other' ? ($parts[$part . '_other'] ?? 'Other') : $o[1]) . $z; $hit = true; }
         if (!$hit && $z !== '') $bits[] = $g['names'][$part] . ':' . $z;
     }
     return implode('; ', $bits);
@@ -168,13 +193,15 @@ function rm_rig_parts($r) {
     return $p;
 }
 
-function rm_gear_selects($parts) {
+function rm_gear_selects($parts, $only = null) {
     $g = rm_gear(); $out = '';
     if (!$g) return '';
-    foreach ($g['opts'] as $part => $opts) {
+    foreach ($g['opts'] as $part => $_) {
+        if ($only !== null && !in_array($part, $only, true)) continue;
         $o = '<option value="">Not listed or none</option>';
-        foreach ($opts as $x) $o .= '<option value="' . rm_h($x[0]) . '"' . (($parts[$part] ?? '') === $x[0] ? ' selected' : '') . '>' . rm_h($x[1]) . '</option>';
-        $out .= '<label>' . rm_h($g['names'][$part]) . ' <select name="parts[' . $part . ']">' . $o . '</select></label>';
+        foreach (rm_gear_options($part) as $x) $o .= '<option value="' . rm_h($x[0]) . '"' . ($x[0] === 'other' ? ' class="rg-o"' : '') . (($parts[$part] ?? '') === $x[0] ? ' selected' : '') . '>' . rm_h($x[1]) . '</option>';
+        $out .= '<label>' . rm_h($g['names'][$part]) . ' <span class="rg-mk"><select name="parts[' . $part . ']">' . $o . '</select>'
+            . '<input type="text" class="rg-other" name="parts[' . $part . '_other]" maxlength="60" value="' . rm_h($parts[$part . '_other'] ?? '') . '" placeholder="Manufacturer and model"></span></label>';
         if (in_array($part, RM_SIZED, true)) $out .= '<label>' . rm_h($g['names'][$part]) . ' size (sq ft) <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" name="parts[' . $part . '_size]" value="' . rm_h($parts[$part . '_size'] ?? '') . '" placeholder="150"></label>';
     }
     return '<div class="rm-gear">' . $out . '</div>';
