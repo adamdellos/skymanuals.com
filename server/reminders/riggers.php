@@ -783,3 +783,22 @@ function rg_photo_grid($photos, $url, $del) {
     }
     return $h . '</div>';
 }
+
+// ---------- who is signed in (jumper pages, and My Rig on the homepage) ----------
+// One page per person. The private link can be their own My Rig link or a link a rigger sent them:
+// either way the email behind it joins their own rigs and every approved rigger's records.
+function person_from($t) {
+    if ($t === '') return null;
+    $s = rm_get_by_token($t);
+    if ($s) return ['s' => $s, 'via' => null, 'email' => rg_norm_email($s['email'])];
+    $c = rg_customer_by_token($t);
+    $r = $c ? rg_rigger($c['rigger_id']) : null;
+    if (!$c || !$r || $r['status'] !== 'approved') return null;
+    $e = rg_norm_email($c['email']);
+    return ['s' => $e !== '' ? rg_sub_by_email($e) : null, 'via' => $c, 'email' => $e];
+}
+function person_recs($p) {
+    if ($p['email'] !== '') return rg_records_by_email($p['email']);
+    $c = $p['via'];
+    return [['c' => $c, 'r' => rg_rigger($c['rigger_id']), 'rigs' => rg_rigs_of($c['id'])]];
+}

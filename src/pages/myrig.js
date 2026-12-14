@@ -167,6 +167,37 @@
   rmShow();
 
   renderRepack(); renderGear();
+
+  // Signed in on this device (the smj flag; the real sign-in is an HttpOnly cookie): show their rigs here,
+  // straight from their reminders and their riggers' data cards, and fill in My Rig with the one they pick.
+  var meBox=document.getElementById("rig-me"), KM="sm-rig-me";
+  if(meBox&&/(?:^|; )smj=1/.test(document.cookie)){
+    fetch("/reminders/me.php",{credentials:"same-origin"}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j||!j.signed||!j.rigs||!j.rigs.length) return;
+      var cur=0; try{ cur=+localStorage.getItem(KM)||0; }catch(e){} if(!j.rigs[cur]) cur=0;
+      function use(i){
+        var r=j.rigs[i]; cur=i; try{ localStorage.setItem(KM,String(i)); }catch(e){}
+        PARTS.forEach(function(p){ sels[p].value=r.sel[p]||""; if(sels[p].value!==(r.sel[p]||"")) sels[p].value=""; });
+        dateIn.value=r.repack||""; update(); rmShow(); draw();
+      }
+      function draw(){
+        var h='<h3>Signed in'+(j.name?" as "+esc(j.name):"")+': your rigs</h3><ul>';
+        j.rigs.forEach(function(r,i){
+          var left="";
+          if(r.due){ var d=parseDay(r.due), t=new Date(); t.setHours(0,0,0,0); var n=Math.round((d-t)/864e5); left=n<0?"Overdue by "+(-n)+" days":n+" days left"; }
+          h+='<li'+(i===cur?' class="on"':'')+'><b>'+esc(r.label)+'</b>'+(left?' <span class="me-due'+(r.due&&left.indexOf("Overdue")===0?' over':'')+'">'+esc(left)+'</span>':'')
+            +(r.keeper?'<br><span class="me-k">Data card kept by '+esc(r.keeper)+'</span>':'')
+            +(r.gear?'<br><span class="me-g">'+esc(r.gear)+'</span>':'')
+            +(i===cur?'<br><span class="me-k">Shown below</span>':'<br><button type="button" class="rbtn me-use" data-i="'+i+'">Show this rig below</button>')+'</li>';
+        });
+        meBox.innerHTML=h+'</ul><p class="rig-note"><a href="/reminders/" target="_blank" rel="noopener">Edit my rigs</a> &middot; <a href="/signout/">Log out</a></p>';
+        meBox.classList.add("show");
+        var ro=document.querySelector(".rig-open"); if(ro) ro.classList.add("hide");
+      }
+      meBox.addEventListener("click",function(e){ var b=e.target.closest(".me-use"); if(b) use(+b.getAttribute("data-i")); });
+      use(cur);
+    }).catch(function(){});
+  }
   // links like /#myrig or /#cat-aads: the sections were hidden until now, so jump once they show
   var target=location.hash&&document.getElementById(location.hash.slice(1));
   if(target&&/^#(myrig|rigpick|cat-)/.test(location.hash)){
