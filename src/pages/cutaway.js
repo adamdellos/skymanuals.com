@@ -260,10 +260,12 @@
     sel.appendChild(g);
   });
   // Show an area to tap in. The cutaway point itself is only set by tapping (or by typed coordinates).
+  // Leaflet renders a string tooltip as HTML, so names from data go in as a text node.
+  function txt(t) { var e = document.createElement("span"); e.textContent = t; return e; }
   function showArea(lat, lng, name, isDZ) {
     map.setView([lat, lng], isDZ ? 14 : 15);
     dzMarker.clearLayers();
-    if (isDZ) L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#d9822b", fillOpacity: 1 }).addTo(dzMarker).bindTooltip(name, { direction: "top" });
+    if (isDZ) L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#d9822b", fillOpacity: 1 }).addTo(dzMarker).bindTooltip(txt(name), { direction: "top" });
     msg("Showing " + name + ". Now tap where you cut away.");
   }
   function pickDZ(s) {

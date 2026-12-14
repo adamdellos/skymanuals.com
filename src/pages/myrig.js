@@ -35,7 +35,7 @@
   PARTS.forEach(function(p){ if(st[p]) sels[p].value=st[p]; if(sels[p].value!==st[p]) sels[p].value=""; extras(p,st); });
   if(st.rp) dateIn.value=st.rp;
 
-  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function esc(t){ return String(t).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function opt(p){ var v=sels[p].value; return D.opts[p].filter(function(o){ return o.id===v; })[0]; }
   function parseDay(s){ var a=s.split("-"); return new Date(+a[0], a[1]-1, +a[2]); }
   function fmt(d){ return d.toLocaleDateString(undefined,{weekday:"short",year:"numeric",month:"long",day:"numeric"}); }

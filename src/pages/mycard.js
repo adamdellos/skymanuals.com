@@ -6,7 +6,7 @@
   var st = document.getElementById("my-scan-st"), form = document.getElementById("my-scan-form"), rowsEl = document.getElementById("my-scan-rows");
   var NONCE = (document.currentScript && document.currentScript.nonce) || "";
   function say(t) { st.textContent = t; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   // Most specific first: an examiner line also says "Tandem", "AFF" and so on.
   var KEYS = [

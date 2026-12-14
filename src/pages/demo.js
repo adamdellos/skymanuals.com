@@ -136,7 +136,7 @@
     S.outs.forEach(function (o, i) {
       var m = L.marker([o.lat, o.lng], { draggable: !RO, icon: pinIcon("d-out", String(i + 1)), title: o.name }).addTo(gOuts);
       m.on("dragend", function () { var p = m.getLatLng(); o.lat = p.lat; o.lng = p.lng; renderOuts(); saveURL(); });
-      m.bindTooltip(o.name, { direction: "top", offset: [0, -12] });
+      m.bindTooltip(el("span", null, o.name), { direction: "top", offset: [0, -12] });  // a node, never a string: Leaflet renders strings as HTML
       var li = el("li");
       if (RO) { var li0 = el("li"); li0.appendChild(el("b", null, o.name)); if (S.target) { var d0 = WX.distMi(S.target.lat, S.target.lng, o.lat, o.lng), b0 = WX.bearing(S.target.lat, S.target.lng, o.lat, o.lng); li0.appendChild(el("span", "d-outinfo", " " + mi(d0 * 5280) + " " + cardinal(b0) + " (" + Math.round(b0) + "°) of target · " + WX.toMGRS(o.lat, o.lng))); } ol.appendChild(li0); return; }
       var nm = el("input", "d-outname"); nm.type = "text"; nm.value = o.name; nm.maxLength = 40; nm.setAttribute("aria-label", "Name of out " + (i + 1));

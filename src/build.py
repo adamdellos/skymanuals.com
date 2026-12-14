@@ -21,6 +21,24 @@ SITE = "https://www.skymanuals.com"
 E = html.escape
 
 
+def _web_only(o):
+    """Data files feed links into pages: keep "website" and "official" only when they are plain http(s) URLs."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in ("website", "official") and isinstance(v, str) and v and not re.match(r"https?://[^\s<>\"']+$", v):
+                print(f"build: dropped a {k} link that is not a plain http(s) URL: {v[:80]!r}")
+                o[k] = ""
+            else:
+                _web_only(v)
+    elif isinstance(o, list):
+        for v in o: _web_only(v)
+    return o
+
+
+def jload(text):
+    return _web_only(json.loads(text))
+
+
 def read(p):
     with open(os.path.join(HERE, p), encoding="utf-8") as f:
         return f.read()
@@ -60,8 +78,8 @@ def fmt_date(d):
 
 
 master = read("index.master.html")
-updates = json.loads(read("updates.json"))
-news = sorted(json.loads(read("news.json")), key=lambda n: n["date"], reverse=True)
+updates = jload(read("updates.json"))
+news = sorted(jload(read("news.json")), key=lambda n: n["date"], reverse=True)
 
 # ---------- pieces shared by every page, lifted from the homepage ----------
 def grab(pattern):
@@ -358,7 +376,7 @@ LIB_CSS = f"""<style nonce="{SNONCE}">
 
 
 def add_library_meta(h):
-    lib = json.loads(read("library.json"))["files"]
+    lib = jload(read("library.json"))["files"]
 
     def meta(m):
         path = html.unescape(m.group(2))[len("download/"):]
@@ -377,7 +395,7 @@ def add_library_meta(h):
 # ---------- homepage manual library (src/manuals.json) ----------
 DL_BTN = '<button class="downloadbtn"><div class="downloadsvg"></div><div class="downloadtext" draggable="false"><b>Download</b></div></button></a>'
 FW_BTN = '<button class="forwardbtn"><div class="forwardsvg"></div><div class="downloadtext" draggable="false"><b>Forward</b></div></button></a>'
-LIBD = json.loads(read("manuals.json"))
+LIBD = jload(read("manuals.json"))
 MAKERS = LIBD["makers"]
 # The manufacturer lists jumpers and riggers pick from live in server/reminders/lib.php (RG_MAKERS); the
 # homepage tool reads the same lists, so all three always match. Models under each maker: src/gear_models.json.
@@ -386,7 +404,7 @@ _rgm = re.search(r"const RG_MAKERS = \[(.*?)\n\];", _libphp, re.S).group(1)
 RG_MAKERS = {m.group(1): re.findall(r"'([^']+)'", m.group(2)) for m in re.finditer(r"'(\w+)' => \[(.*?)\]", _rgm, re.S)}
 RG_OTHER = re.search(r"const RG_OTHER = '([^']+)';", _libphp).group(1)
 assert set(RG_MAKERS) == {"reserve", "main", "container", "aad"}, RG_MAKERS.keys()
-GEAR_MODELS = {k: v for k, v in json.loads(read("gear_models.json")).items() if not k.startswith("_")}
+GEAR_MODELS = {k: v for k, v in jload(read("gear_models.json")).items() if not k.startswith("_")}
 for _p, _mm in GEAR_MODELS.items():
     _known = set(RG_MAKERS[_p]) | {MAKERS[c["maker"]]["name"] for c in LIBD["my_rig"][_p]}
     assert set(_mm) <= _known, f"gear_models.json {_p}: unknown makers {set(_mm) - _known}"
@@ -401,7 +419,7 @@ for _s in LIBD["sections"] + [{"id": "most", "groups": [{"items": LIBD["most_use
         for _i in g_items(_g):
             assert (_i["kind"] == "download") == _i["href"].startswith("download/"), ("manuals.json: kind does not match href", _i)
             assert _i["kind"] in ("download", "forward"), _i
-SBD = json.loads(read("bulletins.json")) if os.path.exists(os.path.join(HERE, "bulletins.json")) else {"makers": []}
+SBD = jload(read("bulletins.json")) if os.path.exists(os.path.join(HERE, "bulletins.json")) else {"makers": []}
 SB_BY_NAME = {m["name"]: m for m in SBD["makers"]}
 slugify = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
 YEAR_AGO = (datetime.date.today() - datetime.timedelta(days=365)).isoformat()
@@ -803,7 +821,7 @@ if HAS_NEWS:
     ours = f'<h2>Our Coverage</h2>\n<p class="meta">The stories that matter most to skydivers, riggers and jump pilots, summarized with sources.</p>\n<ul class="newslist">\n{items}\n</ul>' if news else ""
     live = ""
     if os.path.exists(os.path.join(HERE, "pages", "news.php")):
-        feeds_json = json.dumps(json.loads(read("feeds.json")), separators=(",", ":"))
+        feeds_json = json.dumps(jload(read("feeds.json")), separators=(",", ":"))
         live = ("<?php define('FEEDS_JSON', '" + feeds_json.replace("\\", "\\\\").replace("'", "\\'") + "'); ?>\n"
                 + read("pages/news.php"))
     body = ('<h1>News</h1>\n<p>What\'s new in skydiving, rigging and aviation: our own write-ups on the big stories, plus live headlines from the sources we follow.</p>\n'
@@ -855,9 +873,9 @@ write("viewer/index.html", vhtml)
 # ---------- dropzone map and state pages ----------
 DZ_STATE_PAGES = []
 if HAS_DZ:
-    DZD = json.loads(read("dropzones.json"))
+    DZD = jload(read("dropzones.json"))
     uspa_dzs = DZD["dropzones"]
-    extra_dzs = json.loads(read("dropzones-extra.json"))["dropzones"] if os.path.exists(os.path.join(HERE, "dropzones-extra.json")) else []
+    extra_dzs = jload(read("dropzones-extra.json"))["dropzones"] if os.path.exists(os.path.join(HERE, "dropzones-extra.json")) else []
     known = {(d["name"].lower(), d["state"]) for d in uspa_dzs}
     extra_dzs = [d for d in extra_dzs if (d["name"].lower(), d["state"]) not in known]
     dzs = uspa_dzs + extra_dzs
@@ -1435,7 +1453,7 @@ if HAS_SAFETY:
 
 # ---------- service bulletins ----------
 if HAS_SB:
-    sbd = json.loads(read("bulletins.json"))
+    sbd = jload(read("bulletins.json"))
     sb_slug = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
     SB_CSS = f"""<style nonce="{SNONCE}">
 		#sb-filter{{width:100%;box-sizing:border-box;font-family:Verdana,sans-serif;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin:6px 0 4px;}}
@@ -1544,7 +1562,7 @@ none.classList.toggle("show",q.length>0&&!any);}});}})();
 # ---------- maker pages: /manuals/<maker>/ ----------
 MAKER_PAGES = []
 if HAS_SB:
-    LIBINFO = json.loads(read("library.json"))["files"]
+    LIBINFO = jload(read("library.json"))["files"]
     MK_CSS = f"""<style nonce="{SNONCE}">
 		.mk-list{{list-style:none;padding-left:0 !important;}}
 		.mk-list li{{border-top:1px solid var(--bt1);padding:10px 0;}}
@@ -1897,12 +1915,12 @@ if HAS_PRIVACY:
 # the page instead of the bare file, and a catalog (manuals/catalog.json) the stats job uses.
 DOC_PAGES = []      # (url, lastmod) for the sitemap
 DOCS = {}           # "uspa/S&TA Handbook.pdf" -> doc dict
-PDFMETA = json.loads(read("pdfmeta.json")) if os.path.exists(os.path.join(HERE, "pdfmeta.json")) else {}
+PDFMETA = jload(read("pdfmeta.json")) if os.path.exists(os.path.join(HERE, "pdfmeta.json")) else {}
 PDFMETA.pop("_about", None)
 if HAS_SB:
     def _ld(obj):
         return f'<script type="application/ld+json" nonce="{NONCE}">' + json.dumps(obj, ensure_ascii=False).replace("</", "<\\/") + "</script>"
-    LIBFILES = json.loads(read("library.json"))["files"]
+    LIBFILES = jload(read("library.json"))["files"]
     SB_MAKER_SLUG = {}
     for _slug, _mk in MAKERS.items():
         for _n in _mk.get("bulletins", []):
@@ -2029,7 +2047,7 @@ if HAS_SB:
     _map = {"/download/" + f: d["url"] for f, d in DOCS.items()}
     write("manuals/catalog.json", json.dumps([{"file": f, "url": d["url"], "title": d["title"], "maker": d["maker_name"], "kind": d["kind"]} for f, d in DOCS.items()], ensure_ascii=False, indent=0))
     _redir = (f'<script nonce="{NONCE}">(function(){{var M=' + json.dumps(_map, ensure_ascii=False).replace("</", "<\\/")
-              + ';var q=new URLSearchParams(location.search),u=M[q.get("file")||""];if(u){var p=q.get("page");location.replace(u+(p?"?page="+encodeURIComponent(p):"")+location.hash);}})();</script>')
+              + ';var q=new URLSearchParams(location.search),k=q.get("file")||"",u=Object.prototype.hasOwnProperty.call(M,k)&&M[k];if(u){var p=q.get("page");location.replace(u+(p?"?page="+encodeURIComponent(p):"")+location.hash);}})();</script>')
     vh = open(os.path.join(OUT, "viewer/index.html"), encoding="utf-8").read()
     write("viewer/index.html", vh.replace("</head>", _redir + "\n</head>", 1))
 
