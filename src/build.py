@@ -148,7 +148,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#updates ul{{list-style:none;}}
 		#updates li,.article{{font-family:Verdana,sans-serif;line-height:1.55;}}
 		#updates .d{{color:var(--tx2);font-weight:bold;}}
-		#updates .more{{font-family:Verdana,sans-serif;font-weight:bold;margin:0 0 4px;}}
+		#updates .more{{font-family:Verdana,sans-serif;font-weight:bold;margin:12px 0 4px;}}
 		#updates a,.article a{{color:#0057b8;text-decoration:underline;}}
 		.dark #updates a,.dark .article a{{color:#7fb8ff;}}
 		.article{{margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}}
@@ -1915,7 +1915,7 @@ if HAS_RIGGERS:
                                                               csp=RCSP, robots='\n<meta name="robots" content="noindex">'))
     SG_CSS = RM_CSS.replace("</style>", """
 		.sg-form label{display:block;font-weight:bold;margin:14px 0 4px;}
-		.sg-form select,.sg-form input,.sg-form textarea{display:block;width:100%;max-width:640px;box-sizing:border-box;font-size:16px;padding:8px;border:2px solid var(--bt1);border-radius:8px;background-color:var(--bg2);color:var(--tx1);font-family:Verdana,sans-serif;}
+		.article .sg-form select,.article .sg-form input,.article .sg-form textarea{display:block;width:100%;max-width:640px;box-sizing:border-box;font-size:16px;padding:8px;border:2px solid var(--bt1);border-radius:8px;background-color:var(--bg2);color:var(--tx1);font-family:Verdana,sans-serif;}
 		.sg-form .rm-btn{display:block;margin-top:16px;border:0;}
 		.sg-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
 		.sg-err{border:2px solid #d93025;border-radius:10px;padding:8px 12px;font-weight:bold;}
