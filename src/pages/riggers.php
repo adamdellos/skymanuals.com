@@ -3,6 +3,7 @@
 // Signed in: due-soon list, customers, rigs with digital data cards, pack log, reminder note.
 // Every change is a POST with a form key; sign-in links only show a button (mail scanners open links).
 require '/home/skymanuals/reminders/myrigger.php';   // loads riggers.php too (jumpers who name their rigger in My Rig)
+require '/home/skymanuals/reminders/rgsb.php';       // service bulletins for customers' gear: status per rig, alert emails
 header('Cache-Control: no-store');
 header('Referrer-Policy: same-origin');
 
@@ -15,7 +16,7 @@ $OK = ['in' => 'You are signed in.', 'out' => 'You are signed out.', 'outall' =>
        'added-limit' => 'Customer added, but you have sent the most "do you want reminders" emails for today. Use "Ask again" tomorrow.',
        'asked' => 'We emailed them to ask if they want reminders.', 'deleted' => 'Deleted.', 'packed' => 'Repack saved. Their reminders start over from this date.',
        'rig' => 'Rig added.', 'named-added' => 'Customer added. We emailed them to ask if they want reminders from you.', 'named-noask' => 'Customer added. You have sent the most "do you want reminders" emails for today: use "Ask again" tomorrow.',
-       'named-gone' => 'Hidden from your list.', 'photo' => 'Photo added. Your customer sees it on their page too.', 'test' => 'Test reminder sent to your email.', 'profile' => 'Profile saved.'];
+       'named-gone' => 'Hidden from your list.', 'sbsaved' => 'Saved.', 'photo' => 'Photo added. Your customer sees it on their page too.', 'test' => 'Test reminder sent to your email.', 'profile' => 'Profile saved.'];
 if (isset($_GET['ok'], $OK[$_GET['ok']])) $msg = $OK[$_GET['ok']];
 
 // Spreadsheet apps run a cell that starts with = + - @ as a formula: make those plain text.
@@ -115,6 +116,40 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
             }
         }
 
+        if ($a === 'sb') {   // one bulletin: save each rig's status and note, and/or email the customers ticked
+            $k = (string)($_POST['b'] ?? '');
+            [$sbAll] = rgsb_scan($mid);
+            $it = $sbAll[$k] ?? null;
+            $msgIn = rg_lines($_POST['msg'] ?? '', 1500);
+            if (!$it) $err = 'That bulletin no longer matches any of your customers\' rigs.';
+            elseif (($_POST['do'] ?? '') === 'email' && $msgIn === null) $err = 'The message can\'t contain web links. The bulletin link is added for you.';
+            else {
+                $states = rgsb_states($mid);
+                foreach ($it['rigs'] as $x) {
+                    $gid = (int)$x['g']['id'];
+                    $st = (string)($_POST['st'][$gid] ?? rgsb_status_of($states, $k, $gid));
+                    $nt = rg_text($_POST['nt'][$gid] ?? '', 120);
+                    if ($st !== rgsb_status_of($states, $k, $gid) || $nt !== ($states[$k][$gid]['note'] ?? '')) rgsb_set($mid, $gid, $k, $st, $nt);
+                }
+                if (($_POST['do'] ?? '') !== 'email') go('v=sb&b=' . $k . '&ok=sbsaved');
+                $pick = array_map('intval', (array)($_POST['rig'] ?? []));
+                $sent = 0; $skip = 0; $capped = false;
+                $msgT = trim((string)$msgIn) !== '' ? $msgIn : RGSB_MSG_DEFAULT;
+                foreach ($it['rigs'] as $x) {
+                    $gid = (int)$x['g']['id'];
+                    if (!in_array($gid, $pick, true)) continue;
+                    if (!rg_customer_on($x['c'])) { $skip++; continue; }
+                    if (!rm_rate_ok('rg' . $mid, RGSB_PER_DAY, 86400, 'rgsb')) { $capped = true; break; }
+                    if (rgsb_send($me, $x['c'], $x['g'], $it['b'], $msgT)) {
+                        $sent++;
+                        $cur = rgsb_status_of(rgsb_states($mid), $k, $gid);
+                        rgsb_set($mid, $gid, $k, $cur === 'open' ? 'contacted' : $cur, null, true);
+                    } else $skip++;
+                }
+                rm_log(null, "rigger $mid emailed bulletin $k to $sent customers");
+                go('v=sb&b=' . $k . '&sent=' . $sent . '&skip=' . $skip . ($capped ? '&cap=1' : ''));
+            }
+        }
         if ($a === 'named_add' || $a === 'named_hide') {   // a jumper named you as their rigger in My Rig
             $nid = (int)($_POST['nid'] ?? 0);
             $x = null; foreach (mr_for_rigger($me) as $y) if ((int)$y['id'] === $nid) $x = $y;
@@ -264,7 +299,7 @@ if ($me) {
     $form = function ($a, $extra = '') use ($k) { return '<form method="post" action="/riggers/' . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . rm_h(preg_replace('/(^|&)ok=[^&]*/', '', $_SERVER['QUERY_STRING'])) : '') . '">' . $k . '<input type="hidden" name="a" value="' . $a . '">' . $extra; };
     $hid = function ($n, $v) { return '<input type="hidden" name="' . $n . '" value="' . (int)$v . '">'; };
     $today = gmdate('Y-m-d');
-    $nav = '<p class="rg-nav"><a href="/riggers/">Dashboard</a> &middot; <a href="/riggers/?v=profile">Profile and reminder note</a> &middot; <a href="/riggers/?v=csv">Download customers (CSV)</a></p>';
+    $nav = '<p class="rg-nav"><a href="/riggers/">Dashboard</a> &middot; <a href="/riggers/?v=sb">Service bulletins</a> &middot; <a href="/riggers/?v=profile">Profile and reminder note</a> &middot; <a href="/riggers/?v=csv">Download customers (CSV)</a></p>';
     $out = $form('signout') . '<button class="rg-link">Sign out</button></form>'
          . $form('signout_all') . '<button class="rg-link" title="Ends every signed-in device and every sign-in link not used yet">Sign out everywhere</button></form>';
     $view = '<div class="rg-top"><h1>Rigger portal</h1>' . $out . '</div>' . $nav
@@ -288,7 +323,56 @@ if ($me) {
         exit;
     }
 
-    if ($v === 'profile') {
+    if ($v === 'sb') {
+        [$sbAll, $unknown] = rgsb_scan($mid);
+        $states = rgsb_states($mid);
+        $chip = function ($t) { return '<span class="rm-due' . (in_array($t, ['mand', 'ad'], true) ? ' over' : ($t === 'adv' ? ' warn' : '')) . '">' . rm_h(RGSB_TYPES[$t] ?? 'Notice') . '</span>'; };
+        $bk = (string)($_GET['b'] ?? '');
+        if ($bk !== '' && isset($sbAll[$bk])) {
+            $it = $sbAll[$bk]; $b = $it['b'];
+            if (isset($_GET['sent'])) $view .= '<p class="callout">Emailed ' . (int)$_GET['sent'] . ' customer' . ((int)$_GET['sent'] === 1 ? '' : 's') . '.'
+                . ((int)($_GET['skip'] ?? 0) ? ' ' . (int)$_GET['skip'] . ' ticked could not be emailed (no email, or they have not said yes to emails from you): call them instead.' : '')
+                . (!empty($_GET['cap']) ? ' You reached today\'s limit of ' . RGSB_PER_DAY . ' bulletin emails; send the rest tomorrow.' : '') . '</p>';
+            $view .= '<p><a href="/riggers/?v=sb">&larr; All bulletins</a></p><h2>' . rm_h($b[2]) . '</h2>'
+                . '<p>' . $chip($b[4]) . ' ' . rm_h($b[1]) . ' &middot; ' . rm_h($b[0]) . ' &middot; <a href="' . rm_h($b[3]) . '" target="_blank" rel="noopener">Read the bulletin</a></p>'
+                . '<p class="meta">These rigs have gear on their data card that this bulletin names. Check each one against the bulletin (serial numbers and dates often narrow it down), set where it stands, and email the customers you pick. Only customers who said yes to emails from you can be emailed; for the rest, call them.</p>'
+                . $form('sb') . '<input type="hidden" name="b" value="' . rm_h($bk) . '"><div class="rg-scroll"><table class="rg-log rg-sb"><tr><th>Email</th><th>Customer and rig</th><th>Status</th><th>Note</th></tr>';
+            foreach ($it['rigs'] as $x) {
+                $g = $x['g']; $c = $x['c']; $gid = (int)$g['id'];
+                $cur = rgsb_status_of($states, $bk, $gid); $row = $states[$bk][$gid] ?? null;
+                $sel = ''; foreach (RGSB_STATUS as $sk => $sl) $sel .= '<option value="' . $sk . '"' . ($sk === $cur ? ' selected' : '') . '>' . rm_h($sl) . '</option>';
+                $on = rg_customer_on($c);
+                $view .= '<tr><td>' . ($on ? '<input type="checkbox" name="rig[]" value="' . $gid . '"' . ($cur === 'open' ? ' checked' : '') . ' aria-label="Email ' . rm_h($c['first']) . '">' : '<span class="meta">Call</span>') . '</td>'
+                    . '<td><a href="/riggers/?v=c&amp;id=' . (int)$c['id'] . '">' . rm_h(trim($c['first'] . ' ' . $c['last'])) . '</a><br>' . rm_h($g['label']) . ' <span class="meta">(' . rm_h($x['part']) . ')</span>'
+                    . (!$on ? '<br><span class="meta">' . ($c['phone'] !== '' ? rm_h($c['phone']) : 'No email consent or phone') . '</span>' : '')
+                    . ($row && $row['emailed_at'] ? '<br><span class="meta">Emailed ' . rm_h(substr($row['emailed_at'], 0, 10)) . '</span>' : '') . '</td>'
+                    . '<td><select name="st[' . $gid . ']" aria-label="Status">' . $sel . '</select></td>'
+                    . '<td><input type="text" name="nt[' . $gid . ']" maxlength="120" value="' . rm_h($row['note'] ?? '') . '" placeholder="SN checked, booked in..." aria-label="Note"></td></tr>';
+            }
+            $view .= '</table></div><button class="rm-btn" name="do" value="save">Save statuses and notes</button>'
+                . '<details class="rm-rig" open><summary><b>Email the ticked customers</b></summary>'
+                . '<p class="meta">Your note goes first. We add the bulletin\'s title, date and link below it, and your name, loft and phone. <b>{first}</b> becomes the customer\'s first name, <b>{rig}</b> the rig name, <b>{rigger}</b> your first name. Replies come to you. A ticked rig marked "Not contacted" becomes "Contacted".</p>'
+                . '<label>Your note <textarea name="msg" rows="7" maxlength="1500">' . rm_h(RGSB_MSG_DEFAULT) . '</textarea></label>'
+                . '<button class="rm-btn ok" name="do" value="email">Save and email the ticked customers</button></details></form>';
+        } else {
+            $view .= '<h2>Service bulletins for your customers\' gear</h2>'
+                . '<p class="meta">We match every bulletin in our library against the gear on your customers\' data cards. Open one to see which rigs it may apply to, keep track of each (not contacted, contacted, repair in progress, done, not affected), and email those customers in one go.</p>';
+            if ($unknown) $view .= '<p class="callout">' . $unknown . ' rig' . ($unknown === 1 ? ' has' : 's have') . ' no gear on the data card we can match (typed in by hand, or empty), so bulletins can\'t be checked for ' . ($unknown === 1 ? 'it' : 'them') . '. Pick the gear from the lists on each data card.</p>';
+            $rows = ['new' => '', 'old' => ''];
+            foreach ($sbAll as $k => $it) {
+                $b = $it['b']; $n = rgsb_counts($it, $states, $k);
+                $open = $n['open'] + $n['contacted'] + $n['progress'];
+                $rows[rgsb_recent($b) ? 'new' : 'old'] .= '<tr' . ($open ? '' : ' class="rg-done"') . '><td>' . rm_h($b[1]) . '<br>' . $chip($b[4]) . '</td><td><a href="/riggers/?v=sb&amp;b=' . $k . '"><b>' . rm_h($b[2]) . '</b></a><br><span class="meta">' . rm_h($b[0]) . '</span></td>'
+                    . '<td>' . count($it['rigs']) . '</td><td>' . ($n['open'] ? '<b>' . $n['open'] . '</b> not contacted<br>' : '') . ($n['contacted'] ? $n['contacted'] . ' contacted<br>' : '') . ($n['progress'] ? $n['progress'] . ' in progress<br>' : '')
+                    . (!$open ? '<span class="meta">All done</span>' : '') . '</td></tr>';
+            }
+            $head = '<div class="rg-scroll"><table class="rg-log"><tr><th>Date</th><th>Bulletin</th><th>Rigs</th><th>Where it stands</th></tr>';
+            if (!$sbAll) $view .= '<p>No bulletins in our library match your customers\' gear right now.</p>';
+            if ($rows['new'] !== '') $view .= '<h3>Last ' . RGSB_RECENT_YEARS . ' years</h3>' . $head . $rows['new'] . '</table></div>';
+            if ($rows['old'] !== '') $view .= '<details><summary>Older bulletins</summary>' . $head . $rows['old'] . '</table></div></details>';
+            $view .= '<p class="meta">Matching goes by manufacturer and model, so a bulletin listed here may not apply to a particular serial number or date. Always check the bulletin itself. The full list is on our <a href="/bulletins/">service bulletins page</a>.</p>';
+        }
+    } elseif ($v === 'profile') {
         $view .= '<p class="callout">Want jumpers near you to find you? <a href="/riggers/find/add/">Put your loft on the rigger locator map</a>. It is free, and as a portal rigger your listing goes live right away.</p>'
             . '<h2>Your profile</h2><p class="meta">Customers see your name, loft, city and phone in their emails. Replies to reminder emails go to ' . rm_h($me['email']) . '.</p>'
             . $form('profile') . '<div class="rg-grid">'
@@ -387,6 +471,15 @@ if ($me) {
         usort($soon, function ($x, $y) { return $x[0] <=> $y[0]; });
         $on = 0; foreach ($custs as $c) if ($c['consent'] == 1 && !$c['unsubscribed'] && $c['email'] !== '') $on++;
         $view .= '<p>Hi ' . rm_h(rg_first_name($me)) . '. You have <b>' . count($custs) . '</b> customers and <b>' . count($allRigs) . '</b> rigs. <b>' . $on . '</b> customers get reminders.</p>';
+        $at = rgsb_attention($me, $allRigs, $custs);
+        $items = [];
+        if ($at['mand']) $items[] = '<li><a href="/riggers/?v=sb"><b>' . $at['mand'] . ' mandatory bulletin' . ($at['mand'] === 1 ? '' : 's') . '</b></a> or airworthiness directive' . ($at['mand'] === 1 ? '' : 's') . ' with ' . $at['mand_rigs'] . ' customer rig' . ($at['mand_rigs'] === 1 ? '' : 's') . ' not marked done or not affected</li>';
+        elseif ($at['recent']) $items[] = '<li><a href="/riggers/?v=sb">' . $at['recent'] . ' recent bulletin' . ($at['recent'] === 1 ? '' : 's') . '</a> that may apply to customer rigs</li>';
+        if ($at['overdue']) $items[] = '<li><b>' . $at['overdue'] . ' rig' . ($at['overdue'] === 1 ? '' : 's') . '</b> past the 180-day repack date</li>';
+        if ($at['aad']) $items[] = '<li><b>' . $at['aad'] . ' AAD' . ($at['aad'] === 1 ? '' : 's') . '</b> at end of life or due for service within 60 days (from the dates on your data cards)</li>';
+        if ($at['unknown']) $items[] = '<li>' . $at['unknown'] . ' rig' . ($at['unknown'] === 1 ? '' : 's') . ' with no gear we can match, so bulletins can\'t be checked: pick the gear on the data card</li>';
+        if ($at['no_yes']) $items[] = '<li>' . $at['no_yes'] . ' customer' . ($at['no_yes'] === 1 ? ' has' : 's have') . ' not said yes to emails yet, so reminders and bulletin alerts can\'t reach them</li>';
+        if ($items) $view .= '<div class="rm-rig rg-attn"><h2>Needs your attention</h2><ul>' . implode('', $items) . '</ul></div>';
         $named = mr_for_rigger($me);
         if ($named) {
             $view .= '<h2>Jumpers who named you as their rigger</h2><p class="meta">They picked you in My Rig. Add them and we email them once to ask if they want repack reminders from you.</p><table class="rg-log">';
