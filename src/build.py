@@ -191,7 +191,7 @@ ROLES = [
                 ("/cutaway/", "Cutaway finder"), ("/dropzones/", "Find a dropzone"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
                 ("/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Instructor", [("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
-                    ("/manuals/uspa/", "Proficiency cards: AFF, Coach, Tandem and more"), ("/manuals/training/", "Training manuals"),
+                    ("/manuals/uspa/", "Proficiency cards: AFF, Coach, Tandem and more"), ("/#cat-training", "Training manuals"),
                     ("/safety/", "Load organizing and safety"), ("/winds/", "Winds aloft"), ("/start/", "Start Skydiving: send it to your students"), ("https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Examiner", [("https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"), ("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/proficiency-card-examiner/", "Examiner proficiency card"),
                   ("/manuals/uspa/proficiency-card-irm-evaluation/", "IRM evaluation card"), ("/manuals/uspa/", "All proficiency cards"),
@@ -1943,3 +1943,13 @@ if shutil.which("node"):
     assert not bad, "inline script syntax errors:\n" + "\n".join(bad)
 
 print("built: index.html, viewer/index.html, sitemap.xml" + (", start/" if HAS_START else "") + (", news/" if HAS_NEWS else "") + (", dropzones/" if HAS_DZ else ""))
+
+# Every role menu link must reach a built page (and its #anchor, if it has one).
+for _role, _links in ROLES:
+    for _u, _t in _links:
+        if _u.startswith("http"):
+            continue
+        _path, _, _frag = _u.partition("#")
+        _f = next((os.path.join(OUT, _path.lstrip("/"), n) for n in ("index.html", "index.php") if os.path.exists(os.path.join(OUT, _path.lstrip("/"), n))), None)
+        assert _f, f"role menu {_role}: {_u} is not a page"
+        assert not _frag or f'id="{_frag}"' in open(_f, encoding="utf-8").read(), f"role menu {_role}: {_u} has no #{_frag}"
