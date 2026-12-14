@@ -1945,12 +1945,23 @@ if HAS_RIGGERS and HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "rigfin
 		.rl-contact{margin-top:4px;font-weight:bold;}
 		.rl-show{margin-top:6px;font-size:13px;background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;padding:0;}
 		.rl-cta{margin-top:18px;}
+		.rl-utag{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#b85c00;border-radius:999px;padding:0 8px;margin-left:6px;}
+		#rl-list .rl-unc{border-color:#f28c28;}
+		.rl-unote{font-size:12px;margin-top:4px;}
+		.rl-claim{margin-bottom:16px;border-color:#f28c28;}
 		.rl-cta .rm-btn{display:inline-block;text-decoration:none !important;color:#fff !important;}
 		.rl-live{color:#2ea372;font-weight:bold;} .rl-wait{color:#a15c00;font-weight:bold;} .rl-off{color:#d93025;font-weight:bold;}
 		.hidden{display:none;}
 	</style>""", 1)
     _dzlite = [{k: d.get(k) for k in ("name", "city", "state", "lat", "lng", "website", "uspa_id")} for d in dzs]
     rf_head, _ = read("pages/rigfind.php").split("<!-- RIGFIND_BODY -->")
+    # Unclaimed business listings (src/riggers-unclaimed.json) go into both PHP pages as a constant; the pages
+    # leave out any that were removed or claimed (rl_hidden in the database).
+    _unc = json.load(open(os.path.join(HERE, "riggers-unclaimed.json"), encoding="utf-8"))["listings"]
+    assert len({u["id"] for u in _unc}) == len(_unc) and all(re.fullmatch(r"[a-z0-9-]{3,80}", u["id"]) for u in _unc)
+    _unc_php = "'" + json.dumps(_unc, ensure_ascii=False).replace("\\", "\\\\").replace("'", "\\'") + "'"
+    assert rf_head.count("'/*UNC_JSON*/'") == 1
+    rf_head = rf_head.replace("'/*UNC_JSON*/'", _unc_php)
     rf_page = page("/riggers/find/", "Find a Parachute Rigger Near You: Reserve Repacks and Rigging | Sky Manuals",
                    "Find an FAA-certificated parachute rigger near you for reserve repacks, AAD service, repairs and inspections, plus every US dropzone to ask about rigging.",
                    "<?php echo $view; ?>", csp=RLCSP,
@@ -1960,7 +1971,9 @@ if HAS_RIGGERS and HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "rigfin
     write("riggers/find/index.php", rf_head.rstrip() + "\n" + rf_page.replace("</head>", f'<style nonce="{SNONCE}">\n{LEAFLET_CSS}\n</style>\n' + RL_CSS + "\n</head>", 1))
     ra_head, _ = read("pages/rigadd.php").split("<!-- RIGADD_BODY -->")
     _dzpts = {f'{d["name"]} ({d["city"]}, {d["state"]})': [d["lat"], d["lng"]] for d in sorted(dzs, key=lambda d: (d["state"], d["name"].lower()))}
-    assert ra_head.count("'/*DZS_JSON*/'") == 1
+    assert all(u["dz"] == "" or u["dz"] in _dzpts for u in _unc), "unclaimed listing dz must match a dropzone label"
+    assert ra_head.count("'/*DZS_JSON*/'") == 1 and ra_head.count("'/*UNC_JSON*/'") == 1
+    ra_head = ra_head.replace("'/*UNC_JSON*/'", _unc_php)
     ra_head = ra_head.replace("'/*DZS_JSON*/'", "'" + json.dumps(_dzpts, ensure_ascii=False).replace("\\", "\\\\").replace("'", "\\'") + "'")
     write("riggers/find/add/index.php", ra_head.rstrip() + "\n" + page("/riggers/find/add/", "List Your Rigging Services on the Rigger Locator | Sky Manuals",
                                                                      "Free listing for FAA-certificated parachute riggers, so jumpers near you can find you.",

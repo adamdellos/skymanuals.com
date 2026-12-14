@@ -36,6 +36,9 @@ function rl_db() {
         lat REAL, lng REAL, phone TEXT NOT NULL DEFAULT '', show_email INTEGER NOT NULL DEFAULT 0, website TEXT NOT NULL DEFAULT '',
         about TEXT NOT NULL DEFAULT '', cert TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', confirmed INTEGER NOT NULL DEFAULT 0,
         key_hash TEXT NOT NULL DEFAULT '', link_sends TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, updated TEXT, approved_at TEXT)");
+    // Unclaimed listings (src/riggers-unclaimed.json, built into the pages): ids taken off the map by their business
+    // (kind 'removed', at once), or claimed by a rigger's own listing (kind 'claimed': hidden once that listing is public).
+    $db->exec("CREATE TABLE IF NOT EXISTS rl_hidden (uid TEXT PRIMARY KEY, kind TEXT NOT NULL, listing_id INTEGER, created TEXT NOT NULL)");
     $done = true;
     return $db;
 }
@@ -158,7 +161,8 @@ function rl_send_link($l, $new) {
 function rl_notify_owner($l) {
     $url = 'https://admin.skymanuals.com/#locator';
     $text = "A rigger confirmed a listing for the rigger locator and is waiting for your approval:\r\n\r\n"
-          . "{$l['name']} ({$l['rating']})\r\n{$l['business']}\r\n{$l['city']}, {$l['state']}\r\nCertificate: {$l['cert']}\r\n\r\nApprove or turn down: $url";
+          . "{$l['name']} ({$l['rating']})\r\n{$l['business']}\r\n{$l['city']}, {$l['state']}\r\nCertificate: {$l['cert']}\r\n"
+          . (($c = rl_unc_claim_of($l['id'])) !== '' ? "Claims the unclaimed listing: $c\r\n" : '') . "\r\nApprove or turn down: $url";
     $html = rm_html_wrap('Rigger listing waiting for approval', '<p><b>' . rm_h($l['name']) . '</b> (' . rm_h($l['rating']) . ')<br>' . rm_h($l['business']) . '<br>'
         . rm_h($l['city'] . ', ' . $l['state']) . '<br>Certificate ' . rm_h($l['cert']) . '</p>' . rm_button($url, 'Open admin'));
     return rm_mail(RM_REPLY_TO, 'Rigger listing waiting for approval: ' . $l['name'], $text, $html);
@@ -191,3 +195,47 @@ function rl_set_status($id, $st) {
     rl_q('UPDATE rl_listings SET status = ?, updated = ?, approved_at = CASE WHEN ? = \'approved\' THEN COALESCE(approved_at, ?) ELSE approved_at END WHERE id = ?',
         [$st, gmdate('c'), $st, gmdate('c'), (int)$id]);
 }
+
+// ---------- unclaimed listings ----------
+// $all is the decoded "listings" array of src/riggers-unclaimed.json, which the builder writes into each page.
+function rl_unc_by_id($all, $uid) {
+    foreach ($all as $u) if (($u['id'] ?? '') === $uid) return $u;
+    return null;
+}
+function rl_hidden_rows() { return rl_q('SELECT * FROM rl_hidden ORDER BY created DESC')->fetchAll(PDO::FETCH_ASSOC); }
+// What the map shows: every unclaimed listing except those removed, and those claimed by a listing that is now public.
+function rl_unc_public($all) {
+    $hide = [];
+    foreach (rl_q("SELECT h.uid, h.kind, l.status, l.confirmed FROM rl_hidden h LEFT JOIN rl_listings l ON l.id = h.listing_id")->fetchAll(PDO::FETCH_ASSOC) as $h) {
+        if ($h['kind'] === 'removed' || ($h['kind'] === 'claimed' && $h['status'] === 'approved' && (int)$h['confirmed'] === 1)) $hide[$h['uid']] = 1;
+    }
+    $out = [];
+    foreach ($all as $u) {
+        if (isset($hide[$u['id']])) continue;
+        $out[] = ['id' => $u['id'], 'business' => $u['business'], 'city' => $u['city'], 'state' => $u['state'], 'dz' => $u['dz'],
+            'lat' => (float)$u['lat'], 'lng' => (float)$u['lng'],
+            'services' => array_values(array_map(function ($k) { return RL_SERVICES[$k] ?? $k; }, $u['services'] ?? [])),
+            'note' => $u['note'] ?? '', 'phone' => $u['phone'] ?? '', 'website' => $u['website'] ?? '', 'contact_url' => $u['contact_url'] ?? '',
+            'source' => $u['source'] ?? '', 'checked' => $u['checked'] ?? ''];
+    }
+    return $out;
+}
+function rl_unc_state($uid) { return rl_q('SELECT * FROM rl_hidden WHERE uid = ?', [$uid])->fetch(PDO::FETCH_ASSOC) ?: null; }
+function rl_unc_remove($uid) { rl_q('INSERT OR REPLACE INTO rl_hidden (uid, kind, listing_id, created) VALUES (?, ?, NULL, ?)', [$uid, 'removed', gmdate('c')]); }
+// A claim never brings back a listing its business removed.
+function rl_unc_claim($uid, $listing_id) {
+    $h = rl_unc_state($uid);
+    if ($h && $h['kind'] === 'removed') return;
+    rl_q('INSERT OR REPLACE INTO rl_hidden (uid, kind, listing_id, created) VALUES (?, ?, ?, ?)', [$uid, 'claimed', (int)$listing_id, gmdate('c')]);
+}
+function rl_unc_restore($uid) { rl_q('DELETE FROM rl_hidden WHERE uid = ?', [$uid]); }
+function rl_unc_claim_of($listing_id) { $r = rl_q("SELECT uid FROM rl_hidden WHERE kind = 'claimed' AND listing_id = ?", [(int)$listing_id])->fetchColumn(); return $r ?: ''; }
+function rl_unc_notify_owner($u, $kind) {
+    $url = 'https://admin.skymanuals.com/#locator';
+    $what = $kind === 'removed' ? 'was removed from the map by someone using its "remove" link' : 'was claimed';
+    $text = "The unclaimed rigger locator listing \"{$u['business']}\" ({$u['city']}, {$u['state']}) $what.\r\n\r\nTo undo it, open the admin: $url";
+    $html = rm_html_wrap('Unclaimed listing ' . ($kind === 'removed' ? 'removed' : 'claimed'), '<p>The unclaimed rigger locator listing <b>' . rm_h($u['business']) . '</b> ('
+        . rm_h($u['city'] . ', ' . $u['state']) . ') ' . rm_h($what) . '.</p>' . rm_button($url, 'Open admin'));
+    return rm_mail(RM_REPLY_TO, 'Unclaimed rigger listing ' . ($kind === 'removed' ? 'removed' : 'claimed') . ': ' . $u['business'], $text, $html);
+}
+

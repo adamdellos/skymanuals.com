@@ -15,9 +15,17 @@ $home = '/home/skymanuals';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 // Rigger locator listings: approve (emails the rigger), switch off or delete (POST from this page only).
-$rlList = null;
+$rlList = null; $rlHidden = [];
 if (@is_file($home . '/reminders/locator.php')) {
     require_once $home . '/reminders/locator.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rlu'])) {   // put an unclaimed listing back on the map
+        $from = parse_url((string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
+        $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin' || ($from && $from === preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+        $uid = (string)($_POST['uid'] ?? '');
+        if ($same && $_POST['rlu'] === 'restore' && preg_match('/^[a-z0-9-]{3,80}$/', $uid)) { rl_unc_restore($uid); rm_log(null, "unclaimed listing $uid restored by " . $user); }
+        header('Location: ?days=' . rawurlencode($_GET['days'] ?? '30') . '#locator', true, 303);
+        exit;
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rl'])) {
         $from = parse_url((string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
         $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin' || ($from && $from === preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
@@ -31,6 +39,7 @@ if (@is_file($home . '/reminders/locator.php')) {
         exit;
     }
     $rlList = rl_admin_list();
+    $rlHidden = rl_hidden_rows();
 }
 
 // Suggestions from /suggest/: mark done, reopen or delete (POST from this page only).
@@ -252,6 +261,14 @@ code{font-size:12px;}
 <td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="lid" value="<?= (int)$g['id'] ?>">
 <?php if ($g['status'] !== 'approved'): ?><button name="rl" value="approve">Approve</button><?php else: ?><button name="rl" value="off">Switch off</button><?php endif; ?> <button name="rl" value="delete">Delete</button></form></td></tr>
 <?php endforeach; if ($rlList === null) echo '<tr><td colspan="7" class="meta">The rigger locator is not installed on this server yet.</td></tr>'; elseif (!$rlList) echo '<tr><td colspan="7" class="meta">No listings yet.</td></tr>'; ?>
+</table></div>
+<h3>Unclaimed listings removed or claimed</h3>
+<p class="meta">Orange pins are rigging businesses we added from their own websites (src/riggers-unclaimed.json in the site code). Anyone can take one off the map with its "Claim or remove" link; it goes at once and you get an email. A claimed one is hidden once the claiming rigger's own listing is on the map. Restore puts it back.</p>
+<div class="box"><table><tr><th>Listing id</th><th>What happened</th><th>When</th><th></th></tr>
+<?php foreach ($rlHidden as $hh): ?>
+<tr><td><?= h($hh['uid']) ?></td><td><?= $hh['kind'] === 'removed' ? '<span class="bad">Removed by its link</span>' : 'Claimed by listing #' . (int)$hh['listing_id'] ?></td><td><?= h(date('M j, Y', strtotime($hh['created']))) ?></td>
+<td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="uid" value="<?= h($hh['uid']) ?>"><button name="rlu" value="restore">Restore</button></form></td></tr>
+<?php endforeach; if (!$rlHidden) echo '<tr><td colspan="4" class="meta">None. Every unclaimed listing is on the map.</td></tr>'; ?>
 </table></div>
 
 <h2 id="suggestions">Suggestions</h2>

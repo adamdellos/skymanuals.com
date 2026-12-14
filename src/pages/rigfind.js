@@ -6,6 +6,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var riggers = [];
   try { riggers = JSON.parse($("rl-data").textContent) || []; } catch (e) { riggers = []; }
+  // Unclaimed: rigging businesses we listed from their own websites (src/riggers-unclaimed.json), until they claim or remove it.
+  var unc = [];
+  try { unc = JSON.parse($("rl-unc").textContent) || []; } catch (e) { unc = []; }
+  unc.forEach(function (u) { u.unclaimed = true; u.name = u.business; });
   var dzs = window.DZ || [];
   L.Icon.Default.imagePath = "/dropzones/leaflet/images/";
   var map = L.map("rl-map", { scrollWheelZoom: false }).setView([39.5, -98.35], 4);
@@ -21,7 +25,29 @@
   function dirs(lat, lng) { return link("https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lng, "Directions", true); }
   function miles(m) { return m == null ? "" : " · " + (m < 10 ? m.toFixed(1) : Math.round(m)) + " mi"; }
 
+  function uCard(r, mi) {
+    var d = el("div", "rl-card rl-unc");
+    d.appendChild(el("b", "", r.business));
+    d.appendChild(el("span", "rl-utag", "Unclaimed"));
+    d.appendChild(el("div", "meta", (r.dz ? "At " + r.dz : r.city + ", " + r.state) + miles(mi)));
+    if (r.services && r.services.length) d.appendChild(el("div", "rl-svcs", r.services.join(" · ")));
+    if (r.note) d.appendChild(el("div", "", r.note));
+    var c = el("div", "rl-contact");
+    if (r.phone) c.appendChild(link("tel:" + r.phone.replace(/[^0-9+]/g, ""), r.phone));
+    if (r.website) { if (c.childNodes.length) c.appendChild(document.createTextNode(" · ")); c.appendChild(link(r.website, "Website", true)); }
+    if (r.contact_url) { if (c.childNodes.length) c.appendChild(document.createTextNode(" · ")); c.appendChild(link(r.contact_url, "Contact details", true)); }
+    if (c.childNodes.length) c.appendChild(document.createTextNode(" · "));
+    c.appendChild(dirs(r.lat, r.lng));
+    d.appendChild(c);
+    var n = el("div", "rl-unote", "Unclaimed listing, from the business's own website, not checked by us" + (r.checked ? " (read " + r.checked + ")" : "") + ". ");
+    if (r.source) n.appendChild(link(r.source, "Source", true));
+    d.appendChild(n);
+    var cl = el("div", "rl-unote"); cl.appendChild(link("/riggers/find/add/?claim=" + encodeURIComponent(r.id), "Is this your business? Claim or remove it"));
+    d.appendChild(cl);
+    return d;
+  }
   function card(r, mi) {
+    if (r.unclaimed) return uCard(r, mi);
     var d = el("div", "rl-card");
     d.appendChild(el("b", "", r.name));
     if (r.rating) d.appendChild(el("span", "rl-rate", r.rating));
@@ -50,7 +76,9 @@
     return d;
   }
 
-  var rMarks = riggers.map(function (r) { var m = L.marker([r.lat, r.lng], { title: r.name, zIndexOffset: 1000 }).bindPopup(function () { return card(r); }); m.r = r; return m; });
+  var rMarks = riggers.map(function (r) { var m = L.marker([r.lat, r.lng], { title: r.name, zIndexOffset: 1000 }).bindPopup(function () { return card(r); }); m.r = r; return m; })
+    // A loft at a dropzone sits a little east of the dropzone's grey dot, so both can be clicked.
+    .concat(unc.map(function (r) { var m = L.circleMarker([r.lat, r.lng + (r.dz ? 0.012 : 0)], { radius: 9, color: "#7a3d00", weight: 2, fillColor: "#f28c28", fillOpacity: 0.95 }).bindPopup(function () { return card(r); }); m.r = r; return m; }));
   var dzLayer = L.layerGroup(dzs.map(function (dz) {
     var m = L.circleMarker([dz.lat, dz.lng], { radius: 6, color: "#555", weight: 1, fillColor: "#999", fillOpacity: 0.8 }).bindPopup(function () { return dzPop(dz); });
     m.dz = dz; return m;
@@ -69,14 +97,14 @@
     else rs.sort(function (a, b) { return (a.r.state + a.r.city + a.r.name).localeCompare(b.r.state + b.r.city + b.r.name); });
     var top = here ? rs.slice(0, 10) : rs;
     if (top.length) {
-      list.appendChild(el("h2", "", here ? "Riggers nearest you" : "All listed riggers"));
+      list.appendChild(el("h2", "", here ? "Riggers nearest you" : "All listed riggers and lofts"));
       top.forEach(function (x) {
         var c = card(x.r, x.mi);
         var b = el("button", "rl-show", "Show on map"); b.type = "button";
         b.addEventListener("click", function () { map.setView([x.r.lat, x.r.lng], 11); rMarks.filter(function (m) { return m.r === x.r; })[0].openPopup(); $("rl-map").scrollIntoView({ behavior: "smooth", block: "center" }); });
         c.appendChild(b); list.appendChild(c);
       });
-    } else if (riggers.length && svc) list.appendChild(el("p", "meta", "No listed rigger offers that service yet."));
+    } else if (rMarks.length && svc) list.appendChild(el("p", "meta", "No listed rigger offers that service yet."));
     if (here) {
       var near = dzs.map(function (dz) { return { dz: dz, mi: dist(dz) }; }).sort(function (a, b) { return a.mi - b.mi; }).slice(0, 5);
       list.appendChild(el("h2", "", "Nearest dropzones (ask about rigging)"));
@@ -85,7 +113,7 @@
       pts.push([here.lat, here.lng]);
       map.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 11 });
       var r0 = top[0];
-      $("rl-status").textContent = r0 ? "Nearest listed rigger: " + r0.r.name + " (" + Math.round(r0.mi) + " mi). Nearest dropzone: " + near[0].dz.name + " (" + Math.round(near[0].mi) + " mi)."
+      $("rl-status").textContent = r0 ? "Nearest listed rigger or loft: " + r0.r.name + " (" + Math.round(r0.mi) + " mi). Nearest dropzone: " + near[0].dz.name + " (" + Math.round(near[0].mi) + " mi)."
                                        : "No listed rigger near you yet. Nearest dropzone: " + near[0].dz.name + " (" + Math.round(near[0].mi) + " mi).";
     }
   }

@@ -1,0 +1,37 @@
+{
+  "about": "Unclaimed rigger locator listings: rigging BUSINESSES only, built from what each business publishes about itself on its own website (or its dropzone's). Never an individual rigger's personal phone, email or address. Shown on /riggers/find/ in orange with a claim or remove link. Each entry: id (stable, never reused), business, city, state, dz (exact dropzone label as in the add form, or empty), lat, lng, services (keys from RL_SERVICES in server/reminders/locator.php), note, phone and website (business contacts the business published), contact_url (where to find contact details when we show none), source (the page we read), checked (date read).",
+  "listings": [
+    {
+      "id": "az-desert-skies-rigging",
+      "business": "Desert Skies Rigging",
+      "city": "Eloy",
+      "state": "AZ",
+      "dz": "Skydive Arizona (Eloy, AZ)",
+      "lat": 32.80405,
+      "lng": -111.58194,
+      "services": ["reserve"],
+      "note": "Rigging loft on the Skydive Arizona field: reserve repacks and gear maintenance.",
+      "phone": "",
+      "website": "",
+      "contact_url": "https://www.skydiveaz.com/facilities/",
+      "source": "https://www.skydiveaz.com/facilities/",
+      "checked": "2026-12-14"
+    },
+    {
+      "id": "az-western-parachute-service",
+      "business": "Western Parachute Service",
+      "city": "Phoenix area",
+      "state": "AZ",
+      "dz": "",
+      "lat": 33.4484,
+      "lng": -112.074,
+      "services": ["reserve", "repair", "sales"],
+      "note": "Parachute repacking and repair, custom sewing, new and used rigs. Sport, pilot bailout and military gear. No street address published; pin is approximate.",
+      "phone": "602-617-4464",
+      "website": "https://westernparachuteservice.com/",
+      "contact_url": "",
+      "source": "https://westernparachuteservice.com/",
+      "checked": "2026-12-14"
+    }
+  ]
+}
