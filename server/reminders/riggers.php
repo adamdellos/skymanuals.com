@@ -341,6 +341,7 @@ function rg_card_from_parts($parts) {
             if ($model !== '' && $model[0] === '(') $model = '';   // "(PD Reserve, Optimum)": a list of models, not this one
             $card[$part] = array_filter(['mfr' => $mk, 'model' => $model], 'strlen');
         }
+        if (isset($card[$part]) && ($parts[$part . '_model'] ?? '') !== '' && ($card[$part]['mfr'] ?? '') !== RG_OTHER) $card[$part]['model'] = (string)$parts[$part . '_model'];
         if (in_array($part, RG_SIZED, true) && !empty($parts[$part . '_size'])) $card[$part]['size'] = $parts[$part . '_size'];
     }
     return array_filter($card);
@@ -357,7 +358,7 @@ function rg_parts_from_card($card, $keep = []) {
         if (in_array($part, RG_SIZED, true) && ($q['size'] ?? '') !== '' && ctype_digit($q['size'])) $out[$part . '_size'] = $q['size'];
         $mk = (string)($q['mfr'] ?? '');
         if ($mk === '') continue;
-        unset($out[$part], $out[$part . '_other']);
+        unset($out[$part], $out[$part . '_other'], $out[$part . '_model']);
         $model = (string)($q['model'] ?? '');
         if ($mk === RG_OTHER) { $out[$part] = 'other'; $t = trim(($q['mfr_other'] ?? '') . ' ' . $model); if ($t !== '') $out[$part . '_other'] = $t; continue; }
         // the library's gear for this maker, only when it is certain: the maker's only entry (with no model, or a model
@@ -374,7 +375,10 @@ function rg_parts_from_card($card, $keep = []) {
             if (count($w) === 1 && (count($hits) === 1 || $norm($model) !== '' && !ctype_digit(str_replace(' ', '', $norm($model))))) $pick = $w[0][0];
         }
         if ($model === '') foreach (rm_gear_options($part) as $o) if ($o[0] === 'mk:' . $mk) $pick = $o[0];   // maker only: no model to lose
-        if ($pick !== '') $out[$part] = $pick;
+        // a listed maker with a model the library doesn't name: keep the maker and put the model in the model box
+        if ($pick === '' && $model !== '') foreach (rm_gear_options($part) as $o) if ($o[0] === 'mk:' . $mk) $pick = $o[0];
+        if ($pick === '' && $model !== '') { $gen = array_values(array_filter($hits, function ($o) { return preg_match('/^(main|reserve)\b/i', trim(substr($o[1], strlen($o[2] ?? '')))); })); if (count($gen) === 1) $pick = $gen[0][0]; }
+        if ($pick !== '') { $out[$part] = $pick; if ($model !== '' && in_array($part, RM_MODELED, true)) $out[$part . '_model'] = $model; }
         else { $out[$part] = 'other'; $out[$part . '_other'] = trim($mk . ' ' . $model); }
     }
     return rm_parts_clean($out);
@@ -388,12 +392,14 @@ function rg_apply_jumper_parts($g, $old, $new) {
     foreach (RG_PARTS as $p => $pl) {
         $sameMaker = ($old[$p] ?? '') === ($new[$p] ?? '') && ($old[$p . '_other'] ?? '') === ($new[$p . '_other'] ?? '');
         $sameSize = (string)($old[$p . '_size'] ?? '') === (string)($new[$p . '_size'] ?? '');
-        if ($sameMaker && $sameSize) continue;
+        $sameModel = (string)($old[$p . '_model'] ?? '') === (string)($new[$p . '_model'] ?? '');
+        if ($sameMaker && $sameSize && $sameModel) continue;
         $q = $card[$p] ?? [];
         if (!$sameMaker) {
             unset($q['mfr'], $q['mfr_other'], $q['model']);
             foreach (['mfr', 'mfr_other', 'model'] as $f) if ((string)($mk[$p][$f] ?? '') !== '') $q[$f] = (string)$mk[$p][$f];
         }
+        if ($sameMaker && !$sameModel) { unset($q['model']); if ((string)($mk[$p]['model'] ?? '') !== '') $q['model'] = (string)$mk[$p]['model']; }
         if (!$sameSize && in_array($p, RG_SIZED, true)) { unset($q['size']); if ((string)($new[$p . '_size'] ?? '') !== '') $q['size'] = (string)$new[$p . '_size']; }
         $q = array_filter($q, 'strlen');
         if ($q) $card[$p] = $q; else unset($card[$p]);

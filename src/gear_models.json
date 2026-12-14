@@ -1,0 +1,34 @@
+{
+  "_note": "Model suggestions shown under each maker in My Rig, the homepage tool and the rigger data card. Keys are the maker names in RG_MAKERS (server/reminders/lib.php). A model not listed can always be typed in. Add models here; the build carries them everywhere.",
+  "main": {
+    "Performance Designs": ["Sabre3", "Sabre2", "Sabre", "Pulse", "Spectre", "Silhouette", "Storm", "Navigator", "Lightning", "Katana", "Stiletto", "Velocity", "Comp Velocity", "Valkyrie", "Peregrine", "Horizon"],
+    "Aerodyne": ["Pilot", "Pilot7", "Mamba", "Sensei", "Karma"],
+    "Icarus Canopies (NZ Aerosports)": ["Safire 3", "Safire 2", "Crossfire 3", "Crossfire 2", "Petra", "Leia", "JFX2", "Omni", "Xaos-21", "Xaos-27"],
+    "Fluid Wings": ["Helix", "HK2", "Airwolf", "Gangster", "Prime"],
+    "Precision Aerodynamics": ["Fusion", "Nitron", "Xtreme"],
+    "Atair": ["Cobalt", "Hurricane", "Radical", "Impulse"]
+  },
+  "reserve": {
+    "Performance Designs": ["Optimum", "PD Reserve"],
+    "Aerodyne": ["Smart", "Smart LPV"],
+    "Precision Aerodynamics": ["Raven", "Micro Raven", "R-Max"],
+    "Icarus Canopies (NZ Aerosports)": ["Icarus Reserve", "Nano"]
+  },
+  "container": {
+    "Sun Path": ["Javelin Odyssey", "Javelin"],
+    "Mirage": ["G4", "G3"],
+    "UPT": ["Vector 3", "Micron", "Sigma Tandem"],
+    "Velocity": ["Infinity"],
+    "Rigging Innovations": ["Curv", "Telesis 2", "Voodoo", "Talon"],
+    "Aerodyne": ["Icon"],
+    "Jump Shack": ["Racer", "Racer Elite"],
+    "Parachutes de France": ["Atom", "Atom Axis", "Atom Millennium"],
+    "Peregrine": ["Glide", "Falkyn"]
+  },
+  "aad": {
+    "Cypres": ["Cypres 2", "Cypres 2 Expert", "Cypres Speed"],
+    "Vigil": ["Vigil 2+", "Vigil Cuatro", "Vigil 2+ Multi", "Vigil 2+ Xtreme"],
+    "MarS m2": ["MarS m2", "MarS m2 Multi"],
+    "FXC": ["FXC 12000"]
+  }
+}

@@ -7,6 +7,14 @@
   var REPACK_DAYS=180;
   var sels={}, dateIn=document.getElementById("rp-date"), rpOut=document.getElementById("rp-out"), out=document.getElementById("rig-out");
   document.querySelectorAll("#myrig select").forEach(function(s){ sels[s.getAttribute("data-part")]=s; });
+  // Under each maker: a model box (with that maker's models suggested) and, for "Other", a box for the name.
+  function box(p,k){ return document.getElementById("rig-"+k+"-"+p); }
+  function syncBoxes(p){
+    var o=sels[p].options[sels[p].selectedIndex], v=sels[p].value, mo=box(p,"model"), ot=box(p,"other");
+    if(ot) ot.classList.toggle("on",v==="other");
+    if(mo){ mo.classList.toggle("off",!v||v==="other"); var dl=o&&o.getAttribute("data-dl"); if(dl) mo.setAttribute("list",dl); else mo.removeAttribute("list"); }
+  }
+  function extras(p,st){ ["model","other"].forEach(function(k){ var b=box(p,k); if(b) b.value=st[p+"_"+k]||""; }); syncBoxes(p); }
   document.getElementById("myrig").classList.add("on");
   var pick=document.getElementById("rigpick"); if(pick) pick.classList.add("on");
 
@@ -20,11 +28,11 @@
   var m=location.hash.match(/^#rig=([^&]+)/);
   if(m){
     st={rp:st.rp||""};
-    decodeURIComponent(m[1]).split(",").forEach(function(kv){ var p=kv.split(":"); if(PARTS.indexOf(p[0])>-1) st[p[0]]=p[1]; });
+    decodeURIComponent(m[1]).split(",").forEach(function(kv){ var i=kv.indexOf(":"), k=kv.slice(0,i), v=kv.slice(i+1); try{ v=decodeURIComponent(v); }catch(e){} if(PARTS.indexOf(k.replace(/_(model|other)$/,""))>-1) st[k]=v; });
     save(st);
     history.replaceState(null,"",location.pathname+location.search+"#myrig");
   }
-  PARTS.forEach(function(p){ if(st[p]) sels[p].value=st[p]; if(sels[p].value!==st[p]) sels[p].value=""; });
+  PARTS.forEach(function(p){ if(st[p]) sels[p].value=st[p]; if(sels[p].value!==st[p]) sels[p].value=""; extras(p,st); });
   if(st.rp) dateIn.value=st.rp;
 
   function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -95,6 +103,8 @@
       if(bl.length>SHOW) html+='<button type="button" class="rbtn ghost rmore" id="rig-more">Show all '+bl.length+" bulletins</button>";
       if(notes.length) html+='<p class="rig-note">'+notes.join(" &middot; ")+"</p>";
     }
+    var bare=[]; PARTS.forEach(function(p){ var v=sels[p].value; if(v&&!opt(p)) bare.push(NAMES[p]+": "+(v==="other"?"your maker":v.slice(3))); });
+    if(bare.length) html+='<p class="rig-note">No manuals in our library yet for '+esc(bare.join(", "))+'. We\'re adding more makers; your rigger can find the manual by maker and model.</p>';
     out.innerHTML=html; out.classList.remove("all");
     var more=document.getElementById("rig-more");
     if(more) more.addEventListener("click",function(){ out.classList.add("all"); more.remove(); });
@@ -104,18 +114,19 @@
 
   function update(){
     var s={rp:dateIn.value};
-    PARTS.forEach(function(p){ if(sels[p].value) s[p]=sels[p].value; });
+    PARTS.forEach(function(p){ if(sels[p].value){ s[p]=sels[p].value; ["model","other"].forEach(function(k){ var b=box(p,k); if(b&&b.value.trim()&&!(k==="other"?sels[p].value!=="other":sels[p].value==="other")) s[p+"_"+k]=b.value.trim().slice(0,60); }); } syncBoxes(p); });
     save(s); renderRepack(); renderGear();
   }
   PARTS.forEach(function(p){ sels[p].addEventListener("change",function(){ update(); if(typeof gtag==="function") gtag("event","myrig_pick",{part:p,item:sels[p].value}); }); });
   dateIn.addEventListener("change",update);
+  PARTS.forEach(function(p){ ["model","other"].forEach(function(k){ var b=box(p,k); if(b) b.addEventListener("change",update); }); });
 
   document.getElementById("rig-clear").addEventListener("click",function(){
-    PARTS.forEach(function(p){ sels[p].value=""; }); dateIn.value=""; update();
+    PARTS.forEach(function(p){ sels[p].value=""; extras(p,{}); }); dateIn.value=""; update();
   });
 
   document.getElementById("rig-share").addEventListener("click",function(){
-    var bits=[]; PARTS.forEach(function(p){ if(sels[p].value) bits.push(p+":"+sels[p].value); });
+    var bits=[], cur=load(); PARTS.forEach(function(p){ if(sels[p].value){ bits.push(p+":"+encodeURIComponent(sels[p].value)); ["model","other"].forEach(function(k){ if(cur[p+"_"+k]) bits.push(p+"_"+k+":"+encodeURIComponent(cur[p+"_"+k])); }); } });
     var url=location.origin+"/#rig="+encodeURIComponent(bits.join(","));
     var btn=this, done=function(){ btn.textContent="Link copied"; setTimeout(function(){ btn.innerHTML="&#128279; Copy link to my rig"; },2500); };
     if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){ navigator.share({title:"My rig on SkyManuals.com",url:url}).catch(function(){}); }
@@ -155,7 +166,9 @@
     if(!name) return say("Please enter your first name.");
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say("Please enter a valid email address.");
     if(!dateIn.value) return say("Enter your last reserve repack date above first.");
-    var rig=[], parts={}; PARTS.forEach(function(p){ var o=opt(p); if(o){ rig.push(NAMES[p]+": "+o.label); parts[p]=o.id; } });
+    var rig=[], parts={}, cur=load(); PARTS.forEach(function(p){ var v=sels[p].value; if(!v) return; var o=opt(p), t=o?o.label:v==="other"?(cur[p+"_other"]||"Other"):v.slice(3);
+      if(cur[p+"_model"]&&t.toLowerCase().indexOf(cur[p+"_model"].toLowerCase())<0) t+=" "+cur[p+"_model"];
+      rig.push(NAMES[p]+": "+t); parts[p]=v; ["model","other"].forEach(function(k){ if(cur[p+"_"+k]) parts[p+"_"+k]=cur[p+"_"+k]; }); });
     rmGo.disabled=true; say("Sending...",true);
     fetch("/reminders/api.php",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({label:document.getElementById("rm-label").value.trim(),name:name,email:email,repack:dateIn.value,rig:rig.join("; "),parts:parts,website:document.getElementById("rm-web").value})})
@@ -177,7 +190,7 @@
       var cur=0; try{ cur=+localStorage.getItem(KM)||0; }catch(e){} if(!j.rigs[cur]) cur=0;
       function use(i){
         var r=j.rigs[i]; cur=i; try{ localStorage.setItem(KM,String(i)); }catch(e){}
-        PARTS.forEach(function(p){ sels[p].value=r.sel[p]||""; if(sels[p].value!==(r.sel[p]||"")) sels[p].value=""; });
+        PARTS.forEach(function(p){ sels[p].value=r.sel[p]||""; if(sels[p].value!==(r.sel[p]||"")) sels[p].value=""; extras(p,r.sel); });
         dateIn.value=r.repack||""; update(); rmShow(); draw();
       }
       function draw(){

@@ -300,10 +300,10 @@ if ($me) {
             foreach (RG_PARTS as $p => $pl) {
                 $view .= '<tr><th>' . rm_h($pl) . '</th>';
                 foreach (RG_FIELDS as $fn => $fl) $view .= ($fn === 'size' && !in_array($p, RG_SIZED, true)) ? '<td></td>'
-                    : ($fn === 'mfr' ? '<td>' . rg_maker_select($p, (string)($card[$p]['mfr'] ?? ''), (string)($card[$p]['mfr_other'] ?? ''), $pl . ' ' . $fl) . '</td>' : '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '" value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : ($fn === 'size' ? 'sq ft' : rm_h($fl))) . '"></td>');
+                    : ($fn === 'mfr' ? '<td>' . rg_maker_select($p, (string)($card[$p]['mfr'] ?? ''), (string)($card[$p]['mfr_other'] ?? ''), $pl . ' ' . $fl) . '</td>' : '<td><input type="text" name="card[' . $p . '][' . $fn . ']" maxlength="60" aria-label="' . rm_h($pl . ' ' . $fl) . '"' . ($fn === 'model' ? ' data-model-for="' . $p . '" autocomplete="off"' . (($dl = rm_model_list_id($p, (string)($card[$p]['mfr'] ?? ''))) !== '' ? ' list="' . $dl . '"' : '') : '') . ' value="' . rm_h($card[$p][$fn] ?? '') . '" placeholder="' . ($fn === 'dom' ? 'Date of manufacture (MM/YYYY)' : ($fn === 'size' ? 'sq ft' : rm_h($fl))) . '"></td>');
                 $view .= '</tr>';
             }
-            $view .= '</table>' . f('aad_eol', 'AAD end of life or next service (optional)', $g['aad_eol'], 'date') . '<button class="rm-btn">Save data card</button></form></details>';
+            $view .= '</table>' . rm_model_lists() . f('aad_eol', 'AAD end of life or next service (optional)', $g['aad_eol'], 'date') . '<button class="rm-btn">Save data card</button></form></details>';
             $photos = rg_photos($g['id']);
             $view .= '<details' . ($photos ? ' open' : '') . '><summary>Data card photos (' . count($photos) . ')</summary>'
                 . rg_photo_grid($photos, function ($i) { return '/riggers/?photo=' . $i; }, function ($ph) use ($form, $hid, $g) {

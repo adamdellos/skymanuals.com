@@ -10,9 +10,12 @@ $p = $t !== '' ? person_from($t) : null;
 if (!$p) { echo json_encode(['signed' => false]); exit; }
 $recs = person_recs($p);
 $out = []; $linked = [];
-$sel = function ($parts) {   // only library gear: the homepage selectors know nothing else
+$sel = function ($parts) {   // what the homepage selectors can show: the gear choice, its typed name and its model
     $x = [];
-    foreach (['container', 'main', 'reserve', 'aad', 'altimeter'] as $k) if (!empty($parts[$k]) && $parts[$k] !== 'other' && strpos($parts[$k], 'mk:') !== 0) $x[$k] = $parts[$k];
+    foreach (['container', 'main', 'reserve', 'aad', 'altimeter'] as $k) {
+        if (!empty($parts[$k])) $x[$k] = $parts[$k];
+        foreach (['_other', '_model'] as $f) if (!empty($parts[$k . $f])) $x[$k . $f] = $parts[$k . $f];
+    }
     return $x;
 };
 $due = function ($d) { return $d !== '' ? rm_due($d)->format('Y-m-d') : ''; };

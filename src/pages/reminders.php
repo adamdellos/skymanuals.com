@@ -323,7 +323,7 @@ if (!$p) {
         $parts = rm_rig_parts($r);
         $gear = $parts ? rm_parts_text($parts) : $r['gear'];
         if ($lk) {   // shown straight from the rigger's data card, plus what it doesn't cover (the altimeter)
-            $extra = array_diff_key($parts, array_flip(array_merge(array_keys(RG_PARTS), array_map(function ($p) { return $p . '_size'; }, array_keys(RG_PARTS)), array_map(function ($p) { return $p . '_other'; }, array_keys(RG_PARTS)))));
+            $extra = array_diff_key($parts, array_flip(array_merge(array_keys(RG_PARTS), array_map(function ($p) { return $p . '_size'; }, array_keys(RG_PARTS)), array_map(function ($p) { return $p . '_other'; }, array_keys(RG_PARTS)), array_map(function ($p) { return $p . '_model'; }, array_keys(RG_PARTS)))));
             $gear = implode('; ', array_filter([rg_card_summary(rg_card($lk['g'])), $extra ? rm_parts_text($extra) : '']));
         }
         $own[] = ['r' => $r, 'lk' => $lk, 'parts' => $parts, 'gear' => $gear, 'refs' => rm_rig_refs($parts)];

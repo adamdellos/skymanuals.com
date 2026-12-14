@@ -375,6 +375,17 @@ DL_BTN = '<button class="downloadbtn"><div class="downloadsvg"></div><div class=
 FW_BTN = '<button class="forwardbtn"><div class="forwardsvg"></div><div class="downloadtext" draggable="false"><b>Forward</b></div></button></a>'
 LIBD = json.loads(read("manuals.json"))
 MAKERS = LIBD["makers"]
+# The manufacturer lists jumpers and riggers pick from live in server/reminders/lib.php (RG_MAKERS); the
+# homepage tool reads the same lists, so all three always match. Models under each maker: src/gear_models.json.
+_libphp = open(os.path.join(HERE, "..", "server", "reminders", "lib.php"), encoding="utf-8").read()
+_rgm = re.search(r"const RG_MAKERS = \[(.*?)\n\];", _libphp, re.S).group(1)
+RG_MAKERS = {m.group(1): re.findall(r"'([^']+)'", m.group(2)) for m in re.finditer(r"'(\w+)' => \[(.*?)\]", _rgm, re.S)}
+RG_OTHER = re.search(r"const RG_OTHER = '([^']+)';", _libphp).group(1)
+assert set(RG_MAKERS) == {"reserve", "main", "container", "aad"}, RG_MAKERS.keys()
+GEAR_MODELS = {k: v for k, v in json.loads(read("gear_models.json")).items() if not k.startswith("_")}
+for _p, _mm in GEAR_MODELS.items():
+    _known = set(RG_MAKERS[_p]) | {MAKERS[c["maker"]]["name"] for c in LIBD["my_rig"][_p]}
+    assert set(_mm) <= _known, f"gear_models.json {_p}: unknown makers {set(_mm) - _known}"
 for _s in LIBD["sections"] + [{"id": "most", "groups": [{"items": LIBD["most_used"]}]}]:
     for _g in _s["groups"]:
         for _i in _g["items"]:
@@ -469,15 +480,36 @@ def myrig_html():
     parts = [("container", "Container"), ("main", "Main canopy"), ("reserve", "Reserve canopy"), ("aad", "AAD"), ("altimeter", "Altimeter")]
     data = {"opts": {}, "sb": {}, "makers": {}}
     selects = []
+    lists = []
     for p, lab in parts:
         opts = []
         data["opts"][p] = []
+        # Same choices as My Rig and the rigger's data card: the library's gear (it brings manuals and bulletins),
+        # every other listed maker ("mk:Name"), A to Z, then Other with a typed name. A model box sits under each.
+        dls = {}
+        for i, mk in enumerate(GEAR_MODELS.get(p, {})):
+            dls[mk] = f"hmm-{p}-{i}"
+            lists.append(f'<datalist id="hmm-{p}-{i}">' + "".join(f'<option value="{html.escape(m)}">' for m in GEAR_MODELS[p][mk]) + "</datalist>")
+        have = set()
         for c in LIBD["my_rig"][p]:
             oid = slugify(c["label"])
+            mkname = MAKERS[c["maker"]]["name"]; have.add(mkname.lower())
             data["opts"][p].append({"id": oid, "label": c["label"], "maker": c["maker"], "kw": c["kw"], "nx": c.get("nx", []),
                                     "docs": [[docs_label[h], h] for h in c["docs"]]})
-            opts.append(f'<option value="{oid}">{html.escape(c["label"])}</option>')
-        selects.append(f'<label class="rig-f"><span>{lab}</span><select data-part="{p}"><option value="">Choose&hellip;</option>{"".join(opts)}</select></label>')
+            opts.append((c["label"], oid, dls.get(mkname, "")))
+        for mk in RG_MAKERS.get(p, []):
+            if mk.lower() not in have:
+                opts.append((mk, "mk:" + mk, dls.get(mk, "")))
+        opts.sort(key=lambda o: o[0].lower())
+        if p in RG_MAKERS:
+            opts.append((RG_OTHER, "other", ""))
+        oh = "".join(f'<option value="{html.escape(v)}"' + (f' data-dl="{dl}"' if dl else "") + f'>{html.escape(t)}</option>' for t, v, dl in opts)
+        extra = ""
+        if p in RG_MAKERS:
+            extra = (f'<input type="text" class="rig-other" id="rig-other-{p}" maxlength="60" placeholder="Maker and model" aria-label="{lab}: maker and model">'
+                     f'<input type="text" class="rig-model" id="rig-model-{p}" maxlength="60" autocomplete="off" placeholder="Model (pick or type)" aria-label="{lab} model">')
+        selects.append(f'<label class="rig-f"><span>{lab}</span><select data-part="{p}"><option value="">Choose&hellip;</option>{oh}</select>{extra}</label>')
+    selects.append("".join(lists))
     used = {c["maker"] for p in LIBD["my_rig"].values() for c in p}
     for slug in sorted(used):
         mk = MAKERS[slug]
@@ -584,6 +616,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 		.rig-f{{display:flex;flex-direction:column;font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx2);}}
 		.rig-f select,.rig-f input{{width:100%;box-sizing:border-box;min-width:0;font-family:merienda;color:var(--tx1);background-color:var(--bg2);border:2px solid var(--bt1);border-radius:10px;outline:none;}}
 		.rig-f select:focus,.rig-f input:focus{{border-color:#0073e5;}}
+		.rig-f .rig-other,.rig-f .rig-model{{margin-top:4px;}}.rig-f .rig-other{{display:none;}}.rig-f .rig-other.on{{display:block;}}.rig-f .rig-model.off{{display:none;}}
 		.rp-out{{display:none;font-family:Verdana,sans-serif;border-radius:14px;color:#fff;background-color:#2ea372;text-align:center;}}
 		.rp-out.show{{display:block;}}
 		.rig-me{{display:none;font-family:Verdana,sans-serif;border:2px solid var(--bt1);border-radius:14px;padding:10px 16px;margin:14px 0;}}.rig-me.show{{display:block;}}
@@ -1654,6 +1687,11 @@ if HAS_REMINDERS:
 		.article form select{{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
 		.article form input{{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}}
 	</style>"""
+    # Model boxes suggest the models of whichever maker is picked next to them (datalists from rm_model_lists()).
+    MODEL_JS = (f'<script nonce="{NONCE}">document.addEventListener("change",function(e){{var s=e.target,m;if(s.tagName!=="SELECT"||!(m=(s.name||"").match(/^(?:parts|card)\\[(\\w+?)\\](?:\\[mfr\\])?$/)))return;'
+                'var i=s.form&&s.form.querySelector(\'[data-model-for="\'+m[1]+\'"]\');if(!i)return;var o=s.options[s.selectedIndex],dl=o&&o.getAttribute("data-dl");'
+                'if(!dl&&o){var mk=o.value.indexOf("mk:")===0?o.value.slice(3):o.value;[].forEach.call(document.querySelectorAll(\'datalist[id^="rmm-\'+m[1]+\'-"]\'),function(d){if(d.getAttribute("data-mk")===mk)dl=d.id;});}'
+                'if(dl)i.setAttribute("list",dl);else i.removeAttribute("list");});</script>\n')
     PHOTO_JS = f"""<script nonce="{NONCE}">document.addEventListener("change",function(e){{var i=e.target;if(!i.matches||!i.matches("input[data-shrink]")||!i.files||!i.files[0]||!window.DataTransfer)return;
     var f=i.files[0];if(!/^image\\//.test(f.type)||f.size<1500000)return;var u=URL.createObjectURL(f),m=new Image();m.onload=function(){{var k=Math.min(1,2000/Math.max(m.width,m.height)),c=document.createElement("canvas");
     c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);c.getContext("2d").drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){{if(!b)return;var d=new DataTransfer();
@@ -1663,12 +1701,12 @@ if HAS_REMINDERS:
     rm_page = page("/myrig/", "My Rig: Repack Dates, Gear, Manuals and Bulletins | Sky Manuals",
                    "Your reserve repack dates and reminders, your gear, its manuals and service bulletins, and your riggers, in one place.", "<?php echo $view; ?>",
                    csp=RCSP, robots='\n<meta name="robots" content="noindex">',
-                   scripts=PHOTO_JS + '\n<script nonce="' + NONCE + '">(function(){function op(){var e=location.hash&&document.getElementById(location.hash.slice(1));if(e&&e.tagName==="DETAILS"){e.open=true;e.scrollIntoView();}}window.addEventListener("hashchange",op);op();})();</script>'
+                   scripts=MODEL_JS + PHOTO_JS + '\n<script nonce="' + NONCE + '">(function(){function op(){var e=location.hash&&document.getElementById(location.hash.slice(1));if(e&&e.tagName==="DETAILS"){e.open=true;e.scrollIntoView();}}window.addEventListener("hashchange",op);op();})();</script>'
                    + '\n<?php if (!$p) { ?>\n<script nonce="' + NONCE + '">\n' + read("pages/myrig.js") + '\n</script>\n<?php } ?>')
     rm_page = rm_page.replace("</head>", RM_CSS + "\n<?php if (!$p) { ?>\n" + LIB_CSS + "\n<?php } ?>\n</head>", 1)
     rm_page = rm_page.replace("</main>", "</main>\n<?php if (!$p) { ?>\n" + myrig_html() + "\n<?php } ?>", 1)
     RM_NAMES = {"container": "Container", "main": "Main canopy", "reserve": "Reserve canopy", "aad": "AAD", "altimeter": "Altimeter"}
-    gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"], MAKERS[c["maker"]]["name"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}},
+    gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"], MAKERS[c["maker"]]["name"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}, "models": GEAR_MODELS},
                            separators=(",", ":"), ensure_ascii=False)
     gear_php = "<?php define('RM_GEAR', '" + gear_json.replace("\\", "\\\\").replace("'", "\\'") + "'); ?>\n"
     # one copy of the gear lists, next to the server code, so every page and the cron job read the same lists
@@ -1729,7 +1767,7 @@ if HAS_RIGGERS:
     rg_head, _ = rg_src.split("<!-- RIGGERS_BODY -->")
     rg_page = page("/riggers/", "Rigger Portal: Repack Reminders for Your Customers | Sky Manuals",
                    "A free tool for parachute riggers: digital data cards, pack logs and repack reminders sent to your customers with your name on them.",
-                   "<?php echo $view; ?>", csp=RCSP, scripts=PHOTO_JS).replace("</head>", RG_CSS + "\n</head>", 1)
+                   "<?php echo $view; ?>", csp=RCSP, scripts=MODEL_JS + PHOTO_JS).replace("</head>", RG_CSS + "\n</head>", 1)
     write("riggers/index.php", rg_head.rstrip() + "\n" + rg_page)
     ry_head, _ = read("pages/rigger-you.php").split("<!-- RIGGERS_BODY -->")
     ry_page = page("/riggers/you/", "Your Repack Reminders | Sky Manuals", "Your reserve repack dates from your rigger.", "<?php echo $view; ?>",
