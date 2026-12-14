@@ -120,13 +120,14 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->prepare('UPDATE rigs SET label = ? WHERE id = ?')->execute([$l, $r['id']]);
             $lk = rg_linked_rig($s, $r);
             $new = rm_parts_clean($_POST['parts'] ?? []);
-            if ($lk) {   // linked: the rigger's data card is the gear record; only parts it doesn't cover change here
-                $keep = rm_rig_parts($r);
-                foreach (array_diff(array_keys(rm_gear()['opts']), array_keys(RG_PARTS)) as $pt) { unset($keep[$pt], $keep[$pt . '_other']); if (isset($new[$pt])) $keep[$pt] = $new[$pt]; if (isset($new[$pt . '_other'])) $keep[$pt . '_other'] = $new[$pt . '_other']; }
-                $new = rg_parts_from_card(rg_card($lk['g']), $keep);
+            $changes = [];
+            if ($lk) {   // linked: one shared data card. Only the fields they changed go onto it, and the rigger is told.
+                rg_sync_card($lk['g']['id']);
+                $changes = rg_apply_jumper_parts($lk['g'], rm_rig_parts(own_rig($s, $r['id'])), $new);
+                $new = rg_parts_from_card(rg_card(rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$lk['g']['id']])), $new);
             }
             rm_save_parts($r['id'], $new);
-            $msg = 'Saved ' . $l . '.';
+            $msg = 'Saved ' . $l . '.' . ($changes ? ' ' . rg_first_name($lk['r']) . '\'s data card shows the same change, and we emailed them what changed.' : '');
         }
         else $err = 'Please give the rig a name.';
     } elseif ($a === 'link') {
@@ -312,8 +313,8 @@ if (!$p) {
                 . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>')
             . '<details' . (!$r['gear'] && $a === '' ? '' : '') . '><summary>Edit gear, rename or remove</summary>'
             . $act('rename', $r['id']) . '<label>Rig name <input type="text" name="label" maxlength="40" value="' . rm_h($r['label']) . '" required></label>'
-            . ($lk ? '<p class="meta">' . rm_h(rg_first_name($lk['r'])) . ' keeps this rig\'s data card (reserve, main, container and AAD), so those show exactly what is on it. Something wrong? Ask ' . rm_h(rg_first_name($lk['r'])) . ' to update it.</p>' . rm_gear_selects($parts, ['altimeter'])
-                   : rm_gear_selects($parts)) . '<button class="rm-btn">Save</button></form>'
+            . ($lk ? '<p class="meta">You and ' . rm_h(rg_first_name($lk['r'])) . ' share one data card for this rig. A change you save here shows on theirs too, and we email them what changed.</p>' : '')
+            . rm_gear_selects($parts) . '<button class="rm-btn">Save</button></form>'
             . ($o ? $act('link', $r['id']) . '<label>Your rigger\'s record for this rig <select name="g">' . $o . '</select></label><button class="rm-btn">Save</button></form>' : '')
             . $act('remove', $r['id']) . '<button class="rm-btn stop">Remove this rig</button></form></details></div>';
     }

@@ -87,6 +87,7 @@ function rg_db() {
     $gcols = array_column($db->query('PRAGMA table_info(rg_rigs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('moved_at', $gcols, true)) $db->exec('ALTER TABLE rg_rigs ADD COLUMN moved_at TEXT NOT NULL DEFAULT \'\'');
     if (!in_array('told', $gcols, true)) $db->exec('ALTER TABLE rg_rigs ADD COLUMN told TEXT NOT NULL DEFAULT \'\'');
+    if (!in_array('jumper_edit', $gcols, true)) $db->exec('ALTER TABLE rg_rigs ADD COLUMN jumper_edit TEXT NOT NULL DEFAULT \'\'');   // "date|what changed": last gear change the customer made
     $db->exec('CREATE TABLE IF NOT EXISTS rm_sessions (hash TEXT PRIMARY KEY, token TEXT NOT NULL, expires INTEGER NOT NULL)');
     // Data card photos, shared on the rig: rg_rig_id = the rigger's record, rig_id = the jumper's own My Rig rig (either or both).
     $db->exec('CREATE TABLE IF NOT EXISTS rg_photos (id INTEGER PRIMARY KEY, rg_rig_id INTEGER NOT NULL DEFAULT 0, rig_id INTEGER NOT NULL DEFAULT 0,
@@ -375,6 +376,45 @@ function rg_parts_from_card($card, $keep = []) {
         else { $out[$part] = 'other'; $out[$part . '_other'] = trim($mk . ' ' . $model); }
     }
     return rm_parts_clean($out);
+}
+// A customer changed the gear of a rig linked to this rigger record (say they swapped their own main from a 210 to
+// a 190). Only the fields they changed go onto the shared data card; serials, dates of manufacture and the
+// rigger's model names for untouched parts stay. The rigger is emailed what changed. Returns the changes.
+function rg_apply_jumper_parts($g, $old, $new) {
+    $card = rg_card($g); $from = $card; $changes = [];
+    $mk = rg_card_from_parts($new);
+    foreach (RG_PARTS as $p => $pl) {
+        $sameMaker = ($old[$p] ?? '') === ($new[$p] ?? '') && ($old[$p . '_other'] ?? '') === ($new[$p . '_other'] ?? '');
+        $sameSize = (string)($old[$p . '_size'] ?? '') === (string)($new[$p . '_size'] ?? '');
+        if ($sameMaker && $sameSize) continue;
+        $q = $card[$p] ?? [];
+        if (!$sameMaker) {
+            unset($q['mfr'], $q['mfr_other'], $q['model']);
+            foreach (['mfr', 'mfr_other', 'model'] as $f) if ((string)($mk[$p][$f] ?? '') !== '') $q[$f] = (string)$mk[$p][$f];
+        }
+        if (!$sameSize && in_array($p, RG_SIZED, true)) { unset($q['size']); if ((string)($new[$p . '_size'] ?? '') !== '') $q['size'] = (string)$new[$p . '_size']; }
+        $q = array_filter($q, 'strlen');
+        if ($q) $card[$p] = $q; else unset($card[$p]);
+        $a = rg_part_text($from[$p] ?? []); $b = rg_part_text($q);
+        if ($a !== $b) $changes[] = $pl . ': ' . ($a !== '' ? $a : '(blank)') . ' changed to ' . ($b !== '' ? $b : '(blank)');
+    }
+    if (!$changes) return [];
+    rg_q('UPDATE rg_rigs SET card = ?, jumper_edit = ?, updated = ? WHERE id = ?', [json_encode($card), gmdate('Y-m-d') . '|' . implode('; ', $changes), gmdate('c'), $g['id']]);
+    rg_send_jumper_edit(rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$g['id']]), $changes);
+    rg_sync_card($g['id']);
+    return $changes;
+}
+function rg_send_jumper_edit($g, $changes) {
+    $r = rg_rigger($g['rigger_id']);
+    $c = rg_row('SELECT * FROM rg_customers WHERE id = ?', [$g['customer_id']]);
+    if (!$r || !$c) return false;
+    $name = trim($c['first'] . ' ' . $c['last']);
+    $url = RM_SITE . '/riggers/?v=c&id=' . (int)$c['id'];
+    $text = 'Hi ' . rg_first_name($r) . ",\r\n\r\n$name changed the gear on their " . $g['label'] . " from their own page, so your data card for it now reads:\r\n\r\n- "
+          . implode("\r\n- ", $changes) . "\r\n\r\nCheck it against the rig next time you have it. You can change it back on their page: $url\r\n\r\nSkyManuals.com rigger portal";
+    $html = rm_html_wrap('A customer changed their gear', '<p>Hi ' . rm_h(rg_first_name($r)) . ',</p><p><b>' . rm_h($name) . '</b> changed the gear on their <b>' . rm_h($g['label']) . '</b> from their own page, so your data card for it now reads:</p><ul>'
+          . implode('', array_map(function ($x) { return '<li>' . rm_h($x) . '</li>'; }, $changes)) . '</ul><p>Check it against the rig next time you have it. You can change it back on their page.</p>' . rm_button($url, 'Open ' . $c['first'] . '\'s page'));
+    return rm_mail($r['email'], 'Gear changed by ' . $name . ': ' . $g['label'], $text, $html);
 }
 // Keep every My Rig rig linked to this rigger record identical to it: the gear from the data card, and the
 // repack date = the latest repack any rigger on the site logged for this rig (same container serial).

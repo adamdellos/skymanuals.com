@@ -175,6 +175,7 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
                  [rg_text($_POST['label'] ?? '', 40) ?: $g['label'], json_encode(rg_card_clean($_POST['card'] ?? [], rg_card($g))), rg_future_date($_POST['aad_eol'] ?? ''), $now, $rid]);
             rg_check_moves(rg_rig_email($g));   // a serial number may now match another rigger's record of the same rig
             rg_sync_card($rid);                  // the customer's own linked rig shows the same gear
+            rg_q('UPDATE rg_rigs SET jumper_edit = \'\' WHERE id = ?', [$rid]);   // the rigger has seen the customer's change
             go('v=c&id=' . $g['customer_id'] . '&ok=saved#rig-' . $rid);
         } elseif ($a === 'rig_del') {
             rg_q('DELETE FROM rg_packs WHERE rig_id = ?', [$rid]);
@@ -285,6 +286,7 @@ if ($me) {
                     $n = rg_newer_elsewhere($g);
                     return $n !== '' ? '<p class="callout">Repacked by another rigger on <b>' . rm_h($n) . '</b>. Your reminders carry on unless ' . rm_h($c['first']) . ' tells us the rig moved.</p>' : '';
                 })()
+                . ((string)($g['jumper_edit'] ?? '') !== '' ? (function () use ($g, $c) { $j = array_pad(explode('|', $g['jumper_edit'], 2), 2, ''); return '<p class="callout">' . rm_h($c['first']) . ' changed the gear on ' . rm_h($j[0]) . ': ' . rm_h($j[1]) . '. Check it against the rig next time you have it; saving the data card clears this note.</p>'; })() : '')
                 . ($eol !== null && $eol <= 183 ? '<p class="callout rm-err">AAD end of life ' . ($eol < 0 ? 'passed on ' : 'is ') . rm_h($g['aad_eol']) . '.</p>' : '')
                 . '<h4>Record a repack</h4>' . $form('pack_add', $hid('rid', $g['id'])) . '<div class="rg-grid">'
                 . f('day', 'Date', $today, 'date', ' max="' . $today . '" required') . f('place', 'Place', $me['city'], 'text', ' maxlength="60"')
