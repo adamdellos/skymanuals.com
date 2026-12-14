@@ -5,6 +5,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/lib.php';
 require __DIR__ . '/riggers.php';
 require __DIR__ . '/teams.php';
+require __DIR__ . '/account.php';
+ac_db();
 
 $db = rm_db();
 $subs = $db->query('SELECT * FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchAll(PDO::FETCH_ASSOC);
@@ -43,13 +45,17 @@ $db->prepare('DELETE FROM hits WHERE ts < ?')->execute([time() - 86400]);
 $old = $db->prepare('SELECT id FROM subs WHERE (confirmed = 0 AND COALESCE(updated, created) < ?) OR (unsubscribed = 1 AND updated < ?)');
 $old->execute([gmdate('c', time() - 7 * 86400), gmdate('c', time() - 30 * 86400)]);
 foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) {
+    // stopping repack reminders removes the rigs; an account that also keeps ratings or demo jumps stays
+    if (ac_has_more($id)) { $db->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$id]); continue; }
     $db->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$id]);
     $db->prepare('DELETE FROM subs WHERE id = ?')->execute([$id]);
 }
 // riggers' customers who said yes
 [$rgSent, $rgFail, $rgRigs] = rg_cron();
-$tbGone = tb_cleanup();   // team briefings 60 days after the jump
+$acSent = ac_rating_cron();   // membership and rating dates coming up
+$acFiles = ac_file_cron();    // briefing files, emailed to the organizer, then removed 30 days after the jump
+$tbGone = tb_cleanup();       // team briefings not saved to an account, 60 days after the jump
 $tot = $db->query('SELECT COUNT(*) FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchColumn();
-$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent left_to_rigger=$linked failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail briefings_removed=$tbGone\n";
+$line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent left_to_rigger=$linked failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail briefings_removed=$tbGone rating_emails=$acSent briefing_files_removed=$acFiles\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $line);
 echo $line;

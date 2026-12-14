@@ -149,7 +149,9 @@ function tb_delete($id) {
 // Daily: remove briefings 60 days after their jump date (or 60 days after the last change when undated).
 function tb_cleanup() {
     $cut = gmdate('Y-m-d', time() - TB_KEEP_DAYS * 86400);
-    $old = tb_q("SELECT id FROM team_briefs WHERE (day != '' AND day < ?) OR (day = '' AND updated < ?)", [$cut, gmdate('c', time() - TB_KEEP_DAYS * 86400)])->fetchAll(PDO::FETCH_COLUMN);
+    // Briefings saved to an account (owner_sub) stay in My demo jumps; account.php removes their files after the jump.
+    $owned = in_array('owner_sub', array_column(tb_db()->query('PRAGMA table_info(team_briefs)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true) ? ' AND owner_sub = 0' : '';
+    $old = tb_q("SELECT id FROM team_briefs WHERE ((day != '' AND day < ?) OR (day = '' AND updated < ?))" . $owned, [$cut, gmdate('c', time() - TB_KEEP_DAYS * 86400)])->fetchAll(PDO::FETCH_COLUMN);
     foreach ($old as $id) tb_delete($id);
     return count($old);
 }

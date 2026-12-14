@@ -83,7 +83,7 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'padding:7px 12px;background-color:var(--bg2);border-bottom:1px solid var(--bt1);}}#acct span{{color:var(--tx2);}}#acct a{{font-weight:bold;}}</style>\n'
         f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var c=document.cookie,j=/(?:^|; )smj=1/.test(c),r=/(?:^|; )smr=1/.test(c);'
         'if(!j&&!r)return;var b=document.createElement("div");b.id="acct";'
-        'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/myrig/">My Rig</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
+        'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/my/">My dashboard</a> <a href="/myrig/">My Rig</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
         f'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>\n'
         f'<script nonce="{_AN}">(function(){{function rs(){{return document.querySelectorAll("#roles details[open]");}}'
         f'function shut(k){{rs().forEach(function(d){{if(d!==k)d.open=false;}});}}'
@@ -92,6 +92,10 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'document.addEventListener("keydown",function(e){{if(e.key==="Escape")shut(null);}});'
         f'document.addEventListener("click",function(e){{var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target||!/^https?:$/.test(a.protocol))return;'
         f'if(!/(^|\\.)skymanuals\\.com$/.test(a.hostname)&&a.hostname!==location.hostname){{a.target="_blank";a.rel="noopener";}}}},true);}})();</script>'
+        # Roles a signed-in person picked on /my/ (the smroles cookie) come first in the role menu row.
+        f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var m=document.cookie.match(/(?:^|; )smroles=([^;]*)/),n=document.getElementById("roles");if(!m||!n)return;'
+        f'var want=decodeURIComponent(m[1]).split("|").reverse(),ds=n.querySelectorAll("details.role");want.forEach(function(w){{for(var i=0;i<ds.length;i++){{var t=ds[i].querySelector("summary").textContent.replace("&","and");'
+        f'if(t===w){{n.insertBefore(ds[i],n.firstChild);ds[i].classList.add("mine");}}}}}});}});</script>'
         # The menus are shared by every page, so the page you are on is underlined here, not in the HTML.
         f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var p=location.pathname.replace(/index\\.(html|php)$/,"");'
         f'var a=document.querySelectorAll("#nav a");for(var i=0;i<a.length;i++){{var h=a[i].getAttribute("href");'
@@ -1734,6 +1738,37 @@ if HAS_REMINDERS:
     write("reminders/api.php", read("pages/reminders-api.php"))
     write("reminders/me.php", read("pages/reminders-me.php"))
 
+    # /my/: the dashboard (same sign-in as My Rig). Roles, rigs at a glance, membership and rating dates, demo jumps.
+    MY_CSS = RM_CSS.replace("</style>", """
+		.my-roles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;}
+		.my-role{display:flex;align-items:center;gap:6px;border:2px solid var(--bt1);border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:bold;}
+		.my-role:has(input:checked){border-color:#2ea372;background-color:rgba(46,163,114,0.15);}
+		.my-panel{border-top:2px solid var(--bt1);margin-top:22px;padding-top:6px;}
+		.my-list{padding-left:20px;}.my-list li{margin:8px 0;}
+		.my-chip{display:inline-block;font-size:13px;font-weight:bold;border-radius:10px;padding:1px 9px;color:#fff;background-color:#2e7d32;}
+		.my-chip.warn{background-color:#c77700;}.my-chip.over{background-color:#d93025;}
+		.my-rt{border-collapse:collapse;width:100%;}.my-rt th,.my-rt td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--bt1);vertical-align:top;}
+		.my-ed summary,.my-scan summary,.my-pick summary,.my-del summary{cursor:pointer;}
+		.my-add{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:12px 0;}
+		.my-links ul{columns:2 260px;}.my-links li{margin:4px 0;break-inside:avoid;}
+		.hidden{display:none;}
+		.my-scan table{border-collapse:collapse;margin:8px 0;}.my-scan td{padding:4px 8px 4px 0;}
+		.my-del{margin-top:30px;}
+	</style>""")
+    # The card reader loads PDF.js and Tesseract.js (WebAssembly) from this site, so /my/ allows 'self' scripts and wasm.
+    MYCSP = (RCSP.replace("script-src 'nonce-", "script-src 'self' 'wasm-unsafe-eval' 'nonce-")
+                 .replace("script-src-elem 'nonce-", "script-src-elem 'self' 'nonce-")
+                 .replace("connect-src ", "connect-src 'self' "))
+    assert MYCSP.count("'wasm-unsafe-eval'") == 1 and MYCSP.count("connect-src 'self'") == 1
+    _myl = {r: [[u, t] for u, t in links if u != "/my/"] for r, links in ROLES}
+    my_head, _ = read("pages/my.php").split("<!-- MY_BODY -->")
+    assert my_head.count("'/*ROLES_JSON*/'") == 1
+    my_head = my_head.replace("'/*ROLES_JSON*/'", "'" + json.dumps(_myl, ensure_ascii=False).replace("\\", "\\\\").replace("'", "\\'") + "'")
+    my_page = page("/my/", "My SkyManuals: Dashboard | Sky Manuals", "Your SkyManuals dashboard: rigs and repack dates, USPA membership and rating expirations, demo jumps and quick links for your ratings.",
+                   "<?php echo $view; ?>", csp=MYCSP, robots='\n<meta name="robots" content="noindex">',
+                   scripts=f'<script nonce="{NONCE}">\n' + read("pages/mycard.js") + "\n</script>")
+    write("my/index.php", my_head.rstrip() + "\n" + my_page.replace("</head>", MY_CSS + "\n</head>", 1))
+
 # ---------- rigger portal (PHP; server code in server/reminders/riggers.php) ----------
 HAS_RIGGERS = HAS_REMINDERS and os.path.exists(os.path.join(HERE, "pages", "riggers.php"))
 if HAS_RIGGERS:
@@ -1807,6 +1842,8 @@ if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "tea
 		.t-wt th,.t-wt td{text-align:left;padding:4px 12px 4px 0;border-bottom:1px solid var(--bt1);}
 		.t-wkt{white-space:nowrap;}.t-wkt svg{width:20px;height:20px;vertical-align:-5px;}
 		.t-edit summary{cursor:pointer;font-size:18px;}
+		.t-chips{line-height:2.2;}.t-chip{font:14px Verdana,sans-serif;padding:3px 10px;border-radius:14px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);cursor:pointer;}.t-chip:disabled{opacity:0.45;}
+		.t-mine{margin:8px 0;}
 	</style>""")
     tb_head, _ = read("pages/team.php").split("<!-- TEAM_BODY -->")
     tb_page = page("/winds/demo/team/", "Demo Team Briefing | Sky Manuals", "One link for your demo team: location, live winds at TOT, schedule, contacts, ground crew, jumpers and paperwork.",

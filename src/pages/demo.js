@@ -604,7 +604,7 @@
     var box = $("d-sendto"); if (!box || EMB) return;
     var list = []; try { list = JSON.parse(localStorage.getItem("sm-briefs") || "[]"); } catch (e) {}
     list.forEach(function (x) {
-      if (!x || !/^[a-z0-9]{14}$/.test(x.b) || !/^[a-f0-9]{40}$/.test(x.k)) return;
+      if (!x || !/^[a-z0-9]{14}$/.test(x.b) || !/^([a-f0-9]{40})?$/.test(x.k || "")) return;
       var btn = el("button", "wbtn wbtn2", "Send to: " + String(x.t || "Demo jump").slice(0, 60)); btn.type = "button";
       btn.addEventListener("click", function () {
         saveURL(); track("demo_send");
@@ -617,6 +617,7 @@
     if (box.childNodes.length) box.insertBefore(el("span", "meta", "Update a briefing you made on this device: "), box.firstChild);
   })();
   var teamBtn = $("d-team");
+  if (teamBtn && /(?:^|; )smj=1/.test(document.cookie)) teamBtn.textContent = "Save to my demo jumps";   // signed in: the briefing goes to their account
   if (teamBtn) teamBtn.addEventListener("click", function () {
     saveURL(); track("demo_team");
     location.href = "/winds/demo/team/?plan=" + encodeURIComponent(location.search.replace(/^\?/, ""));

@@ -9,7 +9,7 @@
   });
   // The planner on this page: the organizer's changes save to the briefing a moment after they stop.
   var EMB = window.DEMO_EMBED;
-  if (EMB && !EMB.ro && EMB.k) {
+  if (EMB && !EMB.ro) {
     var last = EMB.plan || "", timer = null, st = $("t-plansave");
     var show = function (t) { if (st) st.textContent = t; };
     EMB.save = function (plan) {
@@ -24,12 +24,28 @@
       }, 800);
     };
     // Remember this briefing on this device, so the stand-alone planner can send a plan to it.
-    try {
+    if (EMB.k) try {
       var list = JSON.parse(localStorage.getItem("sm-briefs") || "[]").filter(function (x) { return x.b !== EMB.b; });
       list.unshift({ b: EMB.b, k: EMB.k, t: EMB.title || "Demo jump" });
       localStorage.setItem("sm-briefs", JSON.stringify(list.slice(0, 8)));
     } catch (e) {}
   }
+  // Saved people (signed-in organizers): a picked name fills that row's role, phone and note when they are empty.
+  var ppl = $("t-ppl-data");
+  if (ppl) {
+    var P = JSON.parse(ppl.textContent || "[]");
+    document.addEventListener("change", function (e) {
+      var m = (e.target.name || "").match(/^contacts\[(\d+)\]\[name\]$/); if (!m) return;
+      var hit = P.filter(function (x) { return x.name.toLowerCase() === e.target.value.trim().toLowerCase(); })[0]; if (!hit) return;
+      ["role", "phone", "note"].forEach(function (f) { var i = e.target.form.elements["contacts[" + m[1] + "][" + f + "]"]; if (i && (!i.value || f === "role" && i.defaultValue === i.value)) i.value = hit[f] || ""; });
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest && e.target.closest(".t-chip"); if (!c) return;
+    var ta = c.form.elements.jumpers, lines = ta.value.split("\n").filter(function (l) { return l.trim(); });
+    if (lines.some(function (l) { return l.replace(/^\s*\d+[.)]\s*/, "").toLowerCase() === c.getAttribute("data-line").toLowerCase(); })) return;
+    lines.push((lines.length + 1) + ". " + c.getAttribute("data-line")); ta.value = lines.join("\n"); c.disabled = true;
+  });
   var box = $("t-winds");
   if (!box || !WX) return;
   var lat = parseFloat(box.dataset.lat), lng = parseFloat(box.dataset.lng), date = box.dataset.date, tot = box.dataset.tot || "12:00", exit = parseInt(box.dataset.exit, 10) || 5000;
