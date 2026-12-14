@@ -260,7 +260,8 @@ if ($me) {
     }
 
     if ($v === 'profile') {
-        $view .= '<h2>Your profile</h2><p class="meta">Customers see your name, loft, city and phone in their emails. Replies to reminder emails go to ' . rm_h($me['email']) . '.</p>'
+        $view .= '<p class="callout">Want jumpers near you to find you? <a href="/riggers/find/add/">Put your loft on the rigger locator map</a>. It is free, and as a portal rigger your listing goes live right away.</p>'
+            . '<h2>Your profile</h2><p class="meta">Customers see your name, loft, city and phone in their emails. Replies to reminder emails go to ' . rm_h($me['email']) . '.</p>'
             . $form('profile') . '<div class="rg-grid">'
             . f('name', 'Your name', $me['name'], 'text', ' maxlength="60" required') . f('loft', 'Loft or business name', $me['loft'], 'text', ' maxlength="80"')
             . f('city', 'City and state', $me['city'], 'text', ' maxlength="60"') . f('phone', 'Phone (shown to customers)', $me['phone'], 'tel', ' maxlength="30"')
