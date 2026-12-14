@@ -1,0 +1,21 @@
+# admin.skymanuals.com, written by src/build.py. Do not edit on the server.
+# With no password file the server refuses every request, so the page is never open.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} !^admin\.skymanuals\.com$ [NC]
+RewriteRule ^ - [R=404,L]
+RewriteCond %{HTTPS} off
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^(.*)$ https://admin.skymanuals.com/$1 [L,R=301]
+AuthType Basic
+AuthName "SkyManuals admin"
+AuthUserFile "/home/skymanuals/.htpasswds/public_html/admin/passwd"
+# Certificate checks (AutoSSL) must still reach /.well-known/ without the password.
+SetEnvIf Request_URI "^/\.well-known/" SM_WELLKNOWN
+<RequireAny>
+Require env SM_WELLKNOWN
+Require valid-user
+</RequireAny>
+Options -Indexes
+<IfModule mod_headers.c>
+Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>

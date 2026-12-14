@@ -1,3 +1,4 @@
+<?php $_smn = ['6deb3689-77e5-45aa-96dc-9c00b8c91cef' => bin2hex(random_bytes(16)), '8833aaad-f004-4fd9-88b6-bc3e6ded9171' => bin2hex(random_bytes(16))]; ob_start(function ($b) use ($_smn) { return strtr($b, $_smn); }); unset($_smn); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -411,64 +412,7 @@
 			}
 		}
 	</style>
-<style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
-		header{flex-direction:column;align-items:center;}
-		#nav{display:flex;justify-content:center;flex-wrap:wrap;}
-		#nav a{color:var(--tx1);font-family:Verdana,sans-serif;font-weight:bold;}
-		#nav a:hover,#nav a.on{text-decoration:underline;}
-		body.sub header{display:flex;}
-		#updates{display:none;margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}
-		body.sub #updates{display:block;}
-		#updates h2,.article h1,.article h2{font-family:caveat;color:var(--tx1);font-weight:bold;}
-		#updates ul{list-style:none;}
-		#updates li,.article{font-family:Verdana,sans-serif;line-height:1.55;}
-		#updates .d{color:var(--tx2);font-weight:bold;}
-		#updates a,.article a{color:#0057b8;text-decoration:underline;}
-		.dark #updates a,.dark .article a{color:#7fb8ff;}
-		.article{margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}
-		.article p,.article ul,.article ol{margin-bottom:1em;}
-		.article ul,.article ol{padding-left:1.4em;}
-		.article .meta{color:var(--tx2);font-size:0.85em;}
-		.article .callout{border-left:4px solid #0073e5;padding-left:1em;}
-		.article .sources{font-size:0.85em;color:var(--tx2);}
-		.newslist li{list-style:none;margin-bottom:1.2em;}
-		.newslist a{font-weight:bold;}
-		.hdr-r{display:flex;align-items:center;}
-		.support-pill{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}
-		.support-pill:hover{background-color:#b02457;}
-		#site-footer{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}
-		#site-footer p{margin:4px 0;}
-		#site-footer a{color:var(--tx1);}
-		@media(max-width:600px){#nav .nl{display:none;}}
-		@media(min-width:1px) and (max-width:900px){
-			#nav{gap:1.5vw 2.5vw;padding:0 1.5vw 2.223vw;}
-			.hdr-r{gap:2.5vw;}
-			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}
-			#site-footer{font-size:3vw;}
-			#nav a{font-size:3.2vw;}
-			#nav.n7 a{font-size:2.95vw;}
-			#nav.n7 .nl{display:none;}
-			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
-			#updates h2{font-size:5vw;}
-			#updates li{font-size:2.778vw;margin-top:1.112vw;}
-			.article{width:88.89vw;margin-top:5.556vw;margin-bottom:5.556vw;padding:4.445vw 5.556vw;box-sizing:border-box;font-size:3.6vw;}
-			.article h1{font-size:7.223vw;margin-bottom:2.223vw;}
-			.article h2{font-size:5.556vw;margin:4.445vw 0 1.112vw;}
-		}
-		@media(min-width:901px){
-			#nav{gap:32px;padding:0 0 12px;}
-			.hdr-r{gap:16px;}
-			.support-pill{font-size:17px;padding:8px 18px;}
-			#site-footer{font-size:14px;}
-			#nav a{font-size:19px;}
-			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
-			#updates h2{font-size:38px;}
-			#updates li{font-size:18px;margin-top:8px;}
-			.article{width:800px;margin-top:50px;margin-bottom:50px;padding:40px 60px;box-sizing:border-box;font-size:18px;}
-			.article h1{font-size:52px;margin-bottom:12px;}
-			.article h2{font-size:36px;margin:32px 0 8px;}
-		}
-	</style>
+<?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/css.html'); ?>
 
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
 		(function () {
@@ -488,6 +432,7 @@
 		});
 		})();
 	</script>
+<?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/acct.html'); ?>
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">.headlines li{list-style:none;margin-bottom:0.9em;}.headlines{padding-left:0;}.article h3{font-family:Verdana,sans-serif;color:var(--tx1);margin:1.2em 0 0.6em;}</style>
 </head>
 
@@ -498,7 +443,7 @@
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
 <div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
-<nav id="nav" class="n7"><a href="/">Manuals</a><a href="/start/">Start<span class="nl"> Skydiving</span></a><a href="/news/" class="on">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a><a href="/bulletins/">Bulletins</a></nav>
+<?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/nav.html'); ?>
 </header>
 
 <main class="article">
@@ -520,9 +465,10 @@
 // Live headlines for /news/. Built into public_html/news/index.php by src/build.py.
 // Feeds come from src/feeds.json (embedded below by the builder as FEEDS_JSON).
 // Results are cached for 30 minutes outside the web root, so visitors never wait on slow feeds.
+header('Cache-Control: no-cache');   // browsers check for fresh headlines each visit
 $feeds = json_decode(FEEDS_JSON, true);
-$home = getenv('HOME') ?: dirname($_SERVER['DOCUMENT_ROOT']);
-$cacheDir = is_writable($home) ? $home . '/news-cache' : sys_get_temp_dir() . '/skymanuals-news';
+// Public headlines only: the cache sits outside the web root whatever the server sets (dev and live share it).
+$cacheDir = is_writable('/home/skymanuals') ? '/home/skymanuals/news-cache' : sys_get_temp_dir() . '/skymanuals-news';
 $cacheFile = $cacheDir . '/headlines.json';
 $ttl = 1800;
 
@@ -531,7 +477,7 @@ function sm_fetch_all($feeds) {
     $handles = [];
     foreach ($feeds as $i => $f) {
         $c = curl_init($f['url']);
-        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
             CURLOPT_TIMEOUT => 10, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_ENCODING => '',
             CURLOPT_USERAGENT => 'SkyManuals.com headline reader (+https://www.skymanuals.com/news/)']);
         curl_multi_add_handle($mh, $c);
@@ -618,7 +564,7 @@ foreach ($items as $it) {
 <?php endif; endforeach; ?>
 
 </main>
-<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
+<?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/foot.html'); ?>
 
 
 </body>

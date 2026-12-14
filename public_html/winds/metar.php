@@ -21,6 +21,24 @@ if (is_file($file) && time() - filemtime($file) < 300) {
     readfile($file); exit;
 }
 
+// Not cached yet: each such call costs two requests to NOAA and one file here, so cap them per visitor
+// (60 an hour; an IPv6 /64 counts as one visitor). Stored as a hash, never the address.
+function metar_rate_ok($dir) {
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) $ip = substr(bin2hex(inet_pton($ip)), 0, 16);
+    try {
+        $db = new PDO('sqlite:' . $dir . '/../metar-hits.sqlite');
+        $db->exec('CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, ts INTEGER NOT NULL)');
+        $h = hash('sha256', 'sm-metar|' . $ip); $now = time();
+        if (mt_rand(1, 20) === 1) $db->prepare('DELETE FROM hits WHERE ts < ?')->execute([$now - 3600]);
+        $st = $db->prepare('SELECT COUNT(*) FROM hits WHERE ip = ? AND ts > ?'); $st->execute([$h, $now - 3600]);
+        if ((int)$st->fetchColumn() >= 60) return false;
+        $db->prepare('INSERT INTO hits (ip, ts) VALUES (?, ?)')->execute([$h, $now]);
+    } catch (Exception $e) { }   // the limiter failing never takes the weather down
+    return true;
+}
+if (!metar_rate_ok($dir)) fail(429, 'Too many weather lookups from here. Please wait a few minutes.');
+
 function get($url) {
     $ch = curl_init($url);
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_CONNECTTIMEOUT => 6,

@@ -1,10 +1,3 @@
-# Password set in cPanel > Directory Privacy (the password file lives outside the web root).
-# With no password file the server refuses every request, so the page is never open.
-AuthType Basic
-AuthName "SkyManuals admin"
-AuthUserFile "/home/skymanuals/.htpasswds/public_html/admin/passwd"
-Require valid-user
-Options -Indexes
-<IfModule mod_headers.c>
-Header set X-Robots-Tag "noindex, nofollow"
-</IfModule>
+# The admin page moved to https://admin.skymanuals.com/ (written by src/build.py).
+RewriteEngine On
+RewriteRule ^(.*)$ https://admin.skymanuals.com/$1 [L,R=301]

@@ -411,64 +411,7 @@
 			}
 		}
 	</style>
-<style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
-		header{flex-direction:column;align-items:center;}
-		#nav{display:flex;justify-content:center;flex-wrap:wrap;}
-		#nav a{color:var(--tx1);font-family:Verdana,sans-serif;font-weight:bold;}
-		#nav a:hover,#nav a.on{text-decoration:underline;}
-		body.sub header{display:flex;}
-		#updates{display:none;margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}
-		body.sub #updates{display:block;}
-		#updates h2,.article h1,.article h2{font-family:caveat;color:var(--tx1);font-weight:bold;}
-		#updates ul{list-style:none;}
-		#updates li,.article{font-family:Verdana,sans-serif;line-height:1.55;}
-		#updates .d{color:var(--tx2);font-weight:bold;}
-		#updates a,.article a{color:#0057b8;text-decoration:underline;}
-		.dark #updates a,.dark .article a{color:#7fb8ff;}
-		.article{margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}
-		.article p,.article ul,.article ol{margin-bottom:1em;}
-		.article ul,.article ol{padding-left:1.4em;}
-		.article .meta{color:var(--tx2);font-size:0.85em;}
-		.article .callout{border-left:4px solid #0073e5;padding-left:1em;}
-		.article .sources{font-size:0.85em;color:var(--tx2);}
-		.newslist li{list-style:none;margin-bottom:1.2em;}
-		.newslist a{font-weight:bold;}
-		.hdr-r{display:flex;align-items:center;}
-		.support-pill{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}
-		.support-pill:hover{background-color:#b02457;}
-		#site-footer{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}
-		#site-footer p{margin:4px 0;}
-		#site-footer a{color:var(--tx1);}
-		@media(max-width:600px){#nav .nl{display:none;}}
-		@media(min-width:1px) and (max-width:900px){
-			#nav{gap:1.5vw 2.5vw;padding:0 1.5vw 2.223vw;}
-			.hdr-r{gap:2.5vw;}
-			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}
-			#site-footer{font-size:3vw;}
-			#nav a{font-size:3.2vw;}
-			#nav.n7 a{font-size:2.95vw;}
-			#nav.n7 .nl{display:none;}
-			#updates{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}
-			#updates h2{font-size:5vw;}
-			#updates li{font-size:2.778vw;margin-top:1.112vw;}
-			.article{width:88.89vw;margin-top:5.556vw;margin-bottom:5.556vw;padding:4.445vw 5.556vw;box-sizing:border-box;font-size:3.6vw;}
-			.article h1{font-size:7.223vw;margin-bottom:2.223vw;}
-			.article h2{font-size:5.556vw;margin:4.445vw 0 1.112vw;}
-		}
-		@media(min-width:901px){
-			#nav{gap:32px;padding:0 0 12px;}
-			.hdr-r{gap:16px;}
-			.support-pill{font-size:17px;padding:8px 18px;}
-			#site-footer{font-size:14px;}
-			#nav a{font-size:19px;}
-			#updates{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}
-			#updates h2{font-size:38px;}
-			#updates li{font-size:18px;margin-top:8px;}
-			.article{width:800px;margin-top:50px;margin-bottom:50px;padding:40px 60px;box-sizing:border-box;font-size:18px;}
-			.article h1{font-size:52px;margin-bottom:12px;}
-			.article h2{font-size:36px;margin:32px 0 8px;}
-		}
-	</style>
+<!--#include virtual="/_inc/css.html" -->
 
 <script nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">
 		(function () {
@@ -488,6 +431,7 @@
 		});
 		})();
 	</script>
+<!--#include virtual="/_inc/acct.html" -->
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
 		#sb-filter{width:100%;box-sizing:border-box;font-family:Verdana,sans-serif;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin:6px 0 4px;}
 		.sb-jump{font-size:0.85em;line-height:1.9;}
@@ -519,6 +463,8 @@
 		.mk-list .mk-l{font-size:0.85em;}
 		.mk-cat{font-size:0.8em;color:var(--tx2);font-weight:normal;}
 		.mk-grid{columns:2 220px;}
+			.mk-info{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:12px 0;padding:10px 14px;border:1px solid var(--bt1);border-radius:8px;}
+		.mk-info dt{font-weight:bold;}.mk-info dd{margin:0;}
 	</style>
 <script type="application/ld+json" nonce="6deb3689-77e5-45aa-96dc-9c00b8c91cef">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Larsen & Brusgaard manuals and service bulletins", "url": "https://www.skymanuals.com/manuals/larsen-brusgaard/", "description": "Free Larsen & Brusgaard manuals: Optima, Solo, Viso, Protrack and other altimeters. Read online or download.", "about": {"@type": "Organization", "name": "Larsen & Brusgaard"}, "publisher": {"@type": "Organization", "name": "Sky Manuals", "url": "https://www.skymanuals.com/"}}</script>
 </head>
@@ -530,13 +476,13 @@
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
 <div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
-<nav id="nav" class="n7"><a href="/">Manuals</a><a href="/start/">Start<span class="nl"> Skydiving</span></a><a href="/news/">News</a><a href="/dropzones/">Dropzones</a><a href="/winds/">Winds</a><a href="/safety/">Safety</a><a href="/bulletins/">Bulletins</a></nav>
+<!--#include virtual="/_inc/nav.html" -->
 </header>
 
 <main class="article">
-<p class="meta"><a href="/">All manuals</a> &middot; <a href="/manuals/">All makers</a></p><h1>Larsen &amp; Brusgaard Manuals</h1><p>Optima, Solo, Viso, Protrack and other altimeters.</p><p class="meta">11 documents in Altimeters.</p><h2>Manuals</h2><ul class="mk-list"><li><span class="mk-t">LB Alfa</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-alfa/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Alfa.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Ares II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-ares-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Ares%20II.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Echo</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-echo/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Echo.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Optima I</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-optima-i/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Optima%20I.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Optima II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-optima-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Optima%20II.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Protrack I</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-protrack-i/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Protrack%20I.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Protrack II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-protrack-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Protrack%20II.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Quattro</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-quattro/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Quattro.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Solo I</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-solo-i/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Solo%20I.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Solo II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-solo-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Solo%20II.pdf?dl=1" download="">Download PDF</a></div></li><li><span class="mk-t">LB Viso II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-viso-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Viso%20II.pdf?dl=1" download="">Download PDF</a></div></li></ul><p class="callout"><b>Save your gear:</b> pick it in <a href="/#myrig">My Rig</a> on the homepage to see your manuals, the bulletins that mention it and your reserve repack date in one place.</p><p class="sources">Manuals and bulletins belong to their publishers and are kept here so they are easy to find. The official source wins if anything here differs.</p>
+<p class="meta"><a href="/">All manuals</a> &middot; <a href="/manuals/">All makers</a></p><h1>Larsen &amp; Brusgaard Manuals</h1><p>Optima, Solo, Viso, Protrack and other altimeters.</p><p class="meta">11 documents in Altimeters.</p><h2>Manuals</h2><ul class="mk-list"><li><span class="mk-t">LB Alfa</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-alfa/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Alfa.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Ares II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-ares-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Ares%20II.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Echo</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-echo/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Echo.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Optima I</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-optima-i/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Optima%20I.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Optima II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-optima-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Optima%20II.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Protrack I</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-protrack-i/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Protrack%20I.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Protrack II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-protrack-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Protrack%20II.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Quattro</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-quattro/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Quattro.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Solo I</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-solo-i/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Solo%20I.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Solo II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-solo-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Solo%20II.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li><li><span class="mk-t">LB Viso II</span> <span class="mk-cat">Altimeters</span><div class="mk-l"><a href="/manuals/larsen-brusgaard/lb-viso-ii/">Read it here</a> &middot; <a href="/download/altimeter/LB%20Viso%20II.pdf?dl=1" download="">Download PDF</a> &middot; <a rel="noopener" target="_blank" href="https://lbaltimeters.com/">check official source</a></div></li></ul><p class="callout"><b>Save your gear:</b> pick it in <a href="/#myrig">My Rig</a> on the homepage to see your manuals, the bulletins that mention it and your reserve repack date in one place.</p><p class="sources">Manuals and bulletins belong to their publishers and are kept here so they are easy to find. The official source wins if anything here differs.</p>
 </main>
-<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p><p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>
+<!--#include virtual="/_inc/foot.html" -->
 
 
 </body>
