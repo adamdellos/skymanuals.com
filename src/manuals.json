@@ -72,7 +72,49 @@
        "kind": "download"
       }
      ],
-     "maker": "uspa"
+     "maker": "uspa",
+     "more": [
+      {
+       "label": "Group Membership Manual (Man_GM.pdf)",
+       "href": "download/uspa/Group Membership Manual (Man_GM.pdf).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "USPA Drop Zone Compliance and Safety Inspection Checklist",
+       "href": "download/uspa/USPA Drop Zone Compliance and Safety Inspection Checklist.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military Transition Proficiency Card",
+       "href": "download/uspa/Military Transition Proficiency Card.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "License Exam Answer Sheet",
+       "href": "download/uspa/License Exam Answer Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PRO Rating / Proficiency Card Application (Form_PRO_HP_ProfCardApp.pdf)",
+       "href": "download/uspa/PRO Rating - Proficiency Card Application (Form_PRO_HP_ProfCardApp.pdf).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "FAA Form 7711-2 Attachment for Skydiving Demonstrations",
+       "href": "download/uspa/FAA Form 7711-2 Attachment for Skydiving Demonstrations.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Taking Parachutes Along (TSA letter, misc_tsaletter.pdf)",
+       "href": "download/uspa/Taking Parachutes Along (TSA letter, misc_tsaletter.pdf).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "AC 90-66B Change 1 - Recommended Standard Traffic Patterns (USPA copy)",
+       "href": "download/uspa/AC 90-66B Change 1 - Recommended Standard Traffic Patterns (USPA copy).pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "License cards and applications",
@@ -239,7 +281,350 @@
        "kind": "download"
       }
      ],
-     "maker": "aerodyne"
+     "maker": "aerodyne",
+     "more": [
+      {
+       "label": "Icon Manual Addendum - Packing Without Skyhook",
+       "href": "download/sport/aerodyne/Icon Manual Addendum - Packing Without Skyhook.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Icon Manual (pre-neXgen)",
+       "href": "download/sport/aerodyne/Icon Manual (pre-neXgen).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Packing Instructions Semi Stowless Bag",
+       "href": "download/sport/aerodyne/Packing Instructions Semi Stowless Bag.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Packing instructions Aerodyne Magnetic Semi-Stowless Bag",
+       "href": "download/sport/aerodyne/Packing instructions Aerodyne Magnetic Semi-Stowless Bag.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Soft Link Installation Guide",
+       "href": "download/sport/aerodyne/Soft Link Installation Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "A-Link Installation Guide",
+       "href": "download/sport/aerodyne/A-Link Installation Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Alternate Bridle Routing",
+       "href": "download/sport/aerodyne/Alternate Bridle Routing.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Cutaway Handle Field Replacement",
+       "href": "download/sport/aerodyne/Cutaway Handle Field Replacement.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Attaching and routing a CRW bridle on Triathlon canopies",
+       "href": "download/sport/aerodyne/Attaching and routing a CRW bridle on Triathlon canopies.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "A2 Tandem Brake Settings (w/ Sigma container)",
+       "href": "download/sport/aerodyne/A2 Tandem Brake Settings (w- Sigma container).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "AeroMARD Technical Information Sheet",
+       "href": "download/sport/aerodyne/AeroMARD Technical Information Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wingloading Explained",
+       "href": "download/sport/aerodyne/Wingloading Explained.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Icon Canopy Sizing Chart",
+       "href": "download/sport/aerodyne/Icon Canopy Sizing Chart.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Butler Parachute Systems",
+     "items": [
+      {
+       "label": "SMARTChute Operations Manual",
+       "href": "download/sport/butler/SMARTChute Operations Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "User Guide for Butler Emergency Parachute Systems",
+       "href": "download/sport/butler/User Guide for Butler Emergency Parachute Systems.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "High Altitude Emergency Parachute System User Guide",
+       "href": "download/sport/butler/High Altitude Emergency Parachute System User Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Butler Fixed Tether Harness User Guide",
+       "href": "download/sport/butler/Butler Fixed Tether Harness User Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "User Guide for Aerobatic Cross-over Harness",
+       "href": "download/sport/butler/User Guide for Aerobatic Cross-over Harness.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "User Guide for Capewell Canopy Release",
+       "href": "download/sport/butler/User Guide for Capewell Canopy Release.pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "butler",
+     "more": [
+      {
+       "label": "General Information for Parachute Riggers Servicing Products Manufactured by Butler Parachute Systems",
+       "href": "download/sport/butler/General Information for Parachute Riggers Servicing Products Manufactured by Butler Parach.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Butler Personnel Canopies Assembly and Packing Instructions, HX Series and LoPo Series",
+       "href": "download/sport/butler/Butler Personnel Canopies Assembly and Packing Instructions, HX Series and LoPo Series.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Back Type Personnel Parachute Container Assembly and Packing Instructions",
+       "href": "download/sport/butler/Back Type Personnel Parachute Container Assembly and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Seat Type Personnel Parachute Container Assembly and Packing Instructions",
+       "href": "download/sport/butler/Seat Type Personnel Parachute Container Assembly and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "High Altitude Emergency Parachute System Assembly and Packing Instructions",
+       "href": "download/sport/butler/High Altitude Emergency Parachute System Assembly and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "High Speed Deployment Bag Assembly and Packing Instructions",
+       "href": "download/sport/butler/High Speed Deployment Bag Assembly and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Chest Pack Emergency Parachute System Assembly and Packing Instructions",
+       "href": "download/sport/butler/Chest Pack Emergency Parachute System Assembly and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Static Line Installation Instructions",
+       "href": "download/sport/butler/Static Line Installation Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "SMARTChute Packing Manual",
+       "href": "download/sport/butler/SMARTChute Packing Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Tethered Tandem Bundle Delivery System TT-600 and TT-1000 Assembly and Packing Instructions",
+       "href": "download/sport/butler/Tethered Tandem Bundle Delivery System TT-600 and TT-1000 Assembly and Packing Instruction.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Firebird",
+     "items": [
+      {
+       "label": "EVO Manual (EVO harness-container and RUSH reserve, with SAFE appendix)",
+       "href": "https://www.flyfirebird.com/support/documents/evo-user-manual-safe-appdx",
+       "kind": "forward"
+      },
+      {
+       "label": "EVO / RUSH Equipment Handbook (archived)",
+       "href": "https://www.flyfirebird.com/support/documents/usrmanual-evosport-11-12-19",
+       "kind": "forward"
+      },
+      {
+       "label": "EVO / RUSH Manual, German TSO labels",
+       "href": "https://www.flyfirebird.com/support/documents/evo",
+       "kind": "forward"
+      },
+      {
+       "label": "Firebird Tandem Main Canopy Equipment Handbook",
+       "href": "https://www.flyfirebird.com/support/documents/tandem",
+       "kind": "forward"
+      },
+      {
+       "label": "TD400 Equipment Handbook (EVO TR tandem and Quick 400 reserve, 3-ring system)",
+       "href": "https://www.flyfirebird.com/support/documents/omega-tandem",
+       "kind": "forward"
+      },
+      {
+       "label": "BC Troll BASE canopy with Firebird Relax container, Users Manual",
+       "href": "https://www.flyfirebird.com/support/documents/relax",
+       "kind": "forward"
+      }
+     ],
+     "maker": "firebird",
+     "more": [
+      {
+       "label": "EVO2 Secondary Riser Covers Packing Instructions",
+       "href": "https://www.flyfirebird.com/support/documents/0-doc-packing-risers-in-the-secondary-riser-covers",
+       "kind": "forward"
+      },
+      {
+       "label": "EVO1 (pre-June 2025) Pin Ripcord SAFE / MARD Packing Instructions",
+       "href": "https://www.flyfirebird.com/support/documents/evo-safe-compressed",
+       "kind": "forward"
+      },
+      {
+       "label": "EVO2 (post-June 2025) Marine Eye Ripcord SAFE / MARD Packing Instructions",
+       "href": "https://www.flyfirebird.com/support/documents/evo2-safe-compressed",
+       "kind": "forward"
+      },
+      {
+       "label": "EVO TD SAFE / MARD Packing Instructions",
+       "href": "https://www.flyfirebird.com/support/documents/evotd-safe-compressed",
+       "kind": "forward"
+      },
+      {
+       "label": "EVO Cutaway Cable Length Trimming",
+       "href": "https://www.flyfirebird.com/support/documents/evo-cutaway-cable-length",
+       "kind": "forward"
+      },
+      {
+       "label": "EVO2 Harness Container Recommended Canopy Sizing Chart",
+       "href": "https://www.flyfirebird.com/support/documents/evo2-sizing-canopies-2026",
+       "kind": "forward"
+      },
+      {
+       "label": "Packing Volume Chart",
+       "href": "https://www.flyfirebird.com/support/documents/packing-volume-chart",
+       "kind": "forward"
+      },
+      {
+       "label": "Serial Number Codification (date of manufacture)",
+       "href": "https://www.flyfirebird.com/support/documents/serial-numbers-firebird-usa-llc",
+       "kind": "forward"
+      },
+      {
+       "label": "Chilli line diagrams (all sizes)",
+       "href": "https://www.flyfirebird.com/support/documents/chillis",
+       "kind": "forward"
+      },
+      {
+       "label": "Cayenne line diagrams (all sizes)",
+       "href": "https://www.flyfirebird.com/support/documents/cayennes",
+       "kind": "forward"
+      },
+      {
+       "label": "Cayenne Light line diagrams (all sizes)",
+       "href": "https://www.flyfirebird.com/support/documents/cayenne-lights",
+       "kind": "forward"
+      },
+      {
+       "label": "Contrail 75 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/contrail75",
+       "kind": "forward"
+      },
+      {
+       "label": "Contrail 95 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/contrail95",
+       "kind": "forward"
+      },
+      {
+       "label": "Contrail 105 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/contrail105",
+       "kind": "forward"
+      },
+      {
+       "label": "Contrail 120 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/contrail120",
+       "kind": "forward"
+      },
+      {
+       "label": "Contrail 135 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/contrail135",
+       "kind": "forward"
+      },
+      {
+       "label": "Contrail 150 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/contrail150",
+       "kind": "forward"
+      },
+      {
+       "label": "Contrail 170 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/contrail170",
+       "kind": "forward"
+      },
+      {
+       "label": "Demon 60 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/demon-60-overall",
+       "kind": "forward"
+      },
+      {
+       "label": "Demon 70 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/demon-70-overall",
+       "kind": "forward"
+      },
+      {
+       "label": "Demon 110 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/demon-110-overall",
+       "kind": "forward"
+      },
+      {
+       "label": "Demon 120 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/demon-120-overall",
+       "kind": "forward"
+      },
+      {
+       "label": "Demon 130 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/demon-130-overall",
+       "kind": "forward"
+      },
+      {
+       "label": "Spark 105 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/spark105",
+       "kind": "forward"
+      },
+      {
+       "label": "Spark 120 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/spark120",
+       "kind": "forward"
+      },
+      {
+       "label": "Spark 135 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/spark135",
+       "kind": "forward"
+      },
+      {
+       "label": "Spark 170 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/spark170",
+       "kind": "forward"
+      },
+      {
+       "label": "Spark 190 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/spark190",
+       "kind": "forward"
+      },
+      {
+       "label": "Spark 210 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/spark210",
+       "kind": "forward"
+      },
+      {
+       "label": "Spark 230 line diagram",
+       "href": "https://www.flyfirebird.com/support/documents/spark230",
+       "kind": "forward"
+      }
+     ]
     },
     {
      "name": "Jump Shack",
@@ -251,6 +636,124 @@
       }
      ],
      "maker": "jump-shack"
+    },
+    {
+     "name": "MarS",
+     "items": [
+      {
+       "label": "REAL-X User Manual and Packing Instructions (P-001-05)",
+       "href": "download/sport/mars/REAL-X User Manual and Packing Instructions (P-001-05).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "WITTY PLUS WP 110 to 310 Reserve Parachute, Technical Description and Packing Instructions (P-011-96)",
+       "href": "download/sport/mars/WITTY PLUS WP 110 to 310 Reserve Parachute, Technical Description and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MarS-T Tandem Container, Technical Description and Packing Instructions",
+       "href": "download/sport/mars/MarS-T Tandem Container, Technical Description and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "ATL-15 (ATL-88/90-1A) Emergency Parachute User Manual",
+       "href": "download/sport/mars/ATL-15 (ATL-88-90-1A) Emergency Parachute User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "RAX (RSL) automatic reserve opening system, User Manual (P-002-21)",
+       "href": "download/sport/mars/RAX (RSL) automatic reserve opening system, User Manual (P-002-21).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MarS I User Manual and Packing Instructions (P-001-01)",
+       "href": "download/sport/mars/MarS I User Manual and Packing Instructions (P-001-01).pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "mars",
+     "more": [
+      {
+       "label": "REAL-X Student AFF User Manual and Packing Instructions (P-002-08)",
+       "href": "download/sport/mars/REAL-X Student AFF User Manual and Packing Instructions (P-002-08).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MACC User Manual and Packing Instructions (P-006-19)",
+       "href": "download/sport/mars/MACC User Manual and Packing Instructions (P-006-19).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "STUDENT 01 User Manual and Packing Instructions (P-004-01)",
+       "href": "download/sport/mars/STUDENT 01 User Manual and Packing Instructions (P-004-01).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PZS-92 Reserve Parachute, Technical Description and Packing Instructions",
+       "href": "download/sport/mars/PZS-92 Reserve Parachute, Technical Description and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "HOP-330 Tandem Main Canopy, Technical Description, User Manual and Packing Instructions",
+       "href": "download/sport/mars/HOP-330 Tandem Main Canopy, Technical Description, User Manual and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "WP 370 Tandem Reserve Parachute, Technical Description and Packing Instructions",
+       "href": "download/sport/mars/WP 370 Tandem Reserve Parachute, Technical Description and Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "ATL-15 SL (ATL-88/90-1B) Emergency Parachute User Manual",
+       "href": "download/sport/mars/ATL-15 SL (ATL-88-90-1B) Emergency Parachute User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "ATL-88/90-1 Emergency Parachute User Manual",
+       "href": "download/sport/mars/ATL-88-90-1 Emergency Parachute User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "ATL-88/98-S-1 Emergency Parachute User Manual",
+       "href": "download/sport/mars/ATL-88-98-S-1 Emergency Parachute User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "ATL-88/92-S-1 Emergency Parachute User Manual",
+       "href": "download/sport/mars/ATL-88-92-S-1 Emergency Parachute User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PTCH-P40 Pilot Emergency Seat Parachute System, User's Manual for Packing and Use",
+       "href": "download/sport/mars/PTCH-P40 Pilot Emergency Seat Parachute System, Users Manual for Packing and Use.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PTCH-P50 Pilot Emergency Back Parachute System, User's Manual for Packing and Use",
+       "href": "download/sport/mars/PTCH-P50 Pilot Emergency Back Parachute System, Users Manual for Packing and Use.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Procedure for setting the reserve closing loop",
+       "href": "download/sport/mars/Procedure for setting the reserve closing loop.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Instructions for the ATL-88 Emergency Parachute Alternative Packing (appendix to SB M ATL-01-06)",
+       "href": "download/sport/mars/Instructions for the ATL-88 Emergency Parachute Alternative Packing (appendix to SB M ATL-.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Instructions for the ATL-88/90 Emergency Parachute Alternative Packing (appendix to SB M ATL-01-06)",
+       "href": "download/sport/mars/Instructions for the ATL-88-90 Emergency Parachute Alternative Packing (appendix to SB M A.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Instructions for the ATL-88/92-S Emergency Parachute Alternative Packing (appendix to SB M ATL-01-06)",
+       "href": "download/sport/mars/Instructions for the ATL-88-92-S Emergency Parachute Alternative Packing (appendix to SB M.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Mirage",
@@ -271,7 +774,90 @@
        "kind": "download"
       }
      ],
-     "maker": "mirage"
+     "maker": "mirage",
+     "more": [
+      {
+       "label": "RTS Owners Manual (not shown (PDF created 2002-12-16))",
+       "href": "download/sport/mirage/RTS Owners Manual (not shown (PDF created 2002-12-16)).pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Para-Phernalia",
+     "items": [
+      {
+       "label": "Softie Emergency Parachutes Owner's Manual and Packing Instructions",
+       "href": "download/sport/para-phernalia/Softie Emergency Parachutes Owners Manual and Packing Instructions.pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "para-phernalia",
+     "more": [
+      {
+       "label": "Softie Owner's Manual and Packing Instructions for Ram Air Parachute Canopies in Softie Back-Type Parachute Systems (Ram Air Packing Supplement)",
+       "href": "download/sport/para-phernalia/Softie Owners Manual and Packing Instructions for Ram Air Parachute Canopies in Softie Bac.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Cotton Sweat Pad Washing Instructions",
+       "href": "download/sport/para-phernalia/Cotton Sweat Pad Washing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sheepskin Pad Washing Instructions",
+       "href": "download/sport/para-phernalia/Sheepskin Pad Washing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Softie Airplane to Parachute Matching Guide",
+       "href": "download/sport/para-phernalia/Softie Airplane to Parachute Matching Guide.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Paratec",
+     "items": [
+      {
+       "label": "NEXT Century Harness/Container Owner's Manual",
+       "href": "download/sport/paratec/NEXT Century Harness-Container Owners Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Next Century Tandem Owner's Manual",
+       "href": "download/sport/paratec/Next Century Tandem Owners Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Speed 2000 Reserve Owner's Manual (Owners Manual / Betriebshandbuch, English and German)",
+       "href": "download/sport/paratec/Speed 2000 Reserve Owners Manual (Owners Manual - Betriebshandbuch, English and German).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "RDS Slider System Manual (Handbuch / Manual, German and English)",
+       "href": "download/sport/paratec/RDS Slider System Manual (Handbuch - Manual, German and English).pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "paratec",
+     "more": [
+      {
+       "label": "NEXT Millennium Tandem: Closing the Main Container",
+       "href": "download/sport/paratec/NEXT Millennium Tandem Closing the Main Container.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Generic Packing Instructions for Main Canopies (Allgemeine Packanweisungen fuer die Hauptkappe, German and English)",
+       "href": "download/sport/paratec/Generic Packing Instructions for Main Canopies (Allgemeine Packanweisungen fuer die Hauptk.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "NEXT Container Sizing Chart (container size vs reserve and main pack volume)",
+       "href": "download/sport/paratec/NEXT Container Sizing Chart (container size vs reserve and main pack volume).pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Peregrine",
@@ -292,7 +878,14 @@
        "kind": "download"
       }
      ],
-     "maker": "peregrine"
+     "maker": "peregrine",
+     "more": [
+      {
+       "label": "F SERIES Sizing Chart Rev 3",
+       "href": "download/sport/peregrine/F SERIES Sizing Chart Rev 3.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Rigging Innovations",
@@ -308,7 +901,129 @@
        "kind": "download"
       }
      ],
-     "maker": "rigging-innovations"
+     "maker": "rigging-innovations",
+     "more": [
+      {
+       "label": "Curv manual",
+       "href": "download/sport/rigging-innovations/Curv manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CURV Canopy Compatibility chart",
+       "href": "download/sport/rigging-innovations/CURV Canopy Compatibility chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Talon FS/FX Overview",
+       "href": "download/sport/rigging-innovations/Talon FS-FX Overview.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Talon FS/FX Section 1 - General Information",
+       "href": "download/sport/rigging-innovations/Talon FS-FX Section 1 - General Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Talon FS/FX Section 2 - Component Compatibility",
+       "href": "download/sport/rigging-innovations/Talon FS-FX Section 2 - Component Compatibility.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Talon FS/FX Section 3 - User Information",
+       "href": "download/sport/rigging-innovations/Talon FS-FX Section 3 - User Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Talon FS/FX Section 4 - Rigger Information",
+       "href": "download/sport/rigging-innovations/Talon FS-FX Section 4 - Rigger Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Talon FX Supplemental reserve packing instructions",
+       "href": "download/sport/rigging-innovations/Talon FX Supplemental reserve packing instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Telesis 3 Overview",
+       "href": "download/sport/rigging-innovations/Telesis 3 Overview.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Telesis 3 Section 1 - General Information",
+       "href": "download/sport/rigging-innovations/Telesis 3 Section 1 - General Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Telesis 3 Section 2 - Component Compatibility",
+       "href": "download/sport/rigging-innovations/Telesis 3 Section 2 - Component Compatibility.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Telesis 3 Section 3 - User Information",
+       "href": "download/sport/rigging-innovations/Telesis 3 Section 3 - User Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Telesis 3.0 Section 4 - Rigger Information",
+       "href": "download/sport/rigging-innovations/Telesis 3.0 Section 4 - Rigger Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voodoo Overview",
+       "href": "download/sport/rigging-innovations/Voodoo Overview.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voodoo Section 1 - General Information",
+       "href": "download/sport/rigging-innovations/Voodoo Section 1 - General Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voodoo Section 2 - Component Compatibility",
+       "href": "download/sport/rigging-innovations/Voodoo Section 2 - Component Compatibility.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voodoo Section 3 - User Information",
+       "href": "download/sport/rigging-innovations/Voodoo Section 3 - User Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voodoo Section 4 - Rigger Information",
+       "href": "download/sport/rigging-innovations/Voodoo Section 4 - Rigger Information.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1254 Telesis 2 RSL sleeve",
+       "href": "download/sport/rigging-innovations/PMP 1254 Telesis 2 RSL sleeve.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "How to stow the brakes on RI swoop risers",
+       "href": "download/sport/rigging-innovations/How to stow the brakes on RI swoop risers.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "RI Container Volume Chart",
+       "href": "download/sport/rigging-innovations/RI Container Volume Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "RI Glossary",
+       "href": "download/sport/rigging-innovations/RI Glossary.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "RI Measuring Guide",
+       "href": "download/sport/rigging-innovations/RI Measuring Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil 2 Installation (RI containers)",
+       "href": "download/sport/rigging-innovations/Vigil 2 Installation (RI containers).pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Sun Path",
@@ -324,7 +1039,64 @@
        "kind": "download"
       }
      ],
-     "maker": "sun-path"
+     "maker": "sun-path",
+     "more": [
+      {
+       "label": "Aviator Manual",
+       "href": "download/sport/sun-path/Aviator Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CPX Manual",
+       "href": "download/sport/sun-path/CPX Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CPX Canopy Compatibility chart",
+       "href": "download/sport/sun-path/CPX Canopy Compatibility chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MOJO packing instructions",
+       "href": "download/sport/sun-path/MOJO packing instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1259 Aviator steering toggle modification",
+       "href": "download/sport/sun-path/PMP 1259 Aviator steering toggle modification.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1233 Cypres Retrofit",
+       "href": "download/sport/sun-path/PMP 1233 Cypres Retrofit.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1239A Revised Cypres Control Unit Re-location",
+       "href": "download/sport/sun-path/PMP 1239A Revised Cypres Control Unit Re-location.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1244 Release handle cable length",
+       "href": "download/sport/sun-path/PMP 1244 Release handle cable length.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1253 Main Risers Anti-twist",
+       "href": "download/sport/sun-path/PMP 1253 Main Risers Anti-twist.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1262",
+       "href": "download/sport/sun-path/PMP 1262.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PMP 1243A Hard housing retrofit",
+       "href": "download/sport/sun-path/PMP 1243A Hard housing retrofit.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "UPT",
@@ -345,7 +1117,159 @@
        "kind": "download"
       }
      ],
-     "maker": "upt"
+     "maker": "upt",
+     "more": [
+      {
+       "label": "Vector II Manual",
+       "href": "download/sport/upt/Vector II Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wonderhog Manual",
+       "href": "download/sport/upt/Wonderhog Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Emergency Procedures Chart (poster)",
+       "href": "download/sport/upt/Emergency Procedures Chart (poster).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Student Harness Retractable Y Strap",
+       "href": "download/sport/upt/Student Harness Retractable Y Strap.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Student Harness Adjustment Guide Addendum (INSTRUCT-003)",
+       "href": "download/sport/upt/Student Harness Adjustment Guide Addendum (INSTRUCT-003).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proper Loop and Closing Reserve RSL Pin",
+       "href": "download/sport/upt/Proper Loop and Closing Reserve RSL Pin.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Routing Cable For AAD Control Unit",
+       "href": "download/sport/upt/Routing Cable For AAD Control Unit.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Instructions for AAD (CYPRES) Window Cover Retrofit",
+       "href": "download/sport/upt/Instructions for AAD (CYPRES) Window Cover Retrofit.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Staging Loop Packing Instructions (INSTRUCT-005)",
+       "href": "download/sport/upt/Staging Loop Packing Instructions (INSTRUCT-005).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Staging Loop Grommet Installation Mod (INSTRUCT-007)",
+       "href": "download/sport/upt/Staging Loop Grommet Installation Mod (INSTRUCT-007).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Cutaway Cable Trim Instructions",
+       "href": "download/sport/upt/Cutaway Cable Trim Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proper Way To Set Excess Brake Line On Reserve Risers",
+       "href": "download/sport/upt/Proper Way To Set Excess Brake Line On Reserve Risers.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Modular Comfort System (MCS) Installation (INSTRUCT-079)",
+       "href": "download/sport/upt/Modular Comfort System (MCS) Installation (INSTRUCT-079).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vector 2 Sizing",
+       "href": "download/sport/upt/Vector 2 Sizing.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PIA Canopy Volume Chart",
+       "href": "download/sport/upt/PIA Canopy Volume Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pilot Chute Installation, Operations and Bridle Routing",
+       "href": "download/sport/upt/Pilot Chute Installation, Operations and Bridle Routing.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Split RSL - Vector 3 Modification (INSTRUCT-010)",
+       "href": "download/sport/upt/Split RSL - Vector 3 Modification (INSTRUCT-010).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Split RSL - Vector 3 Installation Instructions (INSTRUCT-008)",
+       "href": "download/sport/upt/Split RSL - Vector 3 Installation Instructions (INSTRUCT-008).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Skyhook Packing Instructions",
+       "href": "download/sport/upt/Skyhook Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "UPT Tuck Tab / AAD Pocket Tongue Hinge Hand Tacking Instructions (INSTRUCT-059)",
+       "href": "download/sport/upt/UPT Tuck Tab - AAD Pocket Tongue Hinge Hand Tacking Instructions (INSTRUCT-059).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vector 3 Main Packing Tips (INSTRUCT-004)",
+       "href": "download/sport/upt/Vector 3 Main Packing Tips (INSTRUCT-004).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Semi Stowless Bag Instructions",
+       "href": "download/sport/upt/Semi Stowless Bag Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Magnetic Riser Covers Kit V3 & Micron Installation (INSTRUCT-011)",
+       "href": "download/sport/upt/Magnetic Riser Covers Kit V3 & Micron Installation (INSTRUCT-011).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "2 Piece Leg Pad Cover Instructions",
+       "href": "download/sport/upt/2 Piece Leg Pad Cover Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Removable Belly Band Install (INSTRUCT-060)",
+       "href": "download/sport/upt/Removable Belly Band Install (INSTRUCT-060).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Main Loop Anchor Retrofit Instructions",
+       "href": "download/sport/upt/Main Loop Anchor Retrofit Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Checking the polarity of the magnetic yoke flap",
+       "href": "download/sport/upt/Checking the polarity of the magnetic yoke flap.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MUTANT Line Buffer Installation (TACO) (INSTRUCT-072)",
+       "href": "download/sport/upt/MUTANT Line Buffer Installation (TACO) (INSTRUCT-072).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MUTANT Belly Band Buffer Installation Instruction (Instruct-82)",
+       "href": "download/sport/upt/MUTANT Belly Band Buffer Installation Instruction (Instruct-82).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MUTANT Main Riser Magnetic Retainer (Instruct-086)",
+       "href": "download/sport/upt/MUTANT Main Riser Magnetic Retainer (Instruct-086).pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Velocity",
@@ -356,7 +1280,49 @@
        "kind": "download"
       }
      ],
-     "maker": "velocity"
+     "maker": "velocity",
+     "more": [
+      {
+       "label": "Infinity Owner's Manual (w/o MARD) (not shown (scanned PDF))",
+       "href": "download/sport/velocity/Infinity Owners Manual (w-o MARD) (not shown (scanned PDF)).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Infinity Owner's Manual (Northern Lite Enterprises)",
+       "href": "download/sport/velocity/Infinity Owners Manual (Northern Lite Enterprises).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Northern Lite III Owners Manual (Revised Feb. 1992)",
+       "href": "download/sport/velocity/Northern Lite III Owners Manual (Revised Feb. 1992).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Canopy Compatibility Chart",
+       "href": "download/sport/velocity/Canopy Compatibility Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Installation of VSE Collapsible Pilot Chute (Pilot Chute Installment Instructions)",
+       "href": "download/sport/velocity/Installation of VSE Collapsible Pilot Chute (Pilot Chute Installment Instructions).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "3-Ring Release Cable Trim Procedure (Product Modification Procedure)",
+       "href": "download/sport/velocity/3-Ring Release Cable Trim Procedure (Product Modification Procedure).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Infinity Owner's Manual Supplement - CYPRES Cutter Location",
+       "href": "download/sport/velocity/Infinity Owners Manual Supplement - CYPRES Cutter Location.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Party Bag Packing Instructions",
+       "href": "download/sport/velocity/Party Bag Packing Instructions.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Wings",
@@ -372,7 +1338,79 @@
        "kind": "download"
       }
      ],
-     "maker": "wings"
+     "maker": "wings",
+     "more": [
+      {
+       "label": "Using the Optional Semi-Stowless Deployment Bag",
+       "href": "download/sport/wings/Using the Optional Semi-Stowless Deployment Bag.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Stowing the Optional Swoop Toggles & Risers",
+       "href": "download/sport/wings/Stowing the Optional Swoop Toggles & Risers.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Installing the Optional Reserve Boost RSL Extension Lanyard",
+       "href": "download/sport/wings/Installing the Optional Reserve Boost RSL Extension Lanyard.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Installing the Optional Reserve Boost RSL Extension Lanyard (boost extension to RSL attachment)",
+       "href": "download/sport/wings/Installing the Optional Reserve Boost RSL Extension Lanyard (boost extension to RSL attach.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "New vs. Old Reserve Cable / RSL Routing",
+       "href": "download/sport/wings/New vs. Old Reserve Cable - RSL Routing.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Packing the Reserve using the Reserve Boost MARD on New Model Wings",
+       "href": "download/sport/wings/Packing the Reserve using the Reserve Boost MARD on New Model Wings.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Packing the Reserve using the Reserve Boost MARD on Older Model Wings",
+       "href": "download/sport/wings/Packing the Reserve using the Reserve Boost MARD on Older Model Wings.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Reserve Ripcord Routing without the RSL, Older Models",
+       "href": "download/sport/wings/Reserve Ripcord Routing without the RSL, Older Models.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wings Reserve Loop Length",
+       "href": "download/sport/wings/Wings Reserve Loop Length.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Packing the Reserve using the Reserve Boost MARD with new RSL Lanyard",
+       "href": "download/sport/wings/Packing the Reserve using the Reserve Boost MARD with new RSL Lanyard.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wings 3-Ring Assembly",
+       "href": "download/sport/wings/Wings 3-Ring Assembly.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Replacing the Wings Cutaway Handle (cable length and instructions)",
+       "href": "download/sport/wings/Replacing the Wings Cutaway Handle (cable length and instructions).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wings Container Canopy Sizing",
+       "href": "download/sport/wings/Wings Container Canopy Sizing.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wings Argus Info",
+       "href": "download/sport/wings/Wings Argus Info.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Discontinued rigs",
@@ -422,7 +1460,214 @@
        "kind": "download"
       }
      ],
-     "maker": "performance-designs"
+     "maker": "performance-designs",
+     "more": [
+      {
+       "label": "PD Reserve Break-To-Toggle Adjustment Instructions",
+       "href": "download/main/performance-designs/PD Reserve Break-To-Toggle Adjustment Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Velocity/Comp Velo Break-To-Toggle Extension",
+       "href": "download/main/performance-designs/Velocity-Comp Velo Break-To-Toggle Extension.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Main Soft Link Instructions",
+       "href": "download/main/performance-designs/Main Soft Link Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Tail Pocket and Retractable Bridle Instructions",
+       "href": "download/main/performance-designs/Tail Pocket and Retractable Bridle Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Reserve Soft Link Instructions",
+       "href": "download/main/performance-designs/Reserve Soft Link Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Horizon Packing Manual",
+       "href": "download/main/performance-designs/Horizon Packing Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Zero Manual",
+       "href": "download/main/performance-designs/Zero Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Measuring Slider (Flat)",
+       "href": "download/main/performance-designs/Measuring Slider (Flat).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Measuring Slider (Dome)",
+       "href": "download/main/performance-designs/Measuring Slider (Dome).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Lightweight Orange Vectran Sewing Instructions",
+       "href": "download/main/performance-designs/Lightweight Orange Vectran Sewing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Measuring Stabilizer Slack",
+       "href": "download/main/performance-designs/Measuring Stabilizer Slack.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Line Trim Chart Instructions",
+       "href": "download/main/performance-designs/Line Trim Chart Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Reserve 'Read More' (flight characteristics/info)",
+       "href": "download/main/performance-designs/PD Reserve Read More (flight characteristics-info).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Reserve Line Trim Chart 99-143",
+       "href": "download/main/performance-designs/PD Reserve Line Trim Chart 99-143.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Reserve Line Trim Chart 160-281",
+       "href": "download/main/performance-designs/PD Reserve Line Trim Chart 160-281.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Measure Line Trims (reserve)",
+       "href": "download/main/performance-designs/Measure Line Trims (reserve).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Optimum Reserve Information and Flight Characteristics",
+       "href": "download/main/performance-designs/Optimum Reserve Information and Flight Characteristics.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Optimum Line Trim Chart 99-143",
+       "href": "download/main/performance-designs/Optimum Line Trim Chart 99-143.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Optimum Line Trim Chart 160-253",
+       "href": "download/main/performance-designs/Optimum Line Trim Chart 160-253.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Choosing The Right Canopy, Part 1",
+       "href": "download/main/performance-designs/Choosing The Right Canopy, Part 1.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Turbulence: The Invisible Hazard",
+       "href": "download/main/performance-designs/Turbulence The Invisible Hazard.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "How To Prevent Hard Openings",
+       "href": "download/main/performance-designs/How To Prevent Hard Openings.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre 97-107 Line Trim Chart",
+       "href": "download/main/performance-designs/PD Sabre 97-107 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre 120-170 Line Trim Chart",
+       "href": "download/main/performance-designs/PD Sabre 120-170 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre 190-230 Line Trim Chart",
+       "href": "download/main/performance-designs/PD Sabre 190-230 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre CREW 190-230 Line Trim Chart",
+       "href": "download/main/performance-designs/PD Sabre CREW 190-230 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre Wing Load Chart",
+       "href": "download/main/performance-designs/PD Sabre Wing Load Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre2 97-170 Line Trim Chart",
+       "href": "download/main/performance-designs/PD Sabre2 97-170 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre2 190-260 Line Trim Chart",
+       "href": "download/main/performance-designs/PD Sabre2 190-260 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD Sabre2 Flight Characteristics",
+       "href": "download/main/performance-designs/PD Sabre2 Flight Characteristics.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Velocity 75-120 Line Trim Chart",
+       "href": "download/main/performance-designs/Velocity 75-120 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Velocity Flight Characteristics",
+       "href": "download/main/performance-designs/Velocity Flight Characteristics.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Velocity Wingload Chart",
+       "href": "download/main/performance-designs/Velocity Wingload Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD 9 Cell 135-170 Line Trim Chart",
+       "href": "download/main/performance-designs/PD 9 Cell 135-170 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD 9 Cell 190-340 Line Trim Chart",
+       "href": "download/main/performance-designs/PD 9 Cell 190-340 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD 9 Cell 400 Line Trim Chart",
+       "href": "download/main/performance-designs/PD 9 Cell 400 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD 9 Cell CREW 150-170 Line Trim Chart",
+       "href": "download/main/performance-designs/PD 9 Cell CREW 150-170 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD 9 Cell CREW 190-300 Line Trim Chart",
+       "href": "download/main/performance-designs/PD 9 Cell CREW 190-300 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD 7-Cell 143 Line Trim Chart",
+       "href": "download/main/performance-designs/PD 7-Cell 143 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PD 7 Cell 160-281 Line Trim Chart",
+       "href": "download/main/performance-designs/PD 7 Cell 160-281 Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vengeance 89-170 Line Trim Chart",
+       "href": "download/main/performance-designs/Vengeance 89-170 Line Trim Chart.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Aerodyne",
@@ -439,6 +1684,391 @@
       }
      ],
      "maker": "aerodyne"
+    },
+    {
+     "name": "Fluid Wings",
+     "items": [
+      {
+       "label": "Fluidwings General Parachute Owner's Manual (FW-OM-GEN-001)",
+       "href": "download/main/fluid-wings/Fluidwings General Parachute Owners Manual (FW-OM-GEN-001).pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "fluid-wings",
+     "more": [
+      {
+       "label": "Line Set Install",
+       "href": "download/main/fluid-wings/Line Set Install.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Soft Link Installation Instructions",
+       "href": "download/main/fluid-wings/Soft Link Installation Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Line Inspection Guidance (line checklist)",
+       "href": "download/main/fluid-wings/Line Inspection Guidance (line checklist).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Line Wear",
+       "href": "download/main/fluid-wings/Line Wear.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Line Materials",
+       "href": "download/main/fluid-wings/Line Materials.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Tension Knot Prevention",
+       "href": "download/main/fluid-wings/Tension Knot Prevention.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Prime Line Diagram",
+       "href": "download/main/fluid-wings/Prime Line Diagram.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "NX2 Line Map",
+       "href": "download/main/fluid-wings/NX2 Line Map.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Gangster Line Diagram",
+       "href": "download/main/fluid-wings/Gangster Line Diagram.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "AirWolf 2 Line Map",
+       "href": "download/main/fluid-wings/AirWolf 2 Line Map.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "SAW Line Map",
+       "href": "download/main/fluid-wings/SAW Line Map.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "HK Terminal Line Diagram",
+       "href": "download/main/fluid-wings/HK Terminal Line Diagram.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "HK2 Line Diagram",
+       "href": "download/main/fluid-wings/HK2 Line Diagram.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "HK3 Line Plan",
+       "href": "download/main/fluid-wings/HK3 Line Plan.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "AirWolf Line Diagram (older model)",
+       "href": "download/main/fluid-wings/AirWolf Line Diagram (older model).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wairwolf Line Diagram (older model)",
+       "href": "download/main/fluid-wings/Wairwolf Line Diagram (older model).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Echo Line Map, P04 brakes (older model)",
+       "href": "download/main/fluid-wings/Echo Line Map, P04 brakes (older model).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Helix Line Diagram (older model)",
+       "href": "download/main/fluid-wings/Helix Line Diagram (older model).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Nexus Line Diagram (older model)",
+       "href": "download/main/fluid-wings/Nexus Line Diagram (older model).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Incident summary: Skydive Dubai line failures (engineering review)",
+       "href": "download/main/fluid-wings/Incident summary Skydive Dubai line failures (engineering review).pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Icarus Canopies (NZ Aerosports)",
+     "items": [
+      {
+       "label": "Safire 3 Modification Guide (brake tab installation)",
+       "href": "download/main/icarus/Safire 3 Modification Guide (brake tab installation).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Safire 3 Linemap (example, large)",
+       "href": "download/main/icarus/Safire 3 Linemap (example, large).pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "icarus"
+    },
+    {
+     "name": "JYRO",
+     "items": [
+      {
+       "label": "Line Trim and Offset Guide: No Stabilizer Stop (A-B offset measuring)",
+       "href": "download/main/jyro/Line Trim and Offset Guide No Stabilizer Stop (A-B offset measuring).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Stabilizer Slack and Line Trim Guide: 2 Stops",
+       "href": "download/main/jyro/Stabilizer Slack and Line Trim Guide 2 Stops.pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "jyro",
+     "more": [
+      {
+       "label": "Stabilizer Slack and Line Trim Guide: 3 Stops",
+       "href": "download/main/jyro/Stabilizer Slack and Line Trim Guide 3 Stops.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Precision Aerodynamics",
+     "items": [
+      {
+       "label": "Ram-Air Parachute Owners' Manual and Packing Instructions (Precision Flight Manual v5)",
+       "href": "download/main/precision/Ram-Air Parachute Owners Manual and Packing Instructions (Precision Flight Manual v5).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Owner's Manual Raven & Falcon",
+       "href": "download/main/precision/Owners Manual Raven & Falcon.pdf",
+       "kind": "download"
+      }
+     ],
+     "maker": "precision",
+     "more": [
+      {
+       "label": "r-Max Reserve Canopy (p/n 18130124) Packing Instructions",
+       "href": "download/main/precision/r-Max Reserve Canopy (p-n 18130124) Packing Instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Extended Repack Cycles and Service Life Limitations for Precision Aerodynamics Reserve Parachute Canopies",
+       "href": "download/main/precision/Extended Repack Cycles and Service Life Limitations for Precision Aerodynamics Reserve Par.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wrap-It Links installation instructions",
+       "href": "download/main/precision/Wrap-It Links installation instructions.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "FAA TSO Authorization Letters (Raven, Falcon, P-124, Dash-M, TR Series, r-Max)",
+       "href": "download/main/precision/FAA TSO Authorization Letters (Raven, Falcon, P-124, Dash-M, TR Series, r-Max).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 108 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 108 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 118 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 118 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 128 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 128 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 138 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 138 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 148 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 148 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 168 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 168 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 188 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 188 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 208 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 208 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 228 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 228 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 248 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 248 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 268 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 268 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "r-Max 288 Line Trim Specification Sheet",
+       "href": "download/main/precision/r-Max 288 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Falcon 150 Line Trim Specification Sheet",
+       "href": "download/main/precision/Falcon 150 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Falcon 175 Line Trim Specification Sheet",
+       "href": "download/main/precision/Falcon 175 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Falcon 195 Line Trim Specification Sheet",
+       "href": "download/main/precision/Falcon 195 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Falcon 215 Line Trim Specification Sheet",
+       "href": "download/main/precision/Falcon 215 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Falcon 235 Line Trim Specification Sheet",
+       "href": "download/main/precision/Falcon 235 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Falcon 265 Line Trim Specification Sheet",
+       "href": "download/main/precision/Falcon 265 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Falcon 300 Line Trim Specification Sheet",
+       "href": "download/main/precision/Falcon 300 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Nitron 88 Line Trim Specification Sheet",
+       "href": "download/main/precision/Nitron 88 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Nitron 98 Line Trim Specification Sheet",
+       "href": "download/main/precision/Nitron 98 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Nitron 108 Line Trim Specification Sheet",
+       "href": "download/main/precision/Nitron 108 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Nitron 120 Line Trim Specification Sheet",
+       "href": "download/main/precision/Nitron 120 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Nitron 150 Line Trim Specification Sheet",
+       "href": "download/main/precision/Nitron 150 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Nitron 170 Line Trim Specification Sheet",
+       "href": "download/main/precision/Nitron 170 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voyager 180 Line Trim Specification Sheet",
+       "href": "download/main/precision/Voyager 180 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voyager 200 Line Trim Specification Sheet",
+       "href": "download/main/precision/Voyager 200 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voyager 220 Line Trim Specification Sheet",
+       "href": "download/main/precision/Voyager 220 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voyager 240 Line Trim Specification Sheet",
+       "href": "download/main/precision/Voyager 240 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voyager 260 Line Trim Specification Sheet",
+       "href": "download/main/precision/Voyager 260 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voyager 280 Line Trim Specification Sheet",
+       "href": "download/main/precision/Voyager 280 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Voyager 300 Line Trim Specification Sheet",
+       "href": "download/main/precision/Voyager 300 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Xaos-27 58 Line Trim Specification Sheet",
+       "href": "download/main/precision/Xaos-27 58 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Xaos-27 68 Line Trim Specification Sheet",
+       "href": "download/main/precision/Xaos-27 68 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Xaos-27 78 Line Trim Specification Sheet",
+       "href": "download/main/precision/Xaos-27 78 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Xaos-27 88 Line Trim Specification Sheet",
+       "href": "download/main/precision/Xaos-27 88 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Xaos-27 98 Line Trim Specification Sheet",
+       "href": "download/main/precision/Xaos-27 98 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Xaos-27 108 Line Trim Specification Sheet",
+       "href": "download/main/precision/Xaos-27 108 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Xaos-27 118 Line Trim Specification Sheet",
+       "href": "download/main/precision/Xaos-27 118 Line Trim Specification Sheet.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Packing methods",
@@ -488,7 +2118,94 @@
        "kind": "download"
       }
      ],
-     "maker": "cypres"
+     "maker": "cypres",
+     "more": [
+      {
+       "label": "Pilot Information sheet (14133029)",
+       "href": "download/aad/cypres/Pilot Information sheet (14133029).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Smoke Jumper CYPRES 2 User Guide (English) 991014",
+       "href": "download/aad/cypres/Smoke Jumper CYPRES 2 User Guide (English) 991014.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Understanding the CYPRES Maintenance Policy (white paper)",
+       "href": "download/aad/cypres/Understanding the CYPRES Maintenance Policy (white paper).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CYPRES Maintenance Procedure",
+       "href": "download/aad/cypres/CYPRES Maintenance Procedure.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Transportation Regulations Regarding Lithium Batteries & the CYPRES",
+       "href": "download/aad/cypres/Transportation Regulations Regarding Lithium Batteries & the CYPRES.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Airport Security Document - TSA, USA",
+       "href": "download/aad/cypres/Airport Security Document - TSA, USA.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Airport Security Document - BAM Germany (English)",
+       "href": "download/aad/cypres/Airport Security Document - BAM Germany (English).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Airport Security Document - CAA United Kingdom",
+       "href": "download/aad/cypres/Airport Security Document - CAA United Kingdom.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Airport Security Document - CASA Australia",
+       "href": "download/aad/cypres/Airport Security Document - CASA Australia.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Airport Security Document - CAA New Zealand",
+       "href": "download/aad/cypres/Airport Security Document - CAA New Zealand.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Airport Security Document - DGAC France",
+       "href": "download/aad/cypres/Airport Security Document - DGAC France.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military: M CYPRES 2 User's Guide (English) 991102",
+       "href": "download/aad/cypres/Military M CYPRES 2 Users Guide (English) 991102.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military: M CYPRES 2 User's Guide (US English) 991105",
+       "href": "download/aad/cypres/Military M CYPRES 2 Users Guide (US English) 991105.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military: M CYPRES 2 Quick Guide 14133030",
+       "href": "download/aad/cypres/Military M CYPRES 2 Quick Guide 14133030.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military: Aircrew CYPRES 2 User's Guide (English) 991013",
+       "href": "download/aad/cypres/Military Aircrew CYPRES 2 Users Guide (English) 991013.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military: CYPRES Time User Guide (English) 991018",
+       "href": "download/aad/cypres/Military CYPRES Time User Guide (English) 991018.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military: CYPRES SLS User's Guide 991026",
+       "href": "download/aad/cypres/Military CYPRES SLS Users Guide 991026.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "MarS m2",
@@ -504,7 +2221,14 @@
        "kind": "download"
       }
      ],
-     "maker": "m2"
+     "maker": "m2",
+     "more": [
+      {
+       "label": "H/C NEXT NENS X - assembly instructions for m2 AAD (PARATEC)",
+       "href": "download/aad/m2/H-C NEXT NENS X - assembly instructions for m2 AAD (PARATEC).pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Vigil",
@@ -535,7 +2259,29 @@
        "kind": "download"
       }
      ],
-     "maker": "vigil"
+     "maker": "vigil",
+     "more": [
+      {
+       "label": "Addendum: battery life span change from 10 to 12 years",
+       "href": "download/aad/vigil/Addendum battery life span change from 10 to 12 years.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Manual Vigil download box, US",
+       "href": "download/aad/vigil/Manual Vigil download box, US.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil II User's Manual (latest), US ENG",
+       "href": "download/aad/vigil/Vigil II Users Manual (latest), US ENG.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil I User's Manual, ENGLISH",
+       "href": "download/aad/vigil/Vigil I Users Manual, ENGLISH.pdf",
+       "kind": "download"
+      }
+     ]
     }
    ],
    "part": "aad"
@@ -569,7 +2315,79 @@
        "kind": "download"
       }
      ],
-     "maker": "alti-2"
+     "maker": "alti-2",
+     "more": [
+      {
+       "label": "Atlas User Manual English (D-90360)",
+       "href": "download/altimeter/alti-2/Atlas User Manual English (D-90360).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Atlas Quick Start Guide",
+       "href": "download/altimeter/alti-2/Atlas Quick Start Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "N3 Quick Start Guide",
+       "href": "download/altimeter/alti-2/N3 Quick Start Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "N3 Audio User Manual English",
+       "href": "download/altimeter/alti-2/N3 Audio User Manual English.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Altimaster II Galaxy User Manual English",
+       "href": "download/altimeter/alti-2/Altimaster II Galaxy User Manual English.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Mercury User Update Guide",
+       "href": "download/altimeter/alti-2/Mercury User Update Guide.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MA-10 Linear (Operation and Maintenance) User Manual",
+       "href": "download/altimeter/alti-2/MA-10 Linear (Operation and Maintenance) User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MA-10 Compressed User Manual",
+       "href": "download/altimeter/alti-2/MA-10 Compressed User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MA-10 Field Test Procedure",
+       "href": "download/altimeter/alti-2/MA-10 Field Test Procedure.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MA-10 Transmitter User Manual",
+       "href": "download/altimeter/alti-2/MA-10 Transmitter User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MA-12 User Manual (before 2024, without upgrade) D-90410",
+       "href": "download/altimeter/alti-2/MA-12 User Manual (before 2024, without upgrade) D-90410.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "MA-12 / MA-12 Hybrid / MA-15A User Manual (mBar & inHg, QFE/QNH) D-90479",
+       "href": "download/altimeter/alti-2/MA-12 - MA-12 Hybrid - MA-15A User Manual (mBar & inHg, QFE-QNH) D-90479.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "TC-10 User Manual",
+       "href": "download/altimeter/alti-2/TC-10 User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "TC-21/22 User Manual",
+       "href": "download/altimeter/alti-2/TC-21-22 User Manual.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Larsen & Brusgaard (L&B)",
@@ -685,7 +2503,109 @@
        "kind": "download"
       }
      ],
-     "maker": "upt"
+     "maker": "upt",
+     "more": [
+      {
+       "label": "Tandem Vector Manual",
+       "href": "download/tandem/upt/Tandem Vector Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Drogue Configurations Poster",
+       "href": "download/tandem/upt/Drogue Configurations Poster.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma II Reserve Canopy Packing Instructions (INSTRUCT-067)",
+       "href": "download/tandem/upt/Sigma II Reserve Canopy Packing Instructions (INSTRUCT-067).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "TB Reserve Deployment Bag Closing Procedure (INSTRUCT-066)",
+       "href": "download/tandem/upt/TB Reserve Deployment Bag Closing Procedure (INSTRUCT-066).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Line Trim Chart Sigma 340-395 (LTC-026)",
+       "href": "download/tandem/upt/Line Trim Chart Sigma 340-395 (LTC-026).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Line Trim Chart VR 360 (LTC-041-C)",
+       "href": "download/tandem/upt/Line Trim Chart VR 360 (LTC-041-C).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Line Trim Chart SR-340, SR-370",
+       "href": "download/tandem/upt/Line Trim Chart SR-340, SR-370.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Micro Sigma - Magnetic External Riser Cover Retrofit (INSTRUCT-035)",
+       "href": "download/tandem/upt/Micro Sigma - Magnetic External Riser Cover Retrofit (INSTRUCT-035).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma Magnetic External Riser Cover Retrofit (INSTRUCT-034)",
+       "href": "download/tandem/upt/Sigma Magnetic External Riser Cover Retrofit (INSTRUCT-034).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma & Micro Sigma Magnetic Disc Cover (INSTRUCT-033)",
+       "href": "download/tandem/upt/Sigma & Micro Sigma Magnetic Disc Cover (INSTRUCT-033).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma 'Detachable' Drogue Bridle Modification (Rigging WI-013 Rev 2) (Rev 2 (2005))",
+       "href": "download/tandem/upt/Sigma Detachable Drogue Bridle Modification (Rigging WI-013 Rev 2) (Rev 2 (2005)).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "RSL Sigma Split Modification (INSTRUCT-006)",
+       "href": "download/tandem/upt/RSL Sigma Split Modification (INSTRUCT-006).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Drogue Kill Line Calibration",
+       "href": "download/tandem/upt/Drogue Kill Line Calibration.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma II 340 & 370 Brake Setting Instructions (INSTRUCT-019)",
+       "href": "download/tandem/upt/Sigma II 340 & 370 Brake Setting Instructions (INSTRUCT-019).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma Tandem Reserve Riser compatibility and modification (INSTRUCT-062)",
+       "href": "download/tandem/upt/Sigma Tandem Reserve Riser compatibility and modification (INSTRUCT-062).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma II: ALD Main Deployment Bag - Packing Instructions (INSTRUCT-077)",
+       "href": "download/tandem/upt/Sigma II ALD Main Deployment Bag - Packing Instructions (INSTRUCT-077).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Drogue Disk Cover Installation (INSTRUCT-076)",
+       "href": "download/tandem/upt/Drogue Disk Cover Installation (INSTRUCT-076).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma Link Cover Installation (Instruct-083)",
+       "href": "download/tandem/upt/Sigma Link Cover Installation (Instruct-083).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma Riser Protector Installation (Instruct-083)",
+       "href": "download/tandem/upt/Sigma Riser Protector Installation (Instruct-083).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sigma II: TB Pulley Recoil Ripcord Installation (Instruct-087)",
+       "href": "download/tandem/upt/Sigma II TB Pulley Recoil Ripcord Installation (Instruct-087).pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Strong (Paradigm)",
@@ -701,7 +2621,14 @@
        "kind": "download"
       }
      ],
-     "maker": "strong"
+     "maker": "strong",
+     "more": [
+      {
+       "label": "Service Life of Parachute Equipment",
+       "href": "download/tandem/strong/Service Life of Parachute Equipment.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Wings",
@@ -751,7 +2678,14 @@
        "kind": "forward"
       }
      ],
-     "maker": "faa"
+     "maker": "faa",
+     "more": [
+      {
+       "label": "Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Rigger (2018 (37 MB))",
+       "href": "download/rigging/faa/Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Ri.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Rigging resources",
@@ -810,6 +2744,32 @@
     ]
    },
    {
+    "label": "Butler emergency parachute",
+    "maker": "butler",
+    "docs": [
+     "download/sport/butler/User Guide for Butler Emergency Parachute Systems.pdf",
+     "download/sport/butler/High Altitude Emergency Parachute System User Guide.pdf",
+     "download/sport/butler/Butler Fixed Tether Harness User Guide.pdf",
+     "download/sport/butler/User Guide for Aerobatic Cross-over Harness.pdf"
+    ],
+    "kw": [
+     "butler"
+    ]
+   },
+   {
+    "label": "Firebird EVO",
+    "maker": "firebird",
+    "docs": [
+     "https://www.flyfirebird.com/support/documents/evo-user-manual-safe-appdx",
+     "https://www.flyfirebird.com/support/documents/usrmanual-evosport-11-12-19",
+     "https://www.flyfirebird.com/support/documents/evo"
+    ],
+    "kw": [
+     "firebird",
+     "evo"
+    ]
+   },
+   {
     "label": "Jump Shack Racer",
     "maker": "jump-shack",
     "docs": [
@@ -817,6 +2777,30 @@
     ],
     "kw": [
      "racer"
+    ]
+   },
+   {
+    "label": "MarS Real-X",
+    "maker": "mars",
+    "docs": [
+     "download/sport/mars/REAL-X User Manual and Packing Instructions (P-001-05).pdf",
+     "download/sport/mars/RAX (RSL) automatic reserve opening system, User Manual (P-002-21).pdf"
+    ],
+    "kw": [
+     "mars",
+     "real-x",
+     "realx"
+    ]
+   },
+   {
+    "label": "Mirage G3",
+    "maker": "mirage",
+    "docs": [
+     "download/sport/Mirage G3.pdf"
+    ],
+    "kw": [
+     "g3",
+     "mirage"
     ]
    },
    {
@@ -832,14 +2816,36 @@
     ]
    },
    {
-    "label": "Mirage G3",
-    "maker": "mirage",
+    "label": "Para-Phernalia Softie",
+    "maker": "para-phernalia",
     "docs": [
-     "download/sport/Mirage G3.pdf"
+     "download/sport/para-phernalia/Softie Emergency Parachutes Owners Manual and Packing Instructions.pdf"
     ],
     "kw": [
-     "g3",
-     "mirage"
+     "softie",
+     "para-phernalia"
+    ]
+   },
+   {
+    "label": "Paratec NEXT",
+    "maker": "paratec",
+    "docs": [
+     "download/sport/paratec/NEXT Century Harness-Container Owners Manual.pdf"
+    ],
+    "kw": [
+     "paratec",
+     "next century",
+     "next"
+    ]
+   },
+   {
+    "label": "Peregrine Falkyn",
+    "maker": "peregrine",
+    "docs": [
+     "download/sport/Peregrine Falkyn.pdf"
+    ],
+    "kw": [
+     "falkyn"
     ]
    },
    {
@@ -851,16 +2857,6 @@
     ],
     "kw": [
      "glide"
-    ]
-   },
-   {
-    "label": "Peregrine Falkyn",
-    "maker": "peregrine",
-    "docs": [
-     "download/sport/Peregrine Falkyn.pdf"
-    ],
-    "kw": [
-     "falkyn"
     ]
    },
    {
@@ -941,6 +2937,63 @@
   ],
   "main": [
    {
+    "label": "Aerodyne main (Karma, Pilot and others)",
+    "maker": "aerodyne",
+    "docs": [
+     "download/sport/Aerodyne Karma.pdf",
+     "download/main/Aerodyne Main Canopy Packing.pdf"
+    ],
+    "kw": [
+     "karma",
+     "pilot",
+     "main canop"
+    ]
+   },
+   {
+    "label": "Fluid Wings main",
+    "maker": "fluid-wings",
+    "docs": [
+     "download/main/fluid-wings/Fluidwings General Parachute Owners Manual (FW-OM-GEN-001).pdf"
+    ],
+    "kw": [
+     "fluid wings",
+     "fluidwings",
+     "hk",
+     "gangster",
+     "airwolf",
+     "nx2",
+     "prime"
+    ]
+   },
+   {
+    "label": "Icarus main (Safire, Crossfire)",
+    "maker": "icarus",
+    "docs": [
+     "download/main/icarus/Safire 3 Modification Guide (brake tab installation).pdf",
+     "download/main/icarus/Safire 3 Linemap (example, large).pdf"
+    ],
+    "kw": [
+     "icarus",
+     "safire",
+     "crossfire"
+    ]
+   },
+   {
+    "label": "JYRO main (Leia, Petra, FailSmart)",
+    "maker": "jyro",
+    "docs": [
+     "download/main/jyro/Line Trim and Offset Guide No Stabilizer Stop (A-B offset measuring).pdf",
+     "download/main/jyro/Stabilizer Slack and Line Trim Guide 2 Stops.pdf"
+    ],
+    "kw": [
+     "jyro",
+     "leia",
+     "petra",
+     "failsmart",
+     "nz aerosports"
+    ]
+   },
+   {
     "label": "Performance Designs main",
     "maker": "performance-designs",
     "docs": [
@@ -954,20 +3007,55 @@
     ]
    },
    {
-    "label": "Aerodyne main (Karma, Pilot and others)",
-    "maker": "aerodyne",
+    "label": "Precision main (Nitron, Fusion, Xaos)",
+    "maker": "precision",
     "docs": [
-     "download/sport/Aerodyne Karma.pdf",
-     "download/main/Aerodyne Main Canopy Packing.pdf"
+     "download/main/precision/Ram-Air Parachute Owners Manual and Packing Instructions (Precision Flight Manual v5).pdf"
     ],
     "kw": [
-     "karma",
-     "pilot",
-     "main canop"
+     "precision",
+     "nitron",
+     "fusion",
+     "xaos",
+     "synergy"
     ]
    }
   ],
   "reserve": [
+   {
+    "label": "Aerodyne Smart reserve",
+    "maker": "aerodyne",
+    "docs": [
+     "download/sport/Aerodyne Smart Reserve.pdf"
+    ],
+    "kw": [
+     "smart"
+    ]
+   },
+   {
+    "label": "MarS Witty reserve",
+    "maker": "mars",
+    "docs": [
+     "download/sport/mars/WITTY PLUS WP 110 to 310 Reserve Parachute, Technical Description and Packing Instructions.pdf",
+     "download/sport/mars/PZS-92 Reserve Parachute, Technical Description and Packing Instructions.pdf"
+    ],
+    "kw": [
+     "witty",
+     "wp ",
+     "mars"
+    ]
+   },
+   {
+    "label": "Paratec Speed 2000 reserve",
+    "maker": "paratec",
+    "docs": [
+     "download/sport/paratec/Speed 2000 Reserve Owners Manual (Owners Manual - Betriebshandbuch, English and German).pdf"
+    ],
+    "kw": [
+     "speed 2000",
+     "paratec"
+    ]
+   },
    {
     "label": "Performance Designs reserve (PD Reserve, Optimum)",
     "maker": "performance-designs",
@@ -980,13 +3068,17 @@
     ]
    },
    {
-    "label": "Aerodyne Smart reserve",
-    "maker": "aerodyne",
+    "label": "Precision reserve (Raven, r-Max)",
+    "maker": "precision",
     "docs": [
-     "download/sport/Aerodyne Smart Reserve.pdf"
+     "download/main/precision/Ram-Air Parachute Owners Manual and Packing Instructions (Precision Flight Manual v5).pdf",
+     "download/main/precision/Owners Manual Raven & Falcon.pdf"
     ],
     "kw": [
-     "smart"
+     "precision",
+     "raven",
+     "r-max",
+     "rmax"
     ]
    }
   ],
@@ -1311,7 +3403,14 @@
    "name": "Peregrine",
    "full": "Peregrine Manufacturing",
    "about": "Glide and Falkyn containers.",
-   "bulletins": []
+   "bulletins": [],
+   "info": {
+    "site": "https://peregrinemfginc.com/",
+    "manuals_page": "https://peregrinemfginc.com/manuals",
+    "owner": "Paul and Brady Worster (owners, per the official home page); founded by Dave Singer; formerly Altico",
+    "support": "pmisales@peregrinemfginc.com; 330 Day Street, Brooklyn, CT 06234, USA (no phone listed)",
+    "tso": "TSO C23d (Glide and Falkyn, per the official owner's manuals)"
+   }
   },
   "rigging-innovations": {
    "name": "Rigging Innovations",
@@ -1357,7 +3456,16 @@
    "name": "Performance Designs",
    "full": "Performance Designs",
    "about": "Main and reserve canopies, RDS and packing instructions.",
-   "bulletins": []
+   "bulletins": [
+    "Performance Designs"
+   ],
+   "info": {
+    "site": "https://www.performancedesigns.com/",
+    "manuals_page": "https://www.performancedesigns.com/manuals-instructions",
+    "owner": "Performance Designs, Inc. (DeLand, Florida)",
+    "support": "Performance Designs, Inc., 1300 E. International Speedway Blvd., DeLand, FL 32724 USA; Ph +1.386.738.2224; support@performancedesigns.com (repairs@performancedesigns.com for maintenance)",
+    "tso": "TSO C23d (reserves, as stated on the PD Reserve page)"
+   }
   },
   "cypres": {
    "name": "Cypres",
@@ -1370,7 +3478,7 @@
   "m2": {
    "name": "MarS m2",
    "full": "MarS a.s. (m2)",
-   "about": "m2 automatic activation devices.",
+   "about": "m2 automatic activation devices from MarS a.s. MarS containers, reserves and emergency parachutes have their own page.",
    "bulletins": [
     "m2 AAD (MarS)"
    ]
@@ -1418,6 +3526,168 @@
    "bulletins": [
     "FAA Airworthiness Directives"
    ]
+  },
+  "precision": {
+   "name": "Precision Aerodynamics",
+   "full": "Precision Aerodynamics",
+   "about": "Raven, r-Max and Falcon reserves, Nitron, Fusion and Xaos mains, and tandem canopies.",
+   "bulletins": [
+    "Precision Aerodynamics"
+   ],
+   "info": {
+    "site": "https://www.precision.net/",
+    "manuals_page": "https://www.precision.net/owners-manuals",
+    "bulletins_page": "https://www.precision.net/",
+    "owner": "Precision Aerodynamics, Inc. (Dunlap, Tennessee, USA; independent, founded by George Galloway)",
+    "status": "In business",
+    "tso": "FAA TSO C23c (Raven Models 1-4, Raven 150, Falcon 150-300) and TSO C23d (P-124, Micro Raven and Super Raven Dash-M, Raven TR Series, r-Max model 18130124), per the FAA authorization letters published on the site"
+   }
+  },
+  "fluid-wings": {
+   "name": "Fluid Wings",
+   "full": "Fluid Wings",
+   "about": "High performance swoop and wingsuit-friendly canopies: HK, Gangster, AirWolf, NX2 and Prime.",
+   "bulletins": [
+    "Fluid Wings"
+   ],
+   "info": {
+    "site": "https://www.fluidwings.com/",
+    "manuals_page": "https://www.fluidwings.com/rigging/",
+    "bulletins_page": "https://www.fluidwings.com/rigging/",
+    "owner": "Fluid Wings LLC (DeLand, Florida and Sandy, Utah; founded by Scott Roberts and Kevin Hintze per the Our Story page)",
+    "status": "In business",
+    "support": "sales@fluidwings.com; +1 (888) 243-5843 (as listed on fluidwings.com/contact)"
+   }
+  },
+  "jyro": {
+   "name": "JYRO",
+   "full": "JYRO (formerly NZ Aerosports)",
+   "about": "Leia, SLeia, Petra, FailSmart and other canopies from the New Zealand maker formerly called NZ Aerosports.",
+   "bulletins": [
+    "JYRO (formerly NZ Aerosports)"
+   ],
+   "info": {
+    "site": "https://www.jyro.com/",
+    "manuals_page": "https://help.jyro.com/helpcentre/jyro-manuals-guides",
+    "bulletins_page": "https://help.jyro.com/helpcentre/jyro-service-bulletins",
+    "owner": "NZ Aerosports Limited (Auckland, New Zealand); JYRO is the 2023 rebrand of NZ Aerosports / Icarus Canopies",
+    "status": "In business",
+    "support": "support@jyro.com (product support and maintenance); info@jyro.com; sales@jyro.com; +64 9 360 0045 (NZ); +1-844-7-42278769 (US); +44 330 808 4944 (UK); +33 9 7755 8661 (FR); WhatsApp +64 27 740 5530 (all as listed on jyro.com/contact-us)"
+   }
+  },
+  "icarus": {
+   "name": "Icarus Canopies (NZ Aerosports)",
+   "full": "Icarus Canopies by NZ Aerosports",
+   "about": "Safire, Crossfire and other Icarus canopies, now supported by JYRO.",
+   "bulletins": [
+    "Icarus Canopies (NZ Aerosports)"
+   ],
+   "info": {
+    "site": "https://www.jyro.com/",
+    "manuals_page": "https://help.jyro.com/helpcentre/jyro-manuals-guides",
+    "bulletins_page": "https://help.jyro.com/helpcentre/jyro-service-bulletins",
+    "owner": "NZ Aerosports Limited (Auckland, New Zealand), now trading as JYRO",
+    "status": "No longer in business",
+    "support": "support@jyro.com; info@jyro.com; +64 9 360 0045 (as listed on jyro.com/contact-us for NZ Aerosports Limited)"
+   }
+  },
+  "paratec": {
+   "name": "Paratec",
+   "full": "Paratec",
+   "about": "German maker of NEXT harness-containers, tandem systems, Speed 2000 reserves and main canopies.",
+   "bulletins": [
+    "Paratec"
+   ],
+   "info": {
+    "site": "https://paratec.de/",
+    "manuals_page": "https://paratec.de/downloads/",
+    "bulletins_page": "https://paratec.de/safety-notifications/?lang=en",
+    "owner": "PARATEC Fallschirmbau GmbH, Wallerfangen (Saarlouis-Dueren airfield), Germany",
+    "status": "In business",
+    "support": "info@paratec.de, +49 (0) 6837 73 75 (technical support support@paratec.de is given in the Next Century Tandem manual)",
+    "tso": "Harness/containers and Speed 2000 reserve: JTSO/ETSO-C23d, certification no. LBA.O.40.014/06 JTSO, and FAA TSO-C23d (stated in the NEXT Century and Speed 2000 manuals)"
+   }
+  },
+  "firebird": {
+   "name": "Firebird",
+   "full": "Firebird",
+   "about": "EVO harness-containers, RUSH reserves and Chilli, Cayenne, Contrail, Demon and Spark canopies.",
+   "bulletins": [
+    "Firebird"
+   ],
+   "info": {
+    "site": "https://www.flyfirebird.com/",
+    "manuals_page": "https://www.flyfirebird.com/support",
+    "bulletins_page": "https://www.flyfirebird.com/support",
+    "owner": "Firebird USA LLC, DeLand, Florida (formerly Eloy, Arizona). TSO holder since the 2017 transfer from Firebird GmbH & Co. KG, Bitburg, Germany. Firebird Skydiving GmbH in Bitburg runs the Service Center Europe.",
+    "status": "In business",
+    "support": "USA: +1 747 300 8808, order@flyfirebird.com (1405 Flightline Blvd, Suite 21, DeLand, FL 32724). EU: Firebird Skydiving GmbH, +49 (0) 6561 949 680, info@flyfirebird.com",
+    "tso": "FAA TSO-C23d TSOA re-issued 2023-08-08 to Firebird USA LLC, DeLand, for TD400, Omega, Quick, V1R1-0-01( ) (EVO) and R-01( ) (RUSH); earlier TSOA Eloy AZ June 2017 to April 2025 and FAA LODAs (2012) to Firebird GmbH & Co. KG. Firebird GmbH products made under ETSO certification 21O.459 (2006). French approvals: TSO 751-23-00519, QAC FR.QACI.121.023."
+   }
+  },
+  "mars": {
+   "name": "MarS",
+   "full": "MarS a.s.",
+   "about": "Czech maker of Real-X containers, Witty reserves, MarS-T tandems and ATL emergency parachutes. Its m2 AAD has its own page.",
+   "bulletins": [
+    "MarS a.s. (containers, reserves, ATL)"
+   ],
+   "info": {
+    "site": "https://www.marsjev.com/",
+    "manuals_page": "https://www.marsjev.com/download/manuals",
+    "bulletins_page": "https://www.marsjev.com/2--1",
+    "owner": "MarS a.s., Okruzni II 239, 569 43 Jevicko, Czech Republic (Czech joint-stock company; independent)",
+    "status": "In business",
+    "support": "mars@marsjev.cz, +420 461 353 841 / 861, +420 603 469 557",
+    "tso": "ATL-88-1, ATL-88/90-1, ATL-88/92-S-1, ATL-88/98-S-1: ETSO authorisation EASA.210.1011 Rev. A (ETSO-C23d), older ATL types have Czech CAA type approvals S-101-02/15-92, S-103-02/46-96, S-102-02/44-96, S-82-03 (from MarS bulletins). WP reserves: drop tested to TSO-C23d and ETSO-C23f (WP manual). PZS-92: TSO C23d. REAL-X: certified under TSO C23d (manuals)."
+   }
+  },
+  "butler": {
+   "name": "Butler Parachute Systems",
+   "full": "Butler Parachute Systems",
+   "about": "Emergency (bailout) parachutes for pilots and aircrew, plus cargo and tethered bundle systems.",
+   "bulletins": [
+    "Butler Parachute Systems"
+   ],
+   "info": {
+    "site": "https://www.butlerparachutes.com/",
+    "manuals_page": "https://www.butlerparachutes.com/resources/service-manuals/",
+    "bulletins_page": "https://www.butlerparachutes.com/resources/service-bulletins/",
+    "owner": "Butler Parachute Systems, Inc. (Roanoke, Virginia; founded 1979 in Austin, Texas by Manley C. Butler Jr.; President Roberto Montanez)",
+    "status": "In business",
+    "support": "info@butlerparachutes.com; sales@butlerparachutes.com; (540) 342-2501; (888) 235-3280; 1820 Loudon Avenue NW, Roanoke, VA 24017",
+    "tso": "FAA TSO C23d for LoPo 350/450/550 (P/N 2101-1/-2/-3) and HX-300/400/600 (P/N 3101, 3102, 3104, 3106); TSO C23f for HX-500 (P/N 3103), per General Information for Riggers 50-1024 Rev E"
+   }
+  },
+  "para-phernalia": {
+   "name": "Para-Phernalia",
+   "full": "Para-Phernalia (Softie)",
+   "about": "Softie emergency parachutes for pilots and aerobatic flyers.",
+   "bulletins": [
+    "Para-Phernalia (Softie)"
+   ],
+   "info": {
+    "site": "http://www.softieparachutes.com/",
+    "manuals_page": "http://www.softieparachutes.com/maintenance",
+    "bulletins_page": "http://www.softieparachutes.com/maintenance",
+    "owner": "Para-Phernalia, Inc., Arlington, Washington, USA (makes Softie pilot emergency parachutes since 1979)",
+    "status": "In business",
+    "support": "+1 (360) 435-7220, US toll free 800-877-9584, office@softieparachutes.com",
+    "tso": "Softie harness and container systems approved under FAA TSO-C23b, Standard Category (Softie Ram Air supplement, sec. 1.3); canopy limits depend on each canopy's own TSO category"
+   }
+  },
+  "paraflite": {
+   "name": "Paraflite",
+   "full": "Paraflite",
+   "about": "Older reserve and main canopies (Swift, Maxi) and containers. Paraflite is no longer in business; its bulletins are kept by Airborne Systems.",
+   "bulletins": [
+    "Paraflite"
+   ],
+   "info": {
+    "bulletins_page": "https://airborne-sys.com/riggers-corner/",
+    "owner": "Para-Flite, Inc. (Pennsauken, NJ, founded 1969) is part of Airborne Systems North America, now a TransDigm company; Airborne's own timeline says Irvin, Para-Flite and GQ came under one owner in 2001",
+    "status": "No longer in business"
+   }
   }
  }
 }

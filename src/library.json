@@ -196,6 +196,1326 @@
     "rigging/Parachute Rigger Practical Test Standards.pdf": {
       "official": "https://www.faa.gov/training_testing/testing/test_standards",
       "edition": "FAA-S-8081-25C, Nov 2023"
+    },
+    "main/precision/Ram-Air Parachute Owners Manual and Packing Instructions (Precision Flight Manual v5).pdf": {
+      "edition": "v5, copyright 2010",
+      "official": "https://www.precision.net/owners-manuals"
+    },
+    "main/precision/Owners Manual Raven & Falcon.pdf": {
+      "edition": "scanned copy, PDF created 2006",
+      "official": "https://www.precision.net/owners-manuals"
+    },
+    "main/precision/r-Max Reserve Canopy (p-n 18130124) Packing Instructions.pdf": {
+      "edition": "v5.0",
+      "official": "https://www.precision.net/owners-manuals"
+    },
+    "main/precision/Extended Repack Cycles and Service Life Limitations for Precision Aerodynamics Reserve Par.pdf": {
+      "edition": "PDF created 2011",
+      "official": "https://www.precision.net/owners-manuals"
+    },
+    "main/precision/Wrap-It Links installation instructions.pdf": {
+      "edition": "PDF created 2011",
+      "official": "https://www.precision.net/owners-manuals"
+    },
+    "main/precision/FAA TSO Authorization Letters (Raven, Falcon, P-124, Dash-M, TR Series, r-Max).pdf": {
+      "edition": "letters dated 1984 to 2003",
+      "official": "https://www.precision.net/"
+    },
+    "main/precision/r-Max 108 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 118 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 128 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 138 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 148 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 168 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 188 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 208 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 228 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 248 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 268 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/r-Max 288 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2009",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Falcon 150 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2006",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Falcon 175 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2006",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Falcon 195 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2006",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Falcon 215 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2006",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Falcon 235 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2006",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Falcon 265 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2006",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Falcon 300 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2006",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Nitron 88 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2020",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Nitron 98 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2014",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Nitron 108 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2014",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Nitron 120 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2014",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Nitron 150 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2014",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Nitron 170 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2014",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Voyager 180 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Voyager 200 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Voyager 220 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Voyager 240 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Voyager 260 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Voyager 280 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Voyager 300 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/trimspecs"
+    },
+    "main/precision/Xaos-27 58 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/copy-of-trimspecs"
+    },
+    "main/precision/Xaos-27 68 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/copy-of-trimspecs"
+    },
+    "main/precision/Xaos-27 78 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/copy-of-trimspecs"
+    },
+    "main/precision/Xaos-27 88 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/copy-of-trimspecs"
+    },
+    "main/precision/Xaos-27 98 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/copy-of-trimspecs"
+    },
+    "main/precision/Xaos-27 108 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2010",
+      "official": "https://www.precision.net/copy-of-trimspecs"
+    },
+    "main/precision/Xaos-27 118 Line Trim Specification Sheet.pdf": {
+      "edition": "PDF created 2012",
+      "official": "https://www.precision.net/copy-of-trimspecs"
+    },
+    "main/fluid-wings/Fluidwings General Parachute Owners Manual (FW-OM-GEN-001).pdf": {
+      "edition": "Rev A, August 2026",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Line Set Install.pdf": {
+      "edition": "2017 (modified 2022)",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Soft Link Installation Instructions.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Line Inspection Guidance (line checklist).pdf": {
+      "edition": "May 2024",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Line Wear.pdf": {
+      "edition": "June 2020",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Line Materials.pdf": {
+      "edition": "September 2024",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Tension Knot Prevention.pdf": {
+      "edition": "February 2022",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Prime Line Diagram.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/NX2 Line Map.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/Gangster Line Diagram.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/AirWolf 2 Line Map.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/SAW Line Map.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/HK Terminal Line Diagram.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/HK2 Line Diagram.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/HK3 Line Plan.pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/"
+    },
+    "main/fluid-wings/AirWolf Line Diagram (older model).pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/older-models/"
+    },
+    "main/fluid-wings/Wairwolf Line Diagram (older model).pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/older-models/"
+    },
+    "main/fluid-wings/Echo Line Map, P04 brakes (older model).pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/older-models/"
+    },
+    "main/fluid-wings/Helix Line Diagram (older model).pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/older-models/"
+    },
+    "main/fluid-wings/Nexus Line Diagram (older model).pdf": {
+      "edition": "",
+      "official": "https://www.fluidwings.com/rigging/older-models/"
+    },
+    "main/fluid-wings/Incident summary Skydive Dubai line failures (engineering review).pdf": {
+      "edition": "April 15, 2024",
+      "official": "https://www.fluidwings.com/education/"
+    },
+    "main/jyro/Line Trim and Offset Guide No Stabilizer Stop (A-B offset measuring).pdf": {
+      "edition": "V10, February 2026",
+      "official": "https://www.jyro.com/line-trim-charts/"
+    },
+    "main/jyro/Stabilizer Slack and Line Trim Guide 2 Stops.pdf": {
+      "edition": "February 2026",
+      "official": "https://www.jyro.com/line-trim-charts/"
+    },
+    "main/jyro/Stabilizer Slack and Line Trim Guide 3 Stops.pdf": {
+      "edition": "February 2026",
+      "official": "https://www.jyro.com/line-trim-charts/"
+    },
+    "main/icarus/Safire 3 Modification Guide (brake tab installation).pdf": {
+      "edition": "Revision 4, July 2025",
+      "official": "https://help.jyro.com/helpcentre/49464842806425-service-bulletin-20180301-v2-safire-3"
+    },
+    "main/icarus/Safire 3 Linemap (example, large).pdf": {
+      "edition": "2023",
+      "official": "https://help.jyro.com/helpcentre/49464842806425-service-bulletin-20180301-v2-safire-3"
+    },
+    "sport/paratec/NEXT Century Harness-Container Owners Manual.pdf": {
+      "edition": "Issue 04-2009",
+      "official": "https://paratec.de/downloads/"
+    },
+    "sport/paratec/Next Century Tandem Owners Manual.pdf": {
+      "edition": "Issue II/1, 10-2025",
+      "official": "https://paratec.de/downloads/"
+    },
+    "sport/paratec/NEXT Millennium Tandem Closing the Main Container.pdf": {
+      "edition": "",
+      "official": "https://paratec.de/downloads/"
+    },
+    "sport/paratec/Speed 2000 Reserve Owners Manual (Owners Manual - Betriebshandbuch, English and German).pdf": {
+      "edition": "",
+      "official": "https://paratec.de/downloads/"
+    },
+    "sport/paratec/RDS Slider System Manual (Handbuch - Manual, German and English).pdf": {
+      "edition": "2022",
+      "official": "https://paratec.de/downloads/"
+    },
+    "sport/paratec/Generic Packing Instructions for Main Canopies (Allgemeine Packanweisungen fuer die Hauptk.pdf": {
+      "edition": "Stand 30.07.2026",
+      "official": "https://paratec.de/downloads/"
+    },
+    "sport/paratec/NEXT Container Sizing Chart (container size vs reserve and main pack volume).pdf": {
+      "edition": "2023",
+      "official": "https://paratec.de/produkt/next-century/"
+    },
+    "sport/mars/REAL-X User Manual and Packing Instructions (P-001-05).pdf": {
+      "edition": "18th issue, 10/2015",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/REAL-X Student AFF User Manual and Packing Instructions (P-002-08).pdf": {
+      "edition": "9th edition, 02/2020",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/MACC User Manual and Packing Instructions (P-006-19).pdf": {
+      "edition": "2nd issue, 09/2019",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/STUDENT 01 User Manual and Packing Instructions (P-004-01).pdf": {
+      "edition": "11th issue, 02/2020",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/MarS I User Manual and Packing Instructions (P-001-01).pdf": {
+      "edition": "12th issue, 02/2020",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/RAX (RSL) automatic reserve opening system, User Manual (P-002-21).pdf": {
+      "edition": "1st issue, 02/2021",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/WITTY PLUS WP 110 to 310 Reserve Parachute, Technical Description and Packing Instructions.pdf": {
+      "edition": "14th edition, 06/2023",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/PZS-92 Reserve Parachute, Technical Description and Packing Instructions.pdf": {
+      "edition": "7th issue, 03/2015",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/Procedure for setting the reserve closing loop.pdf": {
+      "edition": "1st edition, 01/2013",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/MarS-T Tandem Container, Technical Description and Packing Instructions.pdf": {
+      "edition": "10th issue, 03/2015",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/HOP-330 Tandem Main Canopy, Technical Description, User Manual and Packing Instructions.pdf": {
+      "edition": "6th issue, 03/2015",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/WP 370 Tandem Reserve Parachute, Technical Description and Packing Instructions.pdf": {
+      "edition": "4th issue, 03/2015",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/ATL-15 (ATL-88-90-1A) Emergency Parachute User Manual.pdf": {
+      "edition": "Issue 8, 01.09.2021, from S/N 2146151",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/ATL-15 SL (ATL-88-90-1B) Emergency Parachute User Manual.pdf": {
+      "edition": "Issue 9, 11.04.2022, from S/N 2245003",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/ATL-88-90-1 Emergency Parachute User Manual.pdf": {
+      "edition": "Issue 17, 01.07.2022, from S/N 2298133",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/ATL-88-98-S-1 Emergency Parachute User Manual.pdf": {
+      "edition": "Issue 15, 19.05.2020, from S/N 2096014",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/ATL-88-92-S-1 Emergency Parachute User Manual.pdf": {
+      "edition": "Issue 16, 19.05.2020, from S/N 2097005",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/PTCH-P40 Pilot Emergency Seat Parachute System, Users Manual for Packing and Use.pdf": {
+      "edition": "Issue 3, 30.6.2017",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/PTCH-P50 Pilot Emergency Back Parachute System, Users Manual for Packing and Use.pdf": {
+      "edition": "Issue 3, 30.6.2017",
+      "official": "https://www.marsjev.com/download/manuals"
+    },
+    "sport/mars/Instructions for the ATL-88 Emergency Parachute Alternative Packing (appendix to SB M ATL-.pdf": {
+      "edition": "P-003-07, 2007",
+      "official": "https://www.marsjev.com/2--1"
+    },
+    "sport/mars/Instructions for the ATL-88-90 Emergency Parachute Alternative Packing (appendix to SB M A.pdf": {
+      "edition": "P-001-07, 2007",
+      "official": "https://www.marsjev.com/2--1"
+    },
+    "sport/mars/Instructions for the ATL-88-92-S Emergency Parachute Alternative Packing (appendix to SB M.pdf": {
+      "edition": "P-004-07, 2007",
+      "official": "https://www.marsjev.com/2--1"
+    },
+    "sport/butler/General Information for Parachute Riggers Servicing Products Manufactured by Butler Parach.pdf": {
+      "edition": "Rev E, January 10, 2025",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/Butler Personnel Canopies Assembly and Packing Instructions, HX Series and LoPo Series.pdf": {
+      "edition": "Rev G, December 20, 2024",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/Back Type Personnel Parachute Container Assembly and Packing Instructions.pdf": {
+      "edition": "Rev B, January 10, 2025",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/Seat Type Personnel Parachute Container Assembly and Packing Instructions.pdf": {
+      "edition": "Rev C, January 10, 2025",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/High Altitude Emergency Parachute System Assembly and Packing Instructions.pdf": {
+      "edition": "Rev G, 2024-12-15",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/High Speed Deployment Bag Assembly and Packing Instructions.pdf": {
+      "edition": "Rev C, January 10, 2025",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/Chest Pack Emergency Parachute System Assembly and Packing Instructions.pdf": {
+      "edition": "Rev D, December 11, 2024",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/Static Line Installation Instructions.pdf": {
+      "edition": "Initial Release, May 2008",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/SMARTChute Operations Manual.pdf": {
+      "edition": "Rev IR, 2007-04-10",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/SMARTChute Packing Manual.pdf": {
+      "edition": "Rev IR",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/Tethered Tandem Bundle Delivery System TT-600 and TT-1000 Assembly and Packing Instruction.pdf": {
+      "edition": "Rev D, October 10, 2025",
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/User Guide for Butler Emergency Parachute Systems.pdf": {
+      "edition": "Rev B, January 1, 2018",
+      "official": "https://www.butlerparachutes.com/resources/user-guides/"
+    },
+    "sport/butler/High Altitude Emergency Parachute System User Guide.pdf": {
+      "edition": "Rev F, 2022-12-21",
+      "official": "https://www.butlerparachutes.com/resources/user-guides/"
+    },
+    "sport/butler/Butler Fixed Tether Harness User Guide.pdf": {
+      "edition": "Rev B, June 15, 2023",
+      "official": "https://www.butlerparachutes.com/resources/user-guides/"
+    },
+    "sport/butler/User Guide for Aerobatic Cross-over Harness.pdf": {
+      "edition": "",
+      "official": "https://www.butlerparachutes.com/resources/user-guides/"
+    },
+    "sport/butler/User Guide for Capewell Canopy Release.pdf": {
+      "edition": "",
+      "official": "https://www.butlerparachutes.com/resources/user-guides/"
+    },
+    "sport/para-phernalia/Softie Emergency Parachutes Owners Manual and Packing Instructions.pdf": {
+      "edition": "Rev. 2.0, 8/09",
+      "official": "http://www.softieparachutes.com/maintenance"
+    },
+    "sport/para-phernalia/Softie Owners Manual and Packing Instructions for Ram Air Parachute Canopies in Softie Bac.pdf": {
+      "edition": "Rev. 1.1, 09/19",
+      "official": "http://www.softieparachutes.com/maintenance"
+    },
+    "sport/para-phernalia/Cotton Sweat Pad Washing Instructions.pdf": {
+      "edition": "2024",
+      "official": "http://www.softieparachutes.com/maintenance"
+    },
+    "sport/para-phernalia/Sheepskin Pad Washing Instructions.pdf": {
+      "edition": "2024",
+      "official": "http://www.softieparachutes.com/maintenance"
+    },
+    "sport/para-phernalia/Softie Airplane to Parachute Matching Guide.pdf": {
+      "edition": "Rev. 6.0, 6/26",
+      "official": "http://www.softieparachutes.com/choosingaparachute"
+    },
+    "tandem/upt/Tandem Vector Manual.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/08/Vector-2-Tandem-Manual.pdf"
+    },
+    "sport/upt/Vector II Manual.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Vector_II_Manual.pdf"
+    },
+    "sport/upt/Wonderhog Manual.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Wonderhog-Manual.pdf"
+    },
+    "sport/upt/Emergency Procedures Chart (poster).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2026/09/Emergency-Procedures-Poster.pdf"
+    },
+    "tandem/upt/Drogue Configurations Poster.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2026/08/DROGUE-CONFIGURATIONS.pdf"
+    },
+    "tandem/upt/Sigma II Reserve Canopy Packing Instructions (INSTRUCT-067).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2021/02/INSTRUCT-067-Sigma-2-Reserve-Canopy-Packing-Instructions.pdf"
+    },
+    "tandem/upt/TB Reserve Deployment Bag Closing Procedure (INSTRUCT-066).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2021/02/INSTRUCT-066-TB-Reserve-Deployment-Bag-Closing-Procedure.pdf"
+    },
+    "tandem/upt/Line Trim Chart Sigma 340-395 (LTC-026).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2021/03/LTC-026-SG340-395-Line-Trim-Chart.pdf"
+    },
+    "tandem/upt/Line Trim Chart VR 360 (LTC-041-C).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2021/03/LTC-041-C-VR_360-Line-Trim-Chart_c.pdf"
+    },
+    "tandem/upt/Line Trim Chart SR-340, SR-370.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2021/03/SR-Line-Trim-Chart.pdf"
+    },
+    "sport/upt/Student Harness Retractable Y Strap.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Student-Harness.pdf"
+    },
+    "sport/upt/Student Harness Adjustment Guide Addendum (INSTRUCT-003).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT-003-Sigma-Student-Harness-Adjustment-Guide.pdf"
+    },
+    "tandem/upt/Micro Sigma - Magnetic External Riser Cover Retrofit (INSTRUCT-035).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT-035-SIGMA-MAGNETIC-EXTERNAL-RISER-COVER-RETROFIT.pdf"
+    },
+    "tandem/upt/Sigma Magnetic External Riser Cover Retrofit (INSTRUCT-034).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT-034-MICRO-SIGMA-MAGNETIC-EXTERNAL-RISER-COVER-RETROFIT.pdf"
+    },
+    "tandem/upt/Sigma & Micro Sigma Magnetic Disc Cover (INSTRUCT-033).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT-033-SIGMA-MAIN-DISK-COVER-MAGNETIC-MODIFICATION.pdf"
+    },
+    "sport/upt/Proper Loop and Closing Reserve RSL Pin.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/proper_loop_and_closing_reserve_RSL_pin-1.pdf"
+    },
+    "sport/upt/Routing Cable For AAD Control Unit.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Rounting-Cable-for-AAD-Control-Unit-1.pdf"
+    },
+    "sport/upt/Instructions for AAD (CYPRES) Window Cover Retrofit.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Instructions-for-Cypres-Window-Cover-1.pdf"
+    },
+    "tandem/upt/Sigma Detachable Drogue Bridle Modification (Rigging WI-013 Rev 2) (Rev 2 (2005)).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Rigging-WI-013-REV_-2_28_Nov_2005_08_36_43.pdf"
+    },
+    "tandem/upt/RSL Sigma Split Modification (INSTRUCT-006).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT_006___RSL___Sigma_Split_Modification_14_18_531.pdf"
+    },
+    "sport/upt/Staging Loop Packing Instructions (INSTRUCT-005).pdf": {
+      "edition": "Rev 1",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT-005-STAGING-LOOP-PACKING-INSTRUCTIONS-REV-1-1.pdf"
+    },
+    "sport/upt/Staging Loop Grommet Installation Mod (INSTRUCT-007).pdf": {
+      "edition": "Rev 3",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTUCT-007-INSTRUCT-STAGING-LOOP-GROMMET-INSTALLATION-Rev3-1.pdf"
+    },
+    "tandem/upt/Drogue Kill Line Calibration.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT-0-6-Drogue-Kill-Line-Calibration.pdf"
+    },
+    "tandem/upt/Sigma II 340 & 370 Brake Setting Instructions (INSTRUCT-019).pdf": {
+      "edition": "Rev 0",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTUCT_019_Rev0-1.pdf"
+    },
+    "sport/upt/Cutaway Cable Trim Instructions.pdf": {
+      "edition": "Rev 1",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/CUTAWAY_CABLE_TRIM_INSTRUCTIONS_REV1-1.pdf"
+    },
+    "sport/upt/Proper Way To Set Excess Brake Line On Reserve Risers.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Proper_way_to_set_excess_brake_line_on_reserve_risers-1.pdf"
+    },
+    "tandem/upt/Sigma Tandem Reserve Riser compatibility and modification (INSTRUCT-062).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2020/12/INSTRUCT-062-Sigma-Tandem-Reserve-Riser-compatibility-and-modification.pdf"
+    },
+    "tandem/upt/Sigma II ALD Main Deployment Bag - Packing Instructions (INSTRUCT-077).pdf": {
+      "edition": "Rev 1",
+      "official": "https://uptvector.com/wp-content/uploads/2025/02/INSTRUCT-077-REV-1-Sigma-II-Main-Deployment-Bag-Packing-Instructions.pdf"
+    },
+    "tandem/upt/Drogue Disk Cover Installation (INSTRUCT-076).pdf": {
+      "edition": "Rev 0",
+      "official": "https://uptvector.com/wp-content/uploads/2025/03/INSTRUCT-076-Rev.-0-Drogue-Disk-Cover-Installation.pdf"
+    },
+    "sport/upt/Modular Comfort System (MCS) Installation (INSTRUCT-079).pdf": {
+      "edition": "Rev 0",
+      "official": "https://uptvector.com/wp-content/uploads/2025/06/Instruct-079-MCS-Installation-Rev-0.pdf"
+    },
+    "tandem/upt/Sigma Link Cover Installation (Instruct-083).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2026/07/Instruct-083-Sigma-Link-Cover-Installation.pdf"
+    },
+    "tandem/upt/Sigma Riser Protector Installation (Instruct-083).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2026/07/Instruct-083-Sigma-Riser-Protector-Installation.pdf"
+    },
+    "tandem/upt/Sigma II TB Pulley Recoil Ripcord Installation (Instruct-087).pdf": {
+      "edition": "Rev 0",
+      "official": "https://uptvector.com/wp-content/uploads/2026/12/Instruct-087-Rev-0-TB-Pulley-Recoil-Ripcord-Installation.pdf"
+    },
+    "sport/upt/Vector 2 Sizing.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/V2_sizing.pdf"
+    },
+    "sport/upt/PIA Canopy Volume Chart.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/12/PIA-Canopy-Volume.pdf"
+    },
+    "sport/upt/Pilot Chute Installation, Operations and Bridle Routing.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/Collapsible_Pilot_Chute_Installation.pdf"
+    },
+    "sport/upt/Split RSL - Vector 3 Modification (INSTRUCT-010).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT_010___Split_RSL___Vector_3_Modifaction__11_11_311.pdf"
+    },
+    "sport/upt/Split RSL - Vector 3 Installation Instructions (INSTRUCT-008).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/INSTRUCT_008___Split_RSL___Vector_3_Installation_Instructions_14_17_451-1.pdf"
+    },
+    "sport/upt/Skyhook Packing Instructions.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/09/09109skyhPackIns-2.pdf"
+    },
+    "sport/upt/UPT Tuck Tab - AAD Pocket Tongue Hinge Hand Tacking Instructions (INSTRUCT-059).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2022/12/INSTRUCT_059___UPT_Tuck_Tab___AAD_Pocket_Tongue_Hinge___Hand_Tacking_Instructions_09_45_41.pdf"
+    },
+    "sport/upt/Vector 3 Main Packing Tips (INSTRUCT-004).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2020/01/INSTRUCT-004-Vector-3-Micron-Packing-Tips-Tricks.pdf"
+    },
+    "sport/upt/Semi Stowless Bag Instructions.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2018/11/VStow-Bag-Instructions.pdf"
+    },
+    "sport/upt/Magnetic Riser Covers Kit V3 & Micron Installation (INSTRUCT-011).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2019/08/INSTRUCT_011_Magnetic_Riser_Cover_Kit_V3_Micron.pdf"
+    },
+    "sport/upt/2 Piece Leg Pad Cover Instructions.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2019/04/2piece-leg-covers.pdf"
+    },
+    "sport/upt/Removable Belly Band Install (INSTRUCT-060).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2019/10/INSTRUCT-060-Removable-Belly-Band-Install.pdf"
+    },
+    "sport/upt/Main Loop Anchor Retrofit Instructions.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2023/08/Main-Loop-Anchor-Retrofit-Instructions.pdf"
+    },
+    "sport/upt/Checking the polarity of the magnetic yoke flap.pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2025/05/Checking-magnetic-polarity.pdf"
+    },
+    "sport/upt/MUTANT Line Buffer Installation (TACO) (INSTRUCT-072).pdf": {
+      "edition": "Rev 1",
+      "official": "https://uptvector.com/wp-content/uploads/2026/07/INSTRUCT-072-NSTRUCT-MUTANT-LINE-BUFFER-INSTALLATION-Rev-1.pdf"
+    },
+    "sport/upt/MUTANT Belly Band Buffer Installation Instruction (Instruct-82).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2026/08/Instruct-82-Mutant-Belly-Band-Buffer.pdf"
+    },
+    "sport/upt/MUTANT Main Riser Magnetic Retainer (Instruct-086).pdf": {
+      "edition": "",
+      "official": "https://uptvector.com/wp-content/uploads/2026/09/Instruct-086-Mutant-Main-Riser-Magnetic-Retainer.pdf"
+    },
+    "tandem/strong/Service Life of Parachute Equipment.pdf": {
+      "edition": "",
+      "official": "https://strongparachutes.com/Portals/strong/docs/Documentation/Repairs/Service%20Life.pdf?ver=KtO4qftWTO3KAb1ZRjInkg%3d%3d"
+    },
+    "sport/peregrine/F SERIES Sizing Chart Rev 3.pdf": {
+      "edition": "Rev 3",
+      "official": "https://img1.wsimg.com/blobby/go/23415cda-2efe-455d-894b-db55620f079a/downloads/F%20SERIES%20Sizing%20Chart%20Rev%203.pdf?ver=1796783665229"
+    },
+    "sport/aerodyne/Icon Manual Addendum - Packing Without Skyhook.pdf": {
+      "edition": "Mar 2012",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Icon_Manual_Addendum_%E2%80%93_Packing_Without_Skyhook_Mar_2012.pdf"
+    },
+    "sport/aerodyne/Icon Manual (pre-neXgen).pdf": {
+      "edition": "Jan 2010",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Icon_Manual_(pre-neXgen)_Jan_2010.pdf"
+    },
+    "sport/aerodyne/Packing Instructions Semi Stowless Bag.pdf": {
+      "edition": "Jan 2021",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Packing_Instructions_Semi_Stowless_Bag_Jan_2021.pdf"
+    },
+    "sport/aerodyne/Packing instructions Aerodyne Magnetic Semi-Stowless Bag.pdf": {
+      "edition": "Jan 2018",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Packing_instructions_Aerodyne_Magnetic_Semi-Stowless_Bag_Jan_2018.pdf"
+    },
+    "sport/aerodyne/Soft Link Installation Guide.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Soft_Link_Installation_Guide.pdf"
+    },
+    "sport/aerodyne/A-Link Installation Guide.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/A-Link_Installation_Guide.pdf"
+    },
+    "sport/aerodyne/Alternate Bridle Routing.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Alternate_Bridle_Routing.pdf"
+    },
+    "sport/aerodyne/Cutaway Handle Field Replacement.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Cutaway_Handle_Field_Replacement.pdf"
+    },
+    "sport/aerodyne/Attaching and routing a CRW bridle on Triathlon canopies.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Attaching_and_routing_a_CRW_bridle_on_Triathlon_canopies.pdf"
+    },
+    "sport/aerodyne/A2 Tandem Brake Settings (w- Sigma container).pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/A2_Tandem_Brake_Settings_(w_Sigma_container).pdf"
+    },
+    "sport/aerodyne/AeroMARD Technical Information Sheet.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/AeroMARD-Technical-Information-SheetPDF.pdf"
+    },
+    "sport/aerodyne/Wingloading Explained.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Wingloading_Explained.pdf"
+    },
+    "sport/aerodyne/Icon Canopy Sizing Chart.pdf": {
+      "edition": "",
+      "official": "https://www.flyaerodyne.com/e_files/content/pdf/Icon_Canopy_Sizing_Chart.pdf"
+    },
+    "sport/velocity/Infinity Owners Manual (w-o MARD) (not shown (scanned PDF)).pdf": {
+      "edition": "",
+      "official": "https://velocityrigs.com/media/manual/manual-infinity.pdf"
+    },
+    "sport/velocity/Infinity Owners Manual (Northern Lite Enterprises).pdf": {
+      "edition": "",
+      "official": "https://velocityrigs.com/media/manual/manual-nl3-infinity-1pin.pdf"
+    },
+    "sport/velocity/Northern Lite III Owners Manual (Revised Feb. 1992).pdf": {
+      "edition": "",
+      "official": "https://velocityrigs.com/media/manual/manual-nl3-2pin.pdf"
+    },
+    "sport/velocity/Canopy Compatibility Chart.pdf": {
+      "edition": "",
+      "official": "https://velocityrigs.com/media/manual/canopy-compatibility-chart.pdf"
+    },
+    "sport/velocity/Installation of VSE Collapsible Pilot Chute (Pilot Chute Installment Instructions).pdf": {
+      "edition": "",
+      "official": "https://velocityrigs.com/media/manual/vse-pilot-chute-instructions.pdf"
+    },
+    "sport/velocity/3-Ring Release Cable Trim Procedure (Product Modification Procedure).pdf": {
+      "edition": "2005-03-10",
+      "official": "https://velocityrigs.com/media/manual/3-ring-release-cable-trim-procedure.pdf"
+    },
+    "sport/velocity/Infinity Owners Manual Supplement - CYPRES Cutter Location.pdf": {
+      "edition": "Revision A",
+      "official": "https://velocityrigs.com/media/manual/supplement-cypres-cutter-location.pdf"
+    },
+    "sport/velocity/Party Bag Packing Instructions.pdf": {
+      "edition": "Rev. 1",
+      "official": "https://velocityrigs.com/media/manual/party-bag.pdf"
+    },
+    "sport/mirage/RTS Owners Manual (not shown (PDF created 2002-12-16)).pdf": {
+      "edition": "",
+      "official": "https://miragesys.com/wp-content/uploads/Support/Manuals/RTS-Owners-Manual.pdf"
+    },
+    "sport/sun-path/Aviator Manual.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/P124-Aviator.pdf"
+    },
+    "sport/sun-path/CPX Manual.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/CPXManual-03-07-2016.pdf"
+    },
+    "sport/sun-path/CPX Canopy Compatibility chart.pdf": {
+      "edition": "2019",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/CPX-volume-chart-2019.pdf"
+    },
+    "sport/sun-path/MOJO packing instructions.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/MOJO-Installation1_0.pdf"
+    },
+    "sport/rigging-innovations/Curv manual.pdf": {
+      "edition": "2016",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/CurvManual-03-07-16.pdf"
+    },
+    "sport/rigging-innovations/CURV Canopy Compatibility chart.pdf": {
+      "edition": "2019",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/curv-volume-chart-2019.pdf"
+    },
+    "sport/rigging-innovations/Talon FS-FX Overview.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/FS-Overview.pdf"
+    },
+    "sport/rigging-innovations/Talon FS-FX Section 1 - General Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/FS-Section-1-General-Information-1.pdf"
+    },
+    "sport/rigging-innovations/Talon FS-FX Section 2 - Component Compatibility.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/FS-Section-2-Component-Compatibility-1.pdf"
+    },
+    "sport/rigging-innovations/Talon FS-FX Section 3 - User Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/FS-Section-3-User-Information-1.pdf"
+    },
+    "sport/rigging-innovations/Talon FS-FX Section 4 - Rigger Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/FS-Section-4-Rigger-Information-1.pdf"
+    },
+    "sport/rigging-innovations/Talon FX Supplemental reserve packing instructions.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/TALON-FX-Supplement.pdf"
+    },
+    "sport/rigging-innovations/Telesis 3 Overview.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Telesis-3-Overview.pdf"
+    },
+    "sport/rigging-innovations/Telesis 3 Section 1 - General Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Telesis-3-Section-1-General-Information.pdf"
+    },
+    "sport/rigging-innovations/Telesis 3 Section 2 - Component Compatibility.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Telesis-3-Section-2-Component-Compatibility.pdf"
+    },
+    "sport/rigging-innovations/Telesis 3 Section 3 - User Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Telesis-3-Section-3-User-Information.pdf"
+    },
+    "sport/rigging-innovations/Telesis 3.0 Section 4 - Rigger Information.pdf": {
+      "edition": "Rev 1.2",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Tel-3.0-Section-4-Rev1.2.pdf"
+    },
+    "sport/rigging-innovations/Voodoo Overview.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Voodoo-Overview.pdf"
+    },
+    "sport/rigging-innovations/Voodoo Section 1 - General Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Voodoo-Section-1-General-Information.pdf"
+    },
+    "sport/rigging-innovations/Voodoo Section 2 - Component Compatibility.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Voodoo-Section-2-Component-Compatibility.pdf"
+    },
+    "sport/rigging-innovations/Voodoo Section 3 - User Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Voodoo-Section-3-User-Information.pdf"
+    },
+    "sport/rigging-innovations/Voodoo Section 4 - Rigger Information.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Voodoo-Section-4-Rigger-Information.pdf"
+    },
+    "sport/sun-path/PMP 1259 Aviator steering toggle modification.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/PMP-1259.pdf"
+    },
+    "sport/sun-path/PMP 1233 Cypres Retrofit.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/PMP1233-Cypres-Retrofit.pdf"
+    },
+    "sport/sun-path/PMP 1239A Revised Cypres Control Unit Re-location.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/PMP1239A.pdf"
+    },
+    "sport/sun-path/PMP 1244 Release handle cable length.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/PMP1244-Rel-cable.pdf"
+    },
+    "sport/sun-path/PMP 1253 Main Risers Anti-twist.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/PMP1253-Main-Risers-Anti-twist.pdf"
+    },
+    "sport/rigging-innovations/PMP 1254 Telesis 2 RSL sleeve.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/PMP1254-Tel-2-RSL-sleeve.pdf"
+    },
+    "sport/sun-path/PMP 1262.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Pmp1262.pdf"
+    },
+    "sport/sun-path/PMP 1243A Hard housing retrofit.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/PMP1243A.pdf"
+    },
+    "sport/rigging-innovations/How to stow the brakes on RI swoop risers.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/HOW-TO-STOW-THE-BRAKES-ON-RI-SWOOP-RISERS-1.pdf"
+    },
+    "sport/rigging-innovations/RI Container Volume Chart.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/RI-Volume-Chart.pdf"
+    },
+    "sport/rigging-innovations/RI Glossary.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/RI-Glossary.pdf"
+    },
+    "sport/rigging-innovations/RI Measuring Guide.pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/RI_Measuring-Guide.pdf"
+    },
+    "sport/rigging-innovations/Vigil 2 Installation (RI containers).pdf": {
+      "edition": "",
+      "official": "https://sunpath.com/wp-content/uploads/2024/08/Vigil-2-Installation.pdf"
+    },
+    "sport/wings/Using the Optional Semi-Stowless Deployment Bag.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/Wings_using_the_semi-stowless_d-bag.pdf"
+    },
+    "sport/wings/Stowing the Optional Swoop Toggles & Risers.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/Wings_swoop-toggle_instructions.pdf"
+    },
+    "sport/wings/Installing the Optional Reserve Boost RSL Extension Lanyard.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/attaching_boost_extension_lanyard.pdf"
+    },
+    "sport/wings/Installing the Optional Reserve Boost RSL Extension Lanyard (boost extension to RSL attach.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/boost-extension_to_rsl-attachment.pdf"
+    },
+    "sport/wings/New vs. Old Reserve Cable - RSL Routing.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/old-vs-new_ripcord-routing.pdf"
+    },
+    "sport/wings/Packing the Reserve using the Reserve Boost MARD on New Model Wings.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/reserve_boost_routing-newer_wings.pdf"
+    },
+    "sport/wings/Packing the Reserve using the Reserve Boost MARD on Older Model Wings.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/reserve_boost_routing-older_wings.pdf"
+    },
+    "sport/wings/Reserve Ripcord Routing without the RSL, Older Models.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/reserve_ripcord_routing-older_models.pdf"
+    },
+    "sport/wings/Wings Reserve Loop Length.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/reserve-loop_length_public.pdf"
+    },
+    "sport/wings/Packing the Reserve using the Reserve Boost MARD with new RSL Lanyard.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/reserve-packing_mard.pdf"
+    },
+    "sport/wings/Wings 3-Ring Assembly.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/wings_3-ring_assembly.pdf"
+    },
+    "sport/wings/Replacing the Wings Cutaway Handle (cable length and instructions).pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/wings_cutaway_cable_length_and_instructions.pdf"
+    },
+    "sport/wings/Wings Container Canopy Sizing.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/wings-container_canopy-sizing.pdf"
+    },
+    "sport/wings/Wings Argus Info.pdf": {
+      "edition": "",
+      "official": "https://skydivewings.com/wp-content/uploads/2024/06/wings-argus-info.pdf"
+    },
+    "main/performance-designs/PD Reserve Break-To-Toggle Adjustment Instructions.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_74c7f5c569ef471488de01cf4b0830c9.pdf"
+    },
+    "main/performance-designs/Velocity-Comp Velo Break-To-Toggle Extension.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_1498896d9bf54bf8a2c5ba6100875761.pdf"
+    },
+    "main/performance-designs/Main Soft Link Instructions.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_d7ae2b7c7aab47a8abc3c2eae9d11383.pdf"
+    },
+    "main/performance-designs/Tail Pocket and Retractable Bridle Instructions.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_398419b542874c338fd9b230633458c4.pdf"
+    },
+    "main/performance-designs/Reserve Soft Link Instructions.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_b7eb1f8125c144b1a860bfd6170b427e.pdf"
+    },
+    "main/performance-designs/Horizon Packing Manual.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_c181ee77a4d94ca9b55c8dcd081bc584.pdf"
+    },
+    "main/performance-designs/Zero Manual.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_2687c73cb5724a08b5758b4e1419ddb3.pdf"
+    },
+    "main/performance-designs/Measuring Slider (Flat).pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_1973e958dcf84c3880929c8bd4c5032f.pdf"
+    },
+    "main/performance-designs/Measuring Slider (Dome).pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_7bc66c451bd44fa7b7cb50576659f591.pdf"
+    },
+    "main/performance-designs/Lightweight Orange Vectran Sewing Instructions.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_f7d165cb15d949babb1aa115df740f5e.pdf"
+    },
+    "main/performance-designs/Measuring Stabilizer Slack.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_d4cd3a27ad8745adb33f1a52723ed2ca.pdf"
+    },
+    "main/performance-designs/Line Trim Chart Instructions.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_0dbd108945384551a65bee73f4d65916.pdf"
+    },
+    "main/performance-designs/PD Reserve Read More (flight characteristics-info).pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_b05d7ce0c6bb43b880d985e13cd088c6.pdf"
+    },
+    "main/performance-designs/PD Reserve Line Trim Chart 99-143.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_548799b49c6d4886b715b5159ce2cd15.pdf"
+    },
+    "main/performance-designs/PD Reserve Line Trim Chart 160-281.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_6ef9321bf6a94e6dbf58e5052678f140.pdf"
+    },
+    "main/performance-designs/Measure Line Trims (reserve).pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_22b79c4250df4ce5b0da01574bf74c9d.pdf"
+    },
+    "main/performance-designs/Optimum Reserve Information and Flight Characteristics.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_24f55b8a92534e759b81b2d7410b3319.pdf"
+    },
+    "main/performance-designs/Optimum Line Trim Chart 99-143.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_54e048b0b03d4e969c80a65ba809a7e9.pdf"
+    },
+    "main/performance-designs/Optimum Line Trim Chart 160-253.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_29d97b8c3e37408292ccbe3975d02f76.pdf"
+    },
+    "main/performance-designs/Choosing The Right Canopy, Part 1.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_3dda3861668f460893bce6b82f23a8ac.pdf"
+    },
+    "main/performance-designs/Turbulence The Invisible Hazard.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_241b00733d9648868f42f3a0bcabc0a6.pdf"
+    },
+    "main/performance-designs/How To Prevent Hard Openings.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_f7df9af5d1024c61ac1525e6ee8791a8.pdf"
+    },
+    "main/performance-designs/PD Sabre 97-107 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_e5e82d59852c4b21a1bfbd4d52a86b29.pdf"
+    },
+    "main/performance-designs/PD Sabre 120-170 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_024d1a2cec244021a2effc2080792e34.pdf"
+    },
+    "main/performance-designs/PD Sabre 190-230 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_3b3f640b4e3e4f45ae140bdbe4b6da79.pdf"
+    },
+    "main/performance-designs/PD Sabre CREW 190-230 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_20845549745e456a9fd907ba092aa05b.pdf"
+    },
+    "main/performance-designs/PD Sabre Wing Load Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_a9b0fc116168462a908bdea7b8c3fdb6.pdf"
+    },
+    "main/performance-designs/PD Sabre2 97-170 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_679cb12021cf4c77803d3aa25b55c959.pdf"
+    },
+    "main/performance-designs/PD Sabre2 190-260 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_766593c2e66143bfa19725a386961450.pdf"
+    },
+    "main/performance-designs/PD Sabre2 Flight Characteristics.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_a78b398fa2524dcf8333318899934313.pdf"
+    },
+    "main/performance-designs/Velocity 75-120 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_8b38acd929b24af4bb4b6535da8a7715.pdf"
+    },
+    "main/performance-designs/Velocity Flight Characteristics.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_92eb2bf3883c497d91c89dfcd65b3bb7.pdf"
+    },
+    "main/performance-designs/Velocity Wingload Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_8356e9bba6134668a1777a0669a678dc.pdf"
+    },
+    "main/performance-designs/PD 9 Cell 135-170 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_b86c99a910f3447ea2bed9bb999e638b.pdf"
+    },
+    "main/performance-designs/PD 9 Cell 190-340 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_9f92d14f04ce4dfda448547c547183c7.pdf"
+    },
+    "main/performance-designs/PD 9 Cell 400 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_7f271a8296ef4678aac9ca5bf93b4c54.pdf"
+    },
+    "main/performance-designs/PD 9 Cell CREW 150-170 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_03de76a1cd8e48138024c79bc3e7554f.pdf"
+    },
+    "main/performance-designs/PD 9 Cell CREW 190-300 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_11dbdd7fbc144170b2552e9bfa1a7aac.pdf"
+    },
+    "main/performance-designs/PD 7-Cell 143 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_bbe2a993ebe0494695030fe04445aef3.pdf"
+    },
+    "main/performance-designs/PD 7 Cell 160-281 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_1a37116d515d43bf9ad918149c7724db.pdf"
+    },
+    "main/performance-designs/Vengeance 89-170 Line Trim Chart.pdf": {
+      "edition": "",
+      "official": "https://www.performancedesigns.com/_files/ugd/cc1125_2cf8a5f0f0794edc9b2b2272d7334f45.pdf"
+    },
+    "aad/cypres/Pilot Information sheet (14133029).pdf": {
+      "edition": "04-2024",
+      "official": "https://dl.cypres.aero/userguide/14133029_pilot_information.pdf"
+    },
+    "aad/cypres/Smoke Jumper CYPRES 2 User Guide (English) 991014.pdf": {
+      "edition": "09-2026",
+      "official": "https://dl.cypres.aero/userguide/991014_smoke_jumper_cypres_2_user_guide_en.pdf"
+    },
+    "aad/cypres/Understanding the CYPRES Maintenance Policy (white paper).pdf": {
+      "edition": "2012",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/White-Paper-Main-lifetime-en-2012.245.pdf"
+    },
+    "aad/cypres/CYPRES Maintenance Procedure.pdf": {
+      "edition": "",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/maintenance_what-is-done_01.203.pdf"
+    },
+    "aad/cypres/Transportation Regulations Regarding Lithium Batteries & the CYPRES.pdf": {
+      "edition": "",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/Security-Checks-on-Airports_batteries_01-1.pdf"
+    },
+    "aad/cypres/Airport Security Document - TSA, USA.pdf": {
+      "edition": "",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/Transportation-Security-Administration-USA.pdf"
+    },
+    "aad/cypres/Airport Security Document - BAM Germany (English).pdf": {
+      "edition": "",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/BAM_english.pdf"
+    },
+    "aad/cypres/Airport Security Document - CAA United Kingdom.pdf": {
+      "edition": "",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/UK-CAA.pdf"
+    },
+    "aad/cypres/Airport Security Document - CASA Australia.pdf": {
+      "edition": "",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/CASA-Australia.pdf"
+    },
+    "aad/cypres/Airport Security Document - CAA New Zealand.pdf": {
+      "edition": "",
+      "official": "https://www.cypres.aero/wp-content/uploads/2016/07/NZ-CAA-CYPRES-Non-Dangerous.pdf"
+    },
+    "aad/cypres/Airport Security Document - DGAC France.pdf": {
+      "edition": "2020-09-08",
+      "official": "https://www.cypres.aero/wp-content/uploads/2025/02/2020-09-08-MINISTERE-DE-LA-TRANSITION-ECOLO-EXCLUSION-MARCHANDISES-DANGEREUSES-1-1.pdf"
+    },
+    "aad/cypres/Military M CYPRES 2 Users Guide (English) 991102.pdf": {
+      "edition": "07-2026",
+      "official": "https://dl.cypres.aero/military/userguide/991102_m_cypres_2_users_guide_en.pdf"
+    },
+    "aad/cypres/Military M CYPRES 2 Users Guide (US English) 991105.pdf": {
+      "edition": "07-2026",
+      "official": "https://dl.cypres.aero/military/userguide/991105_m_cypres_2_users_guide_e_us.pdf"
+    },
+    "aad/cypres/Military M CYPRES 2 Quick Guide 14133030.pdf": {
+      "edition": "10-2026",
+      "official": "https://dl.cypres.aero/military/userguide/14133030_m_cypres_2_quick_guide.pdf"
+    },
+    "aad/cypres/Military Aircrew CYPRES 2 Users Guide (English) 991013.pdf": {
+      "edition": "12-2026",
+      "official": "https://dl.cypres.aero/military/userguide/991013_aircrew_cypres_2_users_guide_en.pdf"
+    },
+    "aad/cypres/Military CYPRES Time User Guide (English) 991018.pdf": {
+      "edition": "07-2023",
+      "official": "https://dl.cypres.aero/military/userguide/991018_cypres_time_user_guide_en.pdf"
+    },
+    "aad/cypres/Military CYPRES SLS Users Guide 991026.pdf": {
+      "edition": "07-2026",
+      "official": "https://dl.cypres.aero/military/userguide/991026_cypres_SLS_users_guide.pdf"
+    },
+    "aad/m2/H-C NEXT NENS X - assembly instructions for m2 AAD (PARATEC).pdf": {
+      "edition": "",
+      "official": "https://www.m2aad.com/wp-content/uploads/2018/12/assembling_m2_aad_hc_next_nens_x.pdf"
+    },
+    "aad/vigil/Addendum battery life span change from 10 to 12 years.pdf": {
+      "edition": "",
+      "official": "https://www.vigil.aero/_files/ugd/ac507a_180d217199cc497e985c68fb2c7cda32.pdf"
+    },
+    "aad/vigil/Manual Vigil download box, US.pdf": {
+      "edition": "V2023.03",
+      "official": "https://www.vigil.aero/_files/ugd/ac507a_b025dd0e948143b9bf8af9419758e0dd.pdf"
+    },
+    "aad/vigil/Vigil II Users Manual (latest), US ENG.pdf": {
+      "edition": "v II.06",
+      "official": "https://www.vigil.aero/_files/ugd/ac507a_69678dad1982444d848c3d4c75badb26.pdf"
+    },
+    "aad/vigil/Vigil I Users Manual, ENGLISH.pdf": {
+      "edition": "",
+      "official": "https://www.vigil.aero/_files/ugd/ac507a_4b4f4f1ddcbc4cffbf23ab291eacfa08.pdf"
+    },
+    "altimeter/alti-2/Atlas User Manual English (D-90360).pdf": {
+      "edition": "Rev C",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/D-90360-Manual-Atlas-User-Rev-C-lwjeoq.pdf?v=1796113450"
+    },
+    "altimeter/alti-2/Atlas Quick Start Guide.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/ATLAS-QUICK-START-GUIDE-ax1y0e.pdf?v=1796113447"
+    },
+    "altimeter/alti-2/N3 Quick Start Guide.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/NE-QUICK-START-GUIDE-ivpxib_dd020154-e91e-44ee-90eb-d2aee4df1284.pdf?v=1796113581"
+    },
+    "altimeter/alti-2/N3 Audio User Manual English.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/N3-AUDIO-USER-GUIDE-ENGLISH-zhgj2c.pdf?v=1796113468"
+    },
+    "altimeter/alti-2/Altimaster II Galaxy User Manual English.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/ALT-II-GALAXY-USER-MANUAL-ENGLISH-e6pe0g.pdf?v=1796113436"
+    },
+    "altimeter/alti-2/Mercury User Update Guide.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/User-Update-Guide-Mercury.pdf?v=1796112819"
+    },
+    "altimeter/alti-2/MA-10 Linear (Operation and Maintenance) User Manual.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/MA-10-OPERATION-AND-MANTEINANCE-MANUAL-ENGLISH-fwiyrq.pdf?v=1796113445"
+    },
+    "altimeter/alti-2/MA-10 Compressed User Manual.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/MA-10-COMPRESSED-USER-MANUAL-6-l0lud4.pdf?v=1796113446"
+    },
+    "altimeter/alti-2/MA-10 Field Test Procedure.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/MA-10-UD-FIELD-TEST-2unxc2.pdf?v=1796113448"
+    },
+    "altimeter/alti-2/MA-10 Transmitter User Manual.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/MA-10-TRANSMITTER-USER-MANUAL-viopbz.pdf?v=1796113451"
+    },
+    "altimeter/alti-2/MA-12 User Manual (before 2024, without upgrade) D-90410.pdf": {
+      "edition": "Rev F",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/D-90410-Manual-MA-12-User-Rev-F-smdhkj.pdf?v=1796113468"
+    },
+    "altimeter/alti-2/MA-12 - MA-12 Hybrid - MA-15A User Manual (mBar & inHg, QFE-QNH) D-90479.pdf": {
+      "edition": "Rev B",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/D-90479-Manual-MA-12-MA-12-Hybrid-MA-15A-User-Rev-B-z1lnjr.pdf?v=1796113471"
+    },
+    "altimeter/alti-2/TC-10 User Manual.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/TC10-USER-MANUAL-ENGLISH-bsjnsy.pdf?v=1796113473"
+    },
+    "altimeter/alti-2/TC-21-22 User Manual.pdf": {
+      "edition": "",
+      "official": "https://cdn.shopify.com/s/files/1/0629/8520/7926/files/TC-21-USER-MANUAL-ENGLISH-cy7g2d.pdf?v=1796113476"
+    },
+    "rigging/faa/Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Ri.pdf": {
+      "edition": "",
+      "official": "https://www.faa.gov/sites/faa.gov/files/training_testing/testing/supplements/amt_pr_akts.pdf"
+    },
+    "uspa/Group Membership Manual (Man_GM.pdf).pdf": {
+      "edition": "",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=t1-fOhsFucM%3d&portalid=0"
+    },
+    "uspa/USPA Drop Zone Compliance and Safety Inspection Checklist.pdf": {
+      "edition": "",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=U0apGuk7v68%3d&portalid=0"
+    },
+    "uspa/Military Transition Proficiency Card.pdf": {
+      "edition": "",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=DRnihX5PNZo%3d&portalid=0"
+    },
+    "uspa/License Exam Answer Sheet.pdf": {
+      "edition": "",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=YPaBArRXmxk%3d&portalid=0"
+    },
+    "uspa/PRO Rating - Proficiency Card Application (Form_PRO_HP_ProfCardApp.pdf).pdf": {
+      "edition": "",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=ecR-ZNLqj3w%3d&portalid=0"
+    },
+    "uspa/FAA Form 7711-2 Attachment for Skydiving Demonstrations.pdf": {
+      "edition": "",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=Bl9uxgjYM_M%3d&portalid=0"
+    },
+    "uspa/Taking Parachutes Along (TSA letter, misc_tsaletter.pdf).pdf": {
+      "edition": "",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=HMwtmvGVMig%3d&portalid=0"
+    },
+    "uspa/AC 90-66B Change 1 - Recommended Standard Traffic Patterns (USPA copy).pdf": {
+      "edition": "AC 90-66B Chg 1",
+      "official": "https://www.uspa.org/LinkClick.aspx?fileticket=WxC0L_MwKMY%3d&portalid=0"
     }
   }
 }

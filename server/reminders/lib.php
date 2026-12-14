@@ -121,7 +121,8 @@ const RG_MAKERS = [   // current makers plus older ones riggers still see on res
                   'Paraflite', 'Paratec', 'Performance Designs', 'Precision Aerodynamics', 'Strong (Paradigm)', 'UPT'],
     'main' => ['Aerodyne', 'Atair', 'Firebird', 'Flight Concepts', 'Fluid Wings', 'Icarus Canopies (NZ Aerosports)', 'JYRO', 'MarS', 'Parachute Systems', 'Paraflite',
                'Paratec', 'Performance Designs', 'Precision Aerodynamics', 'Squirrel', 'Strong (Paradigm)', 'UPT'],
-    'container' => ['Aerodyne', 'Basik Air Concept', 'Jump Shack', 'Mirage', 'Para-Phernalia', 'Parachutes de France', 'Peregrine', 'Rigging Innovations', 'Strong (Paradigm)', 'Sun Path', 'UPT', 'Velocity', 'Wings'],
+    'container' => ['Aerodyne', 'Basik Air Concept', 'Butler Parachute Systems', 'Firebird', 'Jump Shack', 'MarS', 'Mirage', 'Para-Phernalia', 'Parachutes de France', 'Paratec',
+                    'Peregrine', 'Rigging Innovations', 'Strong (Paradigm)', 'Sun Path', 'UPT', 'Velocity', 'Wings'],
     'aad' => ['Cypres', 'FXC', 'MarS m2', 'Vigil'],
 ];
 // Every choice for one part of a jumper's own rig: the library's gear (it links manuals and bulletins),

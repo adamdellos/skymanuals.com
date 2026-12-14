@@ -390,9 +390,15 @@ GEAR_MODELS = {k: v for k, v in json.loads(read("gear_models.json")).items() if 
 for _p, _mm in GEAR_MODELS.items():
     _known = set(RG_MAKERS[_p]) | {MAKERS[c["maker"]]["name"] for c in LIBD["my_rig"][_p]}
     assert set(_mm) <= _known, f"gear_models.json {_p}: unknown makers {set(_mm) - _known}"
+# A group's "items" show on the homepage card; its "more" (installation sheets, trim charts, retrofits and the like)
+# only on the maker's page, their own document pages and in search.
+def g_items(g):
+    return g["items"] + g.get("more", [])
+
+
 for _s in LIBD["sections"] + [{"id": "most", "groups": [{"items": LIBD["most_used"]}]}]:
     for _g in _s["groups"]:
-        for _i in _g["items"]:
+        for _i in g_items(_g):
             assert (_i["kind"] == "download") == _i["href"].startswith("download/"), ("manuals.json: kind does not match href", _i)
             assert _i["kind"] in ("download", "forward"), _i
 SBD = json.loads(read("bulletins.json")) if os.path.exists(os.path.join(HERE, "bulletins.json")) else {"makers": []}
@@ -480,7 +486,7 @@ def rigpick_html():
 
 
 def myrig_html():
-    docs_label = {i["href"]: i["label"] for s in LIBD["sections"] for g in s["groups"] for i in g["items"]}
+    docs_label = {i["href"]: i["label"] for s in LIBD["sections"] for g in s["groups"] for i in g_items(g)}
     parts = [("container", "Container"), ("main", "Main canopy"), ("reserve", "Reserve canopy"), ("aad", "AAD"), ("altimeter", "Altimeter")]
     data = {"opts": {}, "sb": {}, "makers": {}}
     selects = []
@@ -1548,6 +1554,26 @@ if HAS_SB:
 		.mk-cat{{font-size:0.8em;color:var(--tx2);font-weight:normal;}}
 		.mk-grid{{columns:2 220px;}}
 	</style>"""
+    MK_CSS = MK_CSS.replace("</style>", """		.mk-info{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:12px 0;padding:10px 14px;border:1px solid var(--bt1);border-radius:8px;}
+		.mk-info dt{font-weight:bold;}.mk-info dd{margin:0;}
+	</style>""")
+
+    def maker_info(mk, site):
+        # Facts about the maker from its own website (manuals.json "info"): who makes it now, where to get help.
+        i = mk.get("info", {})
+        link = lambda u: f'<a rel="noopener" target="_blank" href="{html.escape(u)}">{html.escape(urllib.parse.urlparse(u).netloc + urllib.parse.urlparse(u).path.rstrip("/"))}</a>'
+        rows = [("Official site", link(i.get("site") or site) if (i.get("site") or site) else ""),
+                ("Manuals page", link(i["manuals_page"]) if i.get("manuals_page") else ""),
+                ("Bulletins page", link(i["bulletins_page"]) if i.get("bulletins_page") else ""),
+                ("Company", html.escape(i.get("owner", ""))),
+                ("Status", html.escape(i.get("status", ""))),
+                ("Support", html.escape(i.get("support", ""))),
+                ("Approvals", html.escape(i.get("tso", "")))]
+        rows = [(k, v) for k, v in rows if v]
+        if len(rows) < 2:
+            return ""
+        return '<dl class="mk-info">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"
+
     by_maker = {}
     for s in LIBD["sections"]:
         for g in s["groups"]:
@@ -1555,9 +1581,9 @@ if HAS_SB:
                 by_maker.setdefault(g["maker"], []).append((s, g))
     for slug, mk in MAKERS.items():
         groups = by_maker.get(slug, [])
-        items = []
+        items, extra = [], []
         for s, g in groups:
-            for it in g["items"]:
+            for it in g_items(g):
                 h = it["href"]
                 links, meta = [], []
                 if it["kind"] == "download":
@@ -1571,7 +1597,7 @@ if HAS_SB:
                 else:
                     ext = ' rel="noopener" target="_blank"' if h.startswith("http") else ""
                     links.append(f'<a href="{html.escape(h)}"{ext}>Open</a>')
-                items.append(f'<li><span class="mk-t">{html.escape(it["label"])}</span> <span class="mk-cat">{html.escape(s["title"])}</span>'
+                (items if it in g["items"] else extra).append(f'<li><span class="mk-t">{html.escape(it["label"])}</span> <span class="mk-cat">{html.escape(s["title"])}</span>'
                              + (f'<span class="mk-m">{" &middot; ".join(meta)}</span>' if meta else "")
                              + f'<div class="mk-l">{" &middot; ".join(links)}</div></li>')
         bl = maker_bulletins(slug)
@@ -1586,7 +1612,7 @@ if HAS_SB:
             sb_html = ""
         site = next((m.get("site") for m in sbm if m.get("site")), "")
         cats = sorted({s["title"] for s, _ in groups})
-        n = len(items)
+        n = len(items) + len(extra)
         title = f'{mk["name"]} Manuals and Service Bulletins | Sky Manuals'
         if len(title) > 60:
             title = f'{mk["name"]} Manuals and Bulletins | Sky Manuals'
@@ -1594,9 +1620,11 @@ if HAS_SB:
         body = (f'<p class="meta"><a href="/">All manuals</a> &middot; <a href="/manuals/">All makers</a></p>'
                 f'<h1>{html.escape(mk["full"])} Manuals' + (" and Service Bulletins" if sb_html else "") + '</h1>'
                 f'<p>{html.escape(mk["about"])}</p>'
+                + maker_info(mk, site)
                 + (f'<p class="meta">{n} document{"s" if n != 1 else ""} in {", ".join(html.escape(c) for c in cats)}.'
                    + (f' Official website: <a rel="noopener" target="_blank" href="{html.escape(site)}">{html.escape(urllib.parse.urlparse(site).netloc)}</a>.' if site else "") + "</p>")
-                + f'<h2>Manuals</h2><ul class="mk-list">{"".join(items)}</ul>'
+                + (f'<h2>Manuals</h2><ul class="mk-list">{"".join(items)}</ul>' if items else '<p>We have no manuals from this maker yet. Its bulletins are below.</p>')
+                + (f'<h2>Rigging, packing and installation documents</h2><ul class="mk-list">{"".join(extra)}</ul>' if extra else "")
                 + (f'<h2>Service bulletins</h2>{sb_html}' if sb_html else "")
                 + '<p class="callout"><b>Save your gear:</b> pick it in <a href="/#myrig">My Rig</a> on the homepage to see your manuals, the bulletins that mention it and your reserve repack date in one place.</p>'
                 + '<p class="sources">Manuals and bulletins belong to their publishers and are kept here so they are easy to find. The official source wins if anything here differs.</p>')
@@ -1720,7 +1748,7 @@ if HAS_REMINDERS:
     write("reminders/index.php", read("pages/reminders-forward.php"))
     # manuals and service bulletins for every gear choice, matched exactly as My Rig on the homepage matches them
     sbm = {}
-    _dl = {i["href"]: i["label"] for sx in LIBD["sections"] for gx in sx["groups"] for i in gx["items"]}
+    _dl = {i["href"]: i["label"] for sx in LIBD["sections"] for gx in sx["groups"] for i in g_items(gx)}
     for _p, _cs in LIBD["my_rig"].items():
         for c in _cs:
             _kw = [k.lower() for k in c["kw"]]; _nx = [k.lower() for k in c.get("nx", [])]
@@ -1893,8 +1921,9 @@ if HAS_SB:
 
     for sec in LIBD["sections"]:
         for g in sec["groups"]:
-            for it in g["items"]:
+            for it in g_items(g):
                 h = it["href"]
+                sib = g["items"] if it in g["items"] else g.get("more", [])
                 if it.get("kind") != "download" or not h.lower().endswith(".pdf"):
                     continue
                 f = h[len("download/"):]
@@ -1907,7 +1936,7 @@ if HAS_SB:
                            "maker": mk["full"] if mk else "", "maker_url": f"/manuals/{g['maker']}/" if mk else "/",
                            "maker_name": mk["name"] if mk else "", "category": sec["title"], "group": g["name"],
                            "edition": LIBFILES.get(f, {}).get("edition", ""), "official": LIBFILES.get(f, {}).get("official", ""),
-                           "siblings": [x["href"][len("download/"):] for x in g["items"] if x.get("kind") == "download" and x["href"] != h and x["href"].lower().endswith(".pdf")]}
+                           "siblings": [x["href"][len("download/"):] for x in sib if x.get("kind") == "download" and x["href"] != h and x["href"].lower().endswith(".pdf")][:12]}
     for m in SBD["makers"]:
         mslug = SB_MAKER_SLUG.get(m["name"])
         mk = MAKERS.get(mslug or "")

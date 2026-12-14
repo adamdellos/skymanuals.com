@@ -6,7 +6,7 @@ import pypdf
 import tempfile
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 m=json.load(open('src/manuals.json')); b=json.load(open('src/bulletins.json'))
-hs=sorted({it['href'][len('download/'):] for s in m['sections'] for g in s['groups'] for it in g['items'] if it.get('kind')=='download' and it['href'].lower().endswith('.pdf')})
+hs=sorted({it['href'][len('download/'):] for s in m['sections'] for g in s['groups'] for it in g['items']+g.get('more',[]) if it.get('kind')=='download' and it['href'].lower().endswith('.pdf')})
 hs+=sorted({x['file'] for mk in b['makers'] for x in mk['bulletins'] if x.get('file')})
 D=tempfile.mkdtemp()+'/'
 def one(h):
