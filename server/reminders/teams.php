@@ -19,6 +19,13 @@ function tb_db() {
         email TEXT NOT NULL DEFAULT \'\', created TEXT NOT NULL, updated TEXT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS team_files (
         id TEXT PRIMARY KEY, brief_id TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, size INTEGER NOT NULL, created TEXT NOT NULL)');
+    // Travel: each jumper adds their own arrival, hotel and departure from the team link. key_hash lets the person
+    // who added a line change it later (a cookie on their device); the organizer can change any line.
+    $db->exec("CREATE TABLE IF NOT EXISTS team_travel (id INTEGER PRIMARY KEY, brief_id TEXT NOT NULL, name TEXT NOT NULL,
+        arrive TEXT NOT NULL DEFAULT '', arrive_how TEXT NOT NULL DEFAULT '', hotel TEXT NOT NULL DEFAULT '', depart TEXT NOT NULL DEFAULT '',
+        depart_how TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', key_hash TEXT NOT NULL,
+        created TEXT NOT NULL, updated TEXT NOT NULL)");
+    $db->exec('CREATE INDEX IF NOT EXISTS team_travel_brief ON team_travel (brief_id)');
     $done = true;
     return $db;
 }
@@ -167,7 +174,39 @@ function tb_del_file($id, $fid) {
 function tb_delete($id) {
     foreach (tb_files($id) as $f) tb_del_file($id, $f['id']);
     tb_q('DELETE FROM team_briefs WHERE id = ?', [$id]);
+    tb_q('DELETE FROM team_travel WHERE brief_id = ?', [$id]);
 }
+
+// ---- Travel itinerary ----
+const TT_MAX = 60;   // lines on one briefing
+function tt_dt($s) { $s = trim((string)$s); return preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $s) && strtotime($s) ? $s : ''; }
+function tt_clean($in) {
+    return ['name' => tb_line($in['tname'] ?? '', 60), 'arrive' => tt_dt($in['arrive'] ?? ''), 'arrive_how' => tb_line($in['arrive_how'] ?? '', 80),
+            'hotel' => tb_line($in['hotel'] ?? '', 120), 'depart' => tt_dt($in['depart'] ?? ''), 'depart_how' => tb_line($in['depart_how'] ?? '', 80),
+            'phone' => tb_phone($in['tphone'] ?? ''), 'notes' => tb_line($in['tnotes'] ?? '', 200)];
+}
+function tt_list($bid) { return tb_q("SELECT * FROM team_travel WHERE brief_id = ? ORDER BY CASE WHEN arrive = '' THEN 1 ELSE 0 END, arrive, id", [$bid])->fetchAll(PDO::FETCH_ASSOC); }
+function tt_get($bid, $id) { return tb_q('SELECT * FROM team_travel WHERE id = ? AND brief_id = ?', [(int)$id, $bid])->fetch(PDO::FETCH_ASSOC) ?: null; }
+// the device that added a line holds its key in a cookie
+function tt_cookie($id) { return 'smtt' . (int)$id; }
+function tt_mine($t) { $c = $_COOKIE[tt_cookie($t['id'])] ?? ''; return is_string($c) && preg_match('/^[a-f0-9]{32}$/', $c) && hash_equals($t['key_hash'], tb_hash($c)); }
+function tt_add($bid, $f) {
+    if ((int)tb_q('SELECT COUNT(*) FROM team_travel WHERE brief_id = ?', [$bid])->fetchColumn() >= TT_MAX) return 0;
+    $k = bin2hex(random_bytes(16)); $now = gmdate('c');
+    tb_q('INSERT INTO team_travel (brief_id, name, arrive, arrive_how, hotel, depart, depart_how, phone, notes, key_hash, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+         [$bid, $f['name'], $f['arrive'], $f['arrive_how'], $f['hotel'], $f['depart'], $f['depart_how'], $f['phone'], $f['notes'], tb_hash($k), $now, $now]);
+    $id = (int)tb_db()->lastInsertId();
+    setcookie(tt_cookie($id), $k, ['expires' => time() + 120 * 86400, 'path' => '/winds/demo/team/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    $_COOKIE[tt_cookie($id)] = $k;
+    return $id;
+}
+function tt_update($t, $f) {
+    tb_q('UPDATE team_travel SET name = ?, arrive = ?, arrive_how = ?, hotel = ?, depart = ?, depart_how = ?, phone = ?, notes = ?, updated = ? WHERE id = ?',
+         [$f['name'], $f['arrive'], $f['arrive_how'], $f['hotel'], $f['depart'], $f['depart_how'], $f['phone'], $f['notes'], gmdate('c'), $t['id']]);
+}
+function tt_delete($t) { tb_q('DELETE FROM team_travel WHERE id = ?', [$t['id']]); }
+// A flight number (AA 1234, WN123) links to its live status
+function tt_flight($how) { return preg_match('/\b([A-Z][A-Z0-9]|[A-Z0-9][A-Z])\s?(\d{1,4})\b/', strtoupper($how), $m) ? $m[1] . $m[2] : ''; }
 
 // Daily: remove briefings 60 days after their jump date (or 60 days after the last change when undated).
 function tb_cleanup() {
@@ -176,6 +215,8 @@ function tb_cleanup() {
     $owned = in_array('owner_sub', array_column(tb_db()->query('PRAGMA table_info(team_briefs)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true) ? ' AND owner_sub = 0' : '';
     $old = tb_q("SELECT id FROM team_briefs WHERE ((day != '' AND day < ?) OR (day = '' AND updated < ?))" . $owned, [$cut, gmdate('c', time() - TB_KEEP_DAYS * 86400)])->fetchAll(PDO::FETCH_COLUMN);
     foreach ($old as $id) tb_delete($id);
+    // travel (hotels, phones, flights) goes 30 days after the jump, even on briefings kept in My demo jumps
+    tb_q("DELETE FROM team_travel WHERE brief_id IN (SELECT id FROM team_briefs WHERE day != '' AND day < ?)", [gmdate('Y-m-d', time() - 30 * 86400)]);
     return count($old);
 }
 

@@ -6,6 +6,7 @@
 // Signed in (the My Rig / dashboard sign-in), a briefing can be saved to the account's "My demo jumps":
 // the owner edits it without the key, it stays after the jump, and it can be copied for the next one.
 require '/home/skymanuals/reminders/account.php';
+ac_db();   // makes sure team_briefs.owner_sub exists before it is read below
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: no-referrer');
@@ -20,7 +21,8 @@ if ($edit && !tb_can_edit($b, $k)) $k = '';
 $err = ''; $msg = '';
 $OK = ['new' => 'Your briefing is ready. Copy the team link below and send it to everyone on the jump.', 'saved' => 'Saved. Everyone with the team link sees the changes.',
        'plan' => 'The plan from the planner is now part of this briefing.', 'claimed' => 'Saved to My demo jumps on your dashboard. It stays after the jump, and you can copy it for the next one.',
-       'copied' => 'A copy of that jump, ready for a new date. Set the date and time on target in the planner below.', 'file' => 'File added.', 'gone' => 'File removed.', 'deleted' => 'Briefing deleted.'];
+       'copied' => 'A copy of that jump, ready for a new date. Set the date and time on target in the planner below.', 'file' => 'File added.', 'gone' => 'File removed.', 'deleted' => 'Briefing deleted.',
+       'travel' => 'Your travel is on the briefing. You can change it from this device any time.', 'travel-gone' => 'Travel line removed.'];
 if (isset($_GET['ok'], $OK[$_GET['ok']])) $msg = $OK[$_GET['ok']];
 function here($b, $k, $ok = '', $hash = '') { return '/winds/demo/team/?b=' . $b . '&k=' . $k . ($ok ? '&ok=' . $ok : '') . $hash; }
 function go($u) { header('Location: ' . $u, true, 303); exit; }
@@ -71,6 +73,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($edit && $a === 'delfile') {
         tb_del_file($b['id'], (string)($_POST['f'] ?? ''));
         go(here($b['id'], $k, 'gone', '#t-files'));
+    } elseif ($b && in_array($a, ['tt_add', 'tt_save', 'tt_del'], true)) {   // travel: anyone with the team link adds their own line
+        $back = '/winds/demo/team/?b=' . $b['id'] . ($edit && $k !== '' ? '&k=' . $k : '');
+        $t = $a === 'tt_add' ? null : tt_get($b['id'], (int)($_POST['tid'] ?? 0));
+        $f = tt_clean($_POST);
+        if (!empty($_POST['website'])) go($back . '#t-travel');
+        elseif ($a !== 'tt_add' && (!$t || !($edit || tt_mine($t)))) $err = 'Only the person who added that line, or the organizer, can change it.';
+        elseif ($a === 'tt_del') { tt_delete($t); go($back . '&ok=travel-gone#t-travel'); }
+        elseif ($f['name'] === '') $err = 'Please add your name.';
+        elseif ($f['arrive'] === '') $err = 'Please add when you expect to arrive.';
+        elseif ($f['depart'] !== '' && $f['depart'] < $f['arrive']) $err = 'Leaving is before arriving. Check the dates.';
+        elseif ($a === 'tt_add' && !rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 20, 3600, 'tt')) $err = 'Too many from here in the last hour. Please try again later.';
+        elseif ($a === 'tt_add' && !tt_add($b['id'], $f)) $err = 'This briefing has as many travel lines as we keep. Ask the organizer to remove old ones.';
+        else { if ($t) tt_update($t, $f); go($back . '&ok=travel#t-travel'); }
     } elseif ($edit && $a === 'delete') {
         tb_delete($b['id']);
         go('/winds/demo/team/?ok=deleted');
@@ -78,6 +93,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 function nl($s) { return nl2br(rm_h($s)); }
+
+// ---- Travel: who arrives when, where everyone stays, who leaves when ----
+function tt_when($dt) { return $dt ? date('D M j, g:i a', strtotime($dt)) : ''; }
+function tt_form($b, $k, $a, $t, $label) {
+    $t = $t ?: ['name' => '', 'arrive' => '', 'arrive_how' => '', 'hotel' => '', 'depart' => '', 'depart_how' => '', 'phone' => '', 'notes' => ''];
+    return '<form method="post" action="/winds/demo/team/"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="' . $a . '">'
+        . (isset($t['id']) ? '<input type="hidden" name="tid" value="' . (int)$t['id'] . '">' : '') . '<div class="t-grid">'
+        . inp('tname', 'Your name', $t['name'], 'text', ' maxlength="60" required')
+        . inp('arrive', 'Arriving (local time)', $t['arrive'], 'datetime-local', ' required')
+        . inp('arrive_how', 'How: flight number, or driving from', $t['arrive_how'], 'text', ' maxlength="80" placeholder="AA 1234 into PHX, or driving from Tucson"')
+        . inp('hotel', 'Hotel', $t['hotel'], 'text', ' maxlength="120" placeholder="Hampton Inn, Casa Grande"')
+        . inp('depart', 'Leaving (local time)', $t['depart'], 'datetime-local')
+        . inp('depart_how', 'How you leave', $t['depart_how'], 'text', ' maxlength="80" placeholder="WN 567 from PHX"')
+        . inp('tphone', 'Phone on the day (optional)', $t['phone'], 'tel', ' maxlength="30"')
+        . inp('tnotes', 'Notes (optional)', $t['notes'], 'text', ' maxlength="200" placeholder="Need a ride from the airport"') . '</div>'
+        . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
+        . '<button class="rm-btn ok">' . $label . '</button></form>';
+}
+function travel_box($b, $d, $edit, $k) {
+    $list = tt_list($b['id']);
+    $v = '<h2 id="t-travel">Travel</h2><p class="meta">Everyone adds their own arrival, hotel and departure, so the organizer sees who is in when. Anyone with the team link can see these lines.</p>';
+    // when the team needs to be there: the meet time, else the time on target, on the jump date
+    $need = $d['date'] ? $d['date'] . 'T' . ($d['meet_time'] ?: ($d['tot'] ?: '23:59')) : '';
+    if ($list) {
+        $late = array_filter($list, function ($t) use ($need) { return $need && $t['arrive'] > $need; });
+        $last = end($list); reset($list);
+        $hotels = array_count_values(array_filter(array_map(function ($t) { return $t['hotel']; }, $list)));
+        $v .= '<p><b>' . count($list) . '</b> travelling. ' . ($last['arrive'] ? 'Last in: <b>' . rm_h($last['name']) . '</b>, ' . rm_h(tt_when($last['arrive'])) . '.' : '')
+            . ($late ? ' <span class="rm-due over">' . count($late) . ' arriving after the ' . ($d['meet_time'] ? 'meet time' : 'time on target') . '</span>' : '') . '</p>';
+        if (count($hotels) > 0) { arsort($hotels); $v .= '<p class="meta">Hotels: ' . implode(' &middot; ', array_map(function ($h, $n) { return '<a href="https://www.google.com/maps/search/?api=1&amp;query=' . rawurlencode($h) . '" target="_blank" rel="noopener">' . rm_h($h) . '</a> (' . $n . ')'; }, array_keys($hotels), $hotels)) . '</p>'; }
+        $v .= '<div class="rg-scroll"><table class="rg-log t-travel"><tr><th>Who</th><th>Arrives</th><th>Hotel</th><th>Leaves</th><th></th></tr>';
+        foreach ($list as $t) {
+            $fl = tt_flight($t['arrive_how']); $fl2 = tt_flight($t['depart_how']);
+            $how = function ($txt, $f) { return $txt === '' ? '' : '<br><span class="meta">' . rm_h($txt) . ($f ? ' &middot; <a href="https://www.flightaware.com/live/flight/' . rawurlencode($f) . '" target="_blank" rel="noopener">flight status</a>' : '') . '</span>'; };
+            $can = $edit || tt_mine($t);
+            $v .= '<tr><td><b>' . rm_h($t['name']) . '</b>' . ($t['phone'] ? '<br><a href="tel:' . rm_h(tb_tel($t['phone'])) . '">' . rm_h($t['phone']) . '</a>' : '') . ($t['notes'] ? '<br><span class="meta">' . rm_h($t['notes']) . '</span>' : '') . '</td>'
+                . '<td>' . rm_h(tt_when($t['arrive'])) . ($need && $t['arrive'] > $need ? ' <span class="rm-due over">late</span>' : '') . $how($t['arrive_how'], $fl) . '</td>'
+                . '<td>' . rm_h($t['hotel']) . '</td>'
+                . '<td>' . rm_h(tt_when($t['depart'])) . $how($t['depart_how'], $fl2) . '</td>'
+                . '<td>' . ($can ? '<details><summary>Change</summary>' . tt_form($b, $k, 'tt_save', $t, 'Save')
+                    . '<form method="post" action="/winds/demo/team/"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="tt_del"><input type="hidden" name="tid" value="' . (int)$t['id'] . '"><button class="rg-link">Remove</button></form></details>' : '') . '</td></tr>';
+        }
+        $v .= '</table></div>';
+    } else $v .= '<p class="meta">No travel added yet.</p>';
+    $v .= '<details class="wbox"' . (!$list && !$edit ? ' open' : '') . '><summary><b>+ Add my travel</b></summary>' . tt_form($b, $k, 'tt_add', null, 'Add my travel')
+        . '<p class="meta">You can change or remove your line later from this device. Travel lines are removed 30 days after the jump.</p></details>';
+    return $v;
+}
 function inp($name, $label, $val, $type = 'text', $x = '') { return '<label>' . rm_h($label) . ' <input type="' . $type . '" name="' . $name . '" value="' . rm_h($val) . '"' . $x . '></label>'; }
 function ta($name, $label, $val, $rows, $ph = '') { return '<label>' . rm_h($label) . ' <textarea name="' . $name . '" rows="' . $rows . '" placeholder="' . rm_h($ph) . '">' . rm_h($val) . '</textarea></label>'; }
 
@@ -178,6 +241,7 @@ if ($b) {
         $v .= '</div>';
     }
     if ($d['jumpers']) $v .= '<h2>Jumpers</h2><p class="t-pre">' . nl($d['jumpers']) . '</p>';
+    $v .= travel_box($b, $d, $edit, $k);
     if ($d['lz']) $v .= '<h2>Landing area, hazards and outs</h2><p class="t-pre">' . nl($d['lz']) . '</p>';
     $files = tb_files($b['id']);
     if ($d['links'] || $files || $edit) {
