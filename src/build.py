@@ -1183,6 +1183,8 @@ if HAS_WINDS:
 <style nonce="{SNONCE}">
 		#c-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}}
 		#c-tools.hidden,#c-res.hidden,#c-hint.hidden,.c-plan .c-row.hidden{{display:none;}}
+		#c-tools select{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);max-width:100%;}}
+		#c-tools .wlink{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font-size:inherit;cursor:pointer;}}
 		#c-tools button,.c-plan input{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
 		#c-near{{background-color:#0073e5 !important;border-color:#0073e5 !important;color:#fff !important;cursor:pointer;}}
 		#c-map{{height:62vh;min-height:360px;border-radius:12px;margin:8px 0;z-index:0;cursor:crosshair;}}
@@ -1216,10 +1218,11 @@ if HAS_WINDS:
 <h1>Cutaway Finder</h1>
 <p>Cut away and lost your main, or your handles? Mark where you cut away and how high, and this works out where each piece most likely landed, using the forecast winds for that time and place and how fast each piece falls. Then go search the shaded areas.</p>
 <div id="c-tools" class="hidden">
+<select id="c-dz" aria-label="Choose a dropzone"><option value="">Choose a dropzone</option></select>
 <form id="c-qform" class="wqform" role="search"><input id="c-q" type="search" placeholder="Dropzone, address, lat/long or MGRS" aria-label="Find the area" autocomplete="off" enterkeyhint="search"><button type="submit">Go</button></form>
 <button id="c-near" type="button">My location</button>
+<div id="c-qres" class="wqres" role="status"></div>
 </div>
-<p id="c-qres" class="meta" role="status"></p>
 <p id="c-hint" class="c-hint">Tap the map where you cut away. You can drag the &#10006; to fine-tune it.</p>
 <div id="c-map" aria-label="Map: tap where you cut away"></div>
 <p id="c-spot" class="meta"></p>
@@ -1262,7 +1265,7 @@ if HAS_WINDS:
         cwh = page("/cutaway/", "Cutaway Finder: Where Did My Main and Handles Land? | Sky Manuals",
                    "Lost your main or handles after a cutaway? Mark where you cut away and this estimates where your main canopy, free bag and handles landed, using the winds at that time.",
                    cw_body, csp=DMCSP,
-                   scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n'
+                   scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n<script nonce="{NONCE}">{wdata}</script>\n'
                             f'<script nonce="{NONCE}">\n' + read("pages/windcore.js") + f'\n</script>\n<script nonce="{NONCE}">\n' + read("pages/cutaway.js") + "\n</script>"))
         write("cutaway/index.html", cwh.replace("</head>", W_CSS + "\n" + CW_CSS + "\n" + cw_ld + "\n</head>", 1))
         HAS_CUTAWAY = True

@@ -5,7 +5,7 @@
 // for slow and fast fall rates, stronger and weaker wind, wind turned either way, and the uncertainty in
 // the cutaway spot. The outline around all those answers is the search area.
 (function () {
-  var WX = window.WX;
+  var WX = window.WX, DZ = window.DZ || [];
   var $ = function (id) { return document.getElementById(id); };
   var el = WX.el, cardinal = WX.cardinal, FT = WX.FT, KT_FTS = WX.KT_FTS;
   var LB_KG = 0.45359237, SQFT_M2 = 0.09290304, G = 9.80665;
@@ -246,20 +246,55 @@
     if (isFinite(lat) && isFinite(lng)) setSpot(lat, lng, true);
   }
 
-  // ---------- search ----------
+  // ---------- finding the area: same as the winds page and demo planner ----------
+  // Our dropzone list first (pick from the menu or type part of a name), then any address or place, coordinates or MGRS.
+  function slug(dz) { return (dz.name + " " + dz.state).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function msg(t) { var r = $("c-qres"); r.textContent = ""; if (t) r.appendChild(el("p", "meta", t)); }
+  var sel = $("c-dz"), byState = {}, dzMarker = L.layerGroup().addTo(map);
+  DZ.forEach(function (dz, i) { (byState[dz.state] = byState[dz.state] || []).push(i); });
+  Object.keys(byState).sort(function (a, b) { return ((window.STATES || {})[a] || a).localeCompare((window.STATES || {})[b] || b); }).forEach(function (st) {
+    var g = document.createElement("optgroup"); g.label = (window.STATES || {})[st] || st;
+    byState[st].sort(function (a, b) { return DZ[a].name.localeCompare(DZ[b].name); }).forEach(function (i) {
+      var o = el("option", null, DZ[i].name + " (" + DZ[i].city + ")"); o.value = slug(DZ[i]); g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+  // Show an area to tap in. The cutaway point itself is only set by tapping (or by typed coordinates).
+  function showArea(lat, lng, name, isDZ) {
+    map.setView([lat, lng], isDZ ? 14 : 15);
+    dzMarker.clearLayers();
+    if (isDZ) L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#d9822b", fillOpacity: 1 }).addTo(dzMarker).bindTooltip(name, { direction: "top" });
+    msg("Showing " + name + ". Now tap where you cut away.");
+  }
+  function pickDZ(s) {
+    var dz = DZ.filter(function (x) { return slug(x) === s; })[0];
+    if (!dz) return false;
+    sel.value = s; $("c-q").value = "";
+    showArea(dz.lat, dz.lng, dz.name + ", " + dz.city + ", " + dz.state, true);
+    return true;
+  }
+  sel.addEventListener("change", function () { if (sel.value) pickDZ(sel.value); });
   function search(e) {
-    e.preventDefault();
-    var q = $("c-q").value.trim(), res = $("c-qres");
+    if (e) e.preventDefault();
+    var q = $("c-q").value.trim();
     if (!q) return;
     var c = WX.parseCoords(q);
-    if (c) { res.textContent = ""; setSpot(c.lat, c.lng, true); return; }
-    res.textContent = "Searching…";
+    if (c) { msg(""); sel.value = ""; setSpot(c.lat, c.lng, true); return; }
+    var ql = q.toLowerCase(), hits = DZ.filter(function (dz) { return q.length >= 3 && dz.name.toLowerCase().indexOf(ql) >= 0; });
+    if (hits.length === 1) { pickDZ(slug(hits[0])); return; }
+    msg("Searching…");
     WX.geocode(q, S.spot).then(function (list) {
-      res.textContent = "";
-      if (!list.length) { res.textContent = "No match. Try adding the city or state, or tap the map."; return; }
-      map.setView([list[0].lat, list[0].lng], 15);
-      res.textContent = "Showing " + list[0].name + ". Now tap where you cut away.";
-    }).catch(function () { res.textContent = "Search isn't working just now. Tap the map instead."; });
+      msg("");
+      var all = hits.slice(0, 4).map(function (dz) { return { name: dz.name + " (dropzone), " + dz.city + ", " + dz.state, dz: dz }; }).concat(list);
+      if (!all.length) { msg("Nothing found. Try a city and state, a full address, coordinates or an MGRS grid, or tap the map."); return; }
+      var ul = el("ul", "wqlist");
+      all.forEach(function (r) {
+        var li = el("li"), b = el("button", "wlink", r.name); b.type = "button";
+        b.addEventListener("click", function () { if (r.dz) pickDZ(slug(r.dz)); else { sel.value = ""; showArea(r.lat, r.lng, r.name, false); } });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      $("c-qres").appendChild(ul);
+    }).catch(function () { msg(hits.length ? "" : "Place search isn't available right now. Coordinates, MGRS, the dropzone menu and tapping the map still work."); if (hits.length) pickDZ(slug(hits[0])); });
   }
 
   // ---------- wire up ----------
@@ -268,9 +303,9 @@
   $("c-qform").addEventListener("submit", search);
   $("c-near").addEventListener("click", function () {
     if (!navigator.geolocation) return;
-    $("c-qres").textContent = "Finding you…";
-    navigator.geolocation.getCurrentPosition(function (p) { $("c-qres").textContent = "Showing where you are. Tap where you cut away."; map.setView([p.coords.latitude, p.coords.longitude], 15); },
-      function () { $("c-qres").textContent = "Couldn't get your location. Search or tap the map instead."; }, { enableHighAccuracy: true, timeout: 10000 });
+    msg("Finding you…");
+    navigator.geolocation.getCurrentPosition(function (p) { sel.value = ""; showArea(p.coords.latitude, p.coords.longitude, "where you are", false); },
+      function () { msg("Couldn't get your location. Search, pick a dropzone or tap the map instead."); }, { enableHighAccuracy: true, timeout: 10000 });
   });
   $("c-now").addEventListener("click", function () { S.timeSet = false; if (S.data) { var n = WX.localNow(S.data); $("c-date").value = n.slice(0, 10); $("c-time").value = n.slice(11, 16); } compute(); });
   ["c-date", "c-time"].forEach(function (id) { $(id).addEventListener("change", function () { S.timeSet = true; compute(); }); });
