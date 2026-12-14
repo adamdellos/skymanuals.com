@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif (!filter_var($em, FILTER_VALIDATE_EMAIL) || strlen($em) > 120) $err = 'Please enter a valid email address.';
         elseif (!rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 6, 3600, 'signin') || !rm_rate_ok($em, 3, 86400, 'signin-to')) $err = 'We already sent a few of these. Please check your inbox and spam folder, or try again later.';
         else {
-            ac_start($em, 'there', []);   // name and roles are asked on the dashboard, once signed in
+            ac_start($em, 'there', $_POST['roles'] ?? []);   // roles apply to a new account only; the name is asked on the dashboard
             rm_log(null, 'dashboard link requested');
             $msg = 'Check your email: we sent you a sign-in link for your dashboard. It works once, within ' . RM_LINK_HOURS . ' hours, and keeps that device signed in for 24 hours.';
         }
@@ -71,6 +71,7 @@ if (!$s) {
         . '<form method="post" action="/my/" class="rm-box" id="signin"><input type="hidden" name="a" value="start"><h2>Sign in</h2>'
         . '<p class="meta">Just your email, no password. We email you a sign-in link that works once, within ' . RM_LINK_HOURS . ' hours. Press its button and that device stays signed in for 24 hours. New here? The same link makes your free account.</p>'
         . '<div class="rm-fields"><label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label></div>'
+        . '<p><b>What do you do?</b> Pick all that apply: your dashboard and the menus on every page are set up around them. Already have an account? You can skip this.</p>' . $roleBoxes([])
         . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
         . '<button class="rm-btn ok">Email me a sign-in link</button></form>'
         . '<p class="meta">Already get repack reminders, or does your rigger keep your records here? Use the same email: it is the same account. <a href="/privacy/">Privacy</a></p>';
