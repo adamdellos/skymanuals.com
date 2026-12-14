@@ -1735,7 +1735,7 @@ if HAS_REMINDERS:
                    csp=RCSP, robots='\n<meta name="robots" content="noindex">',
                    scripts=MODEL_JS + PHOTO_JS + '\n<script nonce="' + NONCE + '">(function(){function op(){var e=location.hash&&document.getElementById(location.hash.slice(1));if(e&&e.tagName==="DETAILS"){e.open=true;e.scrollIntoView();}}window.addEventListener("hashchange",op);op();})();</script>'
                    + '\n<?php if (!$p) { ?>\n<script nonce="' + NONCE + '">\n' + read("pages/myrig.js") + '\n</script>\n<?php } ?>')
-    rm_page = rm_page.replace("</head>", RM_CSS + "\n<?php if (!$p) { ?>\n" + LIB_CSS + "\n<?php } ?>\n</head>", 1)
+    rm_page = rm_page.replace("</head>", RM_CSS + "\n<?php if (!$p) { ?>\n" + LIB_CSS + "\n" + LIBRARY_CSS + "\n<?php } ?>\n</head>", 1)
     rm_page = rm_page.replace("</main>", "</main>\n<?php if (!$p) { ?>\n" + myrig_html() + "\n<?php } ?>", 1)
     RM_NAMES = {"container": "Container", "main": "Main canopy", "reserve": "Reserve canopy", "aad": "AAD", "altimeter": "Altimeter"}
     gear_json = json.dumps({"names": RM_NAMES, "opts": {p: [[slugify(c["label"]), c["label"], MAKERS[c["maker"]]["name"]] for c in LIBD["my_rig"][p]] for p in RM_NAMES}, "models": GEAR_MODELS},
