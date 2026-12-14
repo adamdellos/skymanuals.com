@@ -62,7 +62,12 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var c=document.cookie,j=/(?:^|; )smj=1/.test(c),r=/(?:^|; )smr=1/.test(c);'
         'if(!j&&!r)return;var b=document.createElement("div");b.id="acct";'
         'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/reminders/">My rigs</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
-        f'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>')
+        f'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>\n'
+        f'<script nonce="{_AN}">(function(){{function rs(){{return document.querySelectorAll("#roles details[open]");}}'
+        f'function shut(k){{rs().forEach(function(d){{if(d!==k)d.open=false;}});}}'
+        f'document.addEventListener("toggle",function(e){{var d=e.target;if(d.matches&&d.matches("#roles details")&&d.open)shut(d);}},true);'
+        f'document.addEventListener("click",function(e){{if(!e.target.closest||!e.target.closest("#roles"))shut(null);}});'
+        f'document.addEventListener("keydown",function(e){{if(e.key==="Escape")shut(null);}});}})();</script>')
 
 EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		header{{flex-direction:column;align-items:center;}}
@@ -70,6 +75,15 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#nav a{{color:var(--tx1);font-family:Verdana,sans-serif;font-weight:bold;}}
 		#nav a:hover,#nav a.on{{text-decoration:underline;}}
 		body.sub header{{display:flex;}}
+		#roles{{display:flex;justify-content:center;flex-wrap:wrap;position:relative;align-self:stretch;background-color:var(--bg2);border-top:1px solid var(--bt1);font-family:Verdana,sans-serif;}}
+		#roles summary{{list-style:none;cursor:pointer;color:var(--tx1);font-weight:bold;white-space:nowrap;border-radius:8px;}}
+		#roles summary::-webkit-details-marker{{display:none;}}
+		#roles summary::after{{content:" \\25BE";font-size:0.8em;color:var(--tx2);}}
+		#roles summary:hover,#roles details[open] summary{{background-color:var(--bg1);}}
+		#roles .rolep{{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;background-color:var(--bg1);border:1px solid var(--bt1);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.25);box-sizing:border-box;text-align:left;}}
+		#roles .rolep b{{color:var(--tx2);font-weight:bold;text-transform:uppercase;letter-spacing:0.04em;}}
+		#roles .rolep a{{color:var(--tx1);text-decoration:none;border-radius:8px;}}
+		#roles .rolep a:hover{{background-color:var(--bg2);text-decoration:underline;}}
 		#updates{{display:none;margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}}
 		body.sub #updates{{display:block;}}
 		#updates h2,.article h1,.article h2{{font-family:caveat;color:var(--tx1);font-weight:bold;}}
@@ -101,6 +115,11 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 			#nav a{{font-size:3.2vw;}}
 			#nav.n7 a{{font-size:2.95vw;}}
 			#nav.n7 .nl{{display:none;}}
+			#roles{{gap:0 1.2vw;padding:1vw 1vw;}}
+			#roles summary{{font-size:3vw;padding:1.2vw 1.6vw;}}
+			#roles .rolep{{width:92vw;padding:2.5vw 3vw;gap:0.5vw;}}
+			#roles .rolep b{{font-size:2.6vw;padding:0 1.5vw 1vw;}}
+			#roles .rolep a{{font-size:3.8vw;padding:2vw 1.5vw;}}
 			#updates{{width:88.89vw;margin-bottom:5.556vw;padding:3.889vw 5.556vw;box-sizing:border-box;}}
 			#updates h2{{font-size:5vw;}}
 			#updates li{{font-size:2.778vw;margin-top:1.112vw;}}
@@ -114,6 +133,11 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 			.support-pill{{font-size:17px;padding:8px 18px;}}
 			#site-footer{{font-size:14px;}}
 			#nav a{{font-size:19px;}}
+			#roles{{gap:0 10px;padding:6px 0;}}
+			#roles summary{{font-size:15px;padding:6px 12px;}}
+			#roles .rolep{{width:420px;padding:14px 16px;gap:2px;}}
+			#roles .rolep b{{font-size:12px;padding:0 10px 6px;}}
+			#roles .rolep a{{font-size:16px;padding:8px 10px;}}
 			#updates{{width:800px;margin-bottom:50px;padding:30px 50px;box-sizing:border-box;}}
 			#updates h2{{font-size:38px;}}
 			#updates li{{font-size:18px;margin-top:8px;}}
@@ -148,7 +172,35 @@ def nav(active):
     links = "".join(
         f'<a href="{u}"{" class=\"on\"" if u == active else ""}>{t.replace("Start Skydiving", "Start<span class=\"nl\"> Skydiving</span>")}</a>' for u, t in items
     )
-    return f'<nav id="nav"{" class=\"n7\"" if len(items) >= 7 else ""}>{links}</nav>'
+    return f'<nav id="nav"{" class=\"n7\"" if len(items) >= 7 else ""}>{links}</nav>' + roles_nav()
+
+
+# Second header row: the same site, sorted by who you are. Each role opens a short list (a <details>, so it works
+# without scripts; the small script in ACCT closes the others, and closes on Escape or a tap outside).
+ROLES = [
+    ("Jumper", [("/reminders/", "My rigs and repack reminders"), ("/#myrig", "My Rig: gear and bulletin check"), ("/winds/", "Winds aloft"),
+                ("/cutaway/", "Cutaway finder"), ("/dropzones/", "Find a dropzone"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
+                ("/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)")]),
+    ("Instructor", [("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
+                    ("/manuals/uspa/", "Proficiency cards: AFF, Coach, Tandem and more"), ("/manuals/training/", "Training manuals"),
+                    ("/safety/", "Load organizing and safety"), ("/winds/", "Winds aloft"), ("/start/", "Start Skydiving: send it to your students")]),
+    ("Rigger", [("/riggers/", "Rigger portal: customers, data cards, reminders"), ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/", "Manuals by maker"),
+                ("/manuals/faa/parachute-rigger-handbook/", "Parachute Rigger Handbook"), ("/manuals/faa/faa-parachute-rigger-practical-test-standards/", "Rigger Practical Test Standards")]),
+    ("Pilot", [("/winds/", "Winds aloft"), ("/safety/", "Exit order and separation"), ("/winds/demo/", "Demo jump planner"),
+               ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/dropzones/", "Dropzones")]),
+    ("DZO", [("/dropzones/", "Dropzones"), ("/safety/", "Load organizing and safety"), ("/winds/demo/team/", "Demo team briefings"),
+             ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/riggers/", "Rigger portal for your loft")]),
+    ("S&TA", [("/manuals/uspa/sta-handbook/", "S&TA Handbook"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"), ("/safety/", "Load organizing and safety"),
+              ("/bulletins/", "Service bulletins and FAA ADs"), ("/cutaway/", "Cutaway finder"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting")]),
+]
+
+
+def roles_nav():
+    out = []
+    for name, links in ROLES:
+        items = "".join(f'<a href="{u}">{E(t)}</a>' for u, t in links)
+        out.append(f'<details class="role"><summary>{E(name)}</summary><div class="rolep"><b>For {E(name if name in ("DZO", "S&TA") else name.lower())}s</b>{items}</div></details>')
+    return '<nav id="roles" aria-label="By role">' + "".join(out) + '</nav>'
 
 
 def updates_box(limit=6):
