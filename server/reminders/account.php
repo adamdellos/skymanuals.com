@@ -124,11 +124,11 @@ function ac_rating_cron() {
             $lines .= '- ' . $r['label'] . ': ' . $when . ' (' . ($d === 0 ? 'today' : "in $d day" . ($d === 1 ? '' : 's')) . ")\r\n";
             $li .= '<li><b>' . rm_h($r['label']) . '</b>: ' . rm_h($when) . ' (' . ($d === 0 ? 'today' : "in $d day" . ($d === 1 ? '' : 's')) . ')</li>';
         }
-        $u = RM_SITE . '/my/?t=' . rawurlencode($s['token']);
+        $u = rm_link($s['token'], '', 0, '&go=my');   // a sign-in link: works once, within RM_LINK_HOURS
         $text = 'Hi ' . $hi . ",\r\n\r\nComing up soon:\r\n" . $lines . "\r\nRenew at USPA (log in at https://www.uspa.org/me), then update the date on your dashboard:\r\n$u\r\n";
         $html = rm_html_wrap('Coming up soon', '<p>Hi ' . rm_h($hi) . ',</p><p>Coming up soon:</p><ul>' . $li . '</ul>'
             . '<p>Renew at USPA (<a href="https://www.uspa.org/me">log in at USPA</a>), then update the date on your dashboard.</p>' . rm_button($u, 'Open my dashboard'));
-        if (rm_mail($s['email'], 'Expiring soon: ' . implode(', ', array_map(function ($x) { return $x[0]['label']; }, $list)), $text, $html, null, ['unsub' => $u . '#ratings'])) {
+        if (rm_mail($s['email'], 'Expiring soon: ' . implode(', ', array_map(function ($x) { return $x[0]['label']; }, $list)), $text, $html)) {
             foreach ($list as [$r, $n]) {
                 $done = array_filter(explode(',', $r['sent'])); $done[] = (string)$n;
                 ac_q('UPDATE ac_ratings SET sent = ? WHERE id = ?', [implode(',', array_unique($done)), $r['id']]);
@@ -236,11 +236,11 @@ function ac_start($email, $name, $roles) {
     $now = gmdate('c'); $tok = bin2hex(random_bytes(20));
     $roles = implode(',', array_values(array_intersect(AC_ROLES, (array)$roles)));
     ac_q('INSERT INTO subs (email, name, repack, token, confirmed, created, updated, roles) VALUES (?, ?, \'\', ?, 0, ?, ?, ?)', [$email, $name, $tok, $now, $now, $roles]);
-    $u = RM_SITE . '/my/?t=' . $tok;
+    $u = rm_link($tok, '', 0, '&go=my');
     $text = "Hi $name,\r\n\r\nOpen your SkyManuals.com dashboard here (this link also confirms your email):\r\n$u\r\n\r\n"
-          . "Once you open it, that device remembers it: next time just go to " . RM_SITE . "/my/\r\n\r\nDidn't ask for this? Ignore this email: nothing is kept unless the link is opened.";
+          . "It works once, within " . RM_LINK_HOURS . " hours, and keeps that device signed in for 24 hours. After that, sign in again at " . RM_SITE . "/my/\r\n\r\nDidn't ask for this? Ignore this email: nothing is kept unless the link is used.";
     $html = rm_html_wrap('Your SkyManuals.com dashboard', '<p>Hi ' . rm_h($name) . ',</p><p>Open your dashboard here. The link also confirms your email.</p>' . rm_button($u, 'Open my dashboard')
-        . '<p style="font-size:13px;color:#555;">Once you open it, that device remembers it. Didn\'t ask for this? Ignore this email: nothing is kept unless the link is opened.</p>');
+        . '<p style="font-size:13px;color:#555;">It works once, within ' . RM_LINK_HOURS . ' hours, and keeps that device signed in for 24 hours. Didn\'t ask for this? Ignore this email: nothing is kept unless the link is used.</p>');
     return rm_mail($email, 'Your SkyManuals.com dashboard', $text, $html);
 }
 // Is there anything in this account besides repack reminders? (Then stopping reminders doesn't delete it.)

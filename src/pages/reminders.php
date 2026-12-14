@@ -1,23 +1,109 @@
 <?php
-// /myrig/?t=TOKEN[&a=confirm|unsub|repacked&r=RIG|&add=...] : confirm, manage rigs, or stop repack reminders.
+// /myrig/ : a jumper's page (own rigs, riggers' records, reminders). Sign-in comes only from the session cookie; email links are
+// one-time sign-in links (?k=), or unsubscribe-only (?t=...&a=unsub). See the top of this file.
 // Links only show a button; changes happen on POST, so email scanners that open links change nothing.
 require '/home/skymanuals/reminders/riggers.php';   // loads lib.php too; riggers' records are joined by email
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
-header('Referrer-Policy: no-referrer');   // the private link is in the address
+header('Referrer-Policy: no-referrer');   // a sign-in or unsubscribe link can be in the address
 // Changes come only from this site's own pages (the dev copy is a different origin, too).
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') { http_response_code(403); header('Content-Type: text/plain'); exit('Please use the form on this page.'); }
-$t = (string)($_GET['t'] ?? $_POST['t'] ?? '');
 $a = (string)($_GET['a'] ?? $_POST['a'] ?? '');
-// This device remembers the private link once it has been opened, so /myrig/ alone opens your page.
-// (rm_remember and RM_COOKIE live in riggers.php: 24 hours, plus the site-wide Log out flag)
-$fromCookie = false;
-if ($t === '' && isset($_COOKIE[RM_COOKIE])) { $t = rm_remembered(); $fromCookie = true; if ($t === '') { rm_remember(''); $fromCookie = false; } }
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+// Who is signed in comes ONLY from this device's session cookie (24 hours from signing in, checked on the server).
+// Links in emails never sign anyone in by themselves:
+//   ?k=KEY  a sign-in link: works once, within RM_LINK_HOURS. Opening it shows a button; pressing it signs in.
+//   ?t=TOKEN  an old-style or unsubscribe link: it can only turn emails off, or email a fresh sign-in link.
+$k = (string)($_GET['k'] ?? $_POST['k'] ?? '');
+// (a posted t only counts for unsubscribe and resend: a page from before this change still posts one in every form)
+$old = (string)($_GET['t'] ?? (in_array($a, ['unsub', 'resend'], true) ? ($_POST['t'] ?? '') : ''));
+$gate = '';   // when set, this page shows only this (a sign-in button, an old link, an unsubscribe)
 $signinMsg = ''; $signinErr = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signout') {
-    rm_remember(''); header('Location: /myrig/?out=1', true, 303); exit;
+$hidden = function ($n, $v) { return '<input type="hidden" name="' . $n . '" value="' . rm_h($v) . '">'; };
+// where a sign-in link takes you once you press the button
+$after = function ($tok) use ($a) {
+    $q = [];
+    if ($a === 'repacked' && (int)($_POST['r'] ?? 0)) { $q['a'] = 'repacked'; $q['r'] = (int)$_POST['r']; }
+    if (!empty($_POST['add']) && is_string($_POST['add'])) $q['add'] = $_POST['add'];
+    $p = person_from($tok);
+    $now = gmdate('c');
+    if ($a === 'confirm' && $p && $p['s']) {
+        $first = !$p['s']['confirmed'];
+        rm_db()->prepare('UPDATE subs SET confirmed = 1, unsubscribed = 0, confirmed_at = ? WHERE id = ?')->execute([$now, $p['s']['id']]);
+        rm_log($p['s']['id'], 'confirmed');
+        if ($first) { rm_send_welcome(rm_get_by_token($p['s']['token'])) ? rm_log($p['s']['id'], 'welcome sent') : rm_log($p['s']['id'], 'welcome FAILED'); }
+        $q['ok'] = 'confirmed';
+    }
+    if ($a === 'yes' && $p && $p['via'] && $p['via']['email'] !== '') {
+        rg_q('UPDATE rg_customers SET consent = 1, unsubscribed = 0, consent_at = ?, updated = ? WHERE id = ?', [$now, $now, $p['via']['id']]);
+        rm_log(null, 'rigger customer ' . $p['via']['id'] . ' said yes');
+        $q['ok'] = 'yes'; $q['cid'] = (int)$p['via']['id'];
+    }
+    if (($_POST['go'] ?? '') === 'my') {   // the dashboard sign-up link: signing in confirms the address
+        if ($p && $p['s'] && !$p['s']['confirmed']) rm_db()->prepare('UPDATE subs SET confirmed = 1, confirmed_at = ? WHERE id = ?')->execute([$now, $p['s']['id']]);
+        return '/my/';
+    }
+    return '/myrig/' . ($q ? '?' . http_build_query($q) : '') . (isset($q['r']) ? '#rig-' . $q['r'] : '');
+};
+$expired = function ($why, $k, $old) use ($hidden) {
+    return '<h1>My Rig</h1><p class="callout rm-err">' . rm_h($why) . '</p>'
+        . '<p>Sign-in links work once, within ' . RM_LINK_HOURS . ' hours. We can email a fresh one to the address this link was sent to.</p>'
+        . '<form method="post" action="/myrig/">' . $hidden('a', 'resend') . ($k !== '' ? $hidden('k', $k) : '') . ($old !== '' ? $hidden('t', $old) : '')
+        . '<button class="rm-btn ok">Email me a fresh sign-in link</button></form>'
+        . '<p class="meta">Or <a href="/myrig/#signin">enter your email</a> to get one.</p>';
+};
+// the signed-in person's token on this device, or ''
+$t = rm_remembered();
+if ($t === '' && isset($_COOKIE[RM_COOKIE])) rm_remember('');
+
+if ($isPost && $a === 'signout') { rm_remember(''); header('Location: /myrig/?out=1', true, 303); exit; }
+if ($isPost && $a === 'resend') {
+    $row = rm_login_row($k);
+    $tok = $row ? $row['token'] : (preg_match('/^[a-f0-9]{40}$/', $old) ? $old : '');
+    $sent = $tok !== '' && rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 6, 3600, 'signin') && rm_send_fresh($tok);
+    rm_log(null, 'fresh sign-in link ' . ($sent ? 'sent' : 'not sent'));
+    if ($sent) $gate = '<h1>My Rig</h1><p class="callout">Done. Check your email (and spam folder) for a fresh sign-in link. It works once, within ' . RM_LINK_HOURS . ' hours.</p>';
+    else $signinErr = 'We couldn\'t send a link from that one just now. Enter your email below and we\'ll send you a fresh one.';
+} elseif ($isPost && $k !== '' && !isset($_POST['List-Unsubscribe'])) {   // (a mail app's one-click POST never signs in)
+    $tok = rm_use_login($k);
+    if ($tok !== '') { header('Location: ' . $after($tok), true, 303); exit; }
+    $row = rm_login_row($k);
+    if ($row && $row['token'] === $t) { header('Location: /myrig/', true, 303); exit; }   // already signed in here
+    $gate = $expired($row && (int)$row['used'] ? 'That sign-in link was already used.' : 'That sign-in link has expired or doesn\'t work.', $k, '');
+} elseif ($k !== '') {
+    $row = rm_login_row($k);
+    if ($row && $row['token'] === $t && !rm_login_ok($row)) { header('Location: /myrig/', true, 303); exit; }   // used here already, still signed in
+    if (rm_login_ok($row) && ($pp = person_from($row['token']))) {
+        $lbl = ['confirm' => 'Confirm my reminders', 'yes' => 'Yes, send me reminders', 'repacked' => 'Sign in and set my repack date'][$a] ?? (!empty($_GET['add']) ? 'Sign in to add this rig' : 'Sign me in');
+        $nm = $pp['s'] ? $pp['s']['name'] : ($pp['via']['first'] ?? '');
+        $gate = '<h1>' . ($a === 'confirm' ? 'Confirm your reminders' : ($a === 'yes' ? 'Repack reminders from your rigger' : 'Sign in')) . '</h1>'
+            . '<p>Hi ' . rm_h($nm) . '. Press the button to ' . ($a === 'confirm' ? 'confirm your repack reminders and sign in' : ($a === 'yes' ? 'say yes to reminder emails and sign in' : 'sign in')) . ' on this device.</p>'
+            . '<form method="post" action="/myrig/">' . $hidden('k', $k) . $hidden('a', $a) . ((int)($_GET['r'] ?? 0) ? $hidden('r', (int)$_GET['r']) : '')
+            . (!empty($_GET['add']) && is_string($_GET['add']) ? $hidden('add', $_GET['add']) : '') . (($_GET['go'] ?? '') === 'my' ? $hidden('go', 'my') : '')
+            . '<button class="rm-btn ok">' . rm_h($lbl) . '</button></form>'
+            . '<p class="meta">This link works once, within ' . RM_LINK_HOURS . ' hours. Once you press the button, this device stays signed in for 24 hours. On a shared computer, log out when you\'re done.</p>';
+    } else {
+        $gate = $expired($row && (int)$row['used'] ? 'That sign-in link was already used.' : 'That sign-in link has expired or doesn\'t work.', $k, '');
+    }
+} elseif ($old !== '') {
+    // An unsubscribe link (or an old private link from before sign-in links). It never signs in.
+    $us = rm_get_by_token($old);
+    $uc = $us ? null : rg_customer_by_token($old);
+    $ur = $uc ? rg_rigger($uc['rigger_id']) : null;
+    if ($a === 'unsub' && $isPost && ($us || $uc)) {
+        if ($us) { rm_db()->prepare('UPDATE subs SET unsubscribed = 1, updated = ? WHERE id = ?')->execute([gmdate('c'), $us['id']]); rm_log($us['id'], 'unsubscribed'); }
+        else { rg_q('UPDATE rg_customers SET unsubscribed = 1, updated = ? WHERE id = ?', [gmdate('c'), $uc['id']]); rm_log(null, 'rigger customer ' . $uc['id'] . ' unsubscribed'); }
+        if (isset($_POST['List-Unsubscribe'])) { echo 'Unsubscribed'; exit; }   // one-click unsubscribe from mail apps (RFC 8058)
+        $gate = '<h1>My Rig</h1><p class="callout">Done. ' . ($us ? 'Your repack reminder emails are off.' : 'You won\'t get reminder emails from ' . rm_h($ur ? rg_first_name($ur) : 'your rigger') . '. They still keep your repack dates.') . '</p>'
+            . '<p class="meta">Changed your mind? <a href="/myrig/#signin">Sign in</a> to turn them back on.</p>';
+    } elseif ($a === 'unsub' && ($us || $uc)) {
+        $gate = '<h1>Stop reminder emails?</h1><p>' . ($us ? 'Stop your reserve repack reminder emails from SkyManuals.com?' : 'Stop reminder emails from ' . rm_h($ur ? $ur['name'] : 'your rigger') . '? They still keep your repack dates.') . '</p>'
+            . '<form method="post" action="/myrig/">' . $hidden('t', $old) . $hidden('a', 'unsub') . '<button class="rm-btn stop">Yes, stop these emails</button></form>';
+    } else {
+        $gate = $expired('Links in older emails no longer sign you in. For your security, each sign-in link now works once, within ' . RM_LINK_HOURS . ' hours.', '', $us || $uc ? $old : '');
+    }
 }
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signin') {
+if ($gate === '' && $isPost && $a === 'signin') {
     $em = strtolower(trim((string)($_POST['email'] ?? '')));
     if (!empty($_POST['website'])) $signinMsg = 'Check your email.';
     elseif (!filter_var($em, FILTER_VALIDATE_EMAIL) || strlen($em) > 120) $signinErr = 'Please enter a valid email address.';
@@ -26,9 +112,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $a === 'signin') {
         $ok = rm_send_signin($em);
         rm_log(null, 'sign-in links ' . ($ok ? 'sent' : 'not sent (no match)'));
         // the same answer either way, so nobody can test which addresses are signed up
-        $signinMsg = 'If that email has repack reminders or a rigger who keeps records for it, we just emailed you your private links. Check your inbox (and spam folder).';
+        $signinMsg = 'If that email has repack reminders or a rigger who keeps records for it, we just emailed you a sign-in link. It works once, within ' . RM_LINK_HOURS . ' hours. Check your inbox (and spam folder).';
     }
-    $t = '';
 }
 $rid = (int)($_GET['r'] ?? $_POST['r'] ?? 0);
 $cid = (int)($_GET['cid'] ?? $_POST['cid'] ?? 0);
@@ -50,11 +135,14 @@ function ensure_sub($p) {
     return rg_sub_by_email($p['email']);
 }
 
-$p = person_from($t);
-if ($p && !$fromCookie) rm_remember($t);
-if (!$p && $fromCookie) { rm_remember(''); $fromCookie = false; $t = ''; }
+$p = $gate === '' ? person_from($t) : null;
+if (!$p && $t !== '' && $gate === '') { rm_remember(''); $t = ''; }
 $s = $p ? $p['s'] : null;
+if ($gate !== '') { $view = $gate; goto page_done; }   // a link page: nothing below runs
+if ($p && $isPost && $a === 'signout_all') { rm_sign_out_everywhere($p); header('Location: /myrig/?out=all', true, 303); exit; }
 $msg = ''; $err = ''; $view = '';
+if (($_GET['ok'] ?? '') === 'confirmed') $msg = "You're signed in and all set. We'll email you 30 days, 7 days and 1 day before each repack is due.";
+if (($_GET['ok'] ?? '') === 'yes') $msg = "You're signed in and all set. Your rigger will remind you 30 days, 7 days and 1 day before each reserve repack is due.";
 $db = rm_db();
 
 // Data card photos: one shared set per rig, seen by the jumper and the rigger who keeps it.
@@ -115,7 +203,7 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->prepare('UPDATE subs SET confirmed = 1, unsubscribed = 0, confirmed_at = ? WHERE id = ?')->execute([$now, $s['id']]);
         rm_log($s['id'], 'confirmed');
         if ($first) { rm_send_welcome(rm_get_by_token($s['token'])) ? rm_log($s['id'], 'welcome sent') : rm_log($s['id'], 'welcome FAILED'); }
-        $msg = "You're all set. We'll email you 30 days, 7 days and 1 day before each repack is due. We also emailed you a link to this page: bookmark it to add rigs or update dates later.";
+        $msg = "You're all set. We'll email you 30 days, 7 days and 1 day before each repack is due. Bookmark skymanuals.com/myrig/ and sign in there any time to add rigs or update dates.";
     } elseif ($s && $a === 'name') {
         $name = rm_clean_text($_POST['name'] ?? '', 60);
         if ($name !== '') { $db->prepare('UPDATE subs SET name = ?, updated = ? WHERE id = ?')->execute([$name, $now, $s['id']]); $msg = 'Saved.'; }
@@ -254,24 +342,23 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
 if (!$p) {
     $view = '<h1>My Rig</h1>'
         . ($signinMsg ? '<p class="callout">' . rm_h($signinMsg) . '</p>' : '') . ($signinErr ? '<p class="callout rm-err">' . rm_h($signinErr) . '</p>' : '')
-        . ($t !== '' ? '<p class="callout rm-err">That link doesn\'t work. It may have been copied only in part. Enter your email below and we\'ll send a fresh one.</p>' : '')
-        . (isset($_GET['out']) ? '<p class="callout">Signed out on this device.</p>' : '')
+        . (isset($_GET['out']) ? '<p class="callout">' . ($_GET['out'] === 'all' ? 'Signed out everywhere. Every device that was signed in, and every sign-in link not used yet, no longer works.' : 'Signed out on this device.') . '</p>' : '')
         . '<p>Your reserve repack dates and reminders, your gear with its manuals and service bulletins, and your riggers, all in one place.</p>'
-        . '<div class="rm-rig" id="signin"><h2>Already signed up? Email me my link</h2><p>Enter the email you use for repack reminders, or the one your rigger has. We\'ll email you a private link that opens your rigs: your own reminders and every rigger who keeps your repack records.</p>'
+        . '<div class="rm-rig" id="signin"><h2>Already signed up? Sign in</h2><p>Enter the email you use for repack reminders, or the one your rigger has. We\'ll email you a sign-in link that opens your rigs: your own reminders and every rigger who keeps your repack records.</p>'
         . '<form method="post" action="/myrig/"><input type="hidden" name="a" value="signin">'
         . '<label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label>'
         . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
-        . '<button class="rm-btn ok">Email me my link</button></form>'
-        . '<p class="meta">No password. Once you open the link on a device, it stays signed in for 24 hours.</p></div>'
+        . '<button class="rm-btn ok">Email me a sign-in link</button></form>'
+        . '<p class="meta">No password. The link works once, within ' . RM_LINK_HOURS . ' hours. Press its button and that device stays signed in for 24 hours.</p></div>'
         . '<p><b>New here?</b> Pick your gear and repack date below. You\'ll see your manuals, the service bulletins that mention your gear, and when your repack is due. Nothing leaves this device until you choose "Send me reminders".</p>';
 } else {
-    $hid = '<input type="hidden" name="t" value="' . rm_h($t) . '">';
+    $hid = '';   // forms carry no link or token: the session cookie says who you are
     $act = function ($x, $r = 0, $c = 0) use ($hid) { return '<form method="post" action="/myrig/">' . $hid . '<input type="hidden" name="a" value="' . $x . '">' . ($r ? '<input type="hidden" name="r" value="' . (int)$r . '">' : '') . ($c ? '<input type="hidden" name="cid" value="' . (int)$c . '">' : ''); };
     $rigs = $s ? rm_rigs($s['id']) : [];
     $today = gmdate('Y-m-d');
     // photo thumbnails and the upload form for one rig: $r = own rig id, $g = rigger rig id
-    $photoBox = function ($photos, $r, $g, $cid, $who) use ($act, $hid, $t) {
-        $grid = rg_photo_grid($photos, function ($i) use ($t) { return '/myrig/?photo=' . $i . '&t=' . $t; }, function ($ph) use ($act, $r, $cid) {
+    $photoBox = function ($photos, $r, $g, $cid, $who) use ($act, $hid) {
+        $grid = rg_photo_grid($photos, function ($i) { return '/myrig/?photo=' . $i; }, function ($ph) use ($act, $r, $cid) {
             return $ph['by_who'] === 'jumper' ? $act('photo_del', $r, $cid) . '<input type="hidden" name="phid" value="' . (int)$ph['id'] . '"><button class="rg-link">Remove</button></form>' : ''; });
         $up = count($photos) < RG_PHOTO_MAX ? str_replace('<form method="post"', '<form method="post" enctype="multipart/form-data"', $act('photo_add', $r, $cid))
             . ($g ? '<input type="hidden" name="g" value="' . (int)$g . '">' : '') . '<label>Add a photo of the data card <input type="file" name="photo" accept="image/*" data-shrink required></label><button class="rm-btn">Upload photo</button></form>' : '';
@@ -478,8 +565,10 @@ if (!$p) {
         if (!$s['unsubscribed'] && $rigs) $view .= $act('unsub') . '<button class="rm-btn stop">' . (!$via && $a === 'unsub' && !$msg ? 'Yes, stop my repack reminders' : 'Stop my repack reminders') . '</button></form>';
         $view .= $act('name') . '<label>Your first name <input type="text" name="name" maxlength="60" value="' . rm_h($s['name']) . '" required></label><button class="rm-btn">Save</button></form>';
     }
-    $view .= '<form method="post" action="/myrig/"><input type="hidden" name="a" value="signout"><p class="meta">This device keeps you signed in for 24 hours from when you opened your link, so <b>skymanuals.com/myrig/</b> opens this page. On a shared computer? <button class="rm-link">Log out on this device</button></p></form>';
+    $view .= '<form method="post" action="/myrig/"><input type="hidden" name="a" value="signout"><p class="meta">This device stays signed in for 24 hours from when you signed in, so <b>skymanuals.com/myrig/</b> opens this page. After that, we email you a fresh sign-in link. On a shared computer? <button class="rm-link">Log out on this device</button></p></form>'
+        . '<form method="post" action="/myrig/"><input type="hidden" name="a" value="signout_all"><p class="meta">Lost a phone, or signed in somewhere you shouldn\'t have? <button class="rm-link">Sign out everywhere</button> ends every signed-in device and every sign-in link not used yet.</p></form>';
     $view .= '<p class="meta">Keep this page bookmarked. Reminders are a courtesy: your packing data card and your rigger are the official record. Want to try other gear without changing your rigs? Use <a href="/#myrig">My Rig on the homepage</a>. See our <a href="/privacy/">privacy page</a>.</p>';
 }
+page_done:
 ?>
 <!-- REMINDERS_BODY -->

@@ -10,7 +10,7 @@ $me = rg_current();
 $msg = ''; $err = ''; $view = '';
 $v = (string)($_GET['v'] ?? '');
 $id = (int)($_GET['id'] ?? 0);
-$OK = ['in' => 'You are signed in.', 'out' => 'You are signed out.', 'saved' => 'Saved.', 'added' => 'Customer added.',
+$OK = ['in' => 'You are signed in.', 'out' => 'You are signed out.', 'outall' => 'You are signed out everywhere. Every device that was signed in, and every sign-in link not used yet, no longer works.', 'saved' => 'Saved.', 'added' => 'Customer added.',
        'added-asked' => 'Customer added. We emailed them to ask if they want reminders.', 'added-noask' => 'Customer added. No email was sent.',
        'added-limit' => 'Customer added, but you have sent the most "do you want reminders" emails for today. Use "Ask again" tomorrow.',
        'asked' => 'We emailed them to ask if they want reminders.', 'deleted' => 'Deleted.', 'packed' => 'Repack saved. Their reminders start over from this date.',
@@ -43,7 +43,7 @@ if ($post && $a === 'login') {
     else {
         $r = rg_rigger_by_email($e);
         if ($r && $r['status'] === 'approved') rg_send_login($r);
-        $msg = 'If that email belongs to an approved rigger account, a sign-in link is on its way. It expires in ' . RG_LOGIN_MINUTES . ' minutes.';
+        $msg = 'If that email belongs to an approved rigger account, a sign-in link is on its way. It works once, within ' . RM_LINK_HOURS . ' hours.';
     }
 } elseif ($post && $a === 'signup') {
     $f = ['name' => rg_text($_POST['name'] ?? '', 60), 'email' => rg_email($_POST['email'] ?? ''), 'loft' => rg_text($_POST['loft'] ?? '', 80),
@@ -78,6 +78,7 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
         $cid = (int)($_POST['cid'] ?? 0);
         $rid = (int)($_POST['rid'] ?? 0);
         if ($a === 'signout') { rg_sign_out(); go('ok=out'); }
+        if ($a === 'signout_all') { rg_sign_out_everywhere($me); go('ok=outall'); }
 
         if ($a === 'profile') {
             $note = rg_lines($_POST['note'] ?? '', 600);
@@ -232,7 +233,8 @@ if ($me) {
     $hid = function ($n, $v) { return '<input type="hidden" name="' . $n . '" value="' . (int)$v . '">'; };
     $today = gmdate('Y-m-d');
     $nav = '<p class="rg-nav"><a href="/riggers/">Dashboard</a> &middot; <a href="/riggers/?v=profile">Profile and reminder note</a> &middot; <a href="/riggers/?v=csv">Download customers (CSV)</a></p>';
-    $out = $form('signout') . '<button class="rg-link">Sign out</button></form>';
+    $out = $form('signout') . '<button class="rg-link">Sign out</button></form>'
+         . $form('signout_all') . '<button class="rg-link" title="Ends every signed-in device and every sign-in link not used yet">Sign out everywhere</button></form>';
     $view = '<div class="rg-top"><h1>Rigger portal</h1>' . $out . '</div>' . $nav
         . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
     $mid = (int)$me['id'];

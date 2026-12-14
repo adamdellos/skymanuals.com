@@ -39,6 +39,8 @@ function rm_db() {
         $db->exec('ALTER TABLE rigs ADD COLUMN parts TEXT NOT NULL DEFAULT \'\'');
         $db->exec('PRAGMA user_version = 2');
     }
+    // emailed sign-in links: one row per link, stored as a hash; it works once, for RM_LINK_HOURS
+    $db->exec('CREATE TABLE IF NOT EXISTS rm_logins (hash TEXT PRIMARY KEY, token TEXT NOT NULL, expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)');
     $db->exec('CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, ts INTEGER NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS log (ts TEXT NOT NULL, sub_id INTEGER, what TEXT NOT NULL)');
     return $db;
@@ -72,9 +74,25 @@ function rm_days_left($repack) {
 
 function rm_fmt($d) { return $d->format('l, F j, Y'); }
 
-function rm_link($token, $action = '', $rig = 0) {
-    return RM_SITE . '/myrig/?t=' . rawurlencode($token) . ($action ? '&a=' . $action : '') . ($rig ? '&r=' . (int)$rig : '');
+// Links in emails. The person's token (subs.token or rg_customers.token) never signs anyone in by itself:
+// - rm_link() makes a sign-in link: a fresh random key, stored only as a hash, that works ONCE and only for
+//   RM_LINK_HOURS. Opening it shows a button; pressing the button uses it up and signs that device in for 24 hours.
+// - rm_unsub_link() is the one exception: it can only turn emails off (mail apps' one-click unsubscribe needs it).
+const RM_LINK_HOURS = 24;
+function rm_khash($k) { return hash('sha256', 'sm-login|' . $k); }
+function rm_link($token, $action = '', $rig = 0, $extra = '') {
+    if ($action === 'unsub') return rm_unsub_link($token);
+    // one key per email: every link in the same email shares it (rm_mail clears this after each send)
+    $c = &rm_link_cache();
+    if (!isset($c[$token])) {
+        $k = bin2hex(random_bytes(20));
+        rm_db()->prepare('INSERT INTO rm_logins (hash, token, expires, used) VALUES (?, ?, ?, 0)')->execute([rm_khash($k), $token, time() + RM_LINK_HOURS * 3600]);
+        $c[$token] = $k;
+    }
+    return RM_SITE . '/myrig/?k=' . $c[$token] . ($action ? '&a=' . $action : '') . ($rig ? '&r=' . (int)$rig : '') . $extra;
 }
+function &rm_link_cache() { static $c = []; return $c; }
+function rm_unsub_link($token) { return RM_SITE . '/myrig/?t=' . rawurlencode($token) . '&a=unsub'; }
 
 const RM_MAX_RIGS = 12;
 
@@ -295,13 +313,14 @@ function rm_mail($to, $subject, $text, $html, $token = null, $opt = []) {
         $h[] = 'List-Unsubscribe: <' . $opt['unsub'] . '>';
         $h[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
     } elseif ($token) {
-        $h[] = 'List-Unsubscribe: <' . RM_SITE . '/myrig/?t=' . rawurlencode($token) . '&a=unsub>';
+        $h[] = 'List-Unsubscribe: <' . rm_unsub_link($token) . '>';
         $h[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
     }
     $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" . $text
           . "\r\n--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" . $html
           . "\r\n--$b--\r\n";
     $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    $c = &rm_link_cache(); $c = [];   // the next email gets its own sign-in key
     return mail($to, $subj, $body, implode("\r\n", $h), '-f' . RM_FROM);
 }
 
@@ -323,35 +342,43 @@ function rm_footer_html($token) {
     return '<p style="font-size:12px;color:#777;margin-top:22px;">You get this because you asked SkyManuals.com for reserve repack reminders. '
         . '<a href="' . rm_h(rm_link($token)) . '" style="color:#777;">Change dates or add a rig</a> &middot; '
         . '<a href="' . rm_h(rm_link($token, 'unsub')) . '" style="color:#777;">Unsubscribe</a>. '
+        . 'Links in this email sign you in once, within ' . RM_LINK_HOURS . ' hours; after that, sign in at skymanuals.com/myrig/. '
         . 'Reminders are a courtesy: your packing data card and your rigger are the official record.</p>';
 }
 
 function rm_footer_text($token) {
     return "\r\n\r\n--\r\nYou get this because you asked SkyManuals.com for reserve repack reminders.\r\n"
         . "Change dates or add a rig: " . rm_link($token) . "\r\nUnsubscribe: " . rm_link($token, 'unsub') . "\r\n"
+        . "Links in this email sign you in once, within " . RM_LINK_HOURS . " hours; after that, sign in at " . RM_SITE . "/myrig/\r\n"
         . "Reminders are a courtesy: your packing data card and your rigger are the official record.";
 }
 
 function rm_send_confirm($s) {
     $url = rm_link($s['token'], 'confirm');
-    $page = rm_link($s['token']);
     $rigs = rm_rigs($s['id']);
     $text = "Hi " . $s['name'] . ",\r\n\r\nPlease confirm you want reserve repack reminders from SkyManuals.com for:\r\n" . rm_rig_lines_text($rigs)
           . "\r\nConfirm here: $url\r\n\r\n"
-          . "Your personal reminders page (bookmark it): $page\r\nUse it any time to add more rigs, update a repack date, edit your gear or unsubscribe.\r\n\r\n"
+          . "This link works once, within 24 hours. Later, sign in any time at " . RM_SITE . "/myrig/ to add more rigs, update a repack date, edit your gear or unsubscribe.\r\n\r\n"
           . "Didn't ask for this? Ignore this email and you won't hear from us again.";
     $html = rm_html_wrap('Confirm your repack reminders',
         '<p>Hi ' . rm_h($s['name']) . ',</p><p>Please confirm you want reserve repack reminders from SkyManuals.com for:</p>'
         . rm_rig_lines_html($rigs) . rm_button($url, 'Confirm my reminders')
-        . rm_personal_box($page)
+        . rm_personal_box()
         . '<p style="font-size:13px;color:#555;">Didn\'t ask for this? Ignore this email and you won\'t hear from us again.</p>');
     return rm_mail($s['email'], 'Confirm your reserve repack reminders', $text, $html);
 }
 
-function rm_personal_box($page) {
+// How signing in works, for the emails. The link in an email works once, within RM_LINK_HOURS.
+function rm_personal_box() {
+    $u = RM_SITE . '/myrig/';
     return '<div style="background:#f3f7fd;border:1px solid #cfe0f7;border-radius:12px;padding:12px 16px;margin:16px 0;">'
-        . '<b>Your personal reminders page</b> (bookmark it):<br><a href="' . rm_h($page) . '" style="color:#0057b8;word-break:break-all;">' . rm_h($page) . '</a>'
-        . '<br><span style="font-size:13px;color:#555;">Use it any time to add more rigs, update a repack date after a reserve ride or early repack, edit your gear, or unsubscribe. Keep it private: anyone with this link can change your reminders.</span></div>';
+        . '<b>Your page:</b> <a href="' . rm_h($u) . '" style="color:#0057b8;">skymanuals.com/myrig/</a> (bookmark it)'
+        . '<br><span style="font-size:13px;color:#555;">Use it any time to add more rigs, update a repack date after a reserve ride or early repack, edit your gear, or unsubscribe. '
+        . 'No password: enter your email there and we send you a sign-in link. Each link works once, within ' . RM_LINK_HOURS . ' hours, and keeps that device signed in for 24 hours.</span></div>';
+}
+function rm_personal_text() {
+    return "Your page: " . RM_SITE . "/myrig/ (bookmark it). Use it to add more rigs, update a repack date after a reserve ride or early repack, edit your gear, change your name or unsubscribe.\r\n"
+         . "No password: enter your email there and we send you a sign-in link. Each link works once, within " . RM_LINK_HOURS . " hours, and keeps that device signed in for 24 hours.\r\n";
 }
 
 // Sent once, right after someone confirms.
@@ -360,15 +387,13 @@ function rm_send_welcome($s) {
     $rigs = rm_rigs($s['id']);
     $text = "Hi " . $s['name'] . ",\r\n\r\nYou're all set! We'll email you 30 days, 7 days and 1 day before each reserve repack is due, and once if one goes overdue.\r\n\r\n"
           . "Your rigs:\r\n" . rm_rig_lines_text($rigs)
-          . "\r\nYour personal reminders page (bookmark it): $page\r\n"
-          . "Use it to add more rigs, update a repack date after a reserve ride or early repack, edit your gear, change your name or unsubscribe.\r\n"
-          . "Keep it private: anyone with this link can change your reminders.\r\n\r\n"
+          . "\r\nOpen your page now (this link works once, within " . RM_LINK_HOURS . " hours): $page\r\n" . rm_personal_text() . "\r\n"
           . "Your manuals and service bulletins: " . RM_SITE . "/#myrig\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_footer_text($s['token']);
     $html = rm_html_wrap("You're all set",
         '<p>Hi ' . rm_h($s['name']) . ',</p><p>You\'re all set! We\'ll email you <b>30 days, 7 days and 1 day</b> before each reserve repack is due, and once if one goes overdue.</p>'
         . '<p><b>Your rigs:</b></p>' . rm_rig_lines_html($rigs)
         . rm_button($page, 'Open my reminders page')
-        . rm_personal_box($page)
+        . rm_personal_box()
         . '<p>Before each repack, check <a href="' . RM_SITE . '/#myrig">My Rig</a> for service bulletins that mention your gear.</p>'
         . '<p>Blue skies,<br>SkyManuals.com</p>' . rm_footer_html($s['token']));
     return rm_mail($s['email'], "You're all set: your repack reminders are on", $text, $html, $s['token']);
@@ -380,11 +405,11 @@ function rm_send_manage_link($s, $add = null) {
     $url = rm_link($s['token']) . ($add ? '&add=' . rtrim(strtr(base64_encode(json_encode($add)), '+/', '-_'), '=') : '');
     $what = $add ? 'add "' . $add['l'] . '" (last repack ' . $add['d'] . ') to your repack reminders' : 'change your repack reminders';
     $text = "Hi " . $s['name'] . ",\r\n\r\nSomeone (hopefully you) asked to $what on SkyManuals.com.\r\n"
-          . "Open this private link to do it: $url\r\n\r\nNothing changes unless you open it and press the button.";
+          . "Open this private link to do it: $url\r\n\r\nNothing changes unless you open it and press the button. It works once, within " . RM_LINK_HOURS . " hours.";
     $html = rm_html_wrap($add ? 'Add a rig to your reminders' : 'Update your repack reminders',
         '<p>Hi ' . rm_h($s['name']) . ',</p><p>Someone (hopefully you) asked to ' . rm_h($what) . '.</p>'
         . rm_button($url, $add ? 'Add this rig' : 'Update my reminders')
-        . '<p style="font-size:13px;color:#555;">Nothing changes unless you open it and press the button.</p>');
+        . '<p style="font-size:13px;color:#555;">Nothing changes unless you open it and press the button. It works once, within ' . RM_LINK_HOURS . ' hours.</p>');
     return rm_mail($s['email'], $add ? 'Add a rig to your repack reminders' : 'Update your reserve repack reminders', $text, $html, $s['token']);
 }
 

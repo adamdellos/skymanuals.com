@@ -7,7 +7,7 @@ require_once __DIR__ . '/lib.php';
 
 const RG_COOKIE = 'smrig';
 const RG_SESSION_HOURS = 24;   // then sign in again with a fresh emailed link
-const RG_LOGIN_MINUTES = 20;
+const RG_LOGIN_MINUTES = RM_LINK_HOURS * 60;   // the same rule as jumpers: an emailed link works once, within 24 hours
 const RG_MAX_CUSTOMERS = 3000;
 const RG_MAX_RIGS_PER_CUSTOMER = 12;
 const RG_CONSENT_PER_DAY = 40;   // "your rigger added you" emails one rigger can send in a day
@@ -158,18 +158,18 @@ function rg_rigger_line($r) {
     return $r['name'] . ($bits ? ', ' . implode(', ', $bits) : '');
 }
 
-// ---------- sign-in: an emailed link, then a 30-day cookie ----------
+// ---------- sign-in: an emailed link (once, within 24 hours), then a 24-hour session ----------
 function rg_send_login($r) {
     rg_q('DELETE FROM rg_logins WHERE expires < ? OR rigger_id = ?', [time(), $r['id']]);
     $t = rg_token();
     rg_q('INSERT INTO rg_logins (hash, rigger_id, expires) VALUES (?, ?, ?)', [rg_hash($t), $r['id'], time() + RG_LOGIN_MINUTES * 60]);
     $url = RM_SITE . '/riggers/?login=' . $t;
     $text = "Hi " . rg_first_name($r) . ",\r\n\r\nTap this link to sign in to the SkyManuals.com rigger portal:\r\n$url\r\n\r\n"
-          . "It works once and expires in " . RG_LOGIN_MINUTES . " minutes. Didn't ask to sign in? Ignore this email: nobody can get in without this link.";
+          . "It works once, within " . RM_LINK_HOURS . " hours, and keeps that device signed in for " . RG_SESSION_HOURS . " hours. Didn't ask to sign in? Ignore this email: nobody can get in without this link.";
     $html = rm_html_wrap('Sign in to the rigger portal',
         '<p>Hi ' . rm_h(rg_first_name($r)) . ',</p><p>Tap the button to sign in to the SkyManuals.com rigger portal.</p>'
         . rm_button($url, 'Sign me in')
-        . '<p style="font-size:13px;color:#555;">It works once and expires in ' . RG_LOGIN_MINUTES . ' minutes. Didn\'t ask to sign in? Ignore this email: nobody can get in without this link.</p>');
+        . '<p style="font-size:13px;color:#555;">It works once, within ' . RM_LINK_HOURS . ' hours, and keeps that device signed in for ' . RG_SESSION_HOURS . ' hours. Didn\'t ask to sign in? Ignore this email: nobody can get in without this link.</p>');
     return rm_mail($r['email'], 'Your SkyManuals.com sign-in link', $text, $html);
 }
 
@@ -198,10 +198,11 @@ function rg_set_cookie($v, $exp) {
 function sm_marker($name, $on, $exp) {
     setcookie($name, $on ? '1' : '', ['expires' => $on ? $exp : time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => false, 'samesite' => 'Lax']);
 }
-// Jumper sign-in on this device (the private link, remembered). 24 hours from opening it, then they ask for a fresh link.
+// Jumper sign-in on this device: made only by pressing the button on a one-time sign-in link (rm_use_login).
+// 24 hours from signing in (never extended), then they ask for a fresh link.
 const RM_REMEMBER_HOURS = 24;
 const RM_COOKIE = 'smrm';
-// The cookie holds a random session id, never the private link itself; the server checks its 24 hours,
+// The cookie holds a random session id, never the person's token; the server checks its 24 hours,
 // so a copied cookie stops working on time and Log out ends it everywhere it was copied to.
 function rm_remember($t) {
     $old = (string)($_COOKIE[RM_COOKIE] ?? '');
@@ -218,12 +219,62 @@ function rm_remember($t) {
     setcookie(RM_COOKIE, '', ['expires' => time() - 3600, 'path' => '/reminders/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
     sm_marker('smj', $t !== '', $exp);
 }
-// The private link this device is signed in with, or '' (none, expired or logged out).
+// The token of the person signed in on this device, or '' (none, expired or logged out).
 function rm_remembered() {
     $sid = (string)($_COOKIE[RM_COOKIE] ?? '');
     if (!preg_match('/^[a-f0-9]{40}$/', $sid)) return '';
     $row = rg_row('SELECT token, expires FROM rm_sessions WHERE hash = ?', [rg_hash($sid)]);
     return $row && $row['expires'] >= time() ? $row['token'] : '';
+}
+
+// ---- jumper sign-in links (made by rm_link in lib.php) ----
+// A link's row, whatever its state, or null. Kept a week after it expires so an old link can offer a fresh one.
+function rm_login_row($k) {
+    if (!is_string($k) || !preg_match('/^[a-f0-9]{40}$/', $k)) return null;
+    return rg_row('SELECT * FROM rm_logins WHERE hash = ?', [rm_khash($k)]);
+}
+function rm_login_ok($row) { return $row && !(int)$row['used'] && (int)$row['expires'] >= time(); }
+// Use a sign-in link (POST only, so mail scanners that open links don't use it up): this device is signed in for 24 hours.
+function rm_use_login($k) {
+    $row = rm_login_row($k);
+    if (!rm_login_ok($row) || !person_from($row['token'])) return '';
+    $st = rg_q('UPDATE rm_logins SET used = 1 WHERE hash = ? AND used = 0', [$row['hash']]);
+    if ($st->rowCount() !== 1) return '';   // someone else used it a moment ago
+    rm_remember($row['token']);
+    return $row['token'];
+}
+// Email a fresh sign-in link to whoever a token belongs to (from an old, used or expired link). The link only
+// ever goes to the address on file. A rigger's customer who never said yes gets that rigger's "say yes" email again.
+function rm_send_fresh($token) {
+    if (!rm_rate_ok($token, 3, 86400, 'fresh')) return false;
+    $s = rm_get_by_token($token);
+    if ($s) return $s['confirmed'] ? rm_send_signin($s['email']) : rm_send_confirm($s);
+    $c = rg_customer_by_token($token);
+    $r = $c ? rg_rigger($c['rigger_id']) : null;
+    if (!$c || !$r || $r['status'] !== 'approved' || $c['email'] === '') return false;
+    return $c['consent'] == 1 ? rm_send_signin($c['email']) : rg_send_consent($r, $c);
+}
+// Every token that opens this person's page: their own, and every rigger record joined to their email.
+function rm_person_tokens($p) {
+    $t = [];
+    if ($p['s']) $t[] = $p['s']['token'];
+    if ($p['via']) $t[] = $p['via']['token'];
+    if ($p['email'] !== '') foreach (rg_rows('SELECT token FROM rg_customers WHERE email = ?', [$p['email']]) as $x) $t[] = $x['token'];
+    if ($p['email'] !== '' && ($s = rg_sub_by_email($p['email']))) $t[] = $s['token'];
+    return array_values(array_unique($t));
+}
+// Sign out everywhere: ends every device's session and voids every sign-in link not used yet.
+function rm_sign_out_everywhere($p) {
+    foreach (rm_person_tokens($p) as $t) {
+        rg_q('DELETE FROM rm_sessions WHERE token = ?', [$t]);
+        rg_q('DELETE FROM rm_logins WHERE token = ? AND used = 0', [$t]);
+    }
+    rm_remember('');
+}
+function rg_sign_out_everywhere($r) {
+    rg_q('DELETE FROM rg_sessions WHERE rigger_id = ?', [$r['id']]);
+    rg_q('DELETE FROM rg_logins WHERE rigger_id = ?', [$r['id']]);
+    rg_set_cookie('', time() - 3600);
 }
 
 function rg_login_valid($t) {
@@ -516,7 +567,10 @@ function rg_link_rig($sub, $rig, $rg_rig_id) {
     return true;
 }
 
-function rg_customer_link($c, $a = '') { return RM_SITE . '/riggers/you/?t=' . $c['token'] . ($a ? '&a=' . $a : ''); }
+// Links in riggers' emails: the unsubscribe link only turns emails off; every other link is a one-time sign-in link (rm_link).
+function rg_customer_link($c, $a = '') {
+    return $a === 'unsub' ? RM_SITE . '/riggers/you/?t=' . $c['token'] . '&a=unsub' : rm_link($c['token'], $a);
+}
 
 // Can this rigger send another "your rigger added you" email today?
 function rg_consent_budget_ok($r) {
@@ -649,10 +703,12 @@ function rg_cron() {
     foreach ($db->query("SELECT DISTINCT email FROM rg_customers WHERE email != ''")->fetchAll(PDO::FETCH_COLUMN) as $e) rg_check_moves($e);
     rg_q('DELETE FROM rg_logins WHERE expires < ?', [time()]);
     rg_q('DELETE FROM rg_sessions WHERE expires < ?', [time()]);
+    rg_q('DELETE FROM rm_sessions WHERE expires < ?', [time()]);
+    rg_q('DELETE FROM rm_logins WHERE expires < ?', [time() - 7 * 86400]);
     return [$sent, $fail, $n];
 }
 
-// ---- "Email me my links": one email with every private link tied to an address ----
+// ---- "Email me a sign-in link": one link that opens everything tied to an address ----
 // Sends nothing when the address has no My Rig sign-up and no record with an approved rigger.
 function rm_send_signin($email) {
     $email = rg_norm_email($email);
@@ -660,15 +716,15 @@ function rm_send_signin($email) {
     $recs = rg_records_by_email($email);
     if (!$sub && !$recs) return false;
     // every link for this email opens the same page, so one is enough
-    $u = $sub ? rm_link($sub['token']) : rg_customer_link($recs[0]['c']);
+    $u = $sub ? rm_link($sub['token']) : rm_link($recs[0]['c']['token']);
     $name = $sub ? $sub['name'] : $recs[0]['c']['first'];
     $what = $recs ? 'your own rigs and what ' . ($recs[1] ?? null ? 'your riggers keep' : $recs[0]['r']['name'] . ' keeps') . ' for you' : 'your rigs and repack reminders';
-    $text = "Hi $name,\r\n\r\nSomeone (hopefully you) asked for your private SkyManuals.com link. It opens $what:\r\n\r\n$u\r\n\r\n"
-          . "Once you open it, that device remembers it: next time just go to " . RM_SITE . "/myrig/\r\n\r\nDidn't ask for this? You can ignore it: nothing changes.";
-    $inner = '<p>Hi ' . rm_h($name) . ',</p><p>Someone (hopefully you) asked for your private SkyManuals.com link. It opens ' . rm_h($what) . '.</p>'
-           . rm_button($u, 'Open my rigs')
-           . '<p style="font-size:13px;color:#555;">Once you open it, that device remembers it. Didn\'t ask for this? You can ignore it: nothing changes.</p>';
-    return rm_mail($email, 'Your SkyManuals.com link', $text, rm_html_wrap('Your private link', $inner), $sub ? $sub['token'] : null);
+    $text = "Hi $name,\r\n\r\nSomeone (hopefully you) asked to sign in to SkyManuals.com. This link opens $what:\r\n\r\n$u\r\n\r\n"
+          . "It works once, within " . RM_LINK_HOURS . " hours. After you sign in, that device stays signed in for 24 hours; then ask for a fresh link at " . RM_SITE . "/myrig/\r\n\r\nDidn't ask for this? You can ignore it: nobody can sign in without this link.";
+    $inner = '<p>Hi ' . rm_h($name) . ',</p><p>Someone (hopefully you) asked to sign in to SkyManuals.com. This link opens ' . rm_h($what) . '.</p>'
+           . rm_button($u, 'Sign me in')
+           . '<p style="font-size:13px;color:#555;">It works once, within ' . RM_LINK_HOURS . ' hours. After you sign in, that device stays signed in for 24 hours. Didn\'t ask for this? You can ignore it: nobody can sign in without this link.</p>';
+    return rm_mail($email, 'Your SkyManuals.com sign-in link', $text, rm_html_wrap('Sign in to SkyManuals.com', $inner), $sub ? $sub['token'] : null);
 }
 
 // ---- One rig, more than one rigger ----
@@ -833,7 +889,7 @@ function rg_photo_grid($photos, $url, $del) {
 }
 
 // ---------- who is signed in (jumper pages, and My Rig on the homepage) ----------
-// One page per person. The private link can be their own My Rig link or a link a rigger sent them:
+// One page per person. The token behind a sign-in can be their own My Rig one or one from a rigger's record:
 // either way the email behind it joins their own rigs and every approved rigger's records.
 function person_from($t) {
     if ($t === '') return null;

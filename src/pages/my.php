@@ -1,25 +1,21 @@
 <?php
-// /my/ : a person's SkyManuals.com dashboard. The same private link and sign-in as My Rig.
+// /my/ : a person's SkyManuals.com dashboard. The same sign-in as My Rig.
 // Pick the roles you hold; each one adds its panel: Jumper (rigs at a glance), Demo (My demo jumps),
 // and quick links for every role. Everyone gets USPA membership and rating dates, with email reminders.
 require '/home/skymanuals/reminders/account.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
-header('Referrer-Policy: no-referrer');   // the private link is in the address
+header('Referrer-Policy: no-referrer');   // never leak this page's address
 const MY_LINKS = '/*ROLES_JSON*/';   // the role menu's links, written by src/build.py
 
-$t = (string)($_GET['t'] ?? '');
+// Links in emails go through /myrig/ (a sign-in button; each link works once, within 24 hours). An old ?t= link
+// never signs in here: /myrig/ offers to email a fresh one.
+if (isset($_GET['t'])) { header('Location: /myrig/?' . http_build_query(['t' => (string)$_GET['t']]), true, 303); exit; }
 $a = (string)($_POST['a'] ?? '');
-$fromCookie = false;
-if ($t === '' && isset($_COOKIE[RM_COOKIE])) { $t = rm_remembered(); $fromCookie = true; }
+$t = rm_remembered();   // who is signed in: this device's session only
 $p = person_from($t);
-if ($p && !$fromCookie) rm_remember($t);
-if (!$p && $fromCookie && $t !== '') rm_remember('');
+if (!$p && isset($_COOKIE[RM_COOKIE])) rm_remember('');
 $s = ac_sub_of($p);
-if ($s && !(int)$s['confirmed'] && !$fromCookie) {   // opening the emailed link confirms the address
-    rm_db()->prepare('UPDATE subs SET confirmed = 1, confirmed_at = ? WHERE id = ?')->execute([gmdate('c'), $s['id']]);
-    $s['confirmed'] = 1;
-}
 $msg = ''; $err = '';
 function go($u) { header('Location: ' . $u, true, 303); exit; }
 $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin';
@@ -34,9 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         else {
             ac_start($em, $nm !== '' ? $nm : 'there', $_POST['roles'] ?? []);
             rm_log(null, 'dashboard link requested');
-            $msg = 'Check your email: we sent you a link to your dashboard. Opening it signs you in on that device.';
+            $msg = 'Check your email: we sent you a sign-in link for your dashboard. It works once, within ' . RM_LINK_HOURS . ' hours, and keeps that device signed in for 24 hours.';
         }
-    } elseif (!$s) $err = 'Please sign in again: your link may have expired.';
+    } elseif (!$s) $err = 'Please sign in again: sign-ins last 24 hours.';
     elseif ($a === 'roles') { ac_set_roles($s, $_POST['roles'] ?? []); go('/my/?ok=roles'); }
     elseif ($a === 'rating') {
         if (!ac_rating_save($s['id'], (int)($_POST['id'] ?? 0), ($_POST['label'] ?? '') === 'other' ? ($_POST['label_other'] ?? '') : ($_POST['label'] ?? ''), (string)($_POST['expires'] ?? '')))
@@ -52,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $b = tb_get((string)($q['b'] ?? ''));
         if ($b && tb_can_edit($b, (string)($q['k'] ?? ''))) { $b['owner_sub'] = (int)tb_q('SELECT owner_sub FROM team_briefs WHERE id = ?', [$b['id']])->fetchColumn(); ac_claim($s, $b); go('/my/?ok=claimed#demo'); }
         $err = 'That isn\'t a briefing edit link. Paste the private link from the email you got when you made it (it has &k= in it).';
+    } elseif ($a === 'signout_all') { rm_sign_out_everywhere($p); go('/myrig/?out=all');
     } elseif ($a === 'delete' && ($_POST['confirm'] ?? '') === 'DELETE') { ac_delete_account($s); rm_remember(''); ac_roles_cookie([]); go('/my/?ok=deleted'); }
 }
 $OKS = ['roles' => 'Saved. Your dashboard and the role menu at the top of every page now put your roles first.', 'rating' => 'Saved. We\'ll email you 60, 30 and 7 days before.',
@@ -69,17 +66,18 @@ $roleBoxes = function ($have) {
 if (!$s) {
     $view .= '<p>One free sign-in for everything you keep here: your rigs and repack dates, your USPA membership and rating expirations (with reminders before they lapse), your demo jumps, and quick links for every rating you hold.</p>'
         . '<form method="post" action="/my/" class="rm-box" id="signin"><input type="hidden" name="a" value="start"><h2>Sign in or make your free account</h2>'
-        . '<p class="meta">We email you a private link. Opening it signs you in on that device. No password.</p>'
+        . '<p class="meta">No password. We email you a sign-in link that works once, within ' . RM_LINK_HOURS . ' hours. Press its button and that device stays signed in for 24 hours.</p>'
         . '<div class="rm-fields"><label>First name <input type="text" name="name" maxlength="60" autocomplete="given-name"></label><label>Email <input type="email" name="email" maxlength="120" autocomplete="email" required></label></div>'
         . '<p><b>What do you do?</b> Pick all that apply. You can change it any time.</p>' . $roleBoxes([])
         . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
-        . '<button class="rm-btn ok">Email me my link</button></form>'
+        . '<button class="rm-btn ok">Email me a sign-in link</button></form>'
         . '<p class="meta">Already get repack reminders, or does your rigger keep your records here? Use the same email: it is the same account. <a href="/privacy/">Privacy</a></p>';
 } else {
     $roles = ac_roles($s);
     ac_roles_cookie($roles);
     $links = json_decode(MY_LINKS, true) ?: [];
     $view .= '<p class="meta">Signed in as ' . rm_h($s['name']) . '. <a href="/myrig/">My Rig</a> &middot; <a href="/signout/">Log out</a></p>';
+    $signoutAll = '<form method="post" action="/my/"><input type="hidden" name="a" value="signout_all"><p class="meta">Lost a phone, or signed in somewhere you shouldn\'t have? <button class="rg-link">Sign out everywhere</button> ends every signed-in device and every sign-in link not used yet.</p></form>';
     // what they do
     $view .= '<details class="rm-box my-pick"' . ($roles ? '' : ' open') . '><summary><b>What do you do?</b> ' . ($roles ? rm_h(implode(', ', $roles)) : 'Pick your roles') . '</summary>'
         . '<form method="post" action="/my/"><input type="hidden" name="a" value="roles"><p class="meta">Each role adds its tools to this page, and puts its menu first at the top of every page.</p>'
@@ -156,6 +154,7 @@ if (!$s) {
         $view .= '</ul></section>';
     }
 
+    $view .= $signoutAll;
     $view .= '<details class="my-del"><summary>Delete my account</summary><form method="post" action="/my/"><input type="hidden" name="a" value="delete">'
         . '<p class="meta">Deletes your account, your rigs and reminders, your ratings and your saved demo jumps (team links stop working). Riggers keep their own records. Type DELETE to confirm.</p>'
         . '<input type="text" name="confirm" autocomplete="off" aria-label="Type DELETE"> <button class="rm-btn stop">Delete everything</button></form></details>';
