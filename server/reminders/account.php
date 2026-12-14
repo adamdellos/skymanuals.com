@@ -56,6 +56,9 @@ function ac_current() {
 
 // ---------- roles ----------
 function ac_roles($s) { return array_values(array_intersect(AC_ROLES, explode(',', (string)($s['roles'] ?? '')))); }
+function ac_set_name($s, $name) {
+    ac_q('UPDATE subs SET name = ?, updated = ? WHERE id = ?', [$name, gmdate('c'), $s['id']]);
+}
 function ac_set_roles($s, $roles) {
     $roles = array_values(array_intersect(AC_ROLES, (array)$roles));
     ac_q('UPDATE subs SET roles = ?, updated = ? WHERE id = ?', [implode(',', $roles), gmdate('c'), $s['id']]);
