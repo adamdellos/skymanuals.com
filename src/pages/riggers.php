@@ -141,8 +141,9 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
             elseif ($em !== '' && $em !== $c['email'] && rg_row('SELECT id FROM rg_customers WHERE rigger_id = ? AND email = ? AND id != ?', [$mid, $em, $cid])) $err = 'Another of your customers already has that email.';
             else {
                 $changed = $em !== $c['email'];
-                rg_q('UPDATE rg_customers SET first=?, last=?, email=?, phone=?, notes=?, updated=?' . ($changed ? ', consent=0, consent_at=NULL, asked_at=NULL, unsubscribed=0, share_history=0' : '') . ' WHERE id=?',
-                     [$first, rg_text($_POST['last'] ?? '', 40), $em, rg_text($_POST['phone'] ?? '', 30), rg_text($_POST['notes'] ?? '', 300), $now, $cid]);
+                rg_q('UPDATE rg_customers SET first=?, last=?, email=?, phone=?, notes=?, updated=?' . ($changed ? ', consent=0, consent_at=NULL, asked_at=NULL, unsubscribed=0, share_history=0, token=?' : '') . ' WHERE id=?',
+                     // A new address gets a new private link: the old one must not open the new person's page.
+                     array_merge([$first, rg_text($_POST['last'] ?? '', 40), $em, rg_text($_POST['phone'] ?? '', 30), rg_text($_POST['notes'] ?? '', 300), $now], $changed ? [rg_token()] : [], [$cid]));
                 if ($changed) { rg_check_moves($c['email']); rg_check_moves($em); }
                 go('v=c&id=' . $cid . '&ok=saved');
             }

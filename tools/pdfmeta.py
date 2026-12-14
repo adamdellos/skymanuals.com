@@ -20,6 +20,7 @@ def one(h):
             except Exception: pass
             if len(txt)>1500: break
         txt=re.sub(r'\s+',' ',txt).strip()[:1500]
+        txt=txt.replace('\u2014','-')  # no em dashes anywhere on the site
         t=(r.metadata or {}).get('/Title') if r.metadata else None
         return h,{'pages':n,'bytes':os.path.getsize(f),'title':str(t) if t else '','text':txt}
     except Exception as e:

@@ -4,6 +4,9 @@
 require '/home/skymanuals/reminders/riggers.php';   // loads lib.php too; riggers' records are joined by email
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
+header('Referrer-Policy: no-referrer');   // the private link is in the address
+// Changes come only from this site's own pages (the dev copy is a different origin, too).
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') { http_response_code(403); header('Content-Type: text/plain'); exit('Please use the form on this page.'); }
 $t = (string)($_GET['t'] ?? $_POST['t'] ?? '');
 $a = (string)($_GET['a'] ?? $_POST['a'] ?? '');
 // This device remembers the private link once it has been opened, so /myrig/ alone opens your page.

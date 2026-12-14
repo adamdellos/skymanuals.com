@@ -5,6 +5,7 @@
 require '/home/skymanuals/reminders/account.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
+header('Referrer-Policy: no-referrer');   // the private link is in the address
 const MY_LINKS = '/*ROLES_JSON*/';   // the role menu's links, written by src/build.py
 
 $t = (string)($_GET['t'] ?? '');

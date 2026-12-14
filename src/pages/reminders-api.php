@@ -1,6 +1,6 @@
 <?php
 // POST /reminders/api.php  (JSON) : sign up a rig for reserve repack reminders from My Rig.
-// New address: saved unconfirmed, confirm email sent. Known, confirmed address: a private link is
+// New address: saved unconfirmed, confirm email sent. A known address is never changed here: only its emailed link does that. Known, confirmed address: a private link is
 // emailed that adds the rig when the owner presses the button, so nobody can change someone else's reminders.
 require '/home/skymanuals/reminders/lib.php';
 header('Content-Type: application/json; charset=utf-8');
@@ -34,9 +34,8 @@ if ($s && $s['confirmed'] && !$s['unsubscribed']) {
     if (rm_mail_budget_ok($s)) { rm_send_manage_link($s, ['l' => $label, 'p' => $parts, 'd' => $repack]); rm_log($s['id'], 'add-rig link sent'); }
     out(200, ['ok' => true, 'msg' => "This email already has reminders. We emailed you a private link: open it to add \"$label\" (or update it if it's already there)."]);
 }
-if ($s) {   // never confirmed, or unsubscribed: start fresh and ask to confirm again
-    $db->prepare('UPDATE subs SET name = ?, confirmed = 0, unsubscribed = 0, updated = ? WHERE id = ?')->execute([$name, $now, $s['id']]);
-    if ($s['unsubscribed']) $db->prepare('DELETE FROM rigs WHERE sub_id = ?')->execute([$s['id']]);
+if ($s) {   // never confirmed, or unsubscribed: change nothing about the account; the emailed confirm link turns reminders back on
+    if (!$s['confirmed']) $db->prepare('UPDATE subs SET name = ?, updated = ? WHERE id = ?')->execute([$name, $now, $s['id']]);
 } else {
     $db->prepare('INSERT INTO subs (email, name, repack, token, created) VALUES (?, ?, \'\', ?, ?)')
        ->execute([$email, $name, bin2hex(random_bytes(20)), $now]);

@@ -14,4 +14,5 @@ header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: private, no-store');
 header('Referrer-Policy: no-referrer');
+header('Content-Security-Policy: sandbox');   // an uploaded PDF can't run anything on this site
 readfile($path);

@@ -134,8 +134,22 @@ function tb_add_file($id, $f) {
     $name = tb_line(preg_replace('/\.[A-Za-z0-9]{1,5}$/', '', basename((string)$f['name'])), 80) ?: 'Document';
     $fid = bin2hex(random_bytes(10));
     if (!move_uploaded_file($f['tmp_name'], tb_dir() . '/' . $fid)) return 'The upload did not work. Please try again.';
-    tb_q('INSERT INTO team_files (id, brief_id, name, kind, size, created) VALUES (?,?,?,?,?,?)', [$fid, $id, $name, $kind, (int)$f['size'], gmdate('c')]);
+    if ($kind !== 'pdf') tb_strip_photo(tb_dir() . '/' . $fid, $kind);
+    tb_q('INSERT INTO team_files (id, brief_id, name, kind, size, created) VALUES (?,?,?,?,?,?)', [$fid, $id, $name, $kind, (int)filesize(tb_dir() . '/' . $fid), gmdate('c')]);
     return '';
+}
+// Save photos again so their GPS position and other camera data are not shared with the team.
+function tb_strip_photo($path, $kind) {
+    if (!function_exists('imagecreatefromjpeg')) return;
+    $im = $kind === 'jpg' ? @imagecreatefromjpeg($path) : @imagecreatefrompng($path);
+    if (!$im) return;
+    if ($kind === 'jpg' && function_exists('exif_read_data')) {   // keep phone photos the right way up
+        $o = (int)(@exif_read_data($path)['Orientation'] ?? 1);
+        if ($o === 3) $im = imagerotate($im, 180, 0); elseif ($o === 6) $im = imagerotate($im, -90, 0); elseif ($o === 8) $im = imagerotate($im, 90, 0);
+    }
+    if ($kind === 'png') { imagesavealpha($im, true); $ok = imagepng($im, $path . '.tmp', 6); } else $ok = imagejpeg($im, $path . '.tmp', 88);
+    imagedestroy($im);
+    if ($ok) { rename($path . '.tmp', $path); clearstatcache(); } else @unlink($path . '.tmp');
 }
 function tb_del_file($id, $fid) {
     $r = tb_q('SELECT id FROM team_files WHERE id = ? AND brief_id = ?', [$fid, $id])->fetchColumn();

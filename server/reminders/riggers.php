@@ -433,7 +433,7 @@ function rg_sync_card($rg_rig_id) {
     $d = $g['repack'];
     foreach (rg_same_rigs($g) as $x) if ($x['repack'] > $d) $d = $x['repack'];
     foreach (rg_rows('SELECT r.* FROM rigs r JOIN subs s ON s.id = r.sub_id JOIN rg_customers c ON lower(s.email) = c.email
-                      WHERE r.rg_rig_id = ? AND c.id = ?', [$g['id'], $g['customer_id']]) as $r) {
+                      WHERE r.rg_rig_id = ? AND c.id = ? AND c.consent = 1', [$g['id'], $g['customer_id']]) as $r) {
         $parts = rg_parts_from_card(rg_card($g), rm_rig_parts($r));
         if (json_encode($parts) !== json_encode(rm_rig_parts($r))) rm_save_parts($r['id'], $parts);
         if ($d !== '' && $d !== $r['repack']) rg_q('UPDATE rigs SET repack = ?, sent = \'\', updated = ? WHERE id = ?', [$d, gmdate('c'), $r['id']]);
@@ -479,7 +479,7 @@ function rg_records_by_email($e) {
     $e = rg_norm_email($e);
     if ($e === '') return [];
     $out = [];
-    foreach (rg_rows('SELECT c.* FROM rg_customers c JOIN riggers r ON r.id = c.rigger_id WHERE c.email = ? AND r.status = \'approved\' ORDER BY c.id', [$e]) as $c) {
+    foreach (rg_rows('SELECT c.* FROM rg_customers c JOIN riggers r ON r.id = c.rigger_id WHERE c.email = ? AND c.consent = 1 AND r.status = \'approved\' ORDER BY c.id', [$e]) as $c) {
         $out[] = ['c' => $c, 'r' => rg_rigger($c['rigger_id']), 'rigs' => rg_rigs_of($c['id'])];
     }
     return $out;
@@ -496,7 +496,7 @@ function rg_linked_rig($sub, $rig) {
     if (!$g) return null;
     $c = rg_row('SELECT * FROM rg_customers WHERE id = ?', [$g['customer_id']]);
     $r = $c ? rg_rigger($c['rigger_id']) : null;
-    if (!$c || !$r || $r['status'] !== 'approved' || $c['email'] === '' || $c['email'] !== rg_norm_email($sub['email'])) return null;
+    if (!$c || !$r || $r['status'] !== 'approved' || $c['consent'] != 1 || $c['email'] === '' || $c['email'] !== rg_norm_email($sub['email'])) return null;
     return ['g' => $g, 'c' => $c, 'r' => $r];
 }
 
@@ -692,7 +692,7 @@ function rg_same_rigs($g) {
     if ($sn === '' || $e === '') return [];
     $out = [];
     foreach (rg_rows('SELECT g.* FROM rg_rigs g JOIN rg_customers c ON c.id = g.customer_id JOIN riggers r ON r.id = g.rigger_id
-                      WHERE c.email = ? AND r.status = \'approved\' AND g.rigger_id != ? AND g.id != ?', [$e, $g['rigger_id'], $g['id']]) as $x)
+                      WHERE c.email = ? AND c.consent = 1 AND r.status = \'approved\' AND g.rigger_id != ? AND g.id != ?', [$e, $g['rigger_id'], $g['id']]) as $x)
         if (rg_serial($x) === $sn) $out[] = $x;
     return $out;
 }
@@ -842,7 +842,9 @@ function person_from($t) {
     $c = rg_customer_by_token($t);
     $r = $c ? rg_rigger($c['rigger_id']) : null;
     if (!$c || !$r || $r['status'] !== 'approved') return null;
-    $e = rg_norm_email($c['email']);
+    // Only an address that said yes to this rigger joins the person's own account and other riggers' records.
+    // Before that, the link shows just this one record.
+    $e = $c['consent'] == 1 ? rg_norm_email($c['email']) : '';
     return ['s' => $e !== '' ? rg_sub_by_email($e) : null, 'via' => $c, 'email' => $e];
 }
 function person_recs($p) {
