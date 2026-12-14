@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-14",
+    "text": "New: Rigger locator. Find an FAA-certificated rigger near you for a reserve repack, AAD service or repair, plus every dropzone to ask about rigging. Riggers can list their loft for free",
+    "url": "/riggers/find/"
+  },
+  {
+    "date": "2026-12-14",
     "text": "New: My SkyManuals dashboard. Pick your roles, track your USPA rating and membership expirations with email reminders, and read the dates straight from a photo or PDF of your USPA card (it never leaves your device)",
     "url": "/my/"
   },

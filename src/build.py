@@ -238,7 +238,7 @@ def nav(active):
 # without scripts; the small script in ACCT closes the others, and closes on Escape or a tap outside).
 ROLES = [
     ("Jumper", [("/myrig/", "My Rig: repack dates, gear, manuals and bulletins"), ("/winds/", "Winds aloft"),
-                ("/cutaway/", "Cutaway finder"), ("/dropzones/", "Find a dropzone"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
+                ("/cutaway/", "Cutaway finder"), ("/dropzones/", "Find a dropzone"), ("/riggers/find/", "Find a rigger"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
                 ("/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Instructor", [("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"),
                     ("/manuals/uspa/", "Proficiency cards: AFF, Coach, Tandem and more"), ("/#cat-training", "Training manuals"),
@@ -246,12 +246,12 @@ ROLES = [
     ("Examiner", [("https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"), ("/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"), ("/manuals/uspa/proficiency-card-examiner/", "Examiner proficiency card"),
                   ("/manuals/uspa/proficiency-card-irm-evaluation/", "IRM evaluation card"), ("/manuals/uspa/", "All proficiency cards"),
                   ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
-    ("Rigger", [("/riggers/", "Rigger portal: customers, data cards, reminders"), ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/", "Manuals by maker"),
+    ("Rigger", [("/riggers/", "Rigger portal: customers, data cards, reminders"), ("/riggers/find/add/", "List your loft on the rigger locator"), ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/", "Manuals by maker"),
                 ("/manuals/faa/parachute-rigger-handbook/", "Parachute Rigger Handbook"), ("/manuals/faa/faa-parachute-rigger-practical-test-standards/", "Rigger Practical Test Standards"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Pilot", [("/winds/", "Winds aloft"), ("/safety/", "Exit order and separation"), ("/winds/demo/", "Demo jump planner"),
                ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/dropzones/", "Dropzones"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("DZO", [("/dropzones/", "Dropzones"), ("/safety/", "Load organizing and safety"), ("/winds/demo/team/", "Demo team briefings"),
-             ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/riggers/", "Rigger portal for your loft"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
+             ("/bulletins/", "Service bulletins and FAA ADs"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("/riggers/", "Rigger portal for your loft"), ("/riggers/find/", "Find a rigger"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("S&TA", [("/manuals/uspa/sta-handbook/", "S&TA Handbook"), ("/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"), ("/safety/", "Load organizing and safety"),
               ("/bulletins/", "Service bulletins and FAA ADs"), ("/cutaway/", "Cutaway finder"), ("/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"), ("https://www.uspa.org/me", "My USPA profile (log in at USPA)")]),
     ("Demo", [("/winds/demo/", "Demo jump planner: winds at time on target"), ("/winds/demo/team/", "Team briefings: one link for the whole team"), ("/winds/", "Winds aloft"),
@@ -300,7 +300,7 @@ def no_analytics_csp(c):
     return out
 
 
-NO_ANALYTICS = {"/myrig/", "/my/", "/riggers/", "/riggers/you/", "/signout/", "/winds/demo/team/", "/suggest/"}
+NO_ANALYTICS = {"/myrig/", "/my/", "/riggers/", "/riggers/you/", "/signout/", "/winds/demo/team/", "/suggest/", "/riggers/find/add/"}
 
 
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
@@ -1925,6 +1925,48 @@ if HAS_RIGGERS:
                                                               "Tell us about a missing manual, a tool you would like, or anything that is wrong on SkyManuals.com.",
                                                               "<?php echo $view; ?>", csp=RCSP).replace("</head>", SG_CSS + "\n</head>", 1))
 
+# ---------- rigger locator (/riggers/find/ map, /riggers/find/add/ listings; server code in server/reminders/locator.php) ----------
+if HAS_RIGGERS and HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "rigfind.php")):
+    RLCSP = DCSP.replace("connect-src ", "connect-src 'self' https://photon.komoot.io ", 1)
+    assert RLCSP.count("photon.komoot.io") == 1
+    RL_CSS = RG_CSS.replace("</style>", """
+		#rl-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+		#rl-tools.hidden{display:none;}
+		#rl-tools input,#rl-tools select,#rl-tools button{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}
+		#rl-tools input{flex:1 1 220px;}
+		#rl-tools button{background-color:#0073e5;border-color:#0073e5;color:#fff;cursor:pointer;}
+		#rl-tools .rl-dzt{font-size:14px;display:flex;gap:4px;align-items:center;}
+		#rl-map{height:60vh;min-height:360px;border-radius:12px;margin-bottom:8px;z-index:0;}
+		.rl-card{font-family:Verdana,sans-serif;font-size:14px;line-height:1.5;}
+		#rl-list .rl-card{border:2px solid var(--bt1);border-radius:12px;padding:8px 12px;margin:0 0 10px;}
+		.rl-rate{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:0 8px;margin-left:6px;}
+		.rl-svcs{font-size:13px;}
+		.rl-about{font-style:italic;}
+		.rl-contact{margin-top:4px;font-weight:bold;}
+		.rl-show{margin-top:6px;font-size:13px;background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;padding:0;}
+		.rl-cta{margin-top:18px;}
+		.rl-cta .rm-btn{display:inline-block;text-decoration:none !important;color:#fff !important;}
+		.rl-live{color:#2ea372;font-weight:bold;} .rl-wait{color:#a15c00;font-weight:bold;} .rl-off{color:#d93025;font-weight:bold;}
+		.hidden{display:none;}
+	</style>""", 1)
+    _dzlite = [{k: d.get(k) for k in ("name", "city", "state", "lat", "lng", "website", "uspa_id")} for d in dzs]
+    rf_head, _ = read("pages/rigfind.php").split("<!-- RIGFIND_BODY -->")
+    rf_page = page("/riggers/find/", "Find a Parachute Rigger Near You: Reserve Repacks and Rigging | Sky Manuals",
+                   "Find an FAA-certificated parachute rigger near you for reserve repacks, AAD service, repairs and inspections, plus every US dropzone to ask about rigging.",
+                   "<?php echo $view; ?>", csp=RLCSP,
+                   scripts=(f'<script src="/dropzones/leaflet/leaflet.js"></script>\n'
+                            f'<script nonce="{NONCE}">window.DZ=' + json.dumps(_dzlite, separators=(",", ":")).replace("</", "<\\/") + ';</script>\n'
+                            f'<script nonce="{NONCE}">\n' + read("pages/rigfind.js") + "\n</script>"))
+    write("riggers/find/index.php", rf_head.rstrip() + "\n" + rf_page.replace("</head>", f'<style nonce="{SNONCE}">\n{LEAFLET_CSS}\n</style>\n' + RL_CSS + "\n</head>", 1))
+    ra_head, _ = read("pages/rigadd.php").split("<!-- RIGADD_BODY -->")
+    _dzpts = {f'{d["name"]} ({d["city"]}, {d["state"]})': [d["lat"], d["lng"]] for d in sorted(dzs, key=lambda d: (d["state"], d["name"].lower()))}
+    assert ra_head.count("'/*DZS_JSON*/'") == 1
+    ra_head = ra_head.replace("'/*DZS_JSON*/'", "'" + json.dumps(_dzpts, ensure_ascii=False).replace("\\", "\\\\").replace("'", "\\'") + "'")
+    write("riggers/find/add/index.php", ra_head.rstrip() + "\n" + page("/riggers/find/add/", "List Your Rigging Services on the Rigger Locator | Sky Manuals",
+                                                                     "Free listing for FAA-certificated parachute riggers, so jumpers near you can find you.",
+                                                                     "<?php echo $view; ?>", csp=RCSP, robots='\n<meta name="robots" content="noindex">').replace("</head>", RL_CSS + "\n</head>", 1))
+
+
 # ---------- demo team briefings (/winds/demo/team/; server code in server/reminders/teams.php) ----------
 if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "team.php")):
     TCSP = DMCSP  # the briefing carries the whole planner (map tiles, radar, alerts)
@@ -2211,6 +2253,7 @@ if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if updates: urls.append(("/updates/", max(u["date"] for u in updates)))
 if HAS_RIGGERS: urls.append(("/suggest/", today))
+if HAS_RIGGERS and HAS_DZ: urls.append(("/riggers/find/", today))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))
 if HAS_RIGGERS: urls.append(("/riggers/", today))
 if HAS_SB: urls.append(("/bulletins/", sbd.get("checked") or datetime.date.today().isoformat()))

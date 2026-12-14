@@ -14,6 +14,25 @@ date_default_timezone_set('America/Phoenix');
 $home = '/home/skymanuals';
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
+// Rigger locator listings: approve (emails the rigger), switch off or delete (POST from this page only).
+$rlList = null;
+if (@is_file($home . '/reminders/locator.php')) {
+    require_once $home . '/reminders/locator.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['rl'])) {
+        $from = parse_url((string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
+        $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin' || ($from && $from === preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+        $lid = (int)($_POST['lid'] ?? 0); $act = (string)$_POST['rl']; $ll = rl_get($lid);
+        if ($same && $ll) {
+            if ($act === 'approve') { rl_set_status($lid, 'approved'); if ($ll['status'] !== 'approved' && $ll['confirmed']) rl_send_approved($ll); rm_log(null, "locator listing $lid approved by " . $user); }
+            elseif ($act === 'off') { rl_set_status($lid, 'off'); rm_log(null, "locator listing $lid switched off by " . $user); }
+            elseif ($act === 'delete') { rl_delete($lid); rm_log(null, "locator listing $lid deleted by " . $user); }
+        }
+        header('Location: ?days=' . rawurlencode($_GET['days'] ?? '30') . '#locator', true, 303);
+        exit;
+    }
+    $rlList = rl_admin_list();
+}
+
 // Suggestions from /suggest/: mark done, reopen or delete (POST from this page only).
 $sgList = null;
 if (@is_file($home . '/reminders/suggest.php')) {
@@ -218,6 +237,21 @@ code{font-size:12px;}
 <td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="rid" value="<?= (int)$g['id'] ?>">
 <?php if ($g['status'] !== 'approved'): ?><button name="rg" value="approve">Approve</button><?php else: ?><button name="rg" value="off">Switch off</button><?php endif; ?></form></td></tr>
 <?php endforeach; if ($rgList === null) echo '<tr><td colspan="9" class="meta">The rigger portal is not installed on this server yet.</td></tr>'; elseif (!$rgList) echo '<tr><td colspan="9" class="meta">No riggers yet.</td></tr>'; ?>
+</table></div>
+
+<h2 id="locator">Rigger locator</h2>
+<p class="meta">Riggers list themselves at <a href="https://www.skymanuals.com/riggers/find/add/">/riggers/find/add/</a>; the map is <a href="https://www.skymanuals.com/riggers/find/">/riggers/find/</a>. A listing shows on the map once the rigger confirmed their email and you approved it. Check the certificate first, for example in the <a href="https://amsrvs.registry.faa.gov/airmeninquiry/" target="_blank" rel="noopener">FAA Airmen Inquiry</a>. Riggers already approved in the rigger portal go live without waiting.</p>
+<div class="box"><table><tr><th>Rigger</th><th>Certificate</th><th>Where</th><th>Contact shown</th><th>Status</th><th>Listed</th><th></th></tr>
+<?php foreach ($rlList ?: [] as $g):
+    $stt = $g['status'] === 'off' ? '<span class="bad">Off</span>' : ($g['status'] === 'approved' ? ($g['confirmed'] ? '<span class="ok">On the map</span>' : '<span class="warn">Approved, email not confirmed</span>')
+         : ($g['confirmed'] ? '<span class="warn">Waiting for you</span>' : '<span class="meta">Email not confirmed yet</span>')); ?>
+<tr><td><b><?= h($g['name']) ?></b> <span class="meta"><?= h($g['rating']) ?></span><?= $g['business'] !== '' ? '<br>' . h($g['business']) : '' ?><br><a href="mailto:<?= h($g['email']) ?>"><?= h($g['email']) ?></a><?= $g['rigger_id'] ? '<br><span class="meta">rigger portal user</span>' : '' ?></td>
+<td><?= h($g['cert']) ?></td><td><?= h($g['city'] . ', ' . $g['state']) ?><?= $g['dz'] !== '' ? '<br><span class="meta">' . h($g['dz']) . '</span>' : '' ?></td>
+<td><?= h($g['phone']) ?><?= $g['show_email'] ? '<br>email shown' : '' ?><?= $g['website'] !== '' ? '<br>' . h($g['website']) : '' ?></td>
+<td><?= $stt ?></td><td><?= h(date('M j, Y', strtotime($g['created']))) ?></td>
+<td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="lid" value="<?= (int)$g['id'] ?>">
+<?php if ($g['status'] !== 'approved'): ?><button name="rl" value="approve">Approve</button><?php else: ?><button name="rl" value="off">Switch off</button><?php endif; ?> <button name="rl" value="delete">Delete</button></form></td></tr>
+<?php endforeach; if ($rlList === null) echo '<tr><td colspan="7" class="meta">The rigger locator is not installed on this server yet.</td></tr>'; elseif (!$rlList) echo '<tr><td colspan="7" class="meta">No listings yet.</td></tr>'; ?>
 </table></div>
 
 <h2 id="suggestions">Suggestions</h2>

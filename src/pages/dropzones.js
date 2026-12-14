@@ -37,7 +37,10 @@
     var wind = document.createElement("a");
     wind.href = "/winds/?dz=" + (dz.name + " " + dz.state).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     wind.textContent = "Winds aloft";
+    var rig = document.createElement("a");
+    rig.href = "/riggers/find/?near=" + dz.lat + "," + dz.lng; rig.textContent = "Riggers nearby";
     links.appendChild(dir); links.appendChild(document.createTextNode(" · ")); links.appendChild(wind);
+    links.appendChild(document.createTextNode(" · ")); links.appendChild(rig);
     el.appendChild(links);
     if (dz.website && !dz.website_ok) { var w = document.createElement("div"); w.className = "dz-warn"; w.textContent = "Website didn't respond in our last check."; el.appendChild(w); }
     return el;
