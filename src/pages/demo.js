@@ -4,6 +4,9 @@
 (function () {
   var WX = window.WX, DZ = window.DZ || [];
   var $ = function (id) { return document.getElementById(id); };
+  // On a team briefing the planner is part of the page: the plan comes from the briefing, the organizer's
+  // changes save back to it (EMB.save), and the team sees it read-only (EMB.ro).
+  var EMB = window.DEMO_EMBED || null, RO = !!(EMB && EMB.ro);
   var el = WX.el, arrow = WX.arrow, speedClass = WX.speedClass, cardinal = WX.cardinal, fmtAlt = WX.fmtAlt, FT = WX.FT, KT_MPH = WX.KT_MPH;
   var S = {
     unit: localStorage.getItem("winds_unit") || "kt", target: null, data: null, wx: null, alerts: null,
@@ -51,6 +54,7 @@
   }
 
   map.on("click", function (e) {
+    if (RO) return;
     if (S.addingWdi) { setWdiFrom(e.latlng.lat, e.latlng.lng); setWdiMode(false); return; }
     if (S.addingOut) { addOut(e.latlng.lat, e.latlng.lng); setAdding(false); return; }
     var box = el("div", "d-pop");
@@ -75,7 +79,7 @@
     S.target = { lat: lat, lng: lng, name: name || "" };
     $("d-q").value = ""; $("d-qres").textContent = "";
     if (!targetMarker) {
-      targetMarker = L.marker([lat, lng], { draggable: true, icon: pinIcon("d-tgt", "") , zIndexOffset: 1000, title: "Target (drag to move)" }).addTo(gTarget);
+      targetMarker = L.marker([lat, lng], { draggable: !RO, icon: pinIcon("d-tgt", "") , zIndexOffset: 1000, title: "Target (drag to move)" }).addTo(gTarget);
       targetMarker.on("dragend", function () { var p = targetMarker.getLatLng(); setTarget(p.lat, p.lng, null, false); });
     } else targetMarker.setLatLng([lat, lng]);
     if (fly !== false) map.setView([lat, lng], Math.max(map.getZoom(), 15));
@@ -126,13 +130,15 @@
   function renderOuts() {
     gOuts.clearLayers();
     var box = $("d-outs"); box.textContent = "";
+    if (!S.outs.length && RO) { box.appendChild(el("p", "meta", "No outs marked.")); return; }
     if (!S.outs.length) { box.appendChild(el("p", "meta", "No outs marked yet. Tap \"Add a landing out\", then tap the map, or tap the map and choose \"Add landing out here\". Drag an out to move it.")); return; }
     var ol = el("ol", "d-outlist");
     S.outs.forEach(function (o, i) {
-      var m = L.marker([o.lat, o.lng], { draggable: true, icon: pinIcon("d-out", String(i + 1)), title: o.name }).addTo(gOuts);
+      var m = L.marker([o.lat, o.lng], { draggable: !RO, icon: pinIcon("d-out", String(i + 1)), title: o.name }).addTo(gOuts);
       m.on("dragend", function () { var p = m.getLatLng(); o.lat = p.lat; o.lng = p.lng; renderOuts(); saveURL(); });
       m.bindTooltip(o.name, { direction: "top", offset: [0, -12] });
       var li = el("li");
+      if (RO) { var li0 = el("li"); li0.appendChild(el("b", null, o.name)); if (S.target) { var d0 = WX.distMi(S.target.lat, S.target.lng, o.lat, o.lng), b0 = WX.bearing(S.target.lat, S.target.lng, o.lat, o.lng); li0.appendChild(el("span", "d-outinfo", " " + mi(d0 * 5280) + " " + cardinal(b0) + " (" + Math.round(b0) + "°) of target · " + WX.toMGRS(o.lat, o.lng))); } ol.appendChild(li0); return; }
       var nm = el("input", "d-outname"); nm.type = "text"; nm.value = o.name; nm.maxLength = 40; nm.setAttribute("aria-label", "Name of out " + (i + 1));
       nm.addEventListener("change", function () { o.name = nm.value.trim() || "Out " + (i + 1); renderOuts(); saveURL(); });
       li.appendChild(nm);
@@ -590,15 +596,33 @@
     if ($("d-ftype").value !== "left") q.set("ftype", $("d-ftype").value);
     if ($("d-wdist").value && $("d-wdir").value) q.set("wdi", [$("d-wdist").value, $("d-wunit").value, $("d-wdir").value.replace(/[,;]/g, " "), $("d-walt").value, $("d-wuse").checked ? 1 : 0].join(","));
     if (S.outs.length) q.set("outs", S.outs.map(function (o) { return o.lat.toFixed(5) + "," + o.lng.toFixed(5) + "," + o.name.replace(/[,;]/g, " "); }).join(";"));
+    if (EMB) { if (EMB.save) EMB.save(q.toString()); return; }
     history.replaceState(null, "", location.pathname + "?" + q.toString());
   }
+  // Briefings this device has edited: send the plan straight to one of them.
+  (function () {
+    var box = $("d-sendto"); if (!box || EMB) return;
+    var list = []; try { list = JSON.parse(localStorage.getItem("sm-briefs") || "[]"); } catch (e) {}
+    list.forEach(function (x) {
+      if (!x || !/^[a-z0-9]{14}$/.test(x.b) || !/^[a-f0-9]{40}$/.test(x.k)) return;
+      var btn = el("button", "wbtn wbtn2", "Send to: " + String(x.t || "Demo jump").slice(0, 60)); btn.type = "button";
+      btn.addEventListener("click", function () {
+        saveURL(); track("demo_send");
+        var f = document.createElement("form"); f.method = "post"; f.action = "/winds/demo/team/";
+        [["a", "plan"], ["b", x.b], ["k", x.k], ["plan", location.search.replace(/^\?/, "")]].forEach(function (kv) { var i = document.createElement("input"); i.type = "hidden"; i.name = kv[0]; i.value = kv[1]; f.appendChild(i); });
+        document.body.appendChild(f); f.submit();
+      });
+      box.appendChild(btn); box.appendChild(document.createTextNode(" "));
+    });
+    if (box.childNodes.length) box.insertBefore(el("span", "meta", "Update a briefing you made on this device: "), box.firstChild);
+  })();
   var teamBtn = $("d-team");
   if (teamBtn) teamBtn.addEventListener("click", function () {
     saveURL(); track("demo_team");
     location.href = "/winds/demo/team/?plan=" + encodeURIComponent(location.search.replace(/^\?/, ""));
   });
   function loadURL() {
-    var q = new URLSearchParams(location.search);
+    var q = new URLSearchParams(EMB ? EMB.plan || "" : location.search);
     ["exit", "open", "vc", "vf", "fs", "fa"].forEach(function (k) { var v = parseFloat(q.get(k)); if (isFinite(v)) $("d-" + k).value = v; });
     if (/^(left|right|straight)$/.test(q.get("ftype") || "")) $("d-ftype").value = q.get("ftype");
     var wq = (q.get("wdi") || "").split(",");
@@ -731,7 +755,8 @@
   });
   $("d-print").addEventListener("click", function () { track("demo_print"); window.print(); });
 
-  $("d-tools").classList.remove("hidden");
+  if (RO) Array.prototype.forEach.call(document.querySelectorAll(".d-plan input,.d-plan select,.d-plan button"), function (x) { x.disabled = true; });
+  if (!RO) $("d-tools").classList.remove("hidden");
   renderOuts();
   if (!loadURL()) $("d-status").textContent = "Search for the landing area, enter coordinates or an MGRS grid, or tap the map to drop the target pin.";
 })();

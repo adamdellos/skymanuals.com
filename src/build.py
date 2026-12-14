@@ -1126,6 +1126,7 @@ if HAS_WINDS:
     DMCSP = (WCSP.replace("connect-src 'self' ", "connect-src 'self' https://api.weather.gov https://api.rainviewer.com ")
                  .replace("img-src 'self' data: https://tile.openstreetmap.org", "img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com https://tilecache.rainviewer.com"))
     assert DMCSP.count("api.rainviewer.com") == 1 and DMCSP.count("server.arcgisonline.com") == 1
+    DMCSP = DMCSP.replace("form-action 'none'", "form-action 'self'")  # "Send to: <briefing>" posts the plan
     dm_body = f"""<p class="crumbs"><a href="/winds/">Winds aloft</a> / Demo jump planner</p>
 <h1>Demo Jump Planner</h1>
 <p>Plan a demonstration jump anywhere: a stadium, a park, a beach. Find the landing area by address, place name, coordinates or MGRS grid, or tap the map. Set your time on target (TOT) and see the winds from the ground to exit altitude for that time, a no-steer drift estimate, nearby airport weather, alerts and radar, with your landing outs marked on the map.</p>
@@ -1140,15 +1141,16 @@ if HAS_WINDS:
 <p class="d-refreshrow d-noprint"><button id="d-refresh" type="button" class="wbtn wbtn2 d-refreshbtn" title="Re-reads everything you entered, reloads the weather and redraws the plan">Page not updating? Tap to refresh</button> <span id="d-updated" class="meta"></span></p>
 <div id="d-map" aria-label="Map of the landing area"></div>
 <div class="d-maptools d-noprint">
-<button id="d-addout" type="button" class="wbtn wbtn2">Add a landing out</button>
+<button id="d-addout" type="button" class="wbtn wbtn2 d-edonly">Add a landing out</button>
 <label><input type="checkbox" id="d-rings" checked> Distance rings</label>
 <label><input type="checkbox" id="d-driftchk" checked> Drift estimate</label>
 <label><input type="checkbox" id="d-stations" checked> Airport winds</label>
 <label><input type="checkbox" id="d-radar"> Radar</label>
 <span id="d-radarinfo" class="meta"></span>
 </div>
-<p class="meta d-noprint">Tap the map to set the target or add an out. Drag the pins to fine-tune. Switch between satellite, map and topo with the layer button.</p>
+<p class="meta d-noprint d-edonly">Tap the map to set the target or add an out. Drag the pins to fine-tune. Switch between satellite, map and topo with the layer button.</p>
 <div id="d-target" class="wbox hidden"></div>
+<p id="d-sendto" class="d-noprint d-standalone"></p>
 <div class="wbox d-plan">
 <h2>Time on target and jump</h2>
 <div class="d-row"><label>Date <input type="date" id="d-date"></label><label>TOT <input type="time" id="d-time" step="60"></label><span id="d-tz" class="meta"></span><button id="d-now" type="button" class="wbtn wbtn2">Now</button><span id="d-totok" class="d-totok" role="status" aria-live="polite"></span></div>
@@ -1156,12 +1158,13 @@ if HAS_WINDS:
 <div class="d-row"><label>Freefall <input id="d-vf" type="number" value="120" min="60" max="250" step="5" inputmode="numeric"> mph</label><label>Canopy descent <input id="d-vc" type="number" value="1000" min="300" max="3000" step="50" inputmode="numeric"> ft/min</label></div>
 <div class="d-row"><label>Canopy forward speed <input id="d-fs" type="number" value="20" min="5" max="60" step="1" inputmode="numeric"> mph</label><label>Turn to final at <input id="d-fa" type="number" value="150" min="50" max="2000" step="10" inputmode="numeric"> ft AGL</label></div>
 <div class="d-row"><label>Final approach <select id="d-ftype"><option value="left">90° left turn onto final</option><option value="right">90° right turn onto final</option><option value="straight">Straight in</option></select></label></div>
-<h3>WDI check</h3>
+<div class="d-edonly"><h3>WDI check</h3>
 <p class="meta">Throw the WDI over the target, then tell the planner where it landed. It checks the forecast against it and, if they differ, uses the WDI as the real wind below the altitude you threw it from, so the opening point, drop point and setup for final follow what the WDI actually did.</p>
 <div class="d-row"><label>WDI landed <input id="d-wdist" type="number" min="0" max="20000" step="10" inputmode="decimal" aria-label="Distance the WDI landed from the target"></label><select id="d-wunit" aria-label="Distance unit"><option value="m">m</option><option value="ft">ft</option></select><label>toward <input id="d-wdir" type="text" placeholder="E or 87" autocomplete="off" autocapitalize="characters" aria-label="Direction the WDI drifted toward, such as E or 87 degrees"></label><span class="meta">of the target</span></div>
 <div class="d-row"><label>Thrown at <input id="d-walt" type="number" min="300" max="15000" step="100" placeholder="opening" inputmode="numeric"> ft AGL</label><label><input type="checkbox" id="d-wuse" checked> Correct the plan with it</label></div>
 <div class="d-row d-noprint"><button id="d-wpin" type="button" class="wbtn wbtn2">Mark where it landed on the map</button><button id="d-wclear" type="button" class="wbtn wbtn2">Clear WDI</button></div>
 <div id="d-wres"></div>
+</div>
 <p class="d-refreshrow d-noprint"><button id="d-refresh2" type="button" class="wbtn wbtn2 d-refreshbtn">Page not updating? Tap to refresh</button></p>
 </div>
 <div id="d-out" class="hidden">
@@ -1176,9 +1179,10 @@ if HAS_WINDS:
 <div id="d-obs"></div>
 <h2>Landing outs</h2>
 <div id="d-outs"></div>
-<p class="d-noprint"><button id="d-share" type="button" class="wbtn">Copy share link</button> <button id="d-print" type="button" class="wbtn wbtn2">Print plan</button> <button id="d-team" type="button" class="wbtn wbtn2">Make a team briefing</button></p>
-<p class="meta d-noprint">The link saves the target, TOT, jump settings and outs, so your team opens the same plan. A team briefing adds the schedule, points of contact, ground crew, jumpers and paperwork, all behind one link.</p>
+<p class="d-noprint"><button id="d-share" type="button" class="wbtn d-standalone">Copy share link</button> <button id="d-print" type="button" class="wbtn wbtn2">Print plan</button> <button id="d-team" type="button" class="wbtn wbtn2 d-standalone">Make a team briefing</button></p>
+<p class="meta d-noprint d-standalone">The link saves the target, TOT, jump settings and outs, so your team opens the same plan. A team briefing adds the schedule, points of contact, ground crew, jumpers and paperwork, all behind one link.</p>
 </div>
+<!--PLAN_END-->
 <h2>Using the planner</h2>
 <p><b>Find the target.</b> Type a street address, a stadium or park name with its city, decimal coordinates (33.4255, -111.9400), degrees and minutes (N33 25.5 W111 56.4), or an MGRS grid (12S VC 12345 67890). Every pin shows its lat/long, DMS and MGRS.</p>
 <p><b>Set TOT.</b> Enter the time on target in local time at the landing area. The grid shows three hours either side, and every number on the page updates for that time.</p>
@@ -1188,12 +1192,16 @@ if HAS_WINDS:
 <p><b>Rules and paperwork.</b> <a href="/viewer/?file=%2Fdownload%2Fuspa%2FSkydiver%20Information%20Manual.pdf&amp;page=215">SIM Chapter 6, Exhibition Jumping and PRO Rating</a>, covers the four landing area types (Open Field, Level 1, Level 2 and Stadium), the experience each needs, the PRO rating, and filing FAA Form 7711-2 with your local FSDO for a certificate of authorization. The BSRs require demo organizers to get advice from the local S&amp;TA or a USPA Examiner, who may also set wind and altitude limits.</p>
 <p class="wwarn"><b>Planning aid only.</b> Forecasts and drift estimates can be wrong, especially near storms, terrain, buildings and water. The jumpmaster, pilot and PRO-rated jumpers make the final call with real observations on the day.</p>
 <p class="sources">Forecast by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener" target="_blank">CC BY 4.0</a>) from NOAA's GFS and HRRR models. Airport observations and TAFs from <a href="https://aviationweather.gov/" rel="noopener" target="_blank">NOAA's Aviation Weather Center</a>. Alerts from the <a href="https://www.weather.gov/" rel="noopener" target="_blank">National Weather Service</a>. Radar by <a href="https://www.rainviewer.com/" rel="noopener" target="_blank">RainViewer</a>. Imagery and topo maps by Esri. Street map and place search from <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a> contributors via <a href="https://photon.komoot.io/" rel="noopener" target="_blank">Photon</a>.</p>"""
+    # The planner itself (search through outs) is also part of every team briefing page.
+    PLAN_HTML = dm_body[dm_body.index('<div id="d-tools"'):dm_body.index("<!--PLAN_END-->")]
     DM_CSS = f"""<style nonce="{SNONCE}">
 {LEAFLET_CSS}
 	</style>
 <style nonce="{SNONCE}">
 		#d-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}}
 		#d-tools.hidden,#d-out.hidden,#d-target.hidden{{display:none;}}
+		.d-embed .d-standalone,.d-ro .d-edonly,.d-ro #d-tools{{display:none !important;}}
+		#d-sendto{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}}#d-sendto:empty{{display:none;}}
 		#d-tools button,.d-plan input,.d-outname{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
 		#d-near{{background-color:#0073e5;border-color:#0073e5;color:#fff;cursor:pointer;}}
 		#d-map{{height:65vh;min-height:380px;border-radius:12px;margin:8px 0;z-index:0;}}
@@ -1733,8 +1741,8 @@ if HAS_RIGGERS:
 
 # ---------- demo team briefings (/winds/demo/team/; server code in server/reminders/teams.php) ----------
 if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "team.php")):
-    TCSP = WCSP.replace("form-action 'none'", "form-action 'self'")
-    assert TCSP != WCSP
+    TCSP = DMCSP  # the briefing carries the whole planner (map tiles, radar, alerts)
+    assert "form-action 'self'" in TCSP
     TB_CSS = RG_CSS.replace("</style>", """
 		.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;}
 		.t-rows{display:block;}
@@ -1764,9 +1772,13 @@ if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "tea
 	</style>""")
     tb_head, _ = read("pages/team.php").split("<!-- TEAM_BODY -->")
     tb_page = page("/winds/demo/team/", "Demo Team Briefing | Sky Manuals", "One link for your demo team: location, live winds at TOT, schedule, contacts, ground crew, jumpers and paperwork.",
-                   "<?php echo $view; ?>", csp=TCSP, robots='\n<meta name="robots" content="noindex, nofollow">',
-                   scripts=(f'<script nonce="{NONCE}">\n' + read("pages/windcore.js") + f'\n</script>\n<script nonce="{NONCE}">\n' + read("pages/team.js") + "\n</script>"))
-    write("winds/demo/team/index.php", tb_head.rstrip() + "\n" + tb_page.replace("</head>", W_CSS + "\n" + TB_CSS + "\n</head>", 1))
+                   "<?php echo $view; ?>\n<?php if ($planOn) { ?>\n<div class=\"d-embed<?php echo $edit ? '' : ' d-ro'; ?>\">\n" + PLAN_HTML
+                   + f"</div>\n<script nonce=\"{NONCE}\">window.DEMO_EMBED=<?php echo json_encode($emb, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>\n<?php }} ?>\n<?php echo $viewB; ?>",
+                   csp=TCSP, robots='\n<meta name="robots" content="noindex, nofollow">',
+                   scripts=(f'<?php if ($planOn) {{ ?><script src="/dropzones/leaflet/leaflet.js"></script>\n<script nonce="{NONCE}">{wdata}</script><?php }} ?>\n'
+                            f'<script nonce="{NONCE}">\n' + read("pages/windcore.js") + f'\n</script>\n<script nonce="{NONCE}">\n' + read("pages/team.js") + "\n</script>\n"
+                            f'<?php if ($planOn) {{ ?><script nonce="{NONCE}">\n' + read("pages/demo.js") + "\n</script><?php } ?>"))
+    write("winds/demo/team/index.php", tb_head.rstrip() + "\n" + tb_page.replace("</head>", W_CSS + "\n" + DM_CSS + "\n" + TB_CSS + "\n</head>", 1))
     write("winds/demo/team/file.php", read("pages/team-file.php"))
 
 HAS_PRIVACY = os.path.exists(os.path.join(HERE, "pages", "privacy.html"))

@@ -7,6 +7,29 @@
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { i.select(); });
     else { i.select(); document.execCommand("copy"); done(); }
   });
+  // The planner on this page: the organizer's changes save to the briefing a moment after they stop.
+  var EMB = window.DEMO_EMBED;
+  if (EMB && !EMB.ro && EMB.k) {
+    var last = EMB.plan || "", timer = null, st = $("t-plansave");
+    var show = function (t) { if (st) st.textContent = t; };
+    EMB.save = function (plan) {
+      if (plan === last) return;
+      clearTimeout(timer); show("Saving…");
+      timer = setTimeout(function () {
+        var body = new URLSearchParams({ a: "plan", b: EMB.b, k: EMB.k, plan: plan, js: "1" });
+        fetch("/winds/demo/team/", { method: "POST", body: body, credentials: "same-origin" })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.ok) { last = plan; show("Saved to the briefing"); setTimeout(function () { if (st.textContent === "Saved to the briefing") show(""); }, 2500); } else show("Couldn't save the plan. Try again."); })
+          .catch(function () { show("Couldn't save: check your connection. Your changes are still on this screen."); });
+      }, 800);
+    };
+    // Remember this briefing on this device, so the stand-alone planner can send a plan to it.
+    try {
+      var list = JSON.parse(localStorage.getItem("sm-briefs") || "[]").filter(function (x) { return x.b !== EMB.b; });
+      list.unshift({ b: EMB.b, k: EMB.k, t: EMB.title || "Demo jump" });
+      localStorage.setItem("sm-briefs", JSON.stringify(list.slice(0, 8)));
+    } catch (e) {}
+  }
   var box = $("t-winds");
   if (!box || !WX) return;
   var lat = parseFloat(box.dataset.lat), lng = parseFloat(box.dataset.lng), date = box.dataset.date, tot = box.dataset.tot || "12:00", exit = parseInt(box.dataset.exit, 10) || 5000;

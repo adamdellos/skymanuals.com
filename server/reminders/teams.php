@@ -81,6 +81,20 @@ function tb_plan($s) {
 }
 function tb_plan_parts($s) { parse_str($s, $q); return $q; }
 
+// The plan drives the jump's date, TOT, exit altitude and (until the organizer names it) the landing area,
+// so the planner and the briefing never disagree.
+function tb_apply_plan($d, $plan) {
+    $old = $d['plan'] ?? '' ? tb_plan_parts($d['plan']) : [];
+    $d['plan'] = $plan;
+    if ($plan === '') return $d;
+    $pq = tb_plan_parts($plan);
+    if (preg_match('/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/', $pq['tot'] ?? '', $m)) { $d['date'] = $m[1]; $d['tot'] = $m[2]; }
+    $d['exit'] = isset($pq['exit']) && (int)$pq['exit'] > 0 ? min(30000, (int)$pq['exit']) : 5000;
+    $name = tb_line($pq['name'] ?? '', 120);
+    if ($name !== '' && (($d['place'] ?? '') === '' || ($d['place'] ?? '') === tb_line($old['name'] ?? '', 120))) $d['place'] = $name;
+    return $d;
+}
+
 function tb_clean($in) {
     $d = [];
     foreach (['title' => 80, 'place' => 120, 'meet_place' => 160, 'aircraft' => 80, 'pilot' => 80, 'radio' => 40, 'organizer' => 80] as $k => $m) $d[$k] = tb_line($in[$k] ?? '', $m);

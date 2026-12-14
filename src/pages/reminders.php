@@ -275,9 +275,12 @@ if (!$p) {
         return '<details' . ($photos ? ' open' : '') . '><summary>Data card photos (' . count($photos) . ')</summary>' . $grid . $up
             . '<p class="meta">' . ($who !== '' ? rm_h($who) . ' sees these photos too. ' : 'Only you see these. Link this rig to your rigger\'s record to share them. ') . 'Photos you add, you can remove.</p></details>';
     };
-    // manuals and service bulletins for one rig's gear
-    $refsBox = function ($refs, $id) {
-        $n = count($refs['sb']); $mand = count(array_filter($refs['sb'], function ($b) { return $b[4] === 'mand' && !$b[5]; }));
+    // manuals and service bulletins for one rig's gear. Only mandatory bulletins from the last 12 months are
+    // flagged in red: an old one was almost always done at a repack long ago, and a red flag that never goes
+    // away teaches people to stop looking.
+    $mandNow = function ($b) { return $b[4] === 'mand' && !$b[5] && (string)$b[6] >= date('Y-m-d', strtotime('-1 year')); };
+    $refsBox = function ($refs, $id) use ($mandNow) {
+        $n = count($refs['sb']); $mand = count(array_filter($refs['sb'], $mandNow));
         $h = '<details class="rm-refs" id="' . $id . '"><summary>Manuals and service bulletins for this gear (' . count($refs['docs']) . ' manuals, ' . $n . ' bulletins' . ($mand ? ', ' . $mand . ' mandatory' : '') . ')</summary>';
         if ($refs['docs']) {
             $h .= '<h4>Manuals</h4><ul class="rm-list">';
@@ -289,7 +292,7 @@ if (!$p) {
         else {
             $h .= '<ul class="rm-list">';
             foreach ($refs['sb'] as $b) {
-                $tg = ($b[4] === 'mand' ? '<span class="rm-tag mand">Mandatory</span>' : ($b[4] === 'adv' ? '<span class="rm-tag adv">Advisory</span>' : '')) . ($b[5] ? '<span class="rm-tag old">Superseded</span>' : '');
+                $tg = ($b[4] === 'mand' ? ($mandNow($b) ? '<span class="rm-tag mand">Mandatory</span>' : '<span class="rm-tag old">Mandatory in ' . rm_h(substr((string)$b[6], 0, 4)) . '</span>') : ($b[4] === 'adv' ? '<span class="rm-tag adv">Advisory</span>' : '')) . ($b[5] ? '<span class="rm-tag old">Superseded</span>' : '');
                 $tt = $b[3] !== '' ? '<a href="' . rm_h($b[3]) . '">' . rm_h($b[2]) . '</a>' : rm_h($b[2]);
                 $h .= '<li' . ($b[5] ? ' class="rm-sup"' : '') . '><span class="meta">' . rm_h($b[1]) . ' &middot; ' . rm_h($b[0]) . '</span><br>' . $tt . ' ' . $tg . '</li>';
             }
@@ -298,8 +301,8 @@ if (!$p) {
         if ($refs['typed']) $h .= '<p class="meta">Gear typed in by hand (not picked from our lists) can\'t be matched to bulletins. Your rigger can check by serial number.</p>';
         return $h . '<p class="meta"><a href="/bulletins/">All service bulletins and FAA ADs</a></p></details>';
     };
-    $sbBadge = function ($refs, $id) {
-        $n = count($refs['sb']); $mand = count(array_filter($refs['sb'], function ($b) { return $b[4] === 'mand' && !$b[5]; }));
+    $sbBadge = function ($refs, $id) use ($mandNow) {
+        $n = count($refs['sb']); $mand = count(array_filter($refs['sb'], $mandNow));
         return '<a href="#' . $id . '" class="rm-sbl">' . ($n ? $n . ' bulletin' . ($n === 1 ? '' : 's') . ($mand ? ' <span class="rm-tag mand">' . $mand . ' mandatory</span>' : '') : 'None found') . '</a>';
     };
     $cal = function ($repack, $label) { return rm_valid_date($repack) ? '<a class="rm-btn ghost" href="/myrig/?ics=1&amp;d=' . rm_h($repack) . '&amp;l=' . rawurlencode($label) . '">&#128197; Add to my calendar</a>' : ''; };

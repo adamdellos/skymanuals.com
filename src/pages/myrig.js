@@ -81,11 +81,11 @@
       bl.sort(function(x,y){ return x.b.d<y.b.d?1:x.b.d>y.b.d?-1:0; });
       html+="<h3>Service bulletins that mention your gear ("+bl.length+")</h3><ul>";
       if(!bl.length) html+="<li>None found for these models. Your rigger can confirm by serial number.</li>";
-      var SHOW=6;
+      var SHOW=6, ya=new Date(); ya.setFullYear(ya.getFullYear()-1); var yearAgo=ya.toISOString().slice(0,10); // only last year's mandatory bulletins show red
       bl.forEach(function(x,i){
         var b=x.b, tags="";
         if(seen&&b.d&&b.d>seen) tags+='<span class="tg new">New</span>';
-        if(b.ty==="mand") tags+='<span class="tg mand">Mandatory</span>'; else if(b.ty==="adv") tags+='<span class="tg adv">Advisory</span>';
+        if(b.ty==="mand") tags+=(!b.x&&b.d&&b.d>=yearAgo)?'<span class="tg mand">Mandatory</span>':'<span class="tg old">Mandatory in '+esc(String(b.d||"").slice(0,4))+'</span>'; else if(b.ty==="adv") tags+='<span class="tg adv">Advisory</span>';
         if(b.x) tags+='<span class="tg old">Superseded</span>';
         var t=b.u?'<a class="rt" href="'+esc(b.u)+'"'+(b.u.charAt(0)==="/"?"":' rel="noopener" target="_blank"')+">"+esc(b.t)+"</a>":'<span class="rt">'+esc(b.t)+"</span>";
         html+='<li class="'+(b.x?"sup":"")+(i>=SHOW&&!(seen&&b.d>seen)?" more":"")+'"><span class="rk">'+esc(b.dd)+" &middot; "+esc(NAMES[x.p])+"</span><br>"+t+tags
