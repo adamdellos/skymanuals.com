@@ -13,7 +13,7 @@ def one(h):
     f=D+re.sub(r'[^A-Za-z0-9]','_',h)
     u='https://www.skymanuals.com/download/'+urllib.parse.quote(h)
     try:
-        subprocess.run(['curl','-sf','-o',f,u],check=True,timeout=600)
+        subprocess.run(['curl','-sf','-A','Mozilla/5.0 SkyManualsTest pdfmeta','-o',f,u],check=True,timeout=600)
         r=pypdf.PdfReader(f); n=len(r.pages); txt=''
         for i in range(min(3,n)):
             try: txt+=' '+(r.pages[i].extract_text() or '')
