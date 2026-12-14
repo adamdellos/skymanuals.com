@@ -4,6 +4,11 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^(.*)$ https://www.skymanuals.com/$1 [L,R=301]
 
+# Pages pull the shared header menus and footer from /_inc/ when served (server-side includes),
+# so a menu change is one small upload. See write() in src/build.py.
+Options +IncludesNOEXEC
+AddOutputFilter INCLUDES .html
+
 # Pages: browsers must check for a newer copy every time (cheap: unchanged pages answer 304).
 # Without this, phones can keep running an old copy of a page for hours.
 <IfModule mod_headers.c>

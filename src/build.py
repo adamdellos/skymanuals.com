@@ -29,10 +29,26 @@ def read(p):
 _EXT_A = re.compile(r'<a\s(?![^>]*\btarget=)([^>]*\bhref="https?://(?![^"/]*skymanuals\.com[/"])[^"]*"[^>]*)>')
 
 
+# Pieces every page shares (header menus, footer, their styles and scripts) live once in /_inc/ and each page
+# pulls them in when it is served: .html pages by a server-side include, .php pages by readfile. So a menu
+# change uploads three small files, not every page. Filled in once the pieces are defined (see SHARED below).
+SHARED = []
+
+
+def ext_links(text):
+    return _EXT_A.sub(lambda m: '<a ' + m.group(1) + (' target="_blank"' if 'rel=' in m.group(1) else ' target="_blank" rel="noopener"') + '>', text)
+
+
 def write(rel, text):
     # Links to other sites always open in a new tab, so people keep their place here.
-    if rel.endswith((".html", ".php")):
-        text = _EXT_A.sub(lambda m: '<a ' + m.group(1) + (' target="_blank"' if 'rel=' in m.group(1) else ' target="_blank" rel="noopener"') + '>', text)
+    if rel.endswith((".html", ".php")) and not rel.startswith("_inc/"):
+        text = ext_links(text)
+        for name, piece in SHARED:
+            if rel.endswith(".php"):
+                inc = "<?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/%s.html'); ?>" % name
+            else:
+                inc = '<!--#include virtual="/_inc/%s.html" -->' % name
+            text = text.replace(piece, inc)
     p = os.path.join(OUT, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
@@ -75,7 +91,11 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'document.addEventListener("click",function(e){{if(!e.target.closest||!e.target.closest("#roles"))shut(null);}});'
         f'document.addEventListener("keydown",function(e){{if(e.key==="Escape")shut(null);}});'
         f'document.addEventListener("click",function(e){{var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target||!/^https?:$/.test(a.protocol))return;'
-        f'if(!/(^|\\.)skymanuals\\.com$/.test(a.hostname)&&a.hostname!==location.hostname){{a.target="_blank";a.rel="noopener";}}}},true);}})();</script>')
+        f'if(!/(^|\\.)skymanuals\\.com$/.test(a.hostname)&&a.hostname!==location.hostname){{a.target="_blank";a.rel="noopener";}}}},true);}})();</script>'
+        # The menus are shared by every page, so the page you are on is underlined here, not in the HTML.
+        f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var p=location.pathname.replace(/index\\.(html|php)$/,"");'
+        f'var a=document.querySelectorAll("#nav a");for(var i=0;i<a.length;i++){{var h=a[i].getAttribute("href");'
+        f'if(h===p||(h==="/news/"&&p.indexOf("/news/")===0))a[i].className="on";}}}});</script>')
 
 EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		header{{flex-direction:column;align-items:center;}}
@@ -179,7 +199,7 @@ def nav(active):
         return ""
     items = NAV
     links = "".join(
-        f'<a href="{u}"{" class=\"on\"" if u == active else ""}>{t.replace("Start Skydiving", "Start<span class=\"nl\"> Skydiving</span>")}</a>' for u, t in items
+        f'<a href="{u}">{t.replace("Start Skydiving", "Start<span class=\"nl\"> Skydiving</span>")}</a>' for u, t in items
     )
     return f'<nav id="nav"{" class=\"n7\"" if len(items) >= 7 else ""}>{links}</nav>' + roles_nav()
 
@@ -235,6 +255,11 @@ FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built an
           '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a></p></footer>')
 
 
+SHARED[:] = [("acct", ACCT), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
+for _n, _piece in SHARED:
+    write("_inc/%s.html" % _n, ext_links(_piece))
+
+
 def page(path, title, description, body, og_type="website", csp=None, scripts="", main_class="article", robots=""):
     url = SITE + path
     if len(description) > 158:
@@ -277,7 +302,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
 <div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
-{nav(path if path in [u for u, _ in NAV] else "/news/" if path.startswith("/news/") else "")}
+{nav("")}
 </header>
 
 <main class="{main_class}">
@@ -656,7 +681,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 	</style>"""
 
 # ---------- homepage ----------
-home = master.replace("<!-- NAV -->", nav("/")).replace("<!-- UPDATES -->", updates_box())
+home = master.replace("<!-- NAV -->", nav("")).replace("<!-- UPDATES -->", updates_box())
 assert home.count("<!-- LIBRARY -->") == 1
 home = home.replace("<!-- LIBRARY -->", library_html())
 _si = '<input type="search" id="search"'
@@ -1978,7 +2003,7 @@ write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="ht
 import shutil, subprocess, tempfile
 if shutil.which("node"):
     bad = []
-    for rel in ["index.html", "start/index.html", "reminders/index.php", "riggers/index.php", "signout/index.php", "winds/index.html", "cutaway/index.html"]:
+    for rel in ["_inc/acct.html", "index.html", "start/index.html", "myrig/index.php", "riggers/index.php", "signout/index.php", "winds/index.html", "cutaway/index.html"]:
         fp = os.path.join(OUT, rel)
         if not os.path.exists(fp): continue
         page_src = open(fp, encoding="utf-8").read()
@@ -2000,3 +2025,20 @@ for _role, _links in ROLES:
         _f = next((os.path.join(OUT, _path.lstrip("/"), n) for n in ("index.html", "index.php") if os.path.exists(os.path.join(OUT, _path.lstrip("/"), n))), None)
         assert _f, f"role menu {_role}: {_u} is not a page"
         assert not _frag or f'id="{_frag}"' in open(_f, encoding="utf-8").read(), f"role menu {_role}: {_u} has no #{_frag}"
+
+# The shared header pieces must come from /_inc/ on every page, never a stale inline copy, and the
+# PHP pages that pull them in must still parse.
+_inline, _php = [], []
+for _dp, _, _fs in os.walk(OUT):
+    for _fn in _fs:
+        if not _fn.endswith((".html", ".php")): continue
+        _rel = os.path.relpath(os.path.join(_dp, _fn), OUT)
+        if _rel.startswith("_inc" + os.sep): continue
+        _src = open(os.path.join(_dp, _fn), encoding="utf-8").read()
+        if 'id="roles"' in _src or 'id="site-footer"' in _src: _inline.append(_rel)
+        if _fn.endswith(".php") and "/_inc/" in _src: _php.append(os.path.join(_dp, _fn))
+assert not _inline, "shared header still inline in: " + ", ".join(_inline[:10])
+if shutil.which("php"):
+    for _f in _php:
+        _r = subprocess.run(["php", "-l", _f], capture_output=True, text=True)
+        assert _r.returncode == 0, _f + ": " + _r.stdout + _r.stderr

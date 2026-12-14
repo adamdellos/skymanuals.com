@@ -59,7 +59,9 @@ SetEnvIf Request_URI "^/\\.well-known/" SM_WELLKNOWN
 Require env SM_WELLKNOWN
 Require valid-user
 </RequireAny>
-Options -Indexes +SymLinksIfOwnerMatch
+Options -Indexes +SymLinksIfOwnerMatch +IncludesNOEXEC
+# Pages pull the shared header and footer from /_inc/ (server-side includes; see write() in src/build.py).
+AddOutputFilter INCLUDES .html
 # The dev copy runs a newer PHP than the live site (the host picks the version per folder this way).
 AddHandler application/x-httpd-alt-php83___lsphp .php
 
