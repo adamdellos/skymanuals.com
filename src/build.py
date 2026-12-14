@@ -86,7 +86,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#roles{{display:flex;justify-content:center;flex-wrap:wrap;position:relative;align-self:stretch;background-color:var(--bg2);border-top:1px solid var(--bt1);font-family:Verdana,sans-serif;}}
 		#roles summary{{list-style:none;cursor:pointer;color:var(--tx1);font-weight:bold;white-space:nowrap;border-radius:8px;}}
 		#roles summary::-webkit-details-marker{{display:none;}}
-		#roles summary::after{{content:" \\25BE";font-size:0.8em;color:var(--tx2);}}
+		#roles summary::after{{content:"\\00a0\\25BE";font-size:0.75em;color:var(--tx2);}}
 		#roles summary:hover,#roles details[open] summary{{background-color:var(--bg1);}}
 		#roles .rolep{{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;background-color:var(--bg1);border:1px solid var(--bt1);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.25);box-sizing:border-box;text-align:left;}}
 		#roles .rolep b{{color:var(--tx2);font-weight:bold;text-transform:uppercase;letter-spacing:0.04em;}}
@@ -124,8 +124,8 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 			#nav a{{font-size:3.2vw;}}
 			#nav.n7 a{{font-size:2.95vw;}}
 			#nav.n7 .nl{{display:none;}}
-			#roles{{gap:0 1.2vw;padding:1vw 1vw;}}
-			#roles summary{{font-size:2.9vw;padding:1.2vw 1.1vw;}}
+			#roles{{gap:0 0.2vw;padding:1vw 0.4vw;}}
+			#roles summary{{font-size:2.8vw;padding:1.4vw 0.55vw;}}
 			#roles .rolep{{width:92vw;padding:2.5vw 3vw;gap:0.5vw;}}
 			#roles .rolep b{{font-size:2.6vw;padding:0 1.5vw 1vw;}}
 			#roles .rolep a{{font-size:3.8vw;padding:2vw 1.5vw;}}
