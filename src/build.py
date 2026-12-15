@@ -999,6 +999,14 @@ DZ_STATE_PAGES = []
 if HAS_DZ:
     DZD = jload(read("dropzones.json"))
     uspa_dzs = DZD["dropzones"]
+    # Website corrections for dead USPA links (see the note in the file); "" falls back to the USPA listing.
+    if os.path.exists(os.path.join(HERE, "dropzones-fixes.json")):
+        _fx = jload(read("dropzones-fixes.json"))["fixes"]
+        for _d in uspa_dzs:
+            _f = _fx.get(str(_d.get("uspa_id")))
+            if _f is not None:
+                _d["website"] = _f["website"]
+                _d["website_ok"] = bool(_f["website"])
     extra_dzs = jload(read("dropzones-extra.json"))["dropzones"] if os.path.exists(os.path.join(HERE, "dropzones-extra.json")) else []
     known = {(d["name"].lower(), d["state"]) for d in uspa_dzs}
     extra_dzs = [d for d in extra_dzs if (d["name"].lower(), d["state"]) not in known]

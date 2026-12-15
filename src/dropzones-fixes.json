@@ -1,0 +1,14 @@
+{
+  "note": "Website corrections laid over the USPA dropzone data (src/dropzones.json), keyed by USPA id, so the weekly refresh does not bring a dead link back. A website of \"\" sends visitors to the dropzone's USPA listing instead. Remove an entry once USPA's own data is right again. Official sources only: the dropzone's own site, or its own old domain forwarding to the new one.",
+  "checked": "2026-12-15",
+  "fixes": {
+    "159183": {"website": "https://houston.skydivespaceland.com", "why": "USPA lists www.houston.skydivespaceland.com, which no longer exists; the dropzone's site is houston.skydivespaceland.com"},
+    "120052": {"website": "https://sky-palatka.squarespace.com", "why": "skydivepalatka.com no longer answers; the dropzone's own site (owner's About page, Kay Larkin airport address) is on Squarespace"},
+    "100481": {"website": "https://skydive-vermont.com/", "why": "maloneparachuteclub.com forwards here; the club now runs as Skydive Vermont at Franklin County State Airport"},
+    "238789": {"website": "https://www.wvskydivers.com", "why": "skydivewv.com no longer exists; wvskydivers.com gives the Huntington, WV address"},
+    "370692": {"website": "", "why": "highskyadventurepc.com no longer answers and no official replacement was found"},
+    "301771": {"website": "", "why": "skydivecentralnc.com no longer exists and no official replacement was found"},
+    "338961": {"website": "", "why": "skydivesaratoga.com returns not found and has an invalid certificate; no official replacement was found"},
+    "363265": {"website": "", "why": "the Indiana State club page returns not found"}
+  }
+}
