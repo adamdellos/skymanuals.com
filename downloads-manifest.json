@@ -41,8 +41,8 @@
   },
   {
     "path": "download/aad/Vigil Cuatro.pdf",
-    "bytes": 7500939,
-    "modified": "2024-07-06"
+    "bytes": 4112465,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/altimeter/Alti2 Atlas.pdf",
@@ -71,8 +71,8 @@
   },
   {
     "path": "download/altimeter/LB Ares II.pdf",
-    "bytes": 12881033,
-    "modified": "2024-07-06"
+    "bytes": 3544560,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/altimeter/LB Echo.pdf",
@@ -86,8 +86,8 @@
   },
   {
     "path": "download/altimeter/LB Optima II.pdf",
-    "bytes": 1027972,
-    "modified": "2024-07-06"
+    "bytes": 836237,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/altimeter/LB Protrack I.pdf",
@@ -96,13 +96,13 @@
   },
   {
     "path": "download/altimeter/LB Protrack II.pdf",
-    "bytes": 2694991,
-    "modified": "2024-07-06"
+    "bytes": 3176699,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/altimeter/LB Quattro.pdf",
-    "bytes": 1081346,
-    "modified": "2024-07-06"
+    "bytes": 864737,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/altimeter/LB Solo I.pdf",
@@ -236,8 +236,8 @@
   },
   {
     "path": "download/sport/Racer 2k3.pdf",
-    "bytes": 10919500,
-    "modified": "2024-07-06"
+    "bytes": 9523259,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/sport/SunPath Split Collins Lanyard.pdf",
@@ -316,18 +316,18 @@
   },
   {
     "path": "download/uspa/Application Foreign Affiliate.pdf",
-    "bytes": 238305,
-    "modified": "2024-07-06"
+    "bytes": 263553,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/Application Group Membership.pdf",
-    "bytes": 327860,
-    "modified": "2024-07-06"
+    "bytes": 287304,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/Application S&TA Waiver.pdf",
-    "bytes": 188708,
-    "modified": "2024-07-06"
+    "bytes": 101320,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/Application Waiver Request.pdf",
@@ -351,13 +351,13 @@
   },
   {
     "path": "download/uspa/Award Wings.pdf",
-    "bytes": 463593,
-    "modified": "2024-07-06"
+    "bytes": 185874,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/B Canopy Piloting Proficiency Card.pdf",
-    "bytes": 85433,
-    "modified": "2026-12-10"
+    "bytes": 86128,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/B-D License Application.pdf",
@@ -396,13 +396,13 @@
   },
   {
     "path": "download/uspa/Proficiency Card AFF.pdf",
-    "bytes": 69636,
-    "modified": "2024-07-06"
+    "bytes": 82806,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/Proficiency Card Coach.pdf",
-    "bytes": 64493,
-    "modified": "2024-07-06"
+    "bytes": 77683,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/Proficiency Card Examiner.pdf",
@@ -411,8 +411,8 @@
   },
   {
     "path": "download/uspa/Proficiency Card IADSL.pdf",
-    "bytes": 65476,
-    "modified": "2024-07-06"
+    "bytes": 82026,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/Proficiency Card IRM Evaluation.pdf",
@@ -436,8 +436,8 @@
   },
   {
     "path": "download/uspa/Proficiency Card Tandem.pdf",
-    "bytes": 71339,
-    "modified": "2024-07-06"
+    "bytes": 78779,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/uspa/S&TA Handbook.pdf",
@@ -2531,8 +2531,8 @@
   },
   {
     "path": "download/sport/paratec/NEXT Container Sizing Chart (container size vs reserve and main pack volume).pdf",
-    "bytes": 322656,
-    "modified": "2026-12-14"
+    "bytes": 320007,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/sport/paratec/Generic Packing Instructions for Main Canopies (Allgemeine Packanweisungen fuer die Hauptk.pdf",
@@ -2551,8 +2551,8 @@
   },
   {
     "path": "download/sport/paratec/RDS Slider System Manual (Handbuch - Manual, German and English).pdf",
-    "bytes": 2431707,
-    "modified": "2026-12-14"
+    "bytes": 2416442,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/sport/paratec/Next Century Tandem Owners Manual.pdf",
@@ -3152,6 +3152,546 @@
   {
     "path": "download/bulletins/upt/PSB-2-230505.pdf",
     "bytes": 814291,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/uspa/Skydiving Aircraft Operations Manual.pdf",
+    "bytes": 2404725,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/rigging/faa/Parachute Rigger Handbook Change 1 (changed pages only).pdf",
+    "bytes": 4159073,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/rigging/faa/AC 90-66C Non-Towered Airport Flight Operations.pdf",
+    "bytes": 1970280,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/A2 Line Trim (Metric Imperial).pdf",
+    "bytes": 243769,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Diablo Line Trim (Metric).pdf",
+    "bytes": 44101,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Mamba Line Trim (Imperial).pdf",
+    "bytes": 31437,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Pilot7 Line Trim (Imperial).pdf",
+    "bytes": 86971,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Pilot7 Line Trim (Metric).pdf",
+    "bytes": 86118,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Pilot Line Trim (Imperial).pdf",
+    "bytes": 68874,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Pilot Line Trim (Metric).pdf",
+    "bytes": 76277,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Sensei Cascaded Line Trim (Imperial).pdf",
+    "bytes": 158504,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Sensei Cascaded Line Trim (Metric).pdf",
+    "bytes": 161777,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Sensei Direct Line Trim (Metric).pdf",
+    "bytes": 126790,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Smart Smart LPV Line Trim (Imperial).pdf",
+    "bytes": 43303,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Smart Smart LPV Line Trim (Metric).pdf",
+    "bytes": 34154,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Solo Dacron Line Trim (Imperial).pdf",
+    "bytes": 59819,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Solo Dacron Line Trim (Metric).pdf",
+    "bytes": 60146,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Solo Spectra Line Trim (Metric).pdf",
+    "bytes": 78164,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Triathlon RW Spectra Line Trim (Imperial).pdf",
+    "bytes": 70218,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Triathlon RW Spectra Line Trim (Metric).pdf",
+    "bytes": 69513,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Vision Line Trim (Imperial).pdf",
+    "bytes": 32481,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/Vision Line Trim (Metric).pdf",
+    "bytes": 32160,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/ZULU-X Line Trim (Imperial).pdf",
+    "bytes": 91184,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/aerodyne/ZULU-X Line Trim (Metric).pdf",
+    "bytes": 90996,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/aerodyne/Miniforce System (three-ring release redesign article).pdf",
+    "bytes": 2111825,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/jump-shack/PLI Ram Air Canopy Owners Manual.pdf",
+    "bytes": 11891798,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/jump-shack/AngelFire Reserve Canopy Specification Sheet.pdf",
+    "bytes": 133305,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/jump-shack/FireBolt Main Parachute Specification Sheet.pdf",
+    "bytes": 347455,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/jump-shack/BaseX Canopy Specification Sheet.pdf",
+    "bytes": 132504,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/jump-shack/Parachute Laboratories Egress System Technical and User Information.pdf",
+    "bytes": 205401,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/rigging-innovations/PIA Canopy Volume Chart (PIA canopy study TS-104.18).pdf",
+    "bytes": 25320,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/rigging-innovations/How Do You Define Rig Performance.pdf",
+    "bytes": 16355,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/sun-path/Cutaway Cable Trim R2.pdf",
+    "bytes": 40351,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/upt/Wonderhog Student Manual.pdf",
+    "bytes": 33300869,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/upt/Vector 3 Main Canopy Packing Procedures and Tips (INSTRUCT-017).pdf",
+    "bytes": 1164125,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/upt/Vector 3SE Reserve Pin Cover Flap Replacement (INSTRUCT-065).pdf",
+    "bytes": 1466751,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/upt/Mutant Seat Extenders Explained.pdf",
+    "bytes": 60041633,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/tandem/wings/Wings Tandem Operations Manual.pdf",
+    "bytes": 7972482,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/butler/Lumbar Support Option User Sheet.pdf",
+    "bytes": 1078646,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/sport/butler/Sheepskin Care.pdf",
+    "bytes": 115076,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Katana Flight Characteristics (FC-0006).pdf",
+    "bytes": 3320884,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Zero Line Trim Chart 205-255.pdf",
+    "bytes": 49804,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Zero Line Trim Chart 265-305.pdf",
+    "bytes": 58530,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Zero Line Trim Chart 315-325.pdf",
+    "bytes": 57393,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Zero Flight Characteristics.pdf",
+    "bytes": 620236,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Fine-Tuning Your Zero (MAN-036).pdf",
+    "bytes": 102084,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Lightning Line Trim Chart 113-143.pdf",
+    "bytes": 42916,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Lightning Line Trim Chart 160-176.pdf",
+    "bytes": 43559,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Lightning Line Trim Chart 193-218.pdf",
+    "bytes": 39164,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Lightning Line Trim Chart 176-253 (demo trim).pdf",
+    "bytes": 42583,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Lightning Line Trim Chart 160-253 (demo trim, PC).pdf",
+    "bytes": 42935,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Peregrine Original PI Line Trim Chart.pdf",
+    "bytes": 266001,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Peregrine Line Trim Chart PI RA RB 61-84.pdf",
+    "bytes": 224439,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Proxy FAQs.pdf",
+    "bytes": 381246,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Proxy Line Trim Chart.pdf",
+    "bytes": 36749,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Proxy Flight Characteristics (FC-0011).pdf",
+    "bytes": 1031985,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Silhouette Line Trim Chart 190-260.pdf",
+    "bytes": 173783,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Silhouette Line Trim Chart 135-170.pdf",
+    "bytes": 169802,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Measuring Main Canopy Line Trims.pdf",
+    "bytes": 171856,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Spectre Flight Characteristics (FC-0012).pdf",
+    "bytes": 2392436,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Spectre Line Trim Chart 097-135.pdf",
+    "bytes": 142861,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Spectre Line Trim Chart 150-230.pdf",
+    "bytes": 143000,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Spectre CREW Line Trim Chart 097-135.pdf",
+    "bytes": 141541,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Spectre CREW Line Trim Chart 150-230.pdf",
+    "bytes": 143649,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Stiletto Line Trim Chart 190.pdf",
+    "bytes": 33807,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Stiletto Line Trim Chart 89-170.pdf",
+    "bytes": 36760,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Stiletto Flight Characteristics (FC-0013).pdf",
+    "bytes": 92609,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Storm Line Trim Chart 97-107.pdf",
+    "bytes": 531900,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Storm Line Trim Chart 120-230.pdf",
+    "bytes": 410053,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Storm Flight Characteristics (FC-0014).pdf",
+    "bytes": 3985696,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/CF Storm Line Trim Chart 097-107.pdf",
+    "bytes": 140597,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/CF Storm Line Trim Chart 120-230.pdf",
+    "bytes": 143207,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Horizon Line Trim Chart 120-150.pdf",
+    "bytes": 94847,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Horizon Line Trim Chart 170-190.pdf",
+    "bytes": 72701,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Horizon Flight Characteristics (FC-0004).pdf",
+    "bytes": 216994,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Horizon FAQs (MAN-0051).pdf",
+    "bytes": 258045,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Navigator Line Trim Chart 200-300.pdf",
+    "bytes": 172075,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Pulse Line Trim Chart 190-260.pdf",
+    "bytes": 49418,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Pulse Line Trim Chart 107-170.pdf",
+    "bytes": 194891,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Pulse Flight Characteristics (FC-0009).pdf",
+    "bytes": 2196727,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Sabre3 Line Trim Chart 190-230.pdf",
+    "bytes": 33810,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Sabre3 Line Trim Chart 89-170.pdf",
+    "bytes": 37621,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Sabre3 Flight Characteristics and FAQ (FC-0005).pdf",
+    "bytes": 480363,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Katana Line Trim Chart 83-170.pdf",
+    "bytes": 49372,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Valkyrie Line Trim Chart 67-111.pdf",
+    "bytes": 47261,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Valkyrie Flight Characteristics and FAQ (FC-0003).pdf",
+    "bytes": 211917,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Competition Velocity Line Trim Chart 71-111.pdf",
+    "bytes": 360726,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Competition Velocity Flight Characteristics and FAQ (FC-0001).pdf",
+    "bytes": 198953,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Choosing the Right Canopy, Part 2 Cells, Shapes, and Skins (CN-0121).pdf",
+    "bytes": 166223,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Pack Volume, The Untold Story (CN-0124).pdf",
+    "bytes": 2055953,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Pack Volume What You Should Know.pdf",
+    "bytes": 75196,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Wing Loading Interpretations.pdf",
+    "bytes": 55115,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/main/performance-designs/Parachute Maintenance FAQ.pdf",
+    "bytes": 15379056,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/cypres/CYPRES Rigging Information CYPRES Loop.pdf",
+    "bytes": 837834,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/cypres/CYPRES Disc Update (rigging information).pdf",
+    "bytes": 1190000,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/cypres/CYPRES X-Ray Card (12101007).pdf",
+    "bytes": 747270,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/m2/Installation Test Protocol ParAAvis Spirit Vario H C with m2 AAD (PIA TS-112).pdf",
+    "bytes": 442688,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/m2/Rigging Innovations SB-1552 Approval of MarS M2 AAD in RI containers (Talon etc.).pdf",
+    "bytes": 10799,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/m2/Sunrise Manufacturing (Wings) m2 AAD inspection letter.pdf",
+    "bytes": 266492,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/vigil/Vigil X-Ray Card (Label-002 Rev 2).pdf",
+    "bytes": 3081601,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/vigil/Vigil transportation regulation including Lithium batteries.pdf",
+    "bytes": 1063746,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/altimeter/larsen-brusgaard/VISO II+ Manual.pdf",
+    "bytes": 2189894,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/altimeter/larsen-brusgaard/PROTRACK 3 Manual.pdf",
+    "bytes": 2996315,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/altimeter/larsen-brusgaard/Military ALTITRACK Basic Instruction Manual.pdf",
+    "bytes": 1057633,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/altimeter/larsen-brusgaard/Military ALTITRACK and ALTISET Instruction Manual.pdf",
+    "bytes": 1843983,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/altimeter/parasport/Skytronic GFX User Manual.pdf",
+    "bytes": 641959,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/altimeter/parasport/Altitron User Manual Update 01 14.pdf",
+    "bytes": 331150,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/altimeter/parasport/AltiX User Manual.pdf",
+    "bytes": 1144786,
     "modified": "2026-12-15"
   }
 ]

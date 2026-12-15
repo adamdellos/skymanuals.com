@@ -113,6 +113,11 @@
        "label": "AC 90-66B Change 1 - Recommended Standard Traffic Patterns (USPA copy)",
        "href": "download/uspa/AC 90-66B Change 1 - Recommended Standard Traffic Patterns (USPA copy).pdf",
        "kind": "download"
+      },
+      {
+       "label": "Skydiving Aircraft Operations Manual",
+       "href": "download/uspa/Skydiving Aircraft Operations Manual.pdf",
+       "kind": "download"
       }
      ]
     },
@@ -347,6 +352,11 @@
        "label": "Icon Canopy Sizing Chart",
        "href": "download/sport/aerodyne/Icon Canopy Sizing Chart.pdf",
        "kind": "download"
+      },
+      {
+       "label": "Miniforce System (three-ring release redesign article)",
+       "href": "download/sport/aerodyne/Miniforce System (three-ring release redesign article).pdf",
+       "kind": "download"
       }
      ]
     },
@@ -434,6 +444,16 @@
       {
        "label": "Tethered Tandem Bundle Delivery System TT-600 and TT-1000 Assembly and Packing Instructions",
        "href": "download/sport/butler/Tethered Tandem Bundle Delivery System TT-600 and TT-1000 Assembly and Packing Instruction.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Lumbar Support Option User Sheet",
+       "href": "download/sport/butler/Lumbar Support Option User Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sheepskin Care",
+       "href": "download/sport/butler/Sheepskin Care.pdf",
        "kind": "download"
       }
      ]
@@ -633,9 +653,36 @@
        "label": "Jump Shack Racer 2k3",
        "href": "download/sport/Racer 2k3.pdf",
        "kind": "download"
+      },
+      {
+       "label": "PLI Ram Air Canopy Owners Manual",
+       "href": "download/sport/jump-shack/PLI Ram Air Canopy Owners Manual.pdf",
+       "kind": "download"
       }
      ],
-     "maker": "jump-shack"
+     "maker": "jump-shack",
+     "more": [
+      {
+       "label": "AngelFire Reserve Canopy Specification Sheet",
+       "href": "download/sport/jump-shack/AngelFire Reserve Canopy Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "FireBolt Main Parachute Specification Sheet",
+       "href": "download/sport/jump-shack/FireBolt Main Parachute Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "BaseX Canopy Specification Sheet",
+       "href": "download/sport/jump-shack/BaseX Canopy Specification Sheet.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Parachute Laboratories Egress System Technical and User Information",
+       "href": "download/sport/jump-shack/Parachute Laboratories Egress System Technical and User Information.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "MarS",
@@ -1022,6 +1069,16 @@
        "label": "Vigil 2 Installation (RI containers)",
        "href": "download/sport/rigging-innovations/Vigil 2 Installation (RI containers).pdf",
        "kind": "download"
+      },
+      {
+       "label": "PIA Canopy Volume Chart (PIA canopy study TS-104.18)",
+       "href": "download/sport/rigging-innovations/PIA Canopy Volume Chart (PIA canopy study TS-104.18).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "How Do You Define Rig Performance",
+       "href": "download/sport/rigging-innovations/How Do You Define Rig Performance.pdf",
+       "kind": "download"
       }
      ]
     },
@@ -1094,6 +1151,11 @@
       {
        "label": "PMP 1243A Hard housing retrofit",
        "href": "download/sport/sun-path/PMP 1243A Hard housing retrofit.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Cutaway Cable Trim R2",
+       "href": "download/sport/sun-path/Cutaway Cable Trim R2.pdf",
        "kind": "download"
       }
      ]
@@ -1267,6 +1329,26 @@
       {
        "label": "MUTANT Main Riser Magnetic Retainer (Instruct-086)",
        "href": "download/sport/upt/MUTANT Main Riser Magnetic Retainer (Instruct-086).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wonderhog Student Manual",
+       "href": "download/sport/upt/Wonderhog Student Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vector 3 Main Canopy Packing Procedures and Tips (INSTRUCT-017)",
+       "href": "download/sport/upt/Vector 3 Main Canopy Packing Procedures and Tips (INSTRUCT-017).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vector 3SE Reserve Pin Cover Flap Replacement (INSTRUCT-065)",
+       "href": "download/sport/upt/Vector 3SE Reserve Pin Cover Flap Replacement (INSTRUCT-065).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Mutant Seat Extenders Explained",
+       "href": "download/sport/upt/Mutant Seat Extenders Explained.pdf",
        "kind": "download"
       }
      ]
@@ -1666,6 +1748,271 @@
        "label": "Vengeance 89-170 Line Trim Chart",
        "href": "download/main/performance-designs/Vengeance 89-170 Line Trim Chart.pdf",
        "kind": "download"
+      },
+      {
+       "label": "Katana Flight Characteristics (FC-0006)",
+       "href": "download/main/performance-designs/Katana Flight Characteristics (FC-0006).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Zero Line Trim Chart 205-255",
+       "href": "download/main/performance-designs/Zero Line Trim Chart 205-255.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Zero Line Trim Chart 265-305",
+       "href": "download/main/performance-designs/Zero Line Trim Chart 265-305.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Zero Line Trim Chart 315-325",
+       "href": "download/main/performance-designs/Zero Line Trim Chart 315-325.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Zero Flight Characteristics",
+       "href": "download/main/performance-designs/Zero Flight Characteristics.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Fine-Tuning Your Zero (MAN-036)",
+       "href": "download/main/performance-designs/Fine-Tuning Your Zero (MAN-036).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Lightning Line Trim Chart 113-143",
+       "href": "download/main/performance-designs/Lightning Line Trim Chart 113-143.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Lightning Line Trim Chart 160-176",
+       "href": "download/main/performance-designs/Lightning Line Trim Chart 160-176.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Lightning Line Trim Chart 193-218",
+       "href": "download/main/performance-designs/Lightning Line Trim Chart 193-218.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Lightning Line Trim Chart 176-253 (demo trim)",
+       "href": "download/main/performance-designs/Lightning Line Trim Chart 176-253 (demo trim).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Lightning Line Trim Chart 160-253 (demo trim, PC)",
+       "href": "download/main/performance-designs/Lightning Line Trim Chart 160-253 (demo trim, PC).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Peregrine Original PI Line Trim Chart",
+       "href": "download/main/performance-designs/Peregrine Original PI Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Peregrine Line Trim Chart PI RA/RB 61-84",
+       "href": "download/main/performance-designs/Peregrine Line Trim Chart PI RA RB 61-84.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proxy FAQs",
+       "href": "download/main/performance-designs/Proxy FAQs.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proxy Line Trim Chart",
+       "href": "download/main/performance-designs/Proxy Line Trim Chart.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Proxy Flight Characteristics (FC-0011)",
+       "href": "download/main/performance-designs/Proxy Flight Characteristics (FC-0011).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Silhouette Line Trim Chart 190-260",
+       "href": "download/main/performance-designs/Silhouette Line Trim Chart 190-260.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Silhouette Line Trim Chart 135-170",
+       "href": "download/main/performance-designs/Silhouette Line Trim Chart 135-170.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Measuring Main Canopy Line Trims",
+       "href": "download/main/performance-designs/Measuring Main Canopy Line Trims.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Spectre Flight Characteristics (FC-0012)",
+       "href": "download/main/performance-designs/Spectre Flight Characteristics (FC-0012).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Spectre Line Trim Chart 097-135",
+       "href": "download/main/performance-designs/Spectre Line Trim Chart 097-135.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Spectre Line Trim Chart 150-230",
+       "href": "download/main/performance-designs/Spectre Line Trim Chart 150-230.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Spectre CREW Line Trim Chart 097-135",
+       "href": "download/main/performance-designs/Spectre CREW Line Trim Chart 097-135.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Spectre CREW Line Trim Chart 150-230",
+       "href": "download/main/performance-designs/Spectre CREW Line Trim Chart 150-230.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Stiletto Line Trim Chart 190",
+       "href": "download/main/performance-designs/Stiletto Line Trim Chart 190.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Stiletto Line Trim Chart 89-170",
+       "href": "download/main/performance-designs/Stiletto Line Trim Chart 89-170.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Stiletto Flight Characteristics (FC-0013)",
+       "href": "download/main/performance-designs/Stiletto Flight Characteristics (FC-0013).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Storm Line Trim Chart 97-107",
+       "href": "download/main/performance-designs/Storm Line Trim Chart 97-107.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Storm Line Trim Chart 120-230",
+       "href": "download/main/performance-designs/Storm Line Trim Chart 120-230.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Storm Flight Characteristics (FC-0014)",
+       "href": "download/main/performance-designs/Storm Flight Characteristics (FC-0014).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CF Storm Line Trim Chart 097-107",
+       "href": "download/main/performance-designs/CF Storm Line Trim Chart 097-107.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CF Storm Line Trim Chart 120-230",
+       "href": "download/main/performance-designs/CF Storm Line Trim Chart 120-230.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Horizon Line Trim Chart 120-150",
+       "href": "download/main/performance-designs/Horizon Line Trim Chart 120-150.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Horizon Line Trim Chart 170-190",
+       "href": "download/main/performance-designs/Horizon Line Trim Chart 170-190.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Horizon Flight Characteristics (FC-0004)",
+       "href": "download/main/performance-designs/Horizon Flight Characteristics (FC-0004).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Horizon FAQs (MAN-0051)",
+       "href": "download/main/performance-designs/Horizon FAQs (MAN-0051).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Navigator Line Trim Chart 200-300",
+       "href": "download/main/performance-designs/Navigator Line Trim Chart 200-300.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pulse Line Trim Chart 190-260",
+       "href": "download/main/performance-designs/Pulse Line Trim Chart 190-260.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pulse Line Trim Chart 107-170",
+       "href": "download/main/performance-designs/Pulse Line Trim Chart 107-170.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pulse Flight Characteristics (FC-0009)",
+       "href": "download/main/performance-designs/Pulse Flight Characteristics (FC-0009).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sabre3 Line Trim Chart 190-230",
+       "href": "download/main/performance-designs/Sabre3 Line Trim Chart 190-230.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sabre3 Line Trim Chart 89-170",
+       "href": "download/main/performance-designs/Sabre3 Line Trim Chart 89-170.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sabre3 Flight Characteristics and FAQ (FC-0005)",
+       "href": "download/main/performance-designs/Sabre3 Flight Characteristics and FAQ (FC-0005).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Katana Line Trim Chart 83-170",
+       "href": "download/main/performance-designs/Katana Line Trim Chart 83-170.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Valkyrie Line Trim Chart 67-111",
+       "href": "download/main/performance-designs/Valkyrie Line Trim Chart 67-111.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Valkyrie Flight Characteristics and FAQ (FC-0003)",
+       "href": "download/main/performance-designs/Valkyrie Flight Characteristics and FAQ (FC-0003).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Competition Velocity Line Trim Chart 71-111",
+       "href": "download/main/performance-designs/Competition Velocity Line Trim Chart 71-111.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Competition Velocity Flight Characteristics and FAQ (FC-0001)",
+       "href": "download/main/performance-designs/Competition Velocity Flight Characteristics and FAQ (FC-0001).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Choosing the Right Canopy, Part 2: Cells, Shapes, and Skins (CN-0121)",
+       "href": "download/main/performance-designs/Choosing the Right Canopy, Part 2 Cells, Shapes, and Skins (CN-0121).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pack Volume, The Untold Story (CN-0124)",
+       "href": "download/main/performance-designs/Pack Volume, The Untold Story (CN-0124).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pack Volume: What You Should Know",
+       "href": "download/main/performance-designs/Pack Volume What You Should Know.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Wing Loading Interpretations",
+       "href": "download/main/performance-designs/Wing Loading Interpretations.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Parachute Maintenance FAQ",
+       "href": "download/main/performance-designs/Parachute Maintenance FAQ.pdf",
+       "kind": "download"
       }
      ]
     },
@@ -1683,7 +2030,114 @@
        "kind": "download"
       }
      ],
-     "maker": "aerodyne"
+     "maker": "aerodyne",
+     "more": [
+      {
+       "label": "A2 Line Trim (Metric & Imperial)",
+       "href": "download/main/aerodyne/A2 Line Trim (Metric Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Diablo Line Trim (Metric)",
+       "href": "download/main/aerodyne/Diablo Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Mamba Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Mamba Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pilot7 Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Pilot7 Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pilot7 Line Trim (Metric)",
+       "href": "download/main/aerodyne/Pilot7 Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pilot Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Pilot Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Pilot Line Trim (Metric)",
+       "href": "download/main/aerodyne/Pilot Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sensei Cascaded Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Sensei Cascaded Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sensei Cascaded Line Trim (Metric)",
+       "href": "download/main/aerodyne/Sensei Cascaded Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sensei Direct Line Trim (Metric)",
+       "href": "download/main/aerodyne/Sensei Direct Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Smart / Smart LPV Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Smart Smart LPV Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Smart / Smart LPV Line Trim (Metric)",
+       "href": "download/main/aerodyne/Smart Smart LPV Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Solo Dacron Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Solo Dacron Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Solo Dacron Line Trim (Metric)",
+       "href": "download/main/aerodyne/Solo Dacron Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Solo Spectra Line Trim (Metric)",
+       "href": "download/main/aerodyne/Solo Spectra Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Triathlon RW Spectra Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Triathlon RW Spectra Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Triathlon RW Spectra Line Trim (Metric)",
+       "href": "download/main/aerodyne/Triathlon RW Spectra Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vision Line Trim (Imperial)",
+       "href": "download/main/aerodyne/Vision Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vision Line Trim (Metric)",
+       "href": "download/main/aerodyne/Vision Line Trim (Metric).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "ZULU-X Line Trim (Imperial)",
+       "href": "download/main/aerodyne/ZULU-X Line Trim (Imperial).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "ZULU-X Line Trim (Metric)",
+       "href": "download/main/aerodyne/ZULU-X Line Trim (Metric).pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Fluid Wings",
@@ -2204,6 +2658,21 @@
        "label": "Military: CYPRES SLS User's Guide 991026",
        "href": "download/aad/cypres/Military CYPRES SLS Users Guide 991026.pdf",
        "kind": "download"
+      },
+      {
+       "label": "CYPRES Rigging Information: CYPRES Loop",
+       "href": "download/aad/cypres/CYPRES Rigging Information CYPRES Loop.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CYPRES Disc Update (rigging information)",
+       "href": "download/aad/cypres/CYPRES Disc Update (rigging information).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "CYPRES X-Ray Card (12101007)",
+       "href": "download/aad/cypres/CYPRES X-Ray Card (12101007).pdf",
+       "kind": "download"
       }
      ]
     },
@@ -2226,6 +2695,21 @@
       {
        "label": "H/C NEXT NENS X - assembly instructions for m2 AAD (PARATEC)",
        "href": "download/aad/m2/H-C NEXT NENS X - assembly instructions for m2 AAD (PARATEC).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Installation Test Protocol: ParAAvis Spirit Vario H/C with m2 AAD (PIA TS-112)",
+       "href": "download/aad/m2/Installation Test Protocol ParAAvis Spirit Vario H C with m2 AAD (PIA TS-112).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Rigging Innovations SB-1552: Approval of MarS M2 AAD in RI containers (Talon etc.)",
+       "href": "download/aad/m2/Rigging Innovations SB-1552 Approval of MarS M2 AAD in RI containers (Talon etc.).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Sunrise Manufacturing (Wings) m2 AAD inspection letter",
+       "href": "download/aad/m2/Sunrise Manufacturing (Wings) m2 AAD inspection letter.pdf",
        "kind": "download"
       }
      ]
@@ -2279,6 +2763,16 @@
       {
        "label": "Vigil I User's Manual, ENGLISH",
        "href": "download/aad/vigil/Vigil I Users Manual, ENGLISH.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil X-Ray Card (Label-002 Rev 2)",
+       "href": "download/aad/vigil/Vigil X-Ray Card (Label-002 Rev 2).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Vigil transportation regulation including Lithium batteries",
+       "href": "download/aad/vigil/Vigil transportation regulation including Lithium batteries.pdf",
        "kind": "download"
       }
      ]
@@ -2446,9 +2940,31 @@
        "label": "LB Viso II",
        "href": "download/altimeter/LB Viso II.pdf",
        "kind": "download"
+      },
+      {
+       "label": "VISO II+ Manual",
+       "href": "download/altimeter/larsen-brusgaard/VISO II+ Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "PROTRACK 3 Manual",
+       "href": "download/altimeter/larsen-brusgaard/PROTRACK 3 Manual.pdf",
+       "kind": "download"
       }
      ],
-     "maker": "larsen-brusgaard"
+     "maker": "larsen-brusgaard",
+     "more": [
+      {
+       "label": "Military ALTITRACK Basic Instruction Manual",
+       "href": "download/altimeter/larsen-brusgaard/Military ALTITRACK Basic Instruction Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Military ALTITRACK and ALTISET Instruction Manual",
+       "href": "download/altimeter/larsen-brusgaard/Military ALTITRACK and ALTISET Instruction Manual.pdf",
+       "kind": "download"
+      }
+     ]
     },
     {
      "name": "Parasport",
@@ -2472,9 +2988,109 @@
        "label": "Parasport NeoXs",
        "href": "download/altimeter/Parasport NeoXs.pdf",
        "kind": "download"
+      },
+      {
+       "label": "Skytronic GFX User Manual",
+       "href": "download/altimeter/parasport/Skytronic GFX User Manual.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "AltiX User Manual",
+       "href": "download/altimeter/parasport/AltiX User Manual.pdf",
+       "kind": "download"
       }
      ],
-     "maker": "parasport"
+     "maker": "parasport",
+     "more": [
+      {
+       "label": "Altitron User Manual Update 01/14",
+       "href": "download/altimeter/parasport/Altitron User Manual Update 01 14.pdf",
+       "kind": "download"
+      }
+     ]
+    },
+    {
+     "name": "Freefall Data Systems (FDS)",
+     "maker": "freefall-data-systems",
+     "items": [
+      {
+       "label": "DigiAlti 3 Manual",
+       "href": "https://www.freefalldatasystems.com/digialti_3_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "MetaAlti Manual",
+       "href": "https://www.freefalldatasystems.com/metaalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SirenAlti Manual",
+       "href": "https://www.freefalldatasystems.com/sirenalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "VoxAlti Manual",
+       "href": "https://www.freefalldatasystems.com/voxalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "FDS Logbook App Manual",
+       "href": "https://www.freefalldatasystems.com/fds_logbook_manual",
+       "kind": "forward"
+      }
+     ],
+     "more": [
+      {
+       "label": "SonoAlti 4V Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_4v_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 3V Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_3v_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 3 Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_3_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 2V Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_2v_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 2 Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_2_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "ColorAlti 3 Manual",
+       "href": "https://www.freefalldatasystems.com/coloralti_3_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "ColorAlti 2 Manual",
+       "href": "https://www.freefalldatasystems.com/coloralti_2_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "ColorAlti Manual",
+       "href": "https://www.freefalldatasystems.com/coloralti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "DigiAlti Manual",
+       "href": "https://www.freefalldatasystems.com/digialti_manual",
+       "kind": "forward"
+      }
+     ]
     }
    ],
    "part": "altimeter"
@@ -2642,6 +3258,11 @@
        "label": "Wings System",
        "href": "download/tandem/Wings System.pdf",
        "kind": "download"
+      },
+      {
+       "label": "Wings Tandem Operations Manual",
+       "href": "download/tandem/wings/Wings Tandem Operations Manual.pdf",
+       "kind": "download"
       }
      ],
      "maker": "wings"
@@ -2683,6 +3304,16 @@
       {
        "label": "Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Rigger (2018 (37 MB))",
        "href": "download/rigging/faa/Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Ri.pdf",
+       "kind": "download"
+      },
+      {
+       "label": "Parachute Rigger Handbook Change 1 (changed pages only)",
+       "href": "download/rigging/faa/Parachute Rigger Handbook Change 1 (changed pages only).pdf",
+       "kind": "download"
+      },
+      {
+       "label": "AC 90-66C Non-Towered Airport Flight Operations",
+       "href": "download/rigging/faa/AC 90-66C Non-Towered Airport Flight Operations.pdf",
        "kind": "download"
       }
      ]
@@ -3367,6 +3998,67 @@
     "kw": [
      "neoxs"
     ]
+   },
+   {
+    "label": "FDS DigiAlti 3",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/digialti_3_manual"
+    ],
+    "kw": [
+     "digialti"
+    ]
+   },
+   {
+    "label": "FDS MetaAlti",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/metaalti_manual"
+    ],
+    "kw": [
+     "metaalti"
+    ]
+   },
+   {
+    "label": "FDS SirenAlti",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/sirenalti_manual"
+    ],
+    "kw": [
+     "sirenalti"
+    ]
+   },
+   {
+    "label": "FDS VoxAlti",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/voxalti_manual"
+    ],
+    "kw": [
+     "voxalti"
+    ]
+   },
+   {
+    "label": "FDS SonoAlti 3V / 4V",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/sonoalti_3v_manual",
+     "https://www.freefalldatasystems.com/sonoalti_4v_manual"
+    ],
+    "kw": [
+     "sonoalti"
+    ]
+   },
+   {
+    "label": "FDS ColorAlti 3",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/coloralti_3_manual"
+    ],
+    "kw": [
+     "coloralti"
+    ]
    }
   ]
  },
@@ -3510,6 +4202,23 @@
    "full": "Parasport Italia",
    "about": "Altimaster and NeoXs altimeters.",
    "bulletins": []
+  },
+  "freefall-data-systems": {
+   "name": "Freefall Data Systems",
+   "full": "Freefall Data Systems (FDS)",
+   "about": "DigiAlti, MetaAlti, SirenAlti and VoxAlti altimeters, earlier ColorAlti and SonoAlti models, and the FDS Logbook app. FDS publishes its manuals as web pages, so these links open on its site.",
+   "bulletins": [
+    "Freefall Data Systems"
+   ],
+   "info": {
+    "site": "https://www.freefalldatasystems.com/",
+    "manuals_page": "https://www.freefalldatasystems.com/legacy",
+    "bulletins_page": "https://www.freefalldatasystems.com/sonoalti_3v",
+    "owner": "Freefall Data Systems LLC, founded in 2016 in Lompoc, California; moved to Lutz, Florida in 2025. Products are made and tested in Lutz.",
+    "status": "In business",
+    "support": "Contact form: https://www.freefalldatasystems.com/contact (repairs: https://www.freefalldatasystems.com/repairs)"
+   },
+   "more_title": "Manuals for earlier models"
   },
   "strong": {
    "name": "Strong (Paradigm)",

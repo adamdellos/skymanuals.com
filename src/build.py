@@ -1784,7 +1784,7 @@ if HAS_SB:
                 + (f'<p class="meta">{n} document{"s" if n != 1 else ""} in {", ".join(html.escape(c) for c in cats)}.'
                    + (f' Official website: <a rel="noopener" target="_blank" href="{html.escape(site)}">{html.escape(urllib.parse.urlparse(site).netloc)}</a>.' if site else "") + "</p>")
                 + (f'<h2>Manuals</h2><ul class="mk-list">{"".join(items)}</ul>' if items else '<p>We have no manuals from this maker yet. Its bulletins are below.</p>')
-                + (f'<h2>Rigging, packing and installation documents</h2><ul class="mk-list">{"".join(extra)}</ul>' if extra else "")
+                + (f'<h2>{html.escape(mk.get("more_title") or "Rigging, packing and installation documents")}</h2><ul class="mk-list">{"".join(extra)}</ul>' if extra else "")
                 + (f'<h2>Service bulletins</h2>{sb_html}' if sb_html else "")
                 + '<p class="callout"><b>Save your gear:</b> pick it in <a href="/#myrig">My Rig</a> on the homepage to see your manuals, the bulletins that mention it and your reserve repack date in one place.</p>'
                 + '<p class="sources">Manuals and bulletins belong to their publishers and are kept here so they are easy to find. The official source wins if anything here differs.</p>')
