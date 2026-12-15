@@ -163,6 +163,7 @@ h2{font-size:18px;margin:28px 0 8px;}
 .card b{display:block;font-size:26px;}
 .card span{font-size:13px;color:#555;}
 .box{background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow-x:auto;}
+.box :is(th,td):first-child{position:sticky;left:0;background:#fff;box-shadow:inset -1px 0 0 #e5e5e5;}
 table{border-collapse:collapse;width:100%;font-size:14px;}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e8ec;vertical-align:top;}
 th{background:#f7f8fa;position:sticky;top:0;}
