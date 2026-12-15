@@ -101,10 +101,14 @@ $st = null;
 try {
     $st = new PDO('sqlite:' . $home . '/stats/data/stats.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $st->query('SELECT 1 FROM site_day LIMIT 1');
+    $hasPeople = false;
+    foreach ($st->query('PRAGMA table_info(site_day)') as $c) if ($c['name'] === 'people_js') $hasPeople = true;
 } catch (Exception $e) { $st = null; }
+// Estimated people per day: the browser ping where it exists (from 2026-12-15), else visitors that also loaded fonts or icons.
+$PPL = !empty($hasPeople) ? '(CASE WHEN people_js > 0 THEN people_js ELSE people_assets END)' : '0';
 function q($db, $sql, $args = []) { if (!$db) return []; $s = $db->prepare($sql); $s->execute($args); return $s->fetchAll(PDO::FETCH_ASSOC); }
 
-$tot = q($st, 'SELECT SUM(pageviews) pv, SUM(visitors) vis, SUM(bot_hits) bots, MIN(day) first FROM site_day WHERE day >= ?', [$from])[0] ?? [];
+$tot = q($st, "SELECT SUM(pageviews) pv, SUM(visitors) vis, SUM(bot_hits) bots, SUM($PPL) ppl, MIN(day) first FROM site_day WHERE day >= ?", [$from])[0] ?? [];
 $dt = q($st, 'SELECT SUM(views) v, SUM(downloads) d, SUM(prints) p, SUM(direct) x FROM doc_day WHERE day >= ?', [$from])[0] ?? [];
 $docs = q($st, 'SELECT file, SUM(views) v, SUM(downloads) d, SUM(prints) p, SUM(direct) x, SUM(views+downloads+prints+direct) t
                 FROM doc_day WHERE day >= ? GROUP BY file ORDER BY t DESC, v DESC', [$from]);
@@ -118,7 +122,7 @@ if (($_GET['csv'] ?? '') === 'manuals') {
     exit;
 }
 
-$days = q($st, 'SELECT s.day, s.pageviews pv, s.visitors vis, COALESCE((SELECT SUM(views+direct) FROM doc_day d WHERE d.day = s.day), 0) opens,
+$days = q($st, 'SELECT s.day, s.pageviews pv, s.visitors vis, ' . $PPL . ' ppl, COALESCE((SELECT SUM(views+direct) FROM doc_day d WHERE d.day = s.day), 0) opens,
                 COALESCE((SELECT SUM(downloads+prints) FROM doc_day d WHERE d.day = s.day), 0) dls
                 FROM site_day s WHERE s.day >= ? ORDER BY s.day DESC LIMIT 90', [$from]);
 $pages = q($st, 'SELECT path, SUM(views) v FROM page_day WHERE day >= ? GROUP BY path ORDER BY v DESC LIMIT 30', [$from]);
@@ -182,20 +186,22 @@ code{font-size:12px;}
 <?php if (!$st): ?><p class="box warn">The stats haven't been collected yet. The hourly job fills them in; check back after it runs.</p><?php endif; ?>
 <div class="cards">
 <div class="card"><b><?= n($tot['pv'] ?? 0) ?></b><span>page views by people</span></div>
-<div class="card"><b><?= n($tot['vis'] ?? 0) ?></b><span>visitors (counted per day)</span></div>
+<div class="card"><b><?= n($tot['ppl'] ?? 0) ?></b><span>people (estimated, counted per day)</span></div>
+<div class="card"><b><?= n($tot['vis'] ?? 0) ?></b><span>browsers in the log (includes bots posing as browsers)</span></div>
 <div class="card"><b><?= n(($dt['v'] ?? 0) + ($dt['x'] ?? 0)) ?></b><span>manuals opened (<?= n($dt['x'] ?? 0) ?> straight from Google or a link)</span></div>
 <div class="card"><b><?= n(($dt['d'] ?? 0) + ($dt['p'] ?? 0)) ?></b><span>downloads and prints</span></div>
 <div class="card"><b><?= n($active) ?></b><span>repack reminder subscribers (<?= n($pending) ?> waiting to confirm)</span></div>
 <div class="card"><b><?= n($tot['bots'] ?? 0) ?></b><span>search engine and bot hits (not counted above)</span></div>
 </div>
 <p class="meta"><?= h($ranges[$r]) ?><?= !empty($tot['first']) ? ', data from ' . h($tot['first']) : '' ?>. Times are Arizona time. Each person counts once per manual per day for each kind of use.</p>
+<p class="meta"><b>People (est.)</b>: browsers that stayed on a page a few seconds or scrolled, tapped or typed (from Dec 15, 2026). Earlier days count visitors that also loaded the site's fonts or icons, which most bots skip. Google Analytics will read a little lower, since some people block it. Our own test tools are never counted.</p>
 
 <h2>Day by day</h2>
-<div class="box"><table><tr><th>Day</th><th class="n">Page views</th><th class="n">Visitors</th><th class="n">Manuals opened</th><th class="n">Downloads</th><th></th></tr>
+<div class="box"><table><tr><th>Day</th><th class="n">Page views</th><th class="n">People (est.)</th><th class="n">Browsers</th><th class="n">Manuals opened</th><th class="n">Downloads</th><th></th></tr>
 <?php foreach ($days as $d): $w = round(220 * $d['pv'] / $maxPv); ?>
-<tr><td><?= h(date('D M j', strtotime($d['day']))) ?></td><td class="n"><?= n($d['pv']) ?></td><td class="n"><?= n($d['vis']) ?></td><td class="n"><?= n($d['opens']) ?></td><td class="n"><?= n($d['dls']) ?></td>
+<tr><td><?= h(date('D M j', strtotime($d['day']))) ?></td><td class="n"><?= n($d['pv']) ?></td><td class="n"><b><?= n($d['ppl']) ?></b></td><td class="n"><?= n($d['vis']) ?></td><td class="n"><?= n($d['opens']) ?></td><td class="n"><?= n($d['dls']) ?></td>
 <td><svg width="222" height="12" aria-hidden="true"><rect x="0" y="1" width="<?= $w ?>" height="10" rx="2" fill="#0073e5"/></svg></td></tr>
-<?php endforeach; if (!$days) echo '<tr><td colspan="6" class="meta">No data yet.</td></tr>'; ?>
+<?php endforeach; if (!$days) echo '<tr><td colspan="7" class="meta">No data yet.</td></tr>'; ?>
 </table></div>
 
 <h2>Manuals and bulletins</h2>

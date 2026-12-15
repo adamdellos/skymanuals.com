@@ -110,6 +110,13 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         'if(!j&&!r)return;document.querySelectorAll(".signin-link").forEach(function(e){{e.remove();}});var b=document.createElement("div");b.id="acct";'
         'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/my/">My dashboard</a> <a href="/myrig/">My Rig</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
         f'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>\n'
+        # People counter: a real browser that keeps the page open a few seconds, or scrolls, taps or types, asks for
+        # /hi.gif once a day. Bots rarely run scripts and wait, and test browsers (navigator.webdriver) never ask.
+        # Nothing is stored in the browser but the date; the stats job counts it from the server log (no IPs kept).
+        f'<script nonce="{_AN}">(function(){{if(navigator.webdriver)return;var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),s=0;'
+        f'try{{if(localStorage.getItem("smhi")===k)return;}}catch(e){{}}'
+        f'function go(){{if(s||document.visibilityState!=="visible")return;s=1;try{{localStorage.setItem("smhi",k);}}catch(e){{}}(new Image()).src="/hi.gif?d="+k;}}'
+        f'setTimeout(go,4000);["scroll","pointerdown","keydown"].forEach(function(t){{addEventListener(t,go,{{once:true,passive:true}});}});}})();</script>\n'
         f'<script nonce="{_AN}">(function(){{function rs(){{return document.querySelectorAll("#roles details[open]");}}'
         f'function shut(k){{rs().forEach(function(d){{if(d!==k)d.open=false;}});}}'
         f'document.addEventListener("toggle",function(e){{var d=e.target;if(d.matches&&d.matches("#roles details")&&d.open)shut(d);}},true);'
