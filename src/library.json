@@ -1,6 +1,6 @@
 {
   "_about": "Edition label and official source for each hosted file. The builder adds these to the homepage rows. 'checked' is the date the official source was last compared.",
-  "checked": "2026-12-10",
+  "checked": "2026-12-15",
   "files": {
     "uspa/Skydiver Information Manual.pdf": {
       "edition": "2026",
@@ -31,7 +31,7 @@
       "official": "https://www.uspa.org/members/licenses/a-license-requirements-and-forms"
     },
     "uspa/B Canopy Piloting Proficiency Card.pdf": {
-      "edition": "Form 25-05",
+      "edition": "25-05",
       "official": "https://www.uspa.org/members/licenses/b-c-and-d-license-requirements-and-forms"
     },
     "uspa/B-D License Application.pdf": {
@@ -127,7 +127,8 @@
       "official": "https://www.m2aad.com/documents/"
     },
     "aad/Vigil Cuatro.pdf": {
-      "official": "https://www.vigil.aero/manuals"
+      "official": "https://www.vigil.aero/manuals",
+      "edition": "v2026.01"
     },
     "aad/Vigil 2+ Multi.pdf": {
       "official": "https://www.vigil.aero/manuals"
@@ -498,7 +499,6 @@
       "official": "https://paratec.de/downloads/"
     },
     "sport/paratec/RDS Slider System Manual (Handbuch - Manual, German and English).pdf": {
-      "edition": "2022",
       "official": "https://paratec.de/downloads/"
     },
     "sport/paratec/Generic Packing Instructions for Main Canopies (Allgemeine Packanweisungen fuer die Hauptk.pdf": {
@@ -506,7 +506,6 @@
       "official": "https://paratec.de/downloads/"
     },
     "sport/paratec/NEXT Container Sizing Chart (container size vs reserve and main pack volume).pdf": {
-      "edition": "2023",
       "official": "https://paratec.de/produkt/next-century/"
     },
     "sport/mars/REAL-X User Manual and Packing Instructions (P-001-05).pdf": {
@@ -1534,7 +1533,7 @@
       "official": "https://peregrinemfginc.com/manuals"
     },
     "sport/Racer 2k3.pdf": {
-      "edition": "",
+      "edition": "June 2015",
       "official": "https://www.jumpshack.com/"
     },
     "sport/SunPath Split Collins Lanyard.pdf": {
@@ -1562,15 +1561,15 @@
       "official": "https://www.uspa.org/members/start-a-college-club"
     },
     "uspa/Application Foreign Affiliate.pdf": {
-      "edition": "",
+      "edition": "24-07",
       "official": "https://www.uspa.org/downloads"
     },
     "uspa/Application Group Membership.pdf": {
-      "edition": "",
+      "edition": "24-07",
       "official": "https://www.uspa.org/dz-management/group-membership/about-group-membership"
     },
     "uspa/Application S&TA Waiver.pdf": {
-      "edition": "",
+      "edition": "23-12",
       "official": "https://www.uspa.org/downloads"
     },
     "uspa/Application Waiver Request.pdf": {
@@ -1586,7 +1585,6 @@
       "official": "https://www.uspa.org/awards"
     },
     "uspa/Award Wings.pdf": {
-      "edition": "",
       "official": "https://www.uspa.org/awards"
     },
     "uspa/Award Record.pdf": {
@@ -1610,11 +1608,11 @@
       "official": "https://www.uspa.org/competition-and-records/judges/about-judging"
     },
     "uspa/Proficiency Card AFF.pdf": {
-      "edition": "",
+      "edition": "24-07",
       "official": "https://www.uspa.org/downloads"
     },
     "uspa/Proficiency Card Coach.pdf": {
-      "edition": "",
+      "edition": "24-07",
       "official": "https://www.uspa.org/downloads"
     },
     "uspa/Proficiency Card Examiner.pdf": {
@@ -1622,7 +1620,7 @@
       "official": "https://www.uspa.org/downloads"
     },
     "uspa/Proficiency Card IADSL.pdf": {
-      "edition": "",
+      "edition": "24-07",
       "official": "https://www.uspa.org/downloads"
     },
     "uspa/Proficiency Card Military Transition.pdf": {
@@ -1634,7 +1632,7 @@
       "official": "https://www.uspa.org/downloads"
     },
     "uspa/Proficiency Card Tandem.pdf": {
-      "edition": "",
+      "edition": "26-03",
       "official": "https://www.uspa.org/downloads"
     },
     "altimeter/LB Alfa.pdf": {
@@ -1642,7 +1640,7 @@
       "official": "https://lbaltimeters.com/"
     },
     "altimeter/LB Ares II.pdf": {
-      "edition": "",
+      "edition": "Rev. 2.00 April 2024",
       "official": "https://lbaltimeters.com/"
     },
     "altimeter/LB Echo.pdf": {
@@ -1654,7 +1652,7 @@
       "official": "https://lbaltimeters.com/"
     },
     "altimeter/LB Optima II.pdf": {
-      "edition": "",
+      "edition": "Rev. 03.01, April 2025",
       "official": "https://lbaltimeters.com/"
     },
     "altimeter/LB Protrack I.pdf": {
@@ -1662,11 +1660,11 @@
       "official": "https://lbaltimeters.com/"
     },
     "altimeter/LB Protrack II.pdf": {
-      "edition": "",
+      "edition": "2024",
       "official": "https://lbaltimeters.com/"
     },
     "altimeter/LB Quattro.pdf": {
-      "edition": "",
+      "edition": "Rev. 03.01, April 2025",
       "official": "https://lbaltimeters.com/"
     },
     "altimeter/LB Solo I.pdf": {
@@ -1696,6 +1694,365 @@
     "altimeter/Parasport NeoXs.pdf": {
       "edition": "",
       "official": "https://www.parasport.it/en/"
+    },
+    "uspa/Skydiving Aircraft Operations Manual.pdf": {
+      "edition": "2011",
+      "official": "https://www.uspa.org/sim"
+    },
+    "rigging/faa/Parachute Rigger Handbook Change 1 (changed pages only).pdf": {
+      "edition": "Change 1",
+      "official": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"
+    },
+    "main/aerodyne/A2 Line Trim (Metric Imperial).pdf": {
+      "edition": "1.2",
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Diablo Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Mamba Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Pilot7 Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Pilot7 Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Pilot Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Pilot Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Sensei Cascaded Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Sensei Cascaded Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Sensei Direct Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Smart Smart LPV Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Smart Smart LPV Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Solo Dacron Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Solo Dacron Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Solo Spectra Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Triathlon RW Spectra Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Triathlon RW Spectra Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Vision Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/Vision Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/ZULU-X Line Trim (Imperial).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "main/aerodyne/ZULU-X Line Trim (Metric).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "sport/aerodyne/Miniforce System (three-ring release redesign article).pdf": {
+      "official": "https://www.flyaerodyne.com/support.html"
+    },
+    "sport/jump-shack/PLI Ram Air Canopy Owners Manual.pdf": {
+      "edition": "Part SSE001",
+      "official": "https://www.plabsinc.com/plabs-manuals"
+    },
+    "sport/jump-shack/AngelFire Reserve Canopy Specification Sheet.pdf": {
+      "edition": "2026-07",
+      "official": "https://www.plabsinc.com/plabs-manuals"
+    },
+    "sport/jump-shack/FireBolt Main Parachute Specification Sheet.pdf": {
+      "edition": "2026-07",
+      "official": "https://www.plabsinc.com/plabs-manuals"
+    },
+    "sport/jump-shack/BaseX Canopy Specification Sheet.pdf": {
+      "official": "https://www.plabsinc.com/plabs-manuals"
+    },
+    "sport/jump-shack/Parachute Laboratories Egress System Technical and User Information.pdf": {
+      "edition": "2026-08",
+      "official": "https://www.plabsinc.com/plabs-manuals"
+    },
+    "sport/rigging-innovations/PIA Canopy Volume Chart (PIA canopy study TS-104.18).pdf": {
+      "official": "https://sunpath.com/ri-documents"
+    },
+    "sport/rigging-innovations/How Do You Define Rig Performance.pdf": {
+      "official": "https://sunpath.com/ri-documents"
+    },
+    "sport/sun-path/Cutaway Cable Trim R2.pdf": {
+      "edition": "R2",
+      "official": "https://sunpath.com/manuals/"
+    },
+    "sport/upt/Wonderhog Student Manual.pdf": {
+      "official": "https://uptvector.com/sport-rigging/"
+    },
+    "sport/upt/Vector 3 Main Canopy Packing Procedures and Tips (INSTRUCT-017).pdf": {
+      "edition": "INSTRUCT-017 Rev 1",
+      "official": "https://uptvector.com/sport-rigging/"
+    },
+    "sport/upt/Vector 3SE Reserve Pin Cover Flap Replacement (INSTRUCT-065).pdf": {
+      "edition": "INSTRUCT-065 Rev 1, 6/25/2026",
+      "official": "https://uptvector.com/sport-rigging/"
+    },
+    "sport/upt/Mutant Seat Extenders Explained.pdf": {
+      "official": "https://uptvector.com/sport-rigging/"
+    },
+    "tandem/wings/Wings Tandem Operations Manual.pdf": {
+      "edition": "v1.2a, April 2015",
+      "official": "https://skydivewings.com/user-manuals/"
+    },
+    "sport/butler/Lumbar Support Option User Sheet.pdf": {
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "sport/butler/Sheepskin Care.pdf": {
+      "official": "https://www.butlerparachutes.com/resources/service-manuals/"
+    },
+    "main/performance-designs/Katana Flight Characteristics (FC-0006).pdf": {
+      "edition": "FC-0006 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Zero Line Trim Chart 205-255.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Zero Line Trim Chart 265-305.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Zero Line Trim Chart 315-325.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Zero Flight Characteristics.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Fine-Tuning Your Zero (MAN-036).pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Lightning Line Trim Chart 113-143.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Lightning Line Trim Chart 160-176.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Lightning Line Trim Chart 193-218.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Lightning Line Trim Chart 176-253 (demo trim).pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Lightning Line Trim Chart 160-253 (demo trim, PC).pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Peregrine Original PI Line Trim Chart.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Peregrine Line Trim Chart PI RA RB 61-84.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Proxy FAQs.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Proxy Line Trim Chart.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Proxy Flight Characteristics (FC-0011).pdf": {
+      "edition": "FC-0011 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Silhouette Line Trim Chart 190-260.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Silhouette Line Trim Chart 135-170.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Measuring Main Canopy Line Trims.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Spectre Flight Characteristics (FC-0012).pdf": {
+      "edition": "FC-0012 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Spectre Line Trim Chart 097-135.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Spectre Line Trim Chart 150-230.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Spectre CREW Line Trim Chart 097-135.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Spectre CREW Line Trim Chart 150-230.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Stiletto Line Trim Chart 190.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Stiletto Line Trim Chart 89-170.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Stiletto Flight Characteristics (FC-0013).pdf": {
+      "edition": "FC-0013 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Storm Line Trim Chart 97-107.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Storm Line Trim Chart 120-230.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Storm Flight Characteristics (FC-0014).pdf": {
+      "edition": "FC-0014 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/CF Storm Line Trim Chart 097-107.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/CF Storm Line Trim Chart 120-230.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Horizon Line Trim Chart 120-150.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Horizon Line Trim Chart 170-190.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Horizon Flight Characteristics (FC-0004).pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Horizon FAQs (MAN-0051).pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Navigator Line Trim Chart 200-300.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Pulse Line Trim Chart 190-260.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Pulse Line Trim Chart 107-170.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Pulse Flight Characteristics (FC-0009).pdf": {
+      "edition": "FC-0009 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Sabre3 Line Trim Chart 190-230.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Sabre3 Line Trim Chart 89-170.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Sabre3 Flight Characteristics and FAQ (FC-0005).pdf": {
+      "edition": "FC-0005 Rev.0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Katana Line Trim Chart 83-170.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Valkyrie Line Trim Chart 67-111.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Valkyrie Flight Characteristics and FAQ (FC-0003).pdf": {
+      "edition": "FC-0003 Rev B",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Competition Velocity Line Trim Chart 71-111.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Competition Velocity Flight Characteristics and FAQ (FC-0001).pdf": {
+      "edition": "FC-0001 Rev. C",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Choosing the Right Canopy, Part 2 Cells, Shapes, and Skins (CN-0121).pdf": {
+      "edition": "CN-0121 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Pack Volume, The Untold Story (CN-0124).pdf": {
+      "edition": "CN-0124 Rev. 0",
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Pack Volume What You Should Know.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Wing Loading Interpretations.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "main/performance-designs/Parachute Maintenance FAQ.pdf": {
+      "official": "https://www.performancedesigns.com/manuals-instructions"
+    },
+    "aad/cypres/CYPRES Rigging Information CYPRES Loop.pdf": {
+      "edition": "2011-04",
+      "official": "https://www.cypres.aero/docs/manuals/"
+    },
+    "aad/cypres/CYPRES Disc Update (rigging information).pdf": {
+      "edition": "Nov 22, 2010",
+      "official": "https://www.cypres.aero/docs/manuals/"
+    },
+    "aad/cypres/CYPRES X-Ray Card (12101007).pdf": {
+      "edition": "2024-05",
+      "official": "https://www.cypres.aero/docs/manuals/"
+    },
+    "aad/m2/Installation Test Protocol ParAAvis Spirit Vario H C with m2 AAD (PIA TS-112).pdf": {
+      "official": "https://www.m2aad.com/documents/"
+    },
+    "aad/m2/Rigging Innovations SB-1552 Approval of MarS M2 AAD in RI containers (Talon etc.).pdf": {
+      "edition": "March 24, 2014",
+      "official": "https://www.m2aad.com/documents/"
+    },
+    "aad/m2/Sunrise Manufacturing (Wings) m2 AAD inspection letter.pdf": {
+      "official": "https://www.m2aad.com/documents/"
+    },
+    "aad/vigil/Vigil X-Ray Card (Label-002 Rev 2).pdf": {
+      "edition": "Rev 2, Sept 2026",
+      "official": "https://www.vigil.aero/manuals"
+    },
+    "aad/vigil/Vigil transportation regulation including Lithium batteries.pdf": {
+      "official": "https://www.vigil.aero/manuals"
+    },
+    "altimeter/larsen-brusgaard/VISO II+ Manual.pdf": {
+      "edition": "Rev. 02, September 2022",
+      "official": "https://www.lbaltimeters.com/media/manuals/visoiiplus/documents/VISOIIplusManual22.pdf"
+    },
+    "altimeter/larsen-brusgaard/PROTRACK 3 Manual.pdf": {
+      "edition": "Rev. 1.0, March 2025",
+      "official": "https://www.lbaltimeters.com/media/manuals/protrack3/documents/PROTRACK3_Manual.pdf"
+    },
+    "altimeter/larsen-brusgaard/Military ALTITRACK Basic Instruction Manual.pdf": {
+      "edition": "Rev. 1",
+      "official": "https://www.lbaltimeters.com/media/manuals/military-altitrack/documents/Military_Altitrack_Basic_manual.pdf"
+    },
+    "altimeter/larsen-brusgaard/Military ALTITRACK and ALTISET Instruction Manual.pdf": {
+      "edition": "Rev. 12",
+      "official": "https://www.lbaltimeters.com/media/manuals/military-altitrack/documents/Military_Altitrack_and_Altiset.pdf"
+    },
+    "altimeter/parasport/Skytronic GFX User Manual.pdf": {
+      "edition": "2005",
+      "official": "https://www.parasport.it/img/cms/documents/Skytronic%20GFX%20User%20Manual.pdf"
+    },
+    "altimeter/parasport/Altitron User Manual Update 01 14.pdf": {
+      "edition": "01/14",
+      "official": "https://www.parasport.it/img/cms/documents/Altitron%20User%20Manual%20Update%2001-14.pdf"
+    },
+    "altimeter/parasport/AltiX User Manual.pdf": {
+      "edition": "Dec 2022",
+      "official": "https://www.parasport.it/img/cms/documents/AltiX%20User%20Manual.pdf"
+    },
+    "rigging/faa/AC 90-66C Non-Towered Airport Flight Operations.pdf": {
+      "edition": "2023-06-06",
+      "official": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"
     }
   }
 }

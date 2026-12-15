@@ -56,9 +56,9 @@
   "text": "A.A.D. Multimode Vigil®2+ User's Manual US v 2+.0.3 June 2015 NATO Stock Number (NSN) 1377-13-121-8660 YOU MUST ALSO READ, FULLY UNDERSTAND AND AGREE TO THE TERMS OF THE DISCLAIMER AND LIMITED WARRANTY PRIOR TO USING THE VIGIL®2+. IF YOU DO NOT FULLY UNDERSTAND AND AGREE TO ALL OF THE TERMS OF THE DISCLAIMER AND LIMITED WARRANTY, YOU MUST NOT USE THE VIGIL®2+. YOU MAY RETURN IT, IN ITS ORIGINAL PACKAGING, FOR A FULL REFUND. YOUR USE OF THE VIGIL ®2+ IN THE EQUIPMENT YOU USE FOR MAKING A PARACHUTE JUMP IS CONCLUSIVE PROOF THAT YOU AGREE TO ALL OF THE TERMS OF THE DISCLAIMER AND LIMITED WARRANTY. Please carefully read and ensure that you fully understand this user’s manual before any use of the Vigil®2+."
  },
  "aad/Vigil Cuatro.pdf": {
-  "pages": 24,
-  "bytes": 7500939,
-  "text": "A.A.D. VViiggiill®® Cuatro UUsseerr''ss MMaannuuaall US v22001199..0022 Vigil® Cuatro User’s Manual US v2021.05 A.A.D. Vigil® Cuatro is developed, produced & tested in our factory, that is ISO 9001 certified.  23 English 3.5.9. Shut down. (The shut down procedure is similar to the start up procedure)  If the LCD pixels are inverted on the ground and prior to take off, your VViiggiill®® Cuatro is Airborne and therefore not reading the correct Ground Zero reference. In this case, you must switch off and restart your VViiggiill®® Cuatro, to get the correct Ground Zero reference. The Vigil® Cuatro is now ready for use and is in a stand-by status. While in stand-by status, the unit re-calibrates itself every 2 minutes. After take-off the Vigil ® Cuatro will become armed once 1000 .ft above “ground zero” reference is reached, if no or a positive altitude correction is implemented. When a ne"
+  "pages": 70,
+  "bytes": 4112465,
+  "text": "HIDDEN TECHNOLOGY | BUILT TO SAVE LIVES | GO PLAY User’s Manual Vigil®2+ with Cuatro Firmware US v2026.01 Vigil®2+ Cuatro is developed, produced & tested in our factory, that is ISO 9001 certified. Vigil®2+ Cuatro with Single-Pin Cutter NATO Stock Number (NSN) 1377-13-122-3955 Vigil®2+ Cuatro with Dual-Pin Cutter NATO Stock Number (NSN) 1377-13-122-5594 WARNING: SKYDIVING IS A DANGEROUS ACTIVITY, AND YOU RISK MINOR OR SERIOUS PERMANENT INJURY, OR DEATH, EACH TIME YOU SKYDIVE. THE CORRECT USE OF THE VIGIL®2+ CUATRO MAY REDUCE THIS RISK, HOWEVER, THERE ARE SITUATIONS IN WHICH A VIGIL®2+ CUATRO MAY NOT REDUCE, AND MAY ACTUALLY INCREASE THE RISK. THE VIGIL®2+ CUATRO IS A BACKUP DEVICE, WHICH MAY OR MAY NOT SAVE YOUR LIFE, AND IT IS IMPORTANT TO NEVER RELY ON THE VIGIL®2+ CUATRO AS A LIFESAVING DEVICE. PRIOR TO USING THE VIGIL®2+ CUATRO, IT IS IMPORTANT TO READ THE VIGIL®2+ CUATRO USER’S MANU"
  },
  "aad/Vigil Reserve Closing Loop.pdf": {
   "pages": 3,
@@ -95,10 +95,25 @@
   "bytes": 88513,
   "text": "Parachuting Skydiving rigs with and without Automatic Activation Devices (AAD) are permitted as a carry-on or as checked luggage. Typically, a rig will move through the checked luggage or carry-on security screening process without need for physical inspection. However, TSA screeners have a duty to thoroughly inspect any item that raises suspicion. If screeners determine that it is necessary to open a rig for complete inspection, then the owner of the rig must be present and will be allowed to assist. For this reason, skydivers are advised to add at least 30 minutes to the airline's recommended arrival window when traveling with their parachute. The following recommendations are provided to assist skydivers traveling with parachutes: Checking the Parachute as Luggage  Pack the rig separately without any other items in the bag. Additional items, if suspicious, could trigger an inspection"
  },
+ "aad/cypres/CYPRES Disc Update (rigging information).pdf": {
+  "pages": 2,
+  "bytes": 1190000,
+  "text": "ä I ltror-Ju ,u,r.-, ,Ja- rec CYPRES Disc Update Nov 22,2010 ln September 2009 we were contocted by o rigger in Texos who reported thot o CYPRES disc tore in the web oreo between two of the holes, while repocking o Wings contoiner. The report wos immediotely investigoted, ond it wos discovered thot one lot of 12,000 discs were produced with o different hordness oluminum moteriolthon oll of the previous discs, of which 9,600 hod been shipped. The reoson thot o different grode oluminum moteriol wos used is thot the originol (Germon) supplier went out of business, so on olternote supplierwos sourced. The new moteriol met oll the specs ond required siondords, but os it turns out, the originolsupplier used on olloy thot wos octuolly stronger thon the specificotion required. The disc pullforce spec is 253 pounds (115 kg). The octuolyield strength of the originol disc is greoter thon this ond c"
+ },
  "aad/cypres/CYPRES Maintenance Procedure.pdf": {
   "pages": 1,
   "bytes": 69596,
   "text": "CYPRES maintenance steps: To complete the maintenance process on a CYPRES will take usually 10 complete working days. It had been disassembled and after the extraction of the memory each necessary and important dimension was measured. Every result is compared to: • the corresponding measurement of your unit at it´s manufacturing date • and / or last maintenance • the average of all the units of the same age. An individual judgment of each dimension ruled the decision if your unit is rated \"good\" or if it has to be repaired or exchanged. This system that we use leads to prophylactic repairs. (not broken yet but maybe in the future) To find out how your unit performs under stress the unit was submitted to extreme cold and extreme heat while being permanently under investigation and monitored. Additionally it undergoes a number of flight and jump scenarios in our vacuum chambers. Normal sce"
+ },
+ "aad/cypres/CYPRES Rigging Information CYPRES Loop.pdf": {
+  "pages": 1,
+  "bytes": 837834,
+  "text": "lso 9001:2000 CeRlReo a I ltror.ru systems arI^JL. ^- LE(.- Airtec GmbH & Co. KG Safety Systems Mittelshaße 69 - 33181 Bad Wünnenberg - Germany CYPRES Safety April 2L, 2011, Rigging Notice 201,1,042L Background: fn light of statements from other AAD Manufacturers we find it necessary to issue this Safety Rigging Notice. Notification to all skydivers, parachute riggers, and rig manufacturers: The CYPRES loop, loop material and disc system, (with or without sificon treatment)has been designed, developed and manufactured at Airtec GmbH & Co. KG in Germany, has been tested and approved ONLY in combination with the CYPRES AAD system. It has not been tested by us with any other AAD on the market and therefore Airtec GmbH & Co. Kg can not take rny t.\"ponsibility if our products are used in conjunction with other AAD-s /Fnr li:l-rilifrz lssssps; the CYPRES loop and disc system is not to be used "
+ },
+ "aad/cypres/CYPRES X-Ray Card (12101007).pdf": {
+  "pages": 2,
+  "bytes": 747270,
+  "text": "Airtec GmbH & Co. KG Safety Systems Art. No. 12101007 Airport Security Card 2024-05 Mittelstraße 69 33181 Bad Wünnenberg Germany Tel. +49 2953 9899-0 info@cypres.aero To airport security personnel: On the back you see two X-ray images (a=view from above, b=side view) of a complete parachute containing a CYPRES parachute emergency activation system. CYPRES is a life- saving device for skydivers. Depending on the parachute container the X-ray image on your screen may vary. All its components (e.g. measuring technology, electronics, battery, loop cutter, control unit, plugs, cables, housing) as well as the complete system contain parts and materials that are approved and permitted for cargo and passenger aircraft by FAA Great Britain, DOT USA, LBA Germany, DGAC France, FAA Australia, FAA New Zealand and are not subject to any transportion regulations (Declarations can be found at www.cypres"
  },
  "aad/cypres/Military Aircrew CYPRES 2 Users Guide (English) 991013.pdf": {
   "pages": 33,
@@ -155,6 +170,21 @@
   "bytes": 2682948,
   "text": "Instructions for installation of m2 AAD into the container PARATEC - NEXT M2 AAD Step 1 Check carefully the whole device, control unit, cutter and cables to be sure that they are not damaged. Switch the device m2 on and off as a check, according to the device manufacturer instructions. Warning! No force-pulling of cables, distortion, twisting or sharp bending of cables during the installation! Minimum diameter of cables loops must be at least r = 25mm. The device cables must not be placed under the metal device body in the small pocket designated for the device body (control unit). Step 2 Insert the body of device m2 (control unit) into the small pocket on the bottom of reserve parachute container as deep as possible so that cables outputs from the device body are as close as possible to the bottom of reserve parachute container. (Fig. 1, 2, 3, 4) Fig.1 Fig.2 Fig.3 Fig.4 Step 3 First pla"
  },
+ "aad/m2/Installation Test Protocol ParAAvis Spirit Vario H C with m2 AAD (PIA TS-112).pdf": {
+  "pages": 2,
+  "bytes": 442688,
+  "text": "MarS a.s., Okruzni II 239, 569 43 Jevicko, Czech Republic _________________________________________________________________________________ REPORT Harness/Container – AAD m2 Installation Test Protocol PIA TS-112 v1.0 1. Harness/Container (H/C) Producer: ParAAvis Model: SPIRIT VARIO Part Number SpV-1A1474 Serial Number Pack volume reserve / main container 200 cui/300 cui 2. ADD Producer: MarS a.s. Model: m2 – device for testing H/C according with PIA TS-112 3. Main Canopy WP 150 Producer: MarS a.s. 4. Reserve canopy WP 130 Producer: MarS a.s. 5. Rigging – Vítěslav Vinkler , Sergey Astashov - master rigger CAA 0857, Records – Antonin Haas, technician Supervisor – Dipl. Ing Vratislav Maly 6. Others Place: Jevicko, Czech Republic Date: 17/07/2012 – 18/07/2012 Original producers´ manuals. Eighteen tests were performed according with PIA TS-112 v1.0. Records in Matrix. The AAD m2 was assembled"
+ },
+ "aad/m2/Rigging Innovations SB-1552 Approval of MarS M2 AAD in RI containers (Talon etc.).pdf": {
+  "pages": 1,
+  "bytes": 10799,
+  "text": "SB-1552 - PAGE 1 SERVICE BULLETIN DATE: March 24, 2014 SERVICE BULLETIN # SB-1552 # OF PAGES: 1 SUBJECT: Approval of MarS M2 AAD into Rigging Innovations harness and container systems STATUS: ADVISORY IDENTIFICATION: 1. The following RI harness and container systems: - Talon 1, Talon 2, Talon 3.0 including FS and FX. - Telesis 1, Telesis 2, Telesis 3.0 - Flexon, Genera, Voodoo, and Curv. BACKGROUND: N/A SERVICE BULLETIN: RI harness and container systems listed above may be assembled with the MarS M2, by a certificated and appropriately rated FAA master or senior parachute rigger or foreign equivalent. The assembly must be done in accordance with RI procedures. These procedures may be found on the RI website (www.rigginginnovations.com), and in the appropriate product owners manuals as revised after this date. This approval is based on fitting of the M2 assembly into the RI container AAD "
+ },
+ "aad/m2/Sunrise Manufacturing (Wings) m2 AAD inspection letter.pdf": {
+  "pages": 1,
+  "bytes": 266492,
+  "text": "SUNRlSE MANUFACTURING INTERNATIONAL INC. 6520 Fort King Road, Zephyrhills FL 33542. Phone (813) 780-7369, Fax: (813) 788-2799 Email: sales@skydive wings.com Website: WWW .SKYDIVEWINGS .COM Hello Sandy, This letter is to verify that you did send us one of your M2 units for us to inspect, and check the compatibility of the unit with our harness/ container system. We did receive the unit, and found that it does not interfere with any of the components or functionality of our system, and we do verify that it is approved for use in our harness/ containers. Thank you,"
+ },
  "aad/vigil/Addendum battery life span change from 10 to 12 years.pdf": {
   "pages": 1,
   "bytes": 107618,
@@ -174,6 +204,16 @@
   "pages": 44,
   "bytes": 1235352,
   "text": "Vigil I I User’s Manual US v II.0.6 Mul timode NATO Stock Number (NSN) 1377-13-119-7112 June 2013 YOU MUST ALSO READ, FULLY UNDERSTAND AND AGREE TO THE TERMS OF THE DISCLAIMER AND LIMITED WARRANTY PRIOR TO USING THE VIGIL®. IF YOU DO NOT FULLY UNDERSTAND AND AGREE TO ALL OF THE TERMS OF THE DISCLAIMER AND LIMITED WARRANTY, YOU MUST NOT USE THE VIGIL®. YOU MAY RETURN IT, IN ITS ORIGINAL PACKAGING, FOR A FULL REFUND. YOUR USE OF THE VIGIL® IN THE EQUIPMENT YOU USE FOR MAKING A PARACHUTE JUMP IS CONCLUSIVE PROOF THAT YOU AGREE TO ALL OF THE TERMS OF THE DISCLAIMER AND LIMITED WARRANTY. Please carefully read and ensure that you fully understand this user’s manual before any use of the Vigil®."
+ },
+ "aad/vigil/Vigil X-Ray Card (Label-002 Rev 2).pdf": {
+  "pages": 2,
+  "bytes": 3081601,
+  "text": "The Vigil parts 1. Main Unit 2. Cutter Unit 3. Cutter Wire 4. Control Wire 5. Control Unit Les composants du Vigil 1. Unité Principale 2. Guillotine Pyrotechnique 3. Câble de la Guillotine 4. Câble du Contrôleur 5. Contrôleur Phone: +32 12 210 250 | info@vigil.aero Label-002 Rev 2 - Sept 2026 www.vigil.aero To airport security personnel: Transporting a parachute system ﬁtted with a Vigil on commercial aircraft is both permitted and safe. The Vigil is a lifesaving, electronic activation device designed to automatically open a reserve parachute. On the back is an X-Ray picture of the Vigil installed in a complete parachute system. X-Ray viewing of a Vigil may appear slightly diﬀerent to this picture due to variations in parachute type or packing techniques. The Vigil security device is composed of a main unit, power pack (battery), electronic unit, control unit and a cutter unit (P/N 95820"
+ },
+ "aad/vigil/Vigil transportation regulation including Lithium batteries.pdf": {
+  "pages": 2,
+  "bytes": 1063746,
+  "text": "Main Box Control Unit Pyrotechnic Cutter Stainless Steel Filters Kevlar Reinforced Connection Cables Connector Locking Clip (CLC) Screw Connectors Main-Box Hologram Red LED / Green LED / IR Receiver LCD Push Button Stainless Steel Protection Cover 1 2 3 4 5 6 7 8 9 10 11 12 1 2 9 10 11 12 3 4 5 6 7 8 HIDDEN TECHNOLOGY | BUIL T TO SA VE LIVES | GO PLA Y AAD nv/sa - Advanced Aerospace Designs Luikersteenweg 220, 3700 Tongeren, Belgium | T: +32(0) 12 210 250. |. info@vigil.aero | www.vigil.aero V.A.T.:BE 0428.488.590. | R.C.B.:477955. | Bank:Fortis 210 -0624852-30 | Swift:GE BA BE BB 36A | IBAN Code: BE15 2100 6248 5230 Tongeren, 2025 Transportation regulation of our Vigil system TO WHOM IT MAY CONCERN AAD nv/sa (Advanced Aerospace Designs nv/sa) 220, Luikersteenweg 3700 Tongeren - Belgium We hereby certify that the transport in a passenger airplane of our Vigil system including the double "
  },
  "altimeter/Alti2 Atlas.pdf": {
   "pages": 71,
@@ -201,9 +241,9 @@
   "text": "ALFA - QUICK START & ROAD MAP ALFA - Rev. 1.15 Quick Buttons Press and hold button for 5 seconds Altitude Offset IR Mode Backlight ON / OFF Turn ALFA ON ALFA is OFF ALFA is ON Performing ACCESS to Logbook and Jump Info -------- hold button down------- Press and release Press Release Logbook and Jump Info window Performing ACCESS to Settings Perform ACCESS to Logbook and Jump Info Release Settings Window Press --- hold for 5 seconds--- REV I #1.15 ALFA - QUICK START & ROAD MAP ALFA - Rev. 1.15 Quick Buttons Press and hold button for 5 seconds Altitude Offset IR Mode Backlight ON / OFF Turn ALFA ON ALFA is OFF ALFA is ON Performing ACCESS to Logbook and Jump Info -------- hold button down------- Press and release Press Release Logbook and Jump Info window Performing ACCESS to Settings Perform ACCESS to Logbook and Jump Info Release Settings Window Press --- hold for 5 seconds--- ALFA - QUI"
  },
  "altimeter/LB Ares II.pdf": {
-  "pages": 17,
-  "bytes": 12881033,
-  "text": "ARES II - Rev. 1.18 Page 1 of 17 ARES II MANUAL LB Altimeters ARES II is a trademark of LB Altimeters, Denmark LB Altimeters operates a p olicy of continuous development Therefore, we reserve the right to make changes and improvements to any of the products described in this guide without prior notice www.LBAltimeters.com WARNING The ARES II, even when used as your primary means of maintaining altitude awareness, may fail. Always use your eyes to determine your approximate altitude. Altimeters may give erroneous readings if you are tumbling or the altimeter is in a burble (wake) . Chest mount altimeters are more vulnerable to this problem compared to hand/wrist mounted altimeters . If you are in doubt about how this limitation affects your skydiving , consult a licensed instructor DO NOT use this equipment unless you are currently participating in, or have successfully passed, an approve"
+  "pages": 18,
+  "bytes": 3544560,
+  "text": "ARES II™ MANUAL PHOTO DAVID CHERRY 2 ARES II™ MANUAL Rev. 2.00 April 2024 ARES II™ is a trademark of LB Altimeters, Denmark LB Altimeters operates a policy of continuous development. Therefore, we reserve the right to make changes and improvements to any of the products described in this guide without prior notice. WARNING The ARES II™, even when used as your primary means of maintaining altitude awareness, may fail. Always use your eyes to determine your approximate altitude. Altimeters may give erroneous readings if you are tumbling or the altimeter is in a burble (wake). Chest mount altimeters are more vulnerable to this problem compared to hand/ wrist mounted altimeters. If you are in doubt about how this limitation affects your skydiving, consult a licensed instructor. DO NOT use this equipment unless you are currently participating in, or have successfully passed, an approved parac"
  },
  "altimeter/LB Echo.pdf": {
   "pages": 2,
@@ -217,8 +257,8 @@
  },
  "altimeter/LB Optima II.pdf": {
   "pages": 2,
-  "bytes": 1027972,
-  "text": "WARNING! The OPTIMA II is intended to be a backup device and must not be relied upon as your primary means of maintaining altitude awareness. Use the OPTIMA II at your own risk. When testing the OPTIMA II on the ground the alarms sounds may be perceived louder than in freefall, due to the lack of outside wind noise and pressure changes. Do not put the OPTIMA II directly next to the ear while testing the alarm sounds on the ground, as the OPTIMA II alarm volume is very loud. It may cause pain or damage to the ear. The OPTIMA II must be mounted correctly, to ensure the alarms are audible during freefall. Always ensure the OPTIMA II is mounted correctly prior to jumping. The OPTIMA II must be active (powered on) prior to entering the airplane. INTRODUCTION Congratulations on purchasing your new OPTIMA II! The OPTIMA II audible altimeter is the latest in micro technology, and features the mo"
+  "bytes": 836237,
+  "text": "MANUAL REV. 03.01, APRIL 2025 1 1st. warning altitude (1st. low speed alarm) 2 2nd. warning altitude (2nd. low speed alarm) 3 3rd. warning alarm (3rd. low speed alarm) 4 Lock icon 5 Warning bank 6 Pitch 7 OFF 8 Battery status 9 Low speed status 10 Guide tone icon 11 Ear/Sound Test icon 12 FT/MTR 13 Altitude/altitude offset 14 Clock 15 Up 16 Mode 17 Down When testing the OPTIMA II™ on the ground the alarm’s sounds may be perceived louder than in freefall, due to the lack of outside wind noise and pressure changes. The device poses a risk for hearing damage due to high sound pressure (approximately 117dB) near the ears. Exposure to high-en - ergy impulse noise can cause sudden loss of hearing. Exposure to noise is also associated with other hearing disorders such as tinnitus (perception of sound in the absence of an external source). Avoid using a higher volume setting than necessary. The "
  },
  "altimeter/LB Protrack I.pdf": {
   "pages": 54,
@@ -227,13 +267,13 @@
  },
  "altimeter/LB Protrack II.pdf": {
   "pages": 62,
-  "bytes": 2694991,
-  "text": "#2.1 Every technical device can fail. So everything imaginable can happen with the PROTRACK II, including, but not limited to: displaying a status which is not true, failing to function, or functioning at a wrong moment or at a wrong occasion. If you or your friends or family are not willing to accept these uncertainties and risks, then please don’t use PROTRACK II. PROTRACK II Manual WARNING! FAILURE TO FOLLOW ALL WARNINGS, INSTRUCTIONS, AND REQUIRED PROCEDURES MAY RESULT IN SERIOUS INJURY AND DEATH. Always ensure your PROTRACK II is adjusted to the selected DZ elevation prior to jumping to account for any changes in barometric pressure. Audible altimeters may give erroneous warnings if you are tumbling or the altimeter is in a burble (wake), such as when sit flying. If you are in doubt about how this limitation affects your skydiving, consult a licensed instructor. DO NOT use this equi"
+  "bytes": 3176699,
+  "text": "PROTRACK II™ MANUAL PHOTO: BY KUBA KONWENT Every technical device can fail. So everything imaginable can happen with the PROTRACK II, including, but not limited to: displaying a status which is not true, failing to function, or functioning at a wrong moment or at a wrong occasion. If you or your friends or family are not willing to accept these uncertainties and risks, then please don’t use PROTRACK II. PROTRACK II Manual WARNING! FAILURE TO FOLLOW ALL WARNINGS, INSTRUCTIONS, AND REQUIRED PROCEDURES MAY RESULT IN SERIOUS INJURY AND DEATH. Always ensure your PROTRACK II is adjusted to the selected DZ elevation prior to jumping to account for any changes in barometric pressure. Audible altimeters may give erroneous warnings if you are tumbling or the altimeter is in a burble (wake), such as when sit flying. If you are in doubt about how this limitation affects your skydiving, consult a lic"
  },
  "altimeter/LB Quattro.pdf": {
   "pages": 2,
-  "bytes": 1081346,
-  "text": "WARNING! The QUATTRO is intended to be a backup device and must not be relied upon as your primary means of maintaining altitude awareness. Use the QUATTRO at your own risk. When testing the QUATTRO on the ground the alarms sounds may be perceived louder than in freefall, due to the lack of outside wind noise and pressure changes. Do not put the QUATTRO directly next to the ear while testing the alarm sounds on the ground, as the QUATTRO alarm volume is very loud. It may cause pain or damage to the ear. The QUATTRO must be mounted correctly, to ensure the alarms are audible during freefall. Always ensure the QUATTRO is mounted correctly prior to jumping. The QUATTRO must be active (powered on) prior to enter- ing the airplane. INTRODUCTION Congratulations on purchasing your new QUATTRO! The QUATTRO audible altimeter is the latest in micro technology, and features the most advanced progra"
+  "bytes": 864737,
+  "text": "MANUAL REV. 03.01, APRIL 2025 1 1st warning altitude (altitude/altitude offset) 2 2nd warning altitude (1st low speed alarm) 3 3rd warning alarm (2nd low speed alarm) 4 4th warning alarm (3rd low speed alarm) 5 Lock icon 6 Warning bank 7 Pitch status 8 OFF 9 Battery status 10 Low speed status 11 Ear/Sound Test icon 12 Track Guide status 13 FT/MTR 14 Up 15 Mode 16 Down When testing the QUATTRO™ on the ground the alarm’s sounds may be perceived louder than in freefall, due to the lack of outside wind noise and pressure changes. The device poses a risk for hearing damage due to high sound pressure (approximately 117dB) near the ears. Exposure to high-en - ergy impulse noise can cause sudden loss of hearing. Exposure to noise is also associated with other hearing disorders such as tinnitus (perception of sound in the absence of an external source). Avoid using a higher volume setting than ne"
  },
  "altimeter/LB Solo I.pdf": {
   "pages": 2,
@@ -339,6 +379,41 @@
   "pages": 20,
   "bytes": 818386,
   "text": "D-90176 Manual, Operation and Maintenance TC-21(22) Rev B ALTI-2 Incorporated Proprietary Page 1 of 20 10/13/2010 D-90176 OPERATION and MAINTENANCE MANUAL TC-21 (22) TEST CHAMBER Rev B October 12, 2010 D-90176 Manual, Operation and Maintenance TC-21(22) Rev B ALTI-2 Incorporated Proprietary Page 2 of 20 10/13/2010 TABLE OF CONTENTS SCOPE 3 GENERAL DESCRIPTION 3 SPECIFICATIONS 3 PRE-TESTING PREPARATION 4 CHECKING ALTIMETERS ABOVE AND BELOW AMBIENT ALTITUDE 7 REPLACING THE MASTER ALTIMETER 14 OPERATING THE DIGITAL ALTIMETER 18 SERVICING 20 D-90176 Manual, Operation and Maintenance TC-21(22) Rev B ALTI-2 Incorporated Proprietary Page 3 of 20 10/13/2010 Scope This manual is intended for use by personnel who are familiar with the basic functions and operation of Altimaster altimeters intended for Freefall Parachuting operations. General Description The TC-21(22) test chamber is a portable tes"
+ },
+ "altimeter/larsen-brusgaard/Military ALTITRACK Basic Instruction Manual.pdf": {
+  "pages": 13,
+  "bytes": 1057633,
+  "text": "MILITARY ALTITRACK BASIC™ Instruction Manual Rev. 1 INDEX 1 - Introduction ................................................................................................................................. 1 1.1 - Features ............................................................................................................................. 1 2 - Description .................................................................................................................................. 1 2.1 - Analog Face ....................................................................................................................... 1 3 - Power ON ................................................................................................................................... 2 3.1 - Before night jumping ......................................................................................."
+ },
+ "altimeter/larsen-brusgaard/Military ALTITRACK and ALTISET Instruction Manual.pdf": {
+  "pages": 46,
+  "bytes": 1843983,
+  "text": "1 Military ALTITRACK™ and ALTISET™ Instruction manual Rev. 12 2 Index: 1- Introduction .................................................................................................................................. 4 1.1 Features................................................................................................................................. 4 1.2 Software & Functions ............................................................................................................ 4 2 - Description…………………….………………………………………………………………………... 5 2.1 Analog Face .......................................................................................................................... 5 2.2 Digital Face ............................................................................................................................ 6 2.3 LCD Display .........................................."
+ },
+ "altimeter/larsen-brusgaard/PROTRACK 3 Manual.pdf": {
+  "pages": 57,
+  "bytes": 2996315,
+  "text": "PROTRACK 3™ MANUAL PHOTO: BY KUBA KONWENT 3 REV. 1.0, MARCH 2025 PROTRACK 3 is a trademark of LB Altimeters, Denmark. LB Altimeters operates a policy of continuous development. Therefore, we reserve the right to make changes and improvements to any of the products described in this guide without prior notice. FAILURE TO FOLLOW ALL WARNINGS, INSTRUCTIONS, AND REQUIRED PROCEDURES MAY RESULT IN SERIOUS INJURY AND DEATH. Always ensure your PROTRACK 3™ is adjusted to the selected drop zone elevation prior to jumping to account for any changes in barometric pressure. Audible altimeters may give erroneous warnings if you are tumbling or the altimeter is in a burble (wake), such as when sit flying. If you are in doubt about how this limitation affects your skydiv- ing, consult a licensed instructor. DO NOT use this equipment unless you are currently participating in, or have successfully passed,"
+ },
+ "altimeter/larsen-brusgaard/VISO II+ Manual.pdf": {
+  "pages": 68,
+  "bytes": 2189894,
+  "text": "VISO II+™ MANUAL REV. 02, SEPTEMBER 2022 VISO II+ is a trademark of LB Altimeters, Denmark. LB Altimeters operates a policy of continuous development. Therefore, we reserve the right to make changes and improvements to any of the products described in this guide without prior notice. 3 FAILURE TO FOLLOW ALL WARNINGS, INSTRUCTIONS, AND REQUIRED PROCEDURES MAY RESULT IN SERIOUS INJURY AND DEATH. Always ensure your altimeter is adjusted to zero prior to jumping to account for any changes in barometric pressure. Altimeters may give erroneous readings if you are tumbling or the altimeter is in a burble (wake), such as when sit flying or sky surfing. Chest mount altimeters are more vulnerable to this problem. If you are in doubt about how this limitation affects your skydiving, consult a licensed instructor. DO NOT use this equipment unless you are in, or have passed an approved skydiving cour"
+ },
+ "altimeter/parasport/AltiX User Manual.pdf": {
+  "pages": 2,
+  "bytes": 1144786,
+  "text": "AltiX is a digital altimeter designed to be easy to use and clear to read. Only basic altimeter functions are available, with the addition of a simulation mode, helping training students to recognize the altitude during ground training. It also records exit and pull altitudes, as well as freefall time and average freefall speed, of last jump. WARNING! AltiX is shipped with the battery not installed: install it according to the manual. DON’T FORGET TO PUSH THE BUTTON AND SET THE CLOCK EVERY TIME THE BATTERY IS REPLACED! REPLACING THE BATTERY - Remove the bottom of the altimeter turning counterclockwise and expose the battery compartment. In - sert a CR2450 coin cell (positive contact up). The unit will run an LCD check turning on all the segments, and then turns itself off to save battery. PUSH THE BUTTON AFTER REPLACING THE BATTERY TO ACTI- VATE THE ALTIMETER! Pushing the button after ch"
+ },
+ "altimeter/parasport/Altitron User Manual Update 01 14.pdf": {
+  "pages": 2,
+  "bytes": 331150,
+  "text": "User Manual Update 01/14 First of all… please read the Altitron manual! You will find very useful information, and if you have any further question do not hesitate to contact us. Misuse might create damage that are not covered by the warranty! “Freeze” mode in units “out of the box” IMPORTANT! The Altitron is delivered from the factory in “freeze” mode: battery is installed but in order to save energy while it’s on the shelf, THE UNIT IS NOT OPERATING! Do not jump your Altitron before waking it up by pressing a button. If you have just received your Altitron, just press any key to activate it and configure your preferred settings. Type selection when replacing the battery Alkaline battery Lithium battery Because of different battery sources now commonly available, the Altitron needs you to specify which kind of battery has been installed. This is due because different technologies have d"
+ },
+ "altimeter/parasport/Skytronic GFX User Manual.pdf": {
+  "pages": 44,
+  "bytes": 641959,
+  "text": "USER MA NUAL 2 GRA PHIC DISPLAY ABS CASE FRONT NAVIGATION SWITCH 3 MOUNTING HOLES BATTERY COVER PC INTERF ACE PORTSPEAKER BACK"
  },
  "bulletins/aerodyne/2003-07-2.pdf": {
   "pages": 2,
@@ -1025,6 +1100,12 @@
   "bytes": 766537,
   "text": "1645 Lexington Avenue DeLand, FL 32724-2106 USA ! Telephone 386 736 7589 ! Fax 386 734 7537 ! www.relativeworkshop.com Relative Workshop ! rws@relativeworkshop.com PSB#012588 Installing New Double Brake System on Existing Vector Tandem Systems January 25, 1988 DEAR TANDEM OWNER The main canopy in your Tandem Vector is our new 421. While the 421's airfoil is basically the same as our 420, it is different in several ways. Minor differences include reinforcement and trim. Major changes include cascaded lines and our new \"Double Brake System\". Cascaded lines yeild smoother, cleaner openings which should result in fewer malfunctions. The \"Double Brake System\" allows much lighter turn toggle pressure, while still giving the best flair and stopping power in the industry. A full explanation of the \"Double Brake System\" is contained in your owner's manual. Please read it and make sure everyone wh"
  },
+ "bulletins/upt/PSB-2-230505.pdf": {
+  "pages": 8,
+  "bytes": 814291,
+  "title": "",
+  "text": "SERVICE BULLETIN Date: 5/23/2005 Service Bulletin #: PDSBLTN­002, RWSBLTN­230505 Subject: Inspection of Tandem VTC­III reserves (VR­360) A Line Attachments and Steering Lines. Status: MANDATORY IDENTIFICATION: Relative Workshop Tandem 360 reserve part number VTCIII, manufactured by Performance Designs Inc., Group­A: Built on or after July 1, 2003 in serial number range VR360­004801 to VR360­005353. Group­B: Built prior to the date range specified above, in serial number VR­360­000001 to VR­360­ 004800 BACKGROUND: I. A­Line Attachment Tab During a routine final inspection of a VR­360 reserve, a discrepancy was discovered in the positioning of the leading edge A­line tab bartack. The resulting investigation indicated it is likely other VR­360 reserves within Group A may have passed through our system without detection of this shift in positioning, and may have been placed in service. The resulting misalignment may affect the structural integrity of the A line attachments. Therefore inspection of VR­360 canopies in the date range specified above as “Group A” is mandatory at or before the next repack, or 120 days whichever comes first. As an additional precaution, all VR­360s in “Group B” must be inspected during the next repack. Canopies from either group passing this inspection may be returned to service. Note: Part of the investigation of this A­line tab alignment shift involved field inspections and various strength testing on these line tabs. The inspections helped identify "
+ },
  "bulletins/upt/PSB-20031202.pdf": {
   "pages": 1,
   "bytes": 192564,
@@ -1350,6 +1431,111 @@
   "bytes": 17268549,
   "text": "MAN-0025 Rev. C Performance Designs RDS Operational Instructions Warning! The RDS slider system was designed and developed to be used only at sub-terminal canopy deployment speeds. Note! The RDS Corner Ring design for your slider may be slightly different than the one pictured in this document. However, functionality as well as compatibility of the ring remain the same. 1 MAN-0025 Rev. C Swivel RDS Lanyard Assembly SnapSnap Lanyard Tape Loops Warning Label Release Cable Sleeve Release Cable Release LineSnap Snap THIS REMOVABLE SLIDER AND/OR REMOVABLE DEPLOYMENT SYSTEM (RDS) IS DESIGNED FOR SUB TERMINAL DEPLOYMENTS ONLY ON SPECIFICALLY DESIGNATED PERFORMANCE DESIGNS CANOPIES. THE USE OF THIS SYSTEM INCREASES THE POSSIBILITY OF MALFUNCTION OR EQUIPMENT DAMAGE, AND INCREASES RISK OF SERIOUS INJURY OR DEATH. Corner Ring End Loops Center Loop 2 MAN-0025 Rev. C Attach the swivel at the end of "
  },
+ "main/aerodyne/A2 Line Trim (Metric Imperial).pdf": {
+  "pages": 2,
+  "bytes": 243769,
+  "text": "Canopy 310 330 350 370 389 AXY1 4450 4606 4773 4970 5102 A1-B1 85 91 93 96 100 A1-C1 260 263 273 283 291 A1-D1 475 489 506 524 541 AXY2 4530 4688 4858 5031 5194 A2-B2 80 83 86 89 88 A2-C2 260 270 280 290 296 A2-D2 525 545 565 585 599 AXY3 4450 4604 4771 4940 5101 A3-B3 60 63 65 67 69 A3-C3 270 277 287 297 305 A3-D3 560 578 599 620 639 LCL1 2470 2554 2647 2741 2830 LCL2 3010 3114 3227 3342 3490 TOGGLE 1 630 650 674 698 742 TOGGLE 2 630 650 674 698 742 E1-BL 4630 4786 4954 5125 5296 E2-BL 4750 4914 5082 5253 5434 E3-BL 4750 4913 5081 5252 5433 E4-BL 4810 4971 5151 5334 5507 E5-BL 4930 5102 5287 5475 5690 E7-BL 4930 5102 5287 5475 5690 All dimensions in mm VERSION 1.2 A2 TOGGLE UCL E LCL B C D E1 E4 E7 E E5 A U V X Y 1 4 5 2 3 6 7 8 A B C D E 1 3 4 5 LCL 1 TOGGLE 1 UCL AXY ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO 4.5KG DURING MEASUREMENT. AXY : MEASURE FROM END O"
+ },
+ "main/aerodyne/Diablo Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 44101,
+  "text": "AERODYNE SYSTEMS PAGE NO 1 OF 1 PISA NO T – 046 REVISION NO ∅ P O BOX 1616 VERULAM 4340 REG.NO.69/18165/07 29 DUIKER ROAD CANELANDS VERULAM 4240 ISSUE NO 1-03.08.11 TECHNICAL DATASHEET TRIM SPECIFICATIONS CANOPY BASELINE A [mm] LINE No TRIM A-B [mm] TRIM B-C [mm] TRIM C-D [mm] FULL FLIGHT [mm] Above D BRAKE SETTING S [mm] Above A DIABLO 88 2382 1 – 8 35 145 215 70 80 DIABLO 99 2470 1 – 8 40 150 220 80 90 DIABLO 110 2610 1 – 8 40 160 235 60 100 DIABLO 120 2772 1 – 8 40 175 240 50 115 DIABLO 135 2924 1 – 8 45 190 255 45 130 DIABLO 150 3002 1 – 8 45 190 266 50 135 DIABLO 170 3278 1 – 8 50 203 285 50 155 DIABLO 190 3414 1 – 8 54 205 300 65 170 CANOPY BASELINE A [Inch] LINE No TRIM A-B [Inch] TRIM B-C [Inch] TRIM C-D [Inch] FULL FLIGHT [Inch] Above D BRAKE SETTING S [Inch] Above A DIABLO 88 93.8 1 – 8 1.4 5.7 8.5 2.8 3.1 DIABLO 99 97.2 1 – 8 1.6 5.9 8.7 3.1 3.5 DIABLO 110 102.8 1 – 8 1.6 6.3 "
+ },
+ "main/aerodyne/Mamba Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 31437,
+  "text": "Canopy 90 96 104 111 11 7 124 132 140 150 AXY1 90 4/8 93 7/8 97 6/8 101 103 7/8 108 4/8 112 7/8 116 7/8 121 6/8 A1-B1 3 3 1/8 3 2/8 3 2/8 3 3/8 3 4/8 3 5/8 3 6/8 3 7/8 A1-C1 8 1/8 8 3/8 8 6/8 9 1/8 9 3/8 9 5/8 9 7/8 10 2/8 10 4/8 AXY2 90 5/8 93 7/8 97 6/8 101 103 7/8 108 5/8 113 117 121 6/8 A2-B2 3 5/8 3 6/8 3 7/8 4 4 1/8 4 2/8 4 4/8 4 5/8 4 6/8 A2-C2 10 4/8 10 7/8 11 3/8 11 6/8 12 12 3/8 12 6/8 13 1/8 13 5/8 AXY3 90 5/8 93 7/8 97 6/8 101 103 7/8 108 5/8 113 117 121 6/8 A3-B3 2 1/8 2 1/8 2 2/8 2 3/8 2 3/8 2 4/8 2 4/8 2 5/8 2 5/8 A3-C3 8 1/8 8 3/8 8 6/8 9 9 2/8 9 4/8 9 6/8 10 1/8 10 3/8 A3-D3 15 4/8 16 16 5/8 17 2/8 17 6/8 18 1/8 18 6/8 19 2/8 20 AXY4 90 5/8 93 7/8 97 6/8 101 103 7/8 108 5/8 113 117 121 6/8 A4-B4 2 1/8 2 2/8 2 3/8 2 3/8 2 4/8 2 4/8 2 5/8 2 5/8 2 6/8 A4-C4 8 4/8 8 7/8 9 1/8 9 4/8 9 6/8 10 10 3/8 10 5/8 11 A4-D4 16 4/8 17 17 5/8 18 2/8 18 6/8 19 2/8 19 7/8 20 2/8 21 2/8 E1 "
+ },
+ "main/aerodyne/Pilot Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 68874,
+  "text": "Canopy 90 96 104 111 117 124 132 140 150 168 188 210 230 250 AXY1 89 93 2/8 97 2/8 99 5/8 102 106 4/8 111 6/8 115 119 126 6/8 134 140 7/8 155 1/8 163 5/8 A1-B1 1 1/8 1 1/8 1 3/8 1 2/8 1 3/8 1 1 1 1/8 1 1/8 1 1/8 1 2/8 1 2/8 1 3/8 1 3/8 A1-C1 5 1/8 5 1/8 5 3/8 5 5/8 5 7/8 5 6/8 6 6 2/8 6 3/8 6 7/8 7 2/8 7 5/8 7 5/8 8 2/8 A1-D1 10 3/8 10 3/8 11 11 3/8 11 6/8 11 5/8 12 2/8 12 5/8 13 13 7/8 14 5/8 15 3/8 16 16 7/8 AXY2 89 93 2/8 97 2/8 99 5/8 102 106 4/8 111 6/8 115 119 126 6/8 134 140 7/8 155 1/8 163 5/8 A2-B2 1 2/8 1 1/8 1 3/8 1 4/8 1 3/8 1 2/8 1 3/8 1 3/8 1 3/8 1 4/8 1 5/8 1 5/8 1 6/8 2 A2-C2 6 1/8 6 1/8 6 2/8 6 6/8 6 6/8 6 6/8 7 1/8 7 3/8 7 5/8 8 1/8 8 4/8 8 7/8 9 4/8 9 7/8 A2-D2 12 1/8 12 3/8 13 13 3/8 13 5/8 13 6/8 14 4/8 14 7/8 15 3/8 16 3/8 17 3/8 18 2/8 19 1/8 19 7/8 AXY3 89 93 2/8 97 2/8 99 5/8 102 106 4/8 111 6/8 115 119 126 6/8 134 140 7/8 155 1/8 163 5/8 A3-B3 1 3/8 1 3/8 1 5/8 "
+ },
+ "main/aerodyne/Pilot Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 76277,
+  "text": "Canopy 90 96 104 111 117 124 132 140 150 168 188 210 230 250 AXY1 2260 2370 2470 2530 2590 2705 2837 2922 3024 3220 3404 3578 3940 4155 A1-B1 27 30 35 32 35 25 26 27 28 30 31 33 35 35 A1-C1 130 130 135 143 150 146 153 158 163 174 183 193 195 210 A1-D1 262 265 280 288 298 296 310 320 331 353 372 391 405 430 AXY2 2260 2370 2470 2530 2590 2705 2837 2922 3024 3220 3404 3578 3940 4155 A2-B2 32 30 35 37 36 32 34 35 36 38 40 42 45 50 A2-C2 155 155 160 170 171 172 181 186 193 205 216 227 240 250 A2-D2 307 315 330 340 345 350 368 378 392 417 440 462 485 505 AXY3 2260 2370 2470 2530 2590 2705 2837 2922 3024 3220 3404 3578 3940 4155 A3-B3 35 35 40 40 39 35 37 38 39 42 44 46 50 50 A3-C3 165 170 175 181 182 185 194 200 207 221 233 244 255 270 A3-D3 332 340 355 365 370 375 393 405 419 447 472 495 520 545 LCL 1830 1880 1960 2010 2052 2105 2208 2274 2353 2505 2649 2785 3100 3290 TOGGLE 355 390 365 390 3"
+ },
+ "main/aerodyne/Pilot7 Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 86971,
+  "text": "Canopy 117 137 147 167 187 207 227 247 AXY1 96 1/2 105 112 1/4 119 1/4 125 3/4 132 1/4 138 3/4 146 1/4 A1-B1 1 1/4 1 1/4 1 1/2 1 1/4 1 1/2 1 1/2 1 1/2 1 1/2 A1-C1 6 3/4 7 1/4 7 3/4 7 3/4 8 1/4 8 3/4 9 9 3/4 A1-D1 14 15 1/4 16 16 1/2 17 1/4 18 19 20 AXY2 96 1/2 105 112 1/4 119 1/4 125 3/4 132 1/4 138 3/4 146 1/4 A2-B2 1 1/2 1 1/2 1 3/4 1 1/2 1 3/4 1 3/4 2 2 1/4 A2-C2 7 3/4 8 1/2 9 9 1/4 9 3/4 10 1/2 10 3/4 11 1/2 A2-D2 16 1/2 17 3/4 19 19 1/2 20 1/2 21 1/2 22 1/2 23 3/4 AXY3 96 1/2 105 112 1/4 119 1/4 125 3/4 132 1/4 138 3/4 146 1/4 A3-B3 1 1/2 1 3/4 1 3/4 1 3/4 2 2 2 1/4 2 1/4 A3-C3 8 3/4 9 9 3/4 10 10 3/4 11 1/4 11 1/2 12 A3-D3 18 19 20 1/4 21 22 1/4 23 1/4 24 1/4 25 1/2 LCL 71 1/4 73 1/2 79 3/4 81 84 3/4 88 1/2 95 1/4 102 1/2 TOGGLE 19 3/4 20 3/4 19 20 27 1/2 28 3/4 22 3/4 23 1/2 ULC1 37 3/4 40 1/4 42 1/2 45 46 3/4 49 51 1/4 53 1/2 UCL3 39 1/4 41 3/4 44 46 1/2 48 1/2 50 3/4 52 3/4 55 U"
+ },
+ "main/aerodyne/Pilot7 Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 86118,
+  "text": "Canopy 117 137 147 167 187 207 227 247 AXY1 2450 2665 2850 3030 3195 3360 3525 3715 A1-B1 30 30 35 30 35 35 40 40 A1-C1 170 185 195 200 210 220 230 245 A1-D1 355 385 405 420 440 460 480 510 AXY2 2450 2665 2850 3030 3195 3360 3525 3715 A2-B2 35 40 45 40 45 45 50 55 A2-C2 200 215 230 235 245 265 270 290 A2-D2 420 450 480 495 520 545 570 605 AXY3 2450 2665 2850 3030 3195 3360 3525 3715 A3-B3 40 45 45 45 50 50 55 60 A3-C3 220 230 250 255 270 285 295 305 A3-D3 455 485 515 535 565 590 615 645 LCL 1810 1870 2025 2060 2155 2250 2420 2605 TOGGLE 500 530 480 510 700 730 575 600 ULC1 960 1025 1080 1140 1190 1245 1300 1360 UCL3 995 1060 1120 1180 1230 1287 1340 1400 UCL4 1050 1120 1180 1245 1300 1360 1410 1480 UCL5 1220 1300 1370 1440 1450 1514 1580 1650 All dimensions in mm VER 0.1 PILOT 7 TOGGLE UCL LCL B C E1 E3 E5 E4 A U V X Y 1 4 5 2 3 6 7 8 A B C D E 3 4 5 LCL TOGGLE UCL AXY ENSURE LOOPS ARE H"
+ },
+ "main/aerodyne/Sensei Cascaded Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 158504,
+  "text": "SENSEI TOGGLE UCL LCL B C D E1 E3 E7 E5 A U V X Y 1 4 5 2 3 6 7 A B C D E1 E3 E5 E7 LCL TOGGLE UCL ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO 4.5KG DURING MEASUREMENT. MEASURE THE DEPLOYMENT BRAKE SETTING WITH THE TOGGLES STOWED. MEASURE THE FULL FLIGHT SETTING WITH THE TOGGLES UNSTOWED. MEASURE FROM END OF SUSPENSION LINE LOOP TO BARTACK ON SUSPENSION LINE ATTACHMENT TAB. LCL TOGGLE 8 Canopy 71 81 91 101 111 121 AXY1 93 4/8 107 110 5/8 116 5/8 123 4/8 129 NOTE THE 1&8 LINES ARE CONNECTED DIRECTLY TO THE A1-B1 -2 -2 -1 5/8 -2 2/8 -2 3/8 -2 3/8 STABILIZERS. THREFORE B AND C WILL BE A1-C1 -3 6/8 -2 -2 4/8 -3 -4 5/8 -4 7/8 LOWER/SHORTER (NEGATIVE) THEN A AXY2 93 6/8 107 1/8 110 6/8 116 6/8 123 6/8 129 1/8 A2-B2 2 1/8 2 2/8 2 3/8 2 4/8 2 4/8 2 5/8 A2-C2 7 5/8 8 2/8 7 6/8 9 2/8 9 6/8 10 1/8 AXY3 92 7/8 106 4/8 110 116 122 7/8 128 2/8 A3-B3 2 2 2 2 1/8 2 2/8 2 3/8 A3-"
+ },
+ "main/aerodyne/Sensei Cascaded Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 161777,
+  "text": "SENSEI TOGGLE UCL LCL B C D E1 E3 E7 E5 A U V X Y 1 4 5 2 3 6 7 A B C D E1 E3 E5 E7 LCL TOGGLE UCL ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO 4.5KG DURING MEASUREMENT. MEASURE THE DEPLOYMENT BRAKE SETTING WITH THE TOGGLES STOWED. MEASURE THE FULL FLIGHT SETTING WITH THE TOGGLES UNSTOWED. MEASURE FROM END OF SUSPENSION LINE LOOP TO BARTACK ON SUSPENSION LINE ATTACHMENT TAB. LCL TOGGLE 8 Canopy 71 81 91 101 111 121 AXY1 237527182810296331383276 NOTE THE 1&8 LINES ARE CONNECTED DIRECTLY TO THE A1-B1 -50 -50 -42 -56 -59 -61 STABILIZERS. THREFORE B AND C WILL BE A1-C1 -95 -52 -65 -76 -118 -123 LOWER/SHORTER (NEGATIVE) THEN A AXY2 238027212814296531423280 A2-B2 55 57 59 62 65 68 A2-C2 195 210 197 234 247 258 AXY3 236027052794294531213258 A3-B3 50 50 52 54 57 60 A3-C3 160 168 174 184 193 202 A3-D3 290 307 318 335 353 369 AXY4 236027022794294531213258 A4-B4 50 50 52 54 "
+ },
+ "main/aerodyne/Sensei Direct Line Trim (Metric).pdf": {
+  "pages": 2,
+  "bytes": 126790,
+  "text": "CanopyCanopy CanopyCanopy 71 81 9191 9191 101 101 101101 111 111 111111 121 121 121121 AY1AY1 AY1AY1 2365 2718 2810 2963 3138 3275 NOTE THE 1&8 LINES ARE CONNECTED DIRECTLY TO THE BY1BY1 BY1BY1 2315 2669 2745 2924 3020 3155 STABILIZERS. THREFORE B AND C WILL BE CV1CV1 CV1CV1 2280 2669 2745 2924 3020 3155 LOWER/SHORTER (NEGATIVE) THEN A AY2AY2 AY2AY2 2340 2721 2814 2965 3142 3280 BY2BY2 BY2BY2 2425 2778 2871 3025 3207 3350 CV2CV2 CV2CV2 2575 2977 3023 3200 3389 3540 AY3AY3 AY3AY3 2345 2705 2794 2945 3121 3160 BY3BY3 BY3BY3 2400 2759 2848 3002 3178 3320 CV3CV3 CV3CV3 2505 2873 2965 3132 3314 3460 DV3DV3 DV3DV3 2635 3016 3115 3291 3174 3630 AY4AY4 AY4AY4 2345 2705 2794 2945 3121 3260 BY4BY4 BY4BY4 2400 2756 2845 3002 3178 3320 CV4CV4 CV4CV4 2505 2780 2965 3129 3311 3460 DV4DV4 DV4DV4 2649 3032 3134 3310 3497 3650 LCLLCL LCLLCL 1600 1736 1795 1890 2004 2090 TOGGLETOGGLE TOGGLETOGGLE 445 381 "
+ },
+ "main/aerodyne/Smart Smart LPV Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 43303,
+  "text": "Canopy 99 110 120 135 150 160 175 190 220 250 AXY 94 3/4 98 2/4 103 1/4 109 2/4 115 1/4 118 2/4 124 129 1/4 139 146 2/4 Float A-B 1 2/4 1 2/4 1 2/4 1 2/4 1 3/4 1 3/4 1 3/4 2 2 3 3/4 B : 3/4\" A-C 7 7 1/4 7 3/4 8 2/4 9 1/4 9 1/4 9 1/4 10 10 3/4 11 A-D 15 2/4 15 3/4 17 1/4 18 19 1/4 19 3/4 20 1/4 21 1/4 22 3/4 22 1/4 D : 2 3/8\" LCL 74 2/4 77 3/4 81 1/4 85 3/4 90 1/4 93 96 3/4 100 2/4 107 1/4 86 2/4 TOGGLE 17 1/4 17 2/4 13 3/4 14 2/4 15 3/4 16 1/4 17 1/4 17 2/4 17 1/4 31 2/4 C4-E4 EVEN EVEN EVEN EVEN EVEN EVEN EVEN EVEN EVEN - C4-E5 - - - - - - - - - EVEN Full Flight Setting D4-E4 8 3/4 9 1/4 4 3/4 5 1/4 5 3/4 6 6 1/4 6 1/4 5 - ABOVE D4 D4-E5 - - - - - - - - - 20 3/4 ABOVE D4 All dimensions in Inch VERSION 1.1 SMART C : 1 5/8\" TOGGLE UCL LCL B C D E1 E2 E4 E3 A U V X Y 1 4 5 2 3 6 7 8 A B C D E 1 2 3 4 LCL TOGGLE UCL AXY ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO 10"
+ },
+ "main/aerodyne/Smart Smart LPV Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 34154,
+  "text": "Canopy 99 110 120 135 150 160 175 190 220 250 AXY 2404 2500 2620 2780 2930 3008 3152 3286 3532 3720 Float A-B 35 39 40 40 45 45 45 50 50 93 B : 20mm A-C 180 184 200 215 235 235 235 253 270 282 A-D 395 403 435 455 490 501 515 538 580 568 D : 60mm LCL 1890 1978 2062 2180 2294 2360 2458 2550 2723 2200 TOGGLE 435 443 348 370 400 410 438 445 440 800 C4-E4 EVEN EVEN EVEN EVEN EVEN EVEN EVEN EVEN EVEN - C4-E5 - - - - - - - - - EVEN Full Flight Setting D4-E4 225 238 118 136 145 155 160 160 130 - ABOVE D4 D4-E5 - - - - - - - - - 530 ABOVE D4 All dimensions in mm VERSION 1.1 SMART C : 40mm TOGGLE UCL LCL B C D E1 E2 E4 E3 A U V X Y 1 4 5 2 3 6 7 8 A B C D E 1 2 3 4 LCL TOGGLE UCL AXY ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO 10LBS DURING MEASUREMENT. MEASURE THE DEPLOYMENT BRAKE SETTING WITH THE TOGGLES STOWED. MEASURE THE FULL FLIGHT SETTING WITH THE TOGGLES UNSTOWED. M"
+ },
+ "main/aerodyne/Solo Dacron Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 59819,
+  "text": "Canopy 190 210 230 250 270 290 AXY1 134 140 7/8 156 163 4/8 170 7/8 177 A1-B1 1 2/8 1 2/8 1 3/8 1 3/8 1 4/8 1 5/8 Float A1-C1 7 1/8 7 5/8 8 8 2/8 8 5/8 8 7/8 B: 3/8 A1-D1 14 5/8 15 3/8 16 1/8 16 7/8 17 4/8 18 1/8 C: 6/8 AXY2 134 140 7/8 156 163 4/8 170 7/8 177 D: 1 1/8 A2-B2 1 5/8 1 5/8 1 6/8 1 7/8 1 7/8 2 A2-C2 8 4/8 8 7/8 9 3/8 9 6/8 10 1/8 10 7/8 A2-D2 17 2/8 18 2/8 19 1/8 19 7/8 20 5/8 21 5/8 AXY3 134 140 7/8 156 163 5/8 170 7/8 177 A3-B3 1 6/8 1 6/8 1 7/8 2 2 2 1/8 A3-C3 9 1/8 9 5/8 10 1/8 10 4/8 10 7/8 11 5/8 A3-D3 18 5/8 19 5/8 20 4/8 21 2/8 22 1/8 23 2/8 E1 146 7/8 159 46 7/8 48 7/8 50 6/8 181 7/8 E3 148 3/8 160 4/8 48 4/8 50 5/8 52 4/8 183 6/8 E4 150 7/8 163 1/8 51 2/8 53 3/8 55 4/8 186 6/8 E5 158 2/8 171 59 4/8 62 64 3/8 196 1/8 LCL 104 2/8 114 1/8 119 7/8 125 5/8 125 5/8 129 3/8 TOGGLE 18 2/8 18 7/8 19 6/8 20 5/8 24 24 7/8 All dimensions in Inches SOLO DACRON TOGGLE UCL LCL B "
+ },
+ "main/aerodyne/Solo Dacron Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 60146,
+  "text": "Canopy 190 210 230 250 270 290 AXY1 3405 3579 3962 4154 4339 4495 Float A1-B1 31 32 34 36 38 40 B : 10mm A1-C1 182 193 202 211 219 225 C : 20mm A1-D1 371 391 410 428 444 460 D : 30mm AXY2 3405 3579 3962 4154 4339 4495 A2-B2 40 42 44 47 48 50 A2-C2 215 227 238 249 258 275 A2-D2 439 462 485 506 525 550 AXY3 3405 3579 3963 4156 4341 4495 A3-B3 44 46 49 50 52 55 A3-C3 232 246 256 267 277 295 A3-D3 472 497 520 541 562 590 E1 3731 4038 1191 1242 1290 4621 E3 3769 4077 1233 1285 1335 4668 E4 3832 4144 1302 1357 1410 4745 E5 4021 4342 1510 1574 1636 4980 LCL 2649 2900 3045 3191 3190 3285 TOGGLE 462 481 503 524 610 631 All dimensions in mm SOLO DACRON TOGGLE UCL LCL B C D E1 E3 E5 E4 A U V X Y 1 4 5 2 3 6 7 8 A B C D E 1 3 4 5 LCL TOGGLE UCL AXY ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO 4.5KG DURING MEASUREMENT. MEASURE THE DEPLOYMENT BRAKE SETTING WITH THE TOGGLES STOW"
+ },
+ "main/aerodyne/Solo Spectra Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 78164,
+  "text": "Canopy 190 210 230 250 270 290 AXY1 3405 3579 3962 4154 4339 4495 Float A1-B1 31 32 34 36 38 40 A : 10 A1-C1 182 193 202 211 219 225 B : 20 A1-D1 371 391 410 428 444 460 D : 30 AXY2 3405 3579 3962 4154 4339 4495 A2-B2 40 42 44 47 48 50 A2-C2 215 227 238 249 258 275 A2-D2 439 462 485 506 525 550 AXY3 3405 3579 3963 4156 4341 4495 A3-B3 44 46 49 50 52 55 A3-C3 232 246 256 267 277 295 A3-D3 472 497 520 543 562 590 E1 3731 3923 1191 1242 1290 4788 E3 3769 3962 1233 1285 1335 4945 E4 3832 4029 1302 1357 1410 5022 E5 4021 4227 1510 1574 1636 5257 LCL 2649 2785 3131 3288 3439 3562 TOGGLE 462 481 503 524 545 565 All dimensions in mm SOLO SPECTRA TOGGLE UCL LCL B C D E1 E3 E5 E4 A U V X Y 1 4 5 2 3 6 7 8 A B C D E 1 3 4 5 LCL TOGGLEUCL AXY ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO 4.5KG DURING MEASUREMENT. MEASURE THE DEPLOYMENT BRAKE SETTING WITH THE TOGGLES STOWED. ME"
+ },
+ "main/aerodyne/Triathlon RW Spectra Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 70218,
+  "text": "Canopy99 110 120 135 150 160 175 190 210 220 240 260 AXY94 99 103 1/2 110 1/2 11 5 119 124 129 1/2 135 138 1/2 145 1/2 152 BXY95 1/2 100 1/2 105 1/2 112 117 1/2 121 126 1/2 132 137 1/2 141 147 1/2 154 1/2 XY63 1/2 67 70 1/2 74 1/2 78 1/2 79 1/2 84 1/2 87 91 1/2 94 1/2 99 103 1/2 CUV101 1/2 106 111 1/2 119 124 1/2 128 1/2 134 140 145 1/2 149 1/2 156 1/2 164 DUV109 1/2 114 1/2 120 1/2 128 134 1/2 139 145 151 157 1/2 162 169 1/2 177 UV77 81 85 1/2 90 1/2 95 1/2 97 103 106 112 115 1/2 120 1/2 126 LCL71 74 1/2 78 82 1/2 86 1/2 89 1/2 93 1/2 97 1/2 101 1/2 104 1/2 108 1/2 114 1/2 TOGGLE15 1/2 16 1/2 18 1/2 19 21 20 1/2 21 1/2 21 21 1/2 21 1/2 22 1/2 22 UCL 2102 108 113 120 125 1/2 129 1/2 135 1/2 141 1/2 147 151 1/2 157 165 1/2 UCL 3102 108 113 120 125 1/2 129 1/2 135 1/2 141 1/2 147 151 1/2 157 165 1/2 UCL 4102 108 113 120 125 1/2 129 1/2 135 1/2 141 1/2 147 151 1/2 157 165 1/2 UCL 5106 112 1"
+ },
+ "main/aerodyne/Triathlon RW Spectra Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 69513,
+  "text": "Canopy99 110 120 135 150 160 175 190 210 220 240 260 AXY2382 2510 2630 2802 2924 3025 3152 3290 3430 3522 3690 3860 BXY2427 2549 2675 2842 2980 3075 3210 3350 3490 3580 3745 3925 XY1615 1697 1785 1890 1990 2015 2150 2215 2330 2405 2510 2630 CUV2572 2694 2830 3017 3160 3260 3400 3550 3695 3795 3975 4160 DUV2787 2913 3060 3257 3420 3525 3680 3840 4004 4110 4300 4500 UV1960 2061 2170 2300 2430 2465 2620 2690 2844 2935 3055 3205 LCL1800 1891 1980 2100 2200 2270 2380 2480 2575 2660 2750 2910 TOGGLE390 415 470 480 530 525 540 530 550 550 570 565 UCL 22590 2737 2870 3050 3190 3290 3440 3590 3735 3845 3985 4210 UCL 32590 2737 2870 3050 3190 3290 3440 3590 3735 3845 3985 4210 UCL 42590 2737 2870 3050 3190 3290 3440 3590 3735 3845 3985 4210 UCL 52690 2862 3000 3090 3320 3434 3630 3785 3970 4100 4235 4515 Deployment Brake Setting C4-E4 150 100 130 115 130 150 150 190 170 170 105 180 Full Flight Set"
+ },
+ "main/aerodyne/Vision Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 32481,
+  "text": "Canopy 90 96 104 111 117 124 132 140 150 168 AXY1 90 3/8 95 101 5/8 105 3/8 108 1/8 112 1/2 116 2/8 120 1/2 124 3/8 133 5/8 A1-B1 1 7/8 2 2 1/4 2 1/8 2 1/4 2 3/8 2 3/8 2 1/2 2 1/2 2 5/8 A1-C1 6 6 3/8 6 3/4 6 7/8 7 7 3/8 7 1/2 7 5/8 7 7/8 8 3/8 AXY2 90 3/8 95 101 5/8 105 3/8 108 1/8 112 1/2 116 1/4 120 1/2 124 3/8 133 5/8 A2-B2 2 7/8 3 3 1/4 3 1/4 3 3/8 3 1/2 3 5/8 3 5/8 3 3/4 4 A2-C2 8 1/4 8 5/8 9 1/8 9 1/4 9 1/2 10 10 1/8 10 3/8 10 3/4 11 3/8 AXY3 90 3/8 95 101 5/8 105 3/8 108 1/8 112 1/2 116 1/4 120 1/2 124 3/8 133 5/8 A3-B3 1 3/8 1 3/8 1 1/2 1 1/2 1 1/2 1 5/8 1 5/8 1 5/8 1 3/4 1 7/8 A3-C3 6 3/8 6 5/8 7 7 1/8 7 3/8 7 5/8 7 3/4 8 8 1/4 8 7/8 A3-D3 13 13 5/8 14 3/8 14 5/8 15 15 5/8 16 16 3/8 16 7/8 18 1/8 AXY4 90 3/8 95 101 5/8 105 3/8 108 1/8 112 1/2 116 1/4 120 1/2 124 3/8 133 5/8 A4-B4 1 1/2 1 1/2 1 5/8 1 5/8 1 3/4 1 3/4 1 3/4 1 7/8 1 7/8 2 A4-C4 7 7 3/8 7 3/4 8 8 1/4 8 1/2 8 3/4 8 7/"
+ },
+ "main/aerodyne/Vision Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 32160,
+  "text": "Canopy 90 96 104 111 117 124 132 140 150 168 AXY1 2295 2414 2580 2675 2745 2857 2952 3060 3158 3394 A1-B1 49 52 56 55 56 59 60 62 64 68 A1-C1 153 161 172 174 178 186 189 194 200 213 AXY2 2295 2414 2580 2675 2745 2857 2952 3060 3158 3394 A2-B2 74 77 81 84 86 90 91 93 96 102 A2-C2 209 218 231 236 242 253 258 264 273 289 AXY3 2295 2414 2580 2675 2745 2857 2952 3060 3158 3394 A3-B3 34 36 37 38 39 40 41 42 43 48 A3-C3 161 169 178 182 187 193 198 203 209 224 A3-D3 330 347 364 372 382 396 405 415 428 459 AXY4 2295 2414 2580 2675 2745 2857 2952 3060 3158 3394 A4-B4 37 39 40 41 43 44 45 47 48 52 A4-C4 179 188 197 202 208 216 221 227 234 249 A4-D4 348 366 383 392 403 419 428 439 453 484 LCL 1748 1852 1983 2087 2139 2220 2280 2395 2454 2615 TOGGLE 434 450 450 439 450 469 480 500 500 464 E5-E1 103 109 124 127 130 135 138 141 147 143 E5-E3 39 41 50 40 41 42 59 60 62 55 E5-E4 20 21 26 27 28 29 30 30 3"
+ },
+ "main/aerodyne/ZULU-X Line Trim (Imperial).pdf": {
+  "pages": 1,
+  "bytes": 91184,
+  "text": "Canopy 92 102 112 122 132 152 172 AXY1 84 2/8 88 5/8 95 2/8 99 3/8 103 1/8 114 5/8 118 6/8 A1-B1 1 3/8 1 5/8 1 5/8 1 5/8 1 5/8 1 5/8 1 5/8 A1-C1 5 3/8 5 7/8 6 1/8 6 1/8 6 4/8 6 7/8 7 1/8 A1-D1 10 3/8 11 2/8 11 6/8 12 12 5/8 13 3/8 13 6/8 AXY2 84 2/8 88 5/8 95 2/8 99 3/8 103 1/8 114 5/8 118 6/8 A2-B2 1 5/8 1 6/8 2 2 2 1 6/8 2 A2-C2 6 4/8 6 7/8 7 4/8 7 4/8 7 5/8 8 1/8 8 4/8 A2-D2 12 5/8 13 3/8 14 1/8 14 3/8 15 16 16 4/8 AXY3 84 2/8 88 5/8 95 2/8 99 3/8 103 1/8 114 5/8 118 6/8 A3-B3 1 6/8 2 2 1/8 2 2 1/8 2 1/8 2 1/8 A3-C3 7 1/8 7 5/8 8 1/8 8 2/8 8 4/8 8 7/8 9 A3-D3 13 6/8 14 5/8 15 4/8 15 6/8 16 3/8 17 3/8 17 7/8 LCL 69 7/8 71 5/8 76 6/8 79 7/8 82 5/8 87 5/8 91 6/8 TOGGLE 13 6/8 14 1/8 15 6/8 15 6/8 16 3/8 16 7/8 16 6/8 ULC1 28 1/8 30 6/8 31 1/8 32 2/8 33 4/8 37 6/8 39 6/8 STABILIZER FLOAT UCL3 29 1/8 32 2/8 32 2/8 33 4/8 34 5/8 39 3/8 41 1/8 B : 1/2 UCL4 30 6/8 33 7/8 33 7/8 35 2/8 36 5/8 "
+ },
+ "main/aerodyne/ZULU-X Line Trim (Metric).pdf": {
+  "pages": 1,
+  "bytes": 90996,
+  "text": "Canopy 92 102 112 122 132 152 172 AXY1 2140 2250 2420 2525 2620 2910 3015 A1-B1 35 40 40 40 40 40 40 A1-C1 135 150 155 155 165 175 180 A1-D1 265 285 300 305 320 340 350 AXY2 2140 2250 2420 2525 2620 2910 3015 A2-B2 40 45 50 50 50 45 50 A2-C2 165 174 190 190 195 205 215 A2-D2 320 340 360 365 380 405 420 AXY3 2140 2250 2420 2525 2620 2910 3015 A3-B3 45 50 55 50 55 55 55 A3-C3 180 195 205 210 215 225 230 A3-D3 350 370 395 400 415 440 455 LCL 1775 1820 1950 2030 2100 2225 2330 TOGGLE 350 360 400 400 415 430 425 ULC1 715 780 790 820 850 960 1010 STABILIZER FLOAT UCL3 740 820 820 850 880 1000 1045 B : 10 UCL4 780 860 860 895 930 1060 1100 C : 20 UCL5 860 1090 1060 1090 1090 1150 1270 D : 30 All dimensions in mm VER 0.1 TOGGLE UCL LCL B C E1 E3 A U V X Y 4 5 2 3 6 7 8 ZuluX (Metric) E5 A B C D E E4 1 1 3 4 5 LCL TOGGLE UCL AXY ENSURE LOOPS ARE HELD EVENLY AND SECURELY. EACH LINE TO BE LOADED TO"
+ },
  "main/fluid-wings/AirWolf 2 Line Map.pdf": {
   "pages": 1,
   "bytes": 67309,
@@ -1480,10 +1666,60 @@
   "bytes": 2800565,
   "text": "FOR EACH LARK'S-HEAD KNOT ON END-CELLS FOLLOW THIS SEQUENCE CAREFULLY canopy line tab mainseam lark’s-head knot line FOR THE LINE PAIRS ON THE LEFT AND RIGHT END-CELLS SINGLE MARKING, FOR UPPER-BRAKE LINES mark factory fingertrapped tail mark temporary 12-15 upper-brake line tail seam brake line tab loop size temporary mark (loop size mark) factory mark (apex mark) PAGE 1/2 REVISION DATE: FEB 2026 STABILIZER SLACK MARKING GUIDE TIPS TO ACHIEVE BETTER SYMMETRY We recommend marking the stabilizer slack after attaching the main (A, C) lines and cascades (B, D) to the canopy with a finger trap. Once the slack has been marked, proceed to prepare the upper brakes and attach them to the tail. Then, bartack the lines and trim the threads using a hot knife. Before marking, grasp both the line tab and the line, then tighten the lark's-head knot securely for each line associated with the stabilizer"
  },
+ "main/performance-designs/CF Storm Line Trim Chart 097-107.pdf": {
+  "pages": 1,
+  "bytes": 140597,
+  "text": "Performance Designs, Inc. 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 TC-097 TC-107 TC-097 TC-107 CA1 85 5/8 89 1/2 217.4 227.3 CA1-CB1 2 3/8 2 7/8 6.0 7.3 CA1-C1 8 1/2 9 1/2 21.6 24.1 CA1-D1 16 1/4 17 1/2 41.4 44.5 A2 86 1/4 90 5/8 219.2 230.2 A2-B2 2 1/8 2 1/2 5.3 6.4 A2-C2 7 5/8 8 19.3 20.3 A2-D2 15 3/8 16 1/4 39.0 41.3 A3 86 1/4 90 3/4 219.2 230.5 A3-B3 2 1/8 2 1/4 5.3 5.7 A3-C3 6 7/8 7 1/2 17.6 19.1 A3-D3 14 3/8 15 1/2 36.5 39.4 CA4 85 3/4 90 218.0 228.6 CA4-CB4 2 1/4 2 1/2 5.7 6.4 CA4-C4 6 1/2 7 1/4 16.6 18.4 CA4-D4 13 1/4 14 1/2 33.6 36.8 LST 54 5/8 57 3/8 138.7 145.6 CA4-UST1 9 1/4 9 3/4 23.4 24.9 CA4-UST2 8 3/4 9 3/8 22.4 23.8 CA4-UST3 8 3/4 9 3/8 22.3 23.7 CA4-UST4 9 9 5/8 23.0 24.5 A STAB SLK 3/8 to 3/4 3/8 to 3/4 .95 to 1.91 .95 to 1.9 1 B STAB SLK 1/2 1/2 1.3 1.3 C STAB SLK 1 1 2.5 2.5 D STAB SLK 1 1/2 1 1/2 3.8 3.8 BRIDLE 79 79 200.7"
+ },
+ "main/performance-designs/CF Storm Line Trim Chart 120-230.pdf": {
+  "pages": 1,
+  "bytes": 143207,
+  "text": "Performance Designs, Inc. 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 TC-120 TC-135 TC-150 TC-170 TC-190 TC-210 TC-230 TC-120 TC- 135 TC-150 TC-170 TC-190 TC-210 TC-230 CA1 101 106 1/2 111 3/4 118 3/8 124 5/8 130 1/2 136 1/4 256 .5 270.5 283.9 300.7 316.6 331.6 345.9 CA1-CB1 2 3/4 3 3 1/8 3 1/4 3 1/2 3 5/8 3 3/4 7.0 7.6 7.9 8.4 8 .8 9.2 9.7 CA1-C1 9 3/8 10 10 1/2 11 1/4 11 7/8 12 1/2 13 1/8 23.8 25.4 26.7 28.4 30.1 31.7 33.2 CA1-D1 18 1/4 19 3/8 20 1/2 21 7/8 23 1/4 24 1/2 24 5/8 46. 4 49.2 52.0 55.5 58.9 62.1 62.6 A2 101 5/8 107 1/4 112 1/2 119 125 1/2 131 1/2 137 1/4 258. 1 272.4 285.8 302.8 318.9 334.1 348.6 A2-B2 2 5/8 3 3 3 1/8 3 3/8 3 1/2 3 5/8 6.7 7.6 7.5 8.0 8.5 8.9 9 .2 A2-C2 8 5/8 9 9 3/4 10 3/8 11 11 1/2 12 1/8 21.9 22.9 24.6 26. 2 27.8 29.3 30.7 A2-D2 17 1/2 18 5/8 19 5/8 21 22 1/4 23 1/2 24 5/8 44.5 47.3 49.9 53.4 56.6 59.6 62.6 A3 10"
+ },
  "main/performance-designs/Choosing The Right Canopy, Part 1.pdf": {
   "pages": 4,
   "bytes": 72483,
   "text": "CN-0109 Rev. 0 Page 1 of 4 Downsizing Intelligently: Choosing the Best Canopy Size By Scott Miller “What size canopy should I buy?” Anyone who makes more than a handful of jumps will eventually ask this question. Almost every skydiver transitions to a different size canopy at least once, if not several times. When you ask this question, it’s important to find the right answer. And if someone asks you the same question, it’s important to give good advice. Today most of us are flying much smaller canopies than skydivers were ten years ago, and the idea that “smaller is better” has become very popular. Unfortunately, many people choose a smaller canopy for the wrong reasons, and end up regretting their decision. Learning a few facts about canopy sizing, and understanding some common myths, can help you avoid this mistake. It’s difficult to discuss canopy sizing without using the terms “wing"
+ },
+ "main/performance-designs/Choosing the Right Canopy, Part 2 Cells, Shapes, and Skins (CN-0121).pdf": {
+  "pages": 5,
+  "bytes": 166223,
+  "text": "CN-0121 Rev. 0 Page 1 of 5 Choosing the Right Canopy, Part 2: Cells, Shapes, and Skins By Scott Miller This is the second of two articles on how to choose a main canopy. Last month, we discussed canopy size and wing loading, and looked at factors to consider when downsizing. In this article, we will examine differences between various types of canopies. Today there are many options to consider when choosing a main canopy. The number of cells, overall shape, and type of material used can all affect a canopy’s performance characteristics. As with canopy sizing, understanding the facts and avoiding common misconceptions can help you choose a canopy that is best for you. Seven or Nine Most skydiving canopies used today are either seven- or nine-cell designs. Originally, nine-cell canopies had several advantages over seven-cells. Nine-cells glided farther, and many jumpers preferred the way t"
+ },
+ "main/performance-designs/Competition Velocity Flight Characteristics and FAQ (FC-0001).pdf": {
+  "pages": 7,
+  "bytes": 198953,
+  "text": "FC-0001 Rev. C VC Flight Characteristics 1 of 7 Competition Velocity Flight Characteristics and Frequently Asked Questions Introduction Many of the general flight characteristics for the Competition Velocity are very similar to that of the Velocity. This document will discuss some of the differences between the Velocity and Competition Velocity. For information about the Velocity and general flight characteristics for the Competition Velocity we would suggest reviewing the PD Velocity Flight characteristics FIRST. The differences between these two canopies may be too subtle to be noticed by pilots new to the Velocity. But to the highly proficient Velocity pilot, these subtle differences, combined with proper training, practice and technique could make quite a difference in their competition performance. Immediately after the release of the Velocity in 1999, we continued our research on d"
+ },
+ "main/performance-designs/Competition Velocity Line Trim Chart 71-111.pdf": {
+  "pages": 1,
+  "bytes": 360726,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 VC-071 VC-075 VC-079 VC-084 VC-090 VC-096 VC-103 VC-111 VC-071 VC-075 VC-079 VC-084 VC-090 VC-096 VC-103 VC-111 A1 98 3/4 101 5/8 104 106 3/4 110 1/4 113 1/2 117 1/8 121 3/8 251.0 258.1 264.1 271.0 280.2 288.2 297.4 308.4 A1-B1 1 7/8 1 7/8 2 2 2 2 1/8 2 1/8 2 1/4 4.7 4.7 4.9 4.9 5.1 5.3 5.4 5.7 A1-C1 6 6 1/8 6 1/4 6 1/2 6 3/4 7 7 1/4 7 1/2 15.2 15.6 16.0 16.6 17.1 17.8 18.4 19.2 A1-D1 11 3/4 12 12 3/8 12 3/4 13 1/4 13 3/4 14 1/4 14 7/8 29.8 30.5 31.5 32.4 33.7 34.8 36.2 37.7 A2 98 7/8 101 5/8 104 106 3/4 110 3/8 113 5/8 117 1/8 121 1/2 251.2 258.3 264.3 271.3 280.4 288.5 297.6 308.6 A2-B2 1 7/8 2 2 2 2 1/8 2 1/8 2 1/4 2 3/8 4.9 4.9 5.1 5.1 5.3 5.4 5.6 5.9 A2-C2 6 1/8 6 1/4 6 3/8 6 5/8 6 7/8 7 1/8 7 3/8 7 5/8 15.4 16.0 16.2 16.8 17.4 18.0 18.6 19.3 A2-D2 11 1/4 11 1/2 11 3/4 12 1/"
+ },
+ "main/performance-designs/Fine-Tuning Your Zero (MAN-036).pdf": {
+  "pages": 2,
+  "bytes": 102084,
+  "text": "MAN­036 REV.0 Fine­Tuning your Zero Trim and venting tips for ideal performance: We’ve done everything possible to make your Zero close to perfect, right “out of the box.” However, no matter how hard we try to make your Zero perfect, we know many accuracy jumpers insist on “tweaking” their canopies. If that describes you, you’ll find we’ve made it easy to make small trim and venting adjustments to your Zero. These trim, venting, and steering­line geometry suggestions are based on extensive testing and years of experience. If you are new to accuracy, you probably won’t notice the subtle changes in performance that minor “tweaks” can make. However, once you are consistently scoring on the pad, you may want to consider them. 1. Trim changes: The Zero is trimmed for competition accuracy at the wing loading listed under the ADV column in the wing loading table. If you are on the light (listed"
+ },
+ "main/performance-designs/Horizon FAQs (MAN-0051).pdf": {
+  "pages": 3,
+  "bytes": 258045,
+  "text": "MAN-0051 P a g e | 1 Rev. 0 Frequently Asked Questions How long will the Horizon last? There are many factors, such as the way you handle and store your canopy, which can influence how long any canopy will last. In modern skydiving, most of the canopies available on the market are constructed from Zero Porosity fabric (ZP). The Horizon is different. The Horizon was built from the ground up to optimize the experience of wingsuit skydiving. In order to provide the best opening performance, we have utilized our proprietary low bulk and low permeability fabric. In addition to the low pack volume this fabric provides, it has proven to be more forgiving when subjected to the wake turbulence of a wingsuit deployment. We have added ZP in all of the right places to enhance the performance and longevity of the Horizon, however it does not possess the same durability that a canopy constructed of al"
+ },
+ "main/performance-designs/Horizon Flight Characteristics (FC-0004).pdf": {
+  "pages": 5,
+  "bytes": 216994,
+  "text": "FC-0004 P a g e | 1 Rev. 0 FLIGHT CHARACTERISTICS 1. Introduction As the discipline of wingsuiting evolves, jumpers flying wingsuits with very large wings are experiencing bigger challenges with canopy openings. Some of these extreme pilots are now desiring a larger, more docile canopy primarily to solve this problem. In 2013 Performance Designs began development on a wing designed to eliminate deployment problems that are becoming more common due to the large burble behind these large suits. In short, it is an easy-to-use “off button” to end your wingsuit flight hassle free. Wingsuit pilots flying smaller suits may still prefer to have a more even balance of flight and opening characteristics as found in the existing Storm, Spectre, Pulse or Sabre2. 2. General Information The Horizon is a 7-cell rectangular canopy available in sizes 120-190 with roots coming from our Optimum Reserve. Th"
+ },
+ "main/performance-designs/Horizon Line Trim Chart 120-150.pdf": {
+  "pages": 1,
+  "bytes": 94847,
+  "text": "Performance Designs, Inc. 1300 E. Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 HZ-120 HZ-135 HZ-150 HZ-120 HZ-135 HZ-150 A1 101 1/2 107 1/4 112 1/2 257.9 272.6 285.6 A1-B1 2 5/8 2 3/4 2 3/4 6.6 6.9 7.0 A1-C1 9 7/8 10 1/4 9 7/8 25.0 26.0 25.1 A1-D1 17 3/8 18 1/4 20 44.1 46.5 50.7 A2 101 1/2 107 1/4 112 1/2 257.9 272.6 285.6 A2-B2 2 5/8 2 3/4 2 3/4 6.6 6.9 7.0 A2-C2 9 7/8 10 1/4 9 7/8 25.0 26.0 25.1 A2-D2 17 3/8 18 1/4 20 44.1 46.5 50.7 A3 101 1/2 107 1/4 112 1/2 257.9 272.6 285.6 A3-B3 2 5/8 2 3/4 2 3/4 6.6 6.9 7.0 A3-C3 9 7/8 10 1/4 9 7/8 25.0 26.0 25.1 A3-D3 17 3/8 18 1/4 20 44.1 46.5 50.7 A4 101 1/2 107 1/4 112 1/2 257.9 272.6 285.6 A4-B4 2 5/8 2 3/4 2 3/4 6.6 6.9 7.0 A4-C4 9 7/8 10 1/4 9 7/8 25.0 26.0 25.1 A4-D4 17 3/8 18 1/4 20 44.1 46.5 50.7 LST 78 81 3/8 85 198.1 206.6 216.0 A4-UST1 9 1/2 9 3/8 17 24.1 23.7 43.3 A4-UST2 7 3/4 7 5/8 15 1/8 19.8 19.2 "
+ },
+ "main/performance-designs/Horizon Line Trim Chart 170-190.pdf": {
+  "pages": 1,
+  "bytes": 72701,
+  "text": "Performance Designs, Inc. 1300 E. Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 HZ-170 HZ-190 HZ-170 HZ-190 A1 119 1/8 125 3/8 302.5 318.5 A1-B1 2 7/8 3 1/8 7.4 7.8 A1-C1 10 1/2 11 1/8 26.8 28.4 A1-D1 21 3/8 22 5/8 54.2 57.5 A2 119 1/8 125 3/8 302.5 318.5 A2-B2 2 7/8 3 1/8 7.4 7.8 A2-C2 10 1/2 11 1/8 26.8 28.4 A2-D2 21 3/8 22 5/8 54.2 57.5 A3 119 1/8 125 3/8 302.5 318.5 A3-B3 2 7/8 3 1/8 7.4 7.8 A3-C3 10 1/2 11 1/8 26.8 28.4 A3-D3 21 3/8 22 5/8 54.2 57.5 A4 119 1/8 125 3/8 302.5 318.5 A4-B4 2 7/8 3 1/8 7.4 7.8 A4-C4 10 1/2 11 1/8 26.8 28.4 A4-D4 21 3/8 22 5/8 54.2 57.5 LST 84 85 213.3 216.0 A4-UST1 8 1/4 5 1/2 20.9 14.1 A4-UST2 10 1/4 7 5/8 25.9 19.5 A4-UST3 10 1/4 7 5/8 25.9 19.5 A4-UST5 12 1/4 9 3/4 31.0 24.8 B STAB SLK 1/2 1/2 1.3 1.3 C STAB SLK 1 1 2.5 2.5 D STAB SLK 1 1/2 1 1/2 3.8 3.8 BK-TOG 27 5/8 29 3/8 70.2 74.7 23\" Chord 23\" Chord 58.4 Chord 58.4"
  },
  "main/performance-designs/Horizon Packing Manual.pdf": {
   "pages": 10,
@@ -1494,6 +1730,41 @@
   "pages": 2,
   "bytes": 1658664,
   "text": "MAN-0062 Rev. 0 Page 1 of 2 MAN-0062 Rev. 0 Page 2 of 2"
+ },
+ "main/performance-designs/Katana Flight Characteristics (FC-0006).pdf": {
+  "pages": 5,
+  "bytes": 3320884,
+  "text": "FC-0006 Rev. 0 Page 1 of 5 FC-0006 Rev. 0 Page 2 of 5 FC-0006 Rev. 0 Page 3 of 5"
+ },
+ "main/performance-designs/Katana Line Trim Chart 83-170.pdf": {
+  "pages": 1,
+  "bytes": 49372,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 KA-083 KA-089 KA-097 KA-107 KA-120 KA-135 KA-150 KA-170 KA- 083 KA-089 KA-097 KA-107 KA-120 KA-135 KA-150 KA-170 A1 96 1/2 99 5/8 103 1/2 108 1/4 114 1/8 120 1/8 126 1/8 13 3 3/4 245.1 253.0 262.9 275.0 289.9 305.2 320.5 339.6 A1-B1 2 1/8 2 1/4 2 1/4 2 3/8 2 1/2 3 3/8 3 1/2 3 3/4 5.4 5.7 5.7 6.0 6.4 8.5 8.9 9.5 A1-C1 7 5/8 7 7/8 8 1/4 8 5/8 9 1/4 10 1/8 10 5/8 11 3/8 19. 4 20.0 21.0 21.9 23.5 25.6 27.0 28.8 A1-D1 14 1/8 14 5/8 15 3/8 16 1/8 17 1/8 18 1/2 19 5/8 20 7 /8 35.9 37.1 39.1 41.0 43.5 47.1 49.8 53.1 A2 96 1/2 99 1/2 103 1/2 108 1/4 114 1/8 120 1/8 126 1/4 13 3 3/4 245.1 252.7 262.9 275.0 289.9 305.3 320.5 339.7 A2-B2 2 2 1/8 2 1/4 2 1/4 2 3/8 3 1/4 3 3/8 3 5/8 5.1 5.4 5.7 5 .7 6.0 8.1 8.6 9.1 A2-C2 7 5/8 7 7/8 8 1/4 8 5/8 9 1/8 10 10 5/8 11 1/4 19.4 20. 0 21.0 21.9 23.2 "
+ },
+ "main/performance-designs/Lightning Line Trim Chart 113-143.pdf": {
+  "pages": 1,
+  "bytes": 42916,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax:386-734-8297 113, 8' 126, 8' 126, 8.5' 126, 9' 143, 8' 143, 8.5' 143, 9' 113, 8' 126, 8' 126, 8.5' 126, 9' 143, 8' 143, 8.5' 143 , 9' 94 93 3/8 99 1/8 105 94 7/8 100 3/4 106 5/8 238.6 237.2 251.9 266.7 240.9 255.9 270.9 1 3/8 1 1/4 1 3/8 1 5/8 1 1/4 1 3/8 1 5/8 3.3 3.2 3.6 4.1 3.1 3.6 4.0 8 1/8 8 1/4 8 1/2 8 5/8 8 7/8 9 9 1/8 20.6 21.0 21.6 21.8 22.7 22.7 23.2 14 1/8 14 7/8 15 15 1/4 15 7/8 16 1/8 16 1/4 35.9 37.8 38.1 38.6 40.3 40.8 41.2 94 3/4 94 1/8 100 106 95 5/8 101 1/2 107 1/2 240.6 239.1 254.1 269.3 242.8 257.9 273.1 1 1/2 1 1/2 1 1/2 1 1/2 1 5/8 1 7/8 1 7/8 3.7 3.9 3.8 3.8 4.1 4.7 4.7 7 1/4 7 1/2 7 5/8 7 1/2 8 1/8 8 1/8 8 1/4 18.6 19.1 19.4 19.2 20.8 20.8 21.0 13 3/8 14 1/8 14 1/8 14 1/8 15 1/8 15 1/4 15 3/8 33.9 35.9 35.9 36.0 38.3 38.8 38.9 74 3/8 74 1/4 79 7/8 86 1/8 71 7/8 78 83 7/"
+ },
+ "main/performance-designs/Lightning Line Trim Chart 160-176.pdf": {
+  "pages": 1,
+  "bytes": 43559,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax:386-734-8297 160, 9' 160, 9.5' 160, 10' 176, 9' 176, 10' 160, 9' 160, 9.5' 160, 10' 176, 9' 176, 10' CA1, CA4 106 3/8 112 1/8 118 1/8 106 3/8 118 1/8 270.3 284 .9 299.9 270.2 299.9 CA-CB 1 1/2 1 5/8 1 7/8 1 1/2 1 3/4 3.8 4.2 4.6 3.7 4.6 CA-C 9 5/8 9 3/4 9 3/4 10 10 1/4 24.4 24.6 24.9 25.4 26.0 CA-D 17 1/8 17 1/4 17 3/8 18 1/4 18 1/2 43.6 43.8 44.1 46.5 4 7.1 A2, A3 107 3/8 113 1/4 119 1/4 107 3/8 119 3/8 272.8 287.6 303.0 272.9 303.2 A-B 1 3/4 1 3/4 1 5/8 1 5/8 1 5/8 4.4 4.4 4.3 4.1 4.1 A-C 8 5/8 8 5/8 8 5/8 9 9 21.9 21.9 21.9 22.7 22.7 A-D 16 1/4 16 1/4 16 1/8 17 1/4 17 1/4 41.1 41.1 41.0 43.8 43.8 LST 83 1/2 89 3/8 95 1/8 83 1/4 95 1/8 211.9 227.0 241.7 211.4 241.6 A2-UST1,2,3,4 15 15 14 3/4 13 7/8 13 7/8 38.0 38.1 37.4 35.3 35.2 B STAB SLK 1/2 1/2 1/2 1/2 1/2 1.3 1.3 1.3 1.3 1.3 C STAB SLK "
+ },
+ "main/performance-designs/Lightning Line Trim Chart 160-253 (demo trim, PC).pdf": {
+  "pages": 1,
+  "bytes": 42935,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 160 176 193 218 235 253 160 176 193 218 235 253 CA1, CA4 117 3/8 124 1/4 130 1/8 138 1/4 143 1/2 149 298.2 315.6 330.5 351.2 364.5 378.5 CA-CB 2 1/2 2 1/2 2 3/4 3 3 3 1/8 6.4 6.4 7.0 7.6 7.6 7.9 CA-C 10 1/8 10 5/8 11 1/8 11 7/8 12 3/8 12 3/4 25.9 27.0 28. 3 30.2 31.4 32.4 CA-D 19 20 20 7/8 22 1/4 23 1/8 23 7/8 48.4 50.8 53.0 56.5 58. 7 60.6 A2, A3 118 124 3/4 130 5/8 138 7/8 144 1/8 149 1/2 299.5 31 6.9 331.8 352.7 366.1 379.7 A-B 3 3 1/8 3 1/4 3 1/2 3 5/8 3 3/4 7.5 7.9 8.3 8.9 9.2 9.5 A-C 9 5/8 10 1/8 10 5/8 11 1/4 11 3/4 12 1/8 24.6 25.7 27.0 2 8.6 29.8 30.8 A-D 18 1/2 19 1/2 20 3/8 21 5/8 22 1/2 23 3/8 47.1 49.5 51.8 54.9 57.2 59.4 LST 79 1/2 84 1/2 88 1/4 93 3/8 96 3/4 100 201.9 214.6 224.2 237.2 245.7 254.0 A2-UST1,2,3,5 13 5/8 14 3/8 14 3/4 15 1/4 15 1/2 16 34.7 36 .4 37.4 "
+ },
+ "main/performance-designs/Lightning Line Trim Chart 176-253 (demo trim).pdf": {
+  "pages": 1,
+  "bytes": 42583,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 176 193 218 235 253 176 193 218 235 253 CA1, CA4 124 1/4 130 1/8 138 1/4 143 1/2 149 315.6 330.5 35 1.2 364.5 378.5 CA-CB 2 1/2 2 3/4 3 3 3 1/8 6.4 7.0 7.6 7.6 7.9 CA-C 10 5/8 11 1/8 11 7/8 12 3/8 12 3/4 27.0 28.3 30.2 31.4 3 2.4 CA-D 20 20 7/8 22 1/4 23 1/8 23 7/8 50.8 53.0 56.5 58.7 60.6 A2, A3 124 3/4 130 5/8 138 7/8 144 1/8 149 1/2 316.9 331.8 352.7 366.1 379.7 A-B 3 1/8 3 1/4 3 1/2 3 5/8 3 3/4 7.9 8.3 8.9 9.2 9.5 A-C 10 1/8 10 5/8 11 1/4 11 3/4 12 1/8 25.7 27.0 28.6 29.8 30 .8 A-D 19 1/2 20 3/8 21 5/8 22 1/2 23 3/8 49.5 51.8 54.9 57.2 59 .4 LST 84 1/2 88 1/4 93 1/4 96 3/4 100 1/8 214.6 224.0 237.1 24 5.6 254.3 A2-UST1,2,3,5 14 3/8 14 3/4 15 1/4 15 1/2 16 36.4 37.4 38.8 39.6 40.6 B STAB SLK 1/2 1/2 1/2 1/2 1/2 1.3 1.3 1.3 1.3 1.3 C STAB SLK 1 1 1 1 1 2.5 2.5 2.5 2.5 2.5 D STA"
+ },
+ "main/performance-designs/Lightning Line Trim Chart 193-218.pdf": {
+  "pages": 1,
+  "bytes": 39164,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax:386-734-8297 FOR 193, 9' 193, 10' 193, 10.5' 218, 9' 218, 10' 193, 9' 193, 10' 193, 10.5' 218, 9' 218, 10' CA1, CA4 106 3/8 118 123 7/8 106 1/4 117 3/4 270.2 299.8 31 4.5 269.8 299.1 CA-CB 1 3/8 1 3/4 1 7/8 1 3/8 1 3/4 3.5 4.5 4.9 3.4 4.5 CA-C 10 3/8 10 5/8 10 5/8 11 1/8 11 1/2 26.5 27.1 27.1 28.4 2 9.3 CA-D 19 1/4 19 1/2 19 1/2 20 3/4 21 1/8 48.8 49.5 49.7 52.8 5 3.7 A2, A3 107 3/8 119 3/8 125 1/8 107 1/4 119 1/8 272.7 303.1 317.9 272.4 302.7 A-B 1 5/8 1 5/8 1 5/8 1 5/8 1 1/2 4.2 4.1 4.3 4.1 3.9 A-C 9 3/8 9 3/8 9 3/8 10 1/8 10 1/8 23.9 23.8 23.7 25.8 25.7 A-D 18 1/4 18 1/8 18 1/4 19 3/4 19 3/4 46.3 46.2 46.3 50.3 50 .2 LST 81 93 98 7/8 79 90 7/8 205.9 236.1 251.2 200.5 230.7 A2-UST1,2,3,4 15 5/8 15 5/8 15 5/8 15 3/4 15 3/4 39.7 39.6 39.8 40.0 40.0 B STAB SLK 1/2 1/2 1/2 1/2 1/2 1.3 1.3 1.3 1."
  },
  "main/performance-designs/Lightweight Orange Vectran Sewing Instructions.pdf": {
   "pages": 2,
@@ -1515,6 +1786,11 @@
   "bytes": 168347,
   "text": ""
  },
+ "main/performance-designs/Measuring Main Canopy Line Trims.pdf": {
+  "pages": 1,
+  "bytes": 171856,
+  "text": ""
+ },
  "main/performance-designs/Measuring Slider (Dome).pdf": {
   "pages": 1,
   "bytes": 94941,
@@ -1529,6 +1805,11 @@
   "pages": 2,
   "bytes": 219488,
   "text": ""
+ },
+ "main/performance-designs/Navigator Line Trim Chart 200-300.pdf": {
+  "pages": 1,
+  "bytes": 172075,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 NA-200 NA-220 NA-240 NA-260 NA-280 NA-300 NA-200 NA-220 NA- 240 NA-260 NA-280 NA-300 A1 148 1/2 155 5/8 160 7/8 164 1/8 167 1/8 170 1/8 377.0 39 5.4 408.7 416.9 424.6 432.1 A1-B1 2 3/4 3 3 3 1/8 3 1/4 3 3/8 6.9 7.5 7.7 7.8 8.4 8.7 A1-C1 9 7/8 10 3/8 11 11 1/2 11 7/8 12 3/8 25.1 26.5 27.9 29. 1 30.3 31.5 A1-D1 19 1/2 20 5/8 21 5/8 22 5/8 23 1/2 24 1/2 49.6 52.4 55 .0 57.4 59.8 62.1 A2 148 1/2 155 5/8 160 7/8 164 1/8 167 1/8 170 1/8 377.0 39 5.4 408.7 416.9 424.6 432.1 A2-B2 2 3/4 3 3 3 1/8 3 1/4 3 3/8 6.9 7.5 7.7 7.8 8.4 8.7 A2-C2 9 7/8 10 3/8 10 7/8 11 3/8 11 7/8 12 3/8 25.0 26.4 27. 8 29.0 30.1 31.3 A2-D2 19 1/2 20 5/8 21 5/8 22 1/2 23 1/2 24 3/8 49.5 52.3 54 .9 57.3 59.7 62.0 A3 148 3/8 155 5/8 160 7/8 164 1/8 167 1/8 170 1/8 377.0 39 5.2 408.7 416.8 424.5 432.0 A3-B3 2 5/8 2 7"
  },
  "main/performance-designs/Optimum Line Trim Chart 160-253.pdf": {
   "pages": 1,
@@ -1640,10 +1921,145 @@
   "bytes": 349323,
   "text": "FC-0002 Rev.0 Sabre2 Flight Characteristics 1. Introduction The Sabre2 from Performance Designs is a slightly tapered, zero-porosity nine cell canopy. Like the original PD Sabre, the Sabre2 is designed to be fun to fly, easy to land, and to be a great general– purpose skydiving canopy. This is not just a modified Sabre, though. The Sabre2 is a totally new design, and takes full advantage of the research and technological advancements we have achieved in the decade that has passed since we released the original Sabre. In this document, we will compare the performance characteristics of the Sabre2 to the original Sabre, since it remains a popular canopy. We will also compare some characteristics to the PD Spectre, another popular general-purpose canopy. A Note on Comparing Canopies: When comparing two different canopy designs, such as the original Sabre and the Sabre2, an accurate comparis"
  },
+ "main/performance-designs/Pack Volume What You Should Know.pdf": {
+  "pages": 1,
+  "bytes": 75196,
+  "text": "Pack Volume: What You Should Know “What canopy will fit in my container?” This is a very common question that is actually being asked backwards. The question should be, “What container will fit my canopy?” It is important that your canopy fit properly in your container. If the fit is too loose your closing pin may not be secure. If the fit is too tight you could be causing unnecessary stress on your container. In either case the opening characteristics of your canopy can be adversely affected. It is equally important that your canopy fit you, so choosing the right canopy should always come first. Many people put too much emphasis on “numbers” when choosing their equipment. The problem with this is that accurate methods of measuring surface area and volume have not been agreed upon among parachute manufacturers. PIA attempted to create unbiased testing methods, but even these methods are "
+ },
+ "main/performance-designs/Pack Volume, The Untold Story (CN-0124).pdf": {
+  "pages": 4,
+  "bytes": 2055953,
+  "text": "CN-0124 Rev. 0 Page 1 of 4 CN-0124 Rev. 0 Page 2 of 4 CN-0124 Rev. 0 Page 3 of 4"
+ },
+ "main/performance-designs/Parachute Maintenance FAQ.pdf": {
+  "pages": 35,
+  "bytes": 15379056,
+  "text": "Answers To Common Questions We Get in Our Parachute Maintenance Dept. Maintenance, Line Types, and Components Rusty Vest Marketing, Sales & Service Manager TODAY’S PRESENTERS Laura Golly Marketing *Canopy Maintenance"
+ },
+ "main/performance-designs/Peregrine Line Trim Chart PI RA RB 61-84.pdf": {
+  "pages": 1,
+  "bytes": 224439,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 PI-061 PI-064 PI-067 PI-071 PI-075 PI-079 PI-084 PI-061 PI-064 PI-067 PI-071 PI-075 PI-079 PI-084 A1 95 97 99 101 1/2 104 106 3/8 109 3/8 241.2 246.3 251.3 257.8 264.2 270.3 277.8 A1-B1 1 1/8 1 1/4 1 1/4 1 1/4 1 1/4 1 3/8 1 3/8 3.0 3.0 3.1 3.2 3.3 3.4 3.5 A1-C1 5 7/8 6 6 1/8 6 3/8 6 1/2 6 3/4 6 7/8 14.9 15.3 15.6 16.1 16.6 17.0 17.6 A1-D1 10 1/8 10 1/2 10 3/4 11 11 3/8 11 3/4 12 1/8 25.8 26.5 27.2 28.0 28.9 29.7 30.7 A2 94 1/2 96 5/8 98 1/2 101 1/8 103 3/4 106 108 7/8 240.2 245.3 250.3 256.8 263.5 269.2 276.6 A2-B2 1 1/4 1 3/8 1 3/8 1 3/8 1 1/2 1 1/2 1 1/2 3.3 3.4 3.5 3.6 3.7 3.8 3.9 A2-C2 5 7/8 6 6 1/8 6 3/8 6 1/2 6 3/4 7 14.9 15.3 15.7 16.2 16.6 17.1 17.6 A2-D2 10 1/8 10 3/8 10 5/8 11 11 1/4 11 5/8 12 25.6 26.3 27.0 27.8 28.6 29.5 30.4 A3 94 3/4 96 7/8 98 3/4 101 3/8 103 7/8 10"
+ },
+ "main/performance-designs/Peregrine Original PI Line Trim Chart.pdf": {
+  "pages": 1,
+  "bytes": 266001,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 PI-061 PI-064 PI-067 PI-071 PI-075 PI-079 PI-084 PI-090 PI-061 PI-064 PI-067 PI-071 PI-075 PI-079 PI-084 PI-090 A1 95 97 99 101 1/2 104 106 3/8 109 3/8 112 3/4 241.2 246.3 251.3 257.8 264.2 270.3 277.8 286.5 A1-B1 1 1/8 1 1/4 1 1/4 1 1/4 1 1/4 1 3/8 1 3/8 1 3/8 3.0 3.0 3.1 3.2 3.3 3.4 3.5 3.6 A1-C1 5 7/8 6 6 1/8 6 3/8 6 1/2 6 3/4 6 7/8 7 1/8 14.9 15.3 15.6 16.1 16.6 17.0 17.6 18.2 A1-D1 10 1/8 10 1/2 10 3/4 11 11 3/8 11 3/4 12 1/8 12 1/2 25.8 26.5 27.2 28.0 28.9 29.7 30.7 31.8 A2 94 1/2 96 5/8 98 1/2 101 1/8 103 1/2 106 108 7/8 112 3/8 240.2 245.3 250.3 256.8 263.0 269.2 276.6 285.3 A2-B2 1 1/4 1 3/8 1 3/8 1 3/8 1 1/2 1 1/2 1 1/2 1 5/8 3.3 3.4 3.5 3.6 3.7 3.8 3.9 4.0 A2-C2 5 7/8 6 6 1/8 6 3/8 6 1/2 6 3/4 7 7 1/4 14.9 15.3 15.7 16.2 16.6 17.1 17.6 18.3 A2-D2 10 1/8 10 3/8 10 5/8 1"
+ },
+ "main/performance-designs/Proxy FAQs.pdf": {
+  "pages": 3,
+  "bytes": 381246,
+  "text": "1300 E. International Speedway Blvd • DeLand, FL 32724 USA Tel: +1.386.738.2224 • Fax: +1.734.8297 • www.performancedesigns.com Frequently Asked Questions 1. Is the Proxy only for slider-up jumps? No. The Vented Proxy comes standard with 4 vents and Dacron lines, making it a great all-around BASE parachute. With fast pressurization and great heading performance, the Vented Proxy can be used at the Perrine Bridge, the Swiss Valley, and everything in between. The non-vented Proxy was designed with wingsuiters in mind and is the preferred parachute for any type of slider-up BASE jumping. 2. What size Proxy is right for me? Flight characteristics such as glide, ability to sink it in, and flare are all affected by your wing loading. So it's important to choose a properly-sized Proxy. The recommended wing loading for a Proxy is between .6 lbs. and .7 lbs. per square foot. To calculate this, di"
+ },
+ "main/performance-designs/Proxy Flight Characteristics (FC-0011).pdf": {
+  "pages": 2,
+  "bytes": 1031985,
+  "text": "FC-0011 Rev. 0 Page 1 of 2 FC-0011 Rev. 0 Page 2 of 2"
+ },
+ "main/performance-designs/Proxy Line Trim Chart.pdf": {
+  "pages": 1,
+  "bytes": 36749,
+  "text": "Performance Designs, Inc. 1300 E. Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 PX-200 PX-220 PX-240 PX-260 PX-280 PX-200 PX-220 PX-240 PX- 260 PX-280 133 3/8 139 7/8 146 1/8 152 157 3/4 338.9 355.3 371.0 386.2 400.6 2 2 1/4 2 1/4 2 3/8 2 1/2 5.2 5.6 5.7 6.0 6.2 9 7/8 10 3/8 10 3/4 11 1/4 11 3/4 25.1 26.4 27.4 28.6 29.8 20 1/2 21 5/8 22 1/2 23 3/8 24 3/8 52.2 54.8 57.1 59.5 61.8 134 2/5 140 7/8 147 1/8 153 1/8 158 7/8 341.4 357.9 373.6 3 89.0 403.5 2 2 1/8 2 1/4 2 3/8 2 1/2 5.2 5.4 5.7 6.0 6.2 8 7/8 9 3/8 9 3/4 10 1/8 10 1/2 22.7 23.7 24.8 25.8 26.8 19 1/2 20 1/2 21 1/2 22 1/4 23 1/8 49.7 52.1 54.5 56.7 58.9 134 2/5 140 7/8 147 1/8 153 1/8 158 7/8 341.4 357.9 373.6 3 89.0 403.5 2 2 1/8 2 1/4 2 3/8 2 1/2 5.2 5.4 5.7 6.0 6.2 8 7/8 9 3/8 9 3/4 10 1/8 10 1/2 22.7 23.7 24.8 25.8 26.8 19 1/2 20 1/2 21 1/2 22 1/4 23 1/8 49.7 52.1 54.5 56.7 58.9 134 2/5 140 7/8 14"
+ },
+ "main/performance-designs/Pulse Flight Characteristics (FC-0009).pdf": {
+  "pages": 4,
+  "bytes": 2196727,
+  "text": "FC-0009 Rev. 0 Page 1 of 4 FC-0009 Rev. 0 Page 2 of 4 FC-0009 Rev. 0 Page 3 of 4"
+ },
+ "main/performance-designs/Pulse Line Trim Chart 107-170.pdf": {
+  "pages": 1,
+  "bytes": 194891,
+  "text": "Performance Designs, Inc. 1300 E. Int'l Speedway Blvd LINE TRIM CHART DeLand FL 32724 PULSE 107-170 Telephone: 386-738-2224 Fax: 386-734-8297 NOTE: 1 Control Hook-up attachment is different between Revision P01 and P02/P03 Rev P01 = 1, 2, 3, 5 Rev P02/P03 = 1, 3, 4, 5 NOTE: 2 New Rev will be printed on warning label or hand ma rked \"P02\" if upgraded. Please hand mark warning label if upgrade takes place outside Performance Designs. PL-107 PL-120 PL-135 PL-150 PL-170 PL-107 PL-120 PL-135 PL- 150 PL-170 PL-107 PL-120 PL-135 PL-150 PL-170 PL-107 PL-120 PL-135 PL-150 PL-170 A1 107 5/8 113 3/8 119 3/4 125 5/8 133 1/8 273.3 288.0 304. 0 319.2 338.3 A1 104 3/4 110 3/8 116 1/2 122 3/8 129 5/8 266 .1 280.4 296.0 310.7 329.2 A1-B1 2 1/8 2 1/4 2 1/2 2 5/8 2 3/4 5.5 5.8 6.2 6.5 6.9 A1-B1 2 1/4 2 3/8 2 1/2 2 5/8 2 3/4 5.7 6.0 6.4 6.7 7.1 A1-C1 7 3/8 7 7/8 8 1/4 8 3/4 9 3/8 18.7 19.9 21.1 22.3 23.8 A "
+ },
+ "main/performance-designs/Pulse Line Trim Chart 190-260.pdf": {
+  "pages": 1,
+  "bytes": 49418,
+  "text": "Performance Designs, Inc. 1300 E. Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 NOTE: 1 Control Hook-up attachment is different between Revision P01 and P02/P03 Rev P01 = 1, 2, 3, 5 Rev P02/P03 = 1, 2, 4, 6 NOTE: 2 New Rev will be printed on warning label or hand marked \"P02\" if upgraded. Please hand mark warning label if upgrade takes place outside Performance Designs. PL-190 PL-210 PL-230 PL-260 PL-190 PL-210 PL-230 PL-260 PL- 190 PL-210 PL-230 PL-260 PL-190 PL-210 PL-230 PL-260 A1 140 1/4 147 153 3/8 162 1/2 356.2 373.3 389.5 412.6 136 1 /2 143 149 1/4 158 1/8 346.7 363.2 379.0 401.5 A1-B1 2 7/8 3 3 1/8 3 3/8 7.3 7.7 8.0 8.5 3 3 1/8 3 1/4 3 1/2 7. 5 7.9 8.3 8.8 A1-C1 9 7/8 10 1/2 11 11 5/8 25.2 26.5 27.8 29.6 10 1/8 10 3/ 4 11 1/4 12 25.8 27.2 28.5 30.3 A1-D1 19 5/8 20 5/8 21 5/8 23 1/8 49.8 52.5 55.0 58.7 20 21 1 /8 22 1/8 23 5/8 51.0 53.7 56.3 60.1 A2"
+ },
  "main/performance-designs/Reserve Soft Link Instructions.pdf": {
   "pages": 2,
   "bytes": 299109,
   "text": "Soft Link Installation Instructions Sport Reserve SR-1 Approved under T.S.O. C23d. For use with Performance Designs Reserves: PR-099/106/113/126/143/160/176/193/218/235/253/281 OP-099/106/113/126/143/160/176/193/218/235/253 Performance Designs Inc 1300 E. Int’l Speedway Blvd. Deland, Florida 32724 USA Tel: +1 (386) 738 2224 Fax: +1 (386) 734 8297 www.performancedesigns.com MADE IN DELAND, FL USA BAFC Insp:___________ Batch Lot # _______________ MAN-0017-D REV. G Grasp above & below link, (as close as possible to link) pull to 50 lb (23 kg) to set link Tuck tab away MAN-0017-D REV. G Pass loop end through under tab Feed tab back through loop Pull Tight 1 2 3 4 5 6 7 8 9 Pass slink through riser and line group a second time Pass slink through riser & lines"
+ },
+ "main/performance-designs/Sabre3 Flight Characteristics and FAQ (FC-0005).pdf": {
+  "pages": 6,
+  "bytes": 480363,
+  "text": "FC-0005 Rev.0 1 of 6 Sabre3 Flight Characteristics and Frequently Asked Questions Introduction The Sabre3 is an entirely new wing utilizing design technology developed over 40 years of creating unique, unparalleled parachutes known for their excellence throughout the world. The Sabre led the way for a decade in the sport. The Sabre2 has exemplified meeting the needs and expectations of our ever-evolving sport and has proven to be one of the most sought-after canopies in the world for over nearly twenty years. To continue this lineage, we started with a clean slate. We began working toward our goal of developing the next, most loved parachute in the world. And out of that, the Sabre3 was born, a canopy beyond worthy of the Sabre name. This canopy is dynamic, powerful and perfectly suited for today’s modern canopy pilot. The Sabre3 delivers superb openings, responsive flight, and amazing l"
+ },
+ "main/performance-designs/Sabre3 Line Trim Chart 190-230.pdf": {
+  "pages": 1,
+  "bytes": 33810,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SB-190 SB-210 SB-230 SB-190 SB-210 SB-230 A1 139 3/4 146 7/8 153 3/4 354.9 373.1 390.5 A1-B1 2 5/8 3 2 7/8 6.8 7.5 7.4 A1-C1 9 1/2 10 10 1/2 24.2 25.4 26.6 A1-D1 19 3/4 20 3/4 21 3/4 50.1 52.7 55.2 A2 139 3/4 146 7/8 153 3/4 354.8 373.0 390.4 A2-B2 2 3/4 3 3 6.9 7.6 7.5 A2-C2 9 1/2 10 10 1/2 24.2 25.4 26.6 A2-D2 19 3/4 20 3/4 21 3/4 50.2 52.8 55.3 A3 139 5/8 146 7/8 153 5/8 354.8 372.9 390.3 A3-B3 2 3/4 3 1/8 3 7.0 7.8 7.7 A3-C3 9 3/8 9 7/8 10 3/8 23.8 25.0 26.2 A3-D3 19 1/2 20 1/2 21 1/2 49.5 52.1 54.5 A4 139 5/8 146 3/4 153 5/8 354.6 372.7 390.1 A4-B4 2 7/8 3 1/8 3 1/8 7.2 8.1 8.0 A4-C4 9 9 3/8 9 7/8 22.8 23.9 25.1 A4-D4 18 5/8 19 5/8 20 1/2 47.3 49.8 52.0 A5 139 1/2 146 5/8 153 1/2 354.4 372.4 389.8 A5-B5 2 3/4 3 3 1/8 7.1 7.6 8.0 A5-C5 8 1/4 8 5/8 9 20.9 22.0 23.0 A5-D5 16 7/"
+ },
+ "main/performance-designs/Sabre3 Line Trim Chart 89-170.pdf": {
+  "pages": 1,
+  "bytes": 37621,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SB-089 SB-097 SB-107 SB-120 SB-135 SB-150 SB-170 SB-089 SB-097 SB-107 S B-120 SB-135 SB-150 SB-170 A1 95 1/2 99 5/8 104 3/4 110 3/4 117 1/2 123 7/8 131 7/8 24 2.5 253.1 265.9 281.4 298.5 314.6 335.0 A1-B1 1 7/8 1 7/8 1 7/8 2 1/8 2 1/4 2 3/8 2 5/8 4.7 4.9 4.9 5.5 5.7 6.1 6.7 A1-C1 6 5/8 6 7/8 7 1/4 7 3/4 8 1/4 8 7/8 9 1/2 16.8 17.6 18.4 19.8 21.1 22.4 24.0 A1-D1 13 1/8 13 3/4 14 1/2 15 1/2 16 1/2 17 1/2 18 7/8 33.4 3 4.8 36.7 39.3 42.0 44.6 47.9 A2 95 1/2 99 5/8 104 3/4 110 3/4 117 1/2 123 7/8 131 7/8 24 2.5 253.1 265.9 281.4 298.5 314.6 335.0 A2-B2 1 7/8 1 7/8 2 2 1/4 2 1/4 2 1/2 2 5/8 4.7 4.9 5.0 5.6 5.8 6.2 6.8 A2-C2 6 5/8 6 7/8 7 1/4 7 7/8 8 1/4 8 7/8 9 1/2 16.8 17.6 18.4 19.9 21.1 2 2.4 24.1 A2-D2 13 1/8 13 3/4 14 1/2 15 1/2 16 5/8 17 5/8 19 1/4 33.4 3 4.8 36.8 39.4 42.1 44.7"
+ },
+ "main/performance-designs/Silhouette Line Trim Chart 135-170.pdf": {
+  "pages": 1,
+  "bytes": 169802,
+  "text": "Performance Designs, Inc. 1300 E. Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SI-135 SI-150 SI-170 SI-135 SI-150 SI-170 A1 122 1/2 129 137 1/8 311.0 327.7 348.3 A1-B1 2 3/8 2 1/2 2 1/2 5.9 6.3 6.4 A1-C1 8 3/8 8 7/8 9 1/2 21.2 22.4 24.1 A1-D1 16 1/4 17 1/4 18 1/4 41.2 43.7 46.4 A2 122 1/2 129 137 1/8 311.0 327.7 348.3 A2-B2 2 3/8 2 1/2 2 1/2 5.9 6.3 6.4 A2-C2 8 1/4 8 3/4 9 3/8 21.1 22.3 23.9 A2-D2 16 1/8 17 1/8 18 1/4 41.1 43.5 46.3 A3 122 1/2 129 137 1/8 311.0 327.7 348.2 A3-B3 2 1/4 2 3/8 2 1/2 5.8 6.1 6.2 A3-C3 8 8 3/8 9 1/8 20.2 21.4 23.1 A3-D3 15 3/4 16 5/8 17 3/4 39.9 42.3 44.9 A4 122 3/8 128 7/8 137 310.8 327.4 348.0 A4-B4 2 1/8 2 1/4 2 1/4 5.4 5.7 5.7 A4-C4 7 1/4 7 3/4 8 1/4 18.5 19.6 21.1 A4-D4 14 1/2 15 3/8 16 3/8 36.7 39.0 41.5 A5 122 1/4 128 3/4 136 7/8 310.6 327.2 347.7 A5-B5 2 1/8 2 1/4 2 1/4 5.3 5.6 5.6 A5-C5 6 3/8 6 3/4 7 1/4 16.2 17.2 18."
+ },
+ "main/performance-designs/Silhouette Line Trim Chart 190-260.pdf": {
+  "pages": 1,
+  "bytes": 173783,
+  "text": "Performance Designs, Inc. 1300 E. Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SI-190 SI-210 SI-230 SI-260 SI-190 SI-210 SI-230 SI-260 A1 145 1/4 152 5/8 159 3/4 164 3/4 368.9 387.8 405.7 418.6 A1-B1 2 3/4 3 3 3 1/8 7.0 7.5 7.6 8.0 A1-C1 9 7/8 10 3/8 10 3/4 11 1/2 25.1 26.4 27.4 29.2 A1-D1 19 3/8 20 1/2 21 1/8 22 5/8 49.2 52.0 53.7 57.5 A2 145 1/4 152 5/8 159 3/4 164 3/4 368.9 387.8 405.7 418.6 A2-B2 2 3/4 3 3 3 1/8 7.0 7.5 7.6 8.0 A2-C2 9 7/8 10 3/8 10 3/4 11 3/8 25.0 26.3 27.2 29.0 A2-D2 19 1/4 20 3/8 21 1/8 22 1/2 49.0 51.8 53.6 57.3 A3 145 1/4 152 5/8 159 5/8 164 3/4 368.8 387.7 405.6 418.5 A3-B3 2 5/8 2 7/8 2 7/8 3 6.8 7.3 7.4 7.7 A3-C3 9 1/2 10 10 3/8 11 24.0 25.4 26.3 28.0 A3-D3 18 3/4 19 7/8 20 1/2 21 7/8 47.6 50.4 52.1 55.6 A4 145 1/8 152 1/2 159 5/8 164 5/8 368.5 387.4 405.4 418.2 A4-B4 2 1/2 2 3/4 2 5/8 2 7/8 6.3 6.9 6.8 7.2 A4-C4 8 5/8 9 1/8 9"
+ },
+ "main/performance-designs/Spectre CREW Line Trim Chart 097-135.pdf": {
+  "pages": 1,
+  "bytes": 141541,
+  "text": "CONTINUOUS A - B Performance Designs, Inc. 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SP-097 SP-107 SP-120 SP-135 SP-097 SP-107 SP-120 SP-135 CA1 95 99 3/4 105 1/2 125 3/8 241.2 253.3 268.0 318.3 CA1-CB1 2 1/2 2 3/4 3 1/2 3 1/8 6.5 7.0 9.0 8.1 CA1-C1 8 5/8 9 1/8 9 3/4 10 1/2 21.8 23.0 24.7 26.5 CA1-D1 16 1/4 17 1/8 18 3/8 19 5/8 41.2 43.4 46.7 49.9 A2 95 7/8 100 5/8 106 1/2 113 3/8 243.4 255.6 270.6 287.9 A2-B2 2 1/4 2 1/4 2 1/2 2 5/8 5.6 5.8 6.3 6.7 A2-C2 7 1/2 7 7/8 8 1/2 9 1/8 19.2 20.1 21.6 23.3 A2-D2 15 1/4 16 17 1/8 18 1/2 38.6 40.7 43.6 46.9 A3 95 3/4 100 5/8 106 1/2 113 1/4 243.2 255.5 270.5 287.8 A3-B3 2 1/8 2 1/8 2 3/8 2 1/2 5.4 5.5 6.0 6.5 A3-C3 6 7/8 7 1/4 7 3/4 8 3/8 17.6 18.4 19.8 21.4 A3-D3 14 1/4 15 16 1/8 17 3/8 36.3 38.1 40.9 44.1 A4 95 3/4 100 1/2 106 3/8 113 1/4 243.1 255.3 270.3 287.6 A4-B4 2 1/8 2 1/8 2 3/8 2 1/2 5.3 5.5 6.0"
+ },
+ "main/performance-designs/Spectre CREW Line Trim Chart 150-230.pdf": {
+  "pages": 1,
+  "bytes": 143649,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SP-150 SP-170 SP-190 SP-210 SP-230 SP-150 SP-170 SP-190 SP- 210 SP-230 CA1 118 1/8 125 3/8 132 5/8 139 1/2 146 299.9 318.6 336 .8 354.2 370.8 CA1-CB1 3 3/8 3 5/8 3 7/8 4 4 1/4 8.7 9.2 9.9 10.2 10.8 CA1-C1 10 3/4 11 7/8 12 7/8 13 1/4 14 27.3 30.1 32.6 33. 7 35.5 CA1-D1 20 1/2 22 1/2 23 3/4 25 26 3/8 52.2 57.3 60.4 63. 6 67.0 A2 119 126 5/8 133 7/8 140 3/4 147 3/8 302.2 321.7 340. 1 357.6 374.3 A2-B2 2 3/4 3 3 1/8 3 1/4 3 1/2 6.9 7.6 8.0 8.3 8.9 A2-C2 9 1/2 10 3/8 11 11 5/8 12 1/4 24.0 26.4 28.0 29.5 3 1.2 A2-D2 19 3/8 20 7/8 22 1/4 23 1/2 24 3/4 49.4 53.0 56.4 59.6 62.8 A3 119 126 5/8 133 7/8 140 3/4 147 3/8 302.1 321.6 339. 9 357.4 374.2 A3-B3 2 5/8 2 3/4 3 3 1/8 3 1/4 6.6 7.1 7.6 7.8 8.4 A3-C3 8 7/8 9 5/8 10 3/8 10 3/4 11 3/8 22.5 24.4 26.2 27.5 29 .0 A3-D3 18 1/4 19 5/8 20 7/8 "
+ },
+ "main/performance-designs/Spectre Flight Characteristics (FC-0012).pdf": {
+  "pages": 4,
+  "bytes": 2392436,
+  "text": "FC-0012 Rev. 0 Page 1 of 4 FC-0012 Rev. 0 Page 2 of 4 FC-0012 Rev. 0 Page 3 of 4"
+ },
+ "main/performance-designs/Spectre Line Trim Chart 097-135.pdf": {
+  "pages": 1,
+  "bytes": 142861,
+  "text": "Performance Designs, Inc. 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SP-097 SP-107 SP-120 SP-135 SP-097 SP-107 SP-120 SP-135 A1 95 7/8 100 5/8 106 1/2 113 3/8 243.4 255.6 270.6 287.9 A1-B1 2 1/4 2 1/4 2 1/2 2 5/8 5.6 5.8 6.3 6.7 A1-C1 7 3/4 8 1/8 8 3/4 9 1/2 19.7 20.7 22.2 24.0 A1-D1 15 3/8 16 1/8 17 3/8 18 5/8 39.1 41.1 44.2 47.4 A2 95 7/8 100 5/8 106 1/2 113 3/8 243.4 255.6 270.6 287.9 A2-B2 2 1/4 2 1/4 2 1/2 2 5/8 5.6 5.8 6.3 6.7 A2-C2 7 1/2 7 7/8 8 1/2 9 1/8 19.2 20.1 21.6 23.3 A2-D2 15 1/4 16 17 1/8 18 1/2 38.6 40.7 43.6 46.9 A3 95 3/4 100 5/8 106 1/2 113 1/4 243.2 255.5 270.5 287.8 A3-B3 2 1/8 2 1/8 2 3/8 2 1/2 5.4 5.5 6.0 6.5 A3-C3 6 7/8 7 1/4 7 3/4 8 3/8 17.6 18.4 19.8 21.4 A3-D3 14 1/4 15 16 1/8 17 3/8 36.3 38.1 40.9 44.1 A4 95 3/4 100 1/2 106 3/8 113 1/4 243.1 255.3 270.3 287.6 A4-B4 2 1/8 2 1/8 2 3/8 2 1/2 5.3 5.5 6.0 6.4 A4-C4 6 6 3/8"
+ },
+ "main/performance-designs/Spectre Line Trim Chart 150-230.pdf": {
+  "pages": 1,
+  "bytes": 143000,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 SP-150 SP-170 SP-190 SP-210 SP-230 SP-150 SP-170 SP-190 SP- 210 SP-230 A1 119 126 5/8 133 7/8 140 3/4 147 3/8 302.2 321.7 340.1 357 .6 374.3 A1-B1 2 3/4 3 3 1/8 3 1/4 3 1/2 6.9 7.6 8.0 8.3 8.9 A1-C1 9 7/8 10 5/8 11 1/2 11 7/8 12 5/8 25.1 27.0 29.3 30.3 3 1.9 A1-D1 19 5/8 21 1/8 22 1/2 23 5/8 25 49.9 53.5 57.0 60.1 63.5 A2 119 126 5/8 133 7/8 140 3/4 147 3/8 302.2 321.7 340. 1 357.6 374.3 A2-B2 2 3/4 3 3 1/8 3 1/4 3 1/2 6.9 7.6 8.0 8.3 8.9 A2-C2 9 1/2 10 3/8 11 11 5/8 12 1/4 24.0 26.4 28.0 29.5 3 1.2 A2-D2 19 3/8 20 7/8 22 1/4 23 1/2 24 3/4 49.4 53.0 56.4 59.6 62.8 A3 119 126 5/8 133 7/8 140 3/4 147 3/8 302.1 321.6 339. 9 357.4 374.2 A3-B3 2 5/8 2 3/4 3 3 1/8 3 1/4 6.6 7.1 7.6 7.8 8.4 A3-C3 8 7/8 9 5/8 10 1/4 10 3/4 11 3/8 22.5 24.4 26.0 27.5 29 .0 A3-D3 18 1/4 19 5/8 20 7/8 22 1/"
+ },
+ "main/performance-designs/Stiletto Flight Characteristics (FC-0013).pdf": {
+  "pages": 4,
+  "bytes": 92609,
+  "text": "FC-0013 Rev. 0 Page 1 of 4 STILETTO FLIGHT CHARACTERISTICS The Stiletto will be described in comparison to the Sabre of similar size since it is a very popular high performance canopy that most experienced people have jumped. Both canopies are first class high performance canopies but with different handling characteristics. Some jumpers will prefer the handling of the PD-Stiletto, while other highly experienced jumpers will still prefer the more traditional high performance characteristics of the PD-Sabre. We suggest you make several jumps pulling above 10,000 feet to learn about the Stiletto. This is true even if you have thousands of jumps on high performance canopies. These notes certainly do not attempt to teach you how to fly this or any other parachute. They simply describe how we feel the canopy behaves. Full Glide Speed: The Stiletto is slightly faster than a Sabre, but not enou"
+ },
+ "main/performance-designs/Stiletto Line Trim Chart 190.pdf": {
+  "pages": 1,
+  "bytes": 33807,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 Inches Centimeters ST-190 ST-190 A1 142 5/8 362.3 A1-B1 2 1/2 6.4 A1-C1 10 3/4 27.3 A1-D1 20 5/8 52.4 A2 142 5/8 362.3 A2-B2 2 1/2 6.4 A2-C2 10 3/4 27.3 A2-D2 20 5/8 52.4 A3 142 5/8 362.3 A3-B3 2 1/2 6.4 A3-C3 10 3/4 27.3 A3-D3 20 5/8 52.4 A4 143 1/4 363.9 A4-B4 3 5/8 9.2 A4-C4 13 33.0 A5 143 1/8 363.5 A5-B5 3 3/8 8.6 A5-C5 11 27.9 LST 109 7/8 279.1 A5-UST1 16 3/4 42.5 A5-UST3 12 7/8 32.7 A5-UST4 11 27.9 A5-UST6 12 7/8 32.7 B STAB SLK 1/2 1.3 C STAB SLK 1 2.5 BK-TOG* 24 61.0 23\" Chord 58.4 Chord 31\" Span 78.7 Span *Due to development methodology, the finished BK-TOG dimensions may not scale *Refer to Document MAN-018 or MAN-019 for measuring sliders Channel Slider LINE TRIM CHART FOR 1 97532468 A1 B1 C1 D1 A2 B2 C2 D2 A3 B3 C3 D3 A4 A5 B5 C5 B4 C4 A1 B1 C1 D1 D2 C2 B2 A2 A3 B3 C3"
+ },
+ "main/performance-designs/Stiletto Line Trim Chart 89-170.pdf": {
+  "pages": 1,
+  "bytes": 36760,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 ST-089 ST-097 ST-107 ST-120 ST-135 ST-150 ST-170 ST-089 ST- 097 ST-107 ST-120 ST-135 ST-150 ST-170 A1 97 3/4 100 7/8 106 5/8 112 3/4 120 126 134 3/8 248.3 256.2 270.8 286.4 304.8 320.0 341.3 A1-B1 1 3/4 1 7/8 1 7/8 2 1/8 2 1/4 2 5/8 2 1 /2 4.4 4.8 4.8 5.4 5.7 6.7 6.4 A1-C1 6 3/4 7 1/8 7 3/4 7 3/4 8 1/4 8 7/8 9 1 /2 17.1 18.1 19.7 19.7 21.0 22.5 24.1 A1-D1 13 3/8 14 14 5/8 15 3/4 16 5/8 17 7/ 8 18 5/8 34.0 35.6 37.1 40.0 42.2 45.4 47.3 A2 97 3/4 100 7/8 106 5/8 112 3/4 120 126 134 3/8 248.3 256.2 270.8 286.4 304.8 320.0 341.3 A2-B2 1 3/4 1 7/8 1 7/8 2 1/8 2 1/4 2 5/8 2 1 /2 4.4 4.8 4.8 5.4 5.7 6.7 6.4 A2-C2 6 3/4 7 1/8 7 3/4 7 3/4 8 1/4 8 7/8 9 1 /2 17.1 18.1 19.7 19.7 21.0 22.5 24.1 A2-D2 13 3/8 14 14 5/8 15 3/4 16 5/8 17 7/ 8 18 5/8 34.0 35.6 37.1 40.0 42.2 45.4 47.3 A3 97 3/4 1"
+ },
+ "main/performance-designs/Storm Flight Characteristics (FC-0014).pdf": {
+  "pages": 6,
+  "bytes": 3985696,
+  "text": "FC-0014 Rev. 0 Page 1 of 6 FC-0014 Rev. 0 Page 2 of 6 FC-0014 Rev. 0 Page 3 of 6"
+ },
+ "main/performance-designs/Storm Line Trim Chart 120-230.pdf": {
+  "pages": 1,
+  "bytes": 410053,
+  "text": "Performance Designs, Inc. 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 TF/TK-120 TF/TK-135 TF/TK-150 TF/TK-170 TF/TK-190 TF/TK-210 TF/TK-230 TF/TK-120 TF/TK-135 TF/TK-150 TF/TK-170 TF/TK-190 TF/TK-210 TF/TK-230 A1 107 1/8 110 112 1/2 119 1/4 125 1/2 131 1/2 137 1/8 272.1 279.4 285.9 302.8 318.8 333.9 348.3 A1-B1 2 3/4 2 7/8 3 3 1/8 3 3/8 3 1/2 3 5/8 7.0 7.3 7.5 8.0 8.5 8.9 9.3 A1-C1 8 5/8 9 1/8 9 3/4 10 3/8 11 11 5/8 12 1/8 21.9 23.2 24.7 26.4 27.9 29.4 30.8 A1-D1 17 1/8 18 1/2 19 3/4 21 22 3/8 23 1/2 24 5/8 43.5 47.0 50.0 53.5 56.7 59.8 62.7 A2 107 109 7/8 112 1/2 119 1/4 125 1/2 131 1/2 137 1/4 271.8 279.1 285.8 302.8 318.9 334.1 348.6 A2-B2 2 3/4 2 7/8 3 3 1/8 3 3/8 3 1/2 3 5/8 7.0 7.3 7.5 8.0 8.5 8.9 9.2 A2-C2 8 1/2 9 1/8 9 3/4 10 3/8 11 11 1/2 12 1/8 21.6 23.2 24.6 26.2 27.8 29.3 30.7 A2-D2 17 1/8 18 1/2 19 5/8 21 22 1/4 23 1/2 24 5/8 43.5 47."
+ },
+ "main/performance-designs/Storm Line Trim Chart 97-107.pdf": {
+  "pages": 1,
+  "bytes": 531900,
+  "text": "Performance Designs, Inc. 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 TF/TK-097 TF/TK-107 TF/TK-097 TF/TK-107 A1 102 1/8 104 3/8 259.4 265.1 A1-B1 2 1/2 2 5/8 6.4 6.7 A1-C1 7 5/8 8 19.4 20.3 A1-D1 15 1/8 16 38.4 40.6 A2 102 1/8 104 3/8 259.4 265.1 A2-B2 2 1/2 2 5/8 6.4 6.7 A2-C2 7 5/8 8 19.4 20.3 A2-D2 15 1/8 16 38.4 40.6 A3 102 104 1/4 259.1 264.8 A3-B3 2 3/8 2 1/2 6.0 6.4 A3-C3 7 1/8 7 1/2 18.1 19.1 A3-D3 14 1/4 15 1/8 36.2 38.4 A4 101 7/8 104 1/4 258.8 264.8 A4-B4 2 1/2 2 1/2 6.4 6.4 A4-C4 6 3/8 6 3/4 16.2 17.1 A4-D4 12 3/4 13 5/8 32.4 34.6 CA1 101 1/2 104 1/4 257.8 264.8 CA1-CB1 2 5/8 2 3/4 6.7 7.0 CA1-C1 8 1/4 8 3/4 21.0 22.2 CA1-D1 15 3/4 16 3/4 40.0 42.5 LST 73 5/8 74 3/8 187.0 188.9 A4-UST1 2 3/4 2 7/8 7.0 7.3 A4-UST2 1 1/2 1 1/2 3.8 3.8 A4-UST3 3 5/8 3 7/8 9.2 9.8 A4-UST4 6 3/4 7 17.1 17.8 B STAB SLK 1/2 1/2 1.3 1.3 C STAB SLK 1 1 2.5 2.5"
  },
  "main/performance-designs/Tail Pocket and Retractable Bridle Instructions.pdf": {
   "pages": 5,
@@ -1654,6 +2070,16 @@
   "pages": 5,
   "bytes": 3200768,
   "text": "CN-0127 Rev. 0 Page 1 of 5 CN-0127 Rev. 0 Page 2 of 5 CN-0127 Rev. 0 Page 3 of 5"
+ },
+ "main/performance-designs/Valkyrie Flight Characteristics and FAQ (FC-0003).pdf": {
+  "pages": 4,
+  "bytes": 211917,
+  "text": "FC-0003 Rev B Page 1 of 4 Valkyrie Flight Characteristics and Frequently Asked Questions Introduction When we approached this project, we wanted to take the power of the Peregrine and make it more applicable to every day jumpers. While the focus of the Peregrine was maximum performance for competitive canopy piloting and sub terminal deployments, the focus for this wing was on both opening and flight performance. We tried many combinations of fabric and number of cells, and finally decided on a full zero porosity seven cell canopy. Not only is the Valkyrie a powerful machine, but it’s simply a blast to fly. We are excited to finally share our new toy with others. Valkyrie Features 7-cell design (with inflatable stabilizers/wingtips) Tail ribs (reduces aerodynamic drag and gives you more lift; improves low speed performance) Similar planform and look as the Peregrine Freefall canopy with "
+ },
+ "main/performance-designs/Valkyrie Line Trim Chart 67-111.pdf": {
+  "pages": 1,
+  "bytes": 47261,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 VK-067 VK-071 VK-075 VK-079 VK-084 VK-090 VK-096 VK-103 VK- 111 VK-067 VK-071 VK-075 VK-079 VK-084 VK-090 VK-096 VK-103 VK-111 A1 98 3/4 101 3/8 103 7/8 106 1/4 109 1/4 112 5/8 115 7/8 1 19 5/8 123 3/4 251.0 257.5 263.8 269.9 277.4 286.1 294.4 303 .9 314.3 A1-B1 1 1/2 1 5/8 1 5/8 1 5/8 1 3/4 1 3/4 1 7/8 1 7/8 2 3.9 4. 0 4.2 4.3 4.4 4.5 4.7 4.9 5.0 A1-C1 6 3/4 7 7 1/4 7 3/8 7 5/8 7 7/8 8 1/8 8 1/2 8 3/4 17.3 1 7.8 18.3 18.8 19.4 20.1 20.8 21.5 22.4 A1-D1 11 3/8 11 3/4 12 12 3/8 12 3/4 13 1/4 13 3/4 14 1/4 14 3/4 28.8 29.7 30.6 31.4 32.5 33.7 34.8 36.2 37.6 A2 98 5/8 101 1/4 103 3/4 106 1/8 109 1/8 112 1/2 115 3/4 1 19 1/2 123 5/8 250.6 257.1 263.4 269.6 277.0 285.7 294.1 303 .6 314.0 A2-B2 2 2 1/8 2 1/8 2 1/8 2 1/4 2 3/8 2 3/8 2 1/2 2 5/8 5.1 5. 3 5.4 5.5 5.7 5.9 6.1 6.3 6.5 A2-C2"
  },
  "main/performance-designs/Velocity 75-120 Line Trim Chart.pdf": {
   "pages": 1,
@@ -1679,6 +2105,31 @@
   "pages": 1,
   "bytes": 46488,
   "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 VN-089 VN-097 VN-107 VN-120 VN-135 VN-150 VN-170 VN-089 VN- 097 VN-107 VN-120 VN-135 VN-150 VN-170 A1 102 5/8 107 1/8 112 1/2 119 1/8 126 3/8 133 1/8 141 3/4 260.7 272.0 285.7 302.6 320.9 338.2 360.1 A1-B1 2 7/8 2 7/8 3 1/8 3 1/2 3 1/4 3 3/4 4 7.3 7.4 8.1 8. 8 8.4 9.7 10.2 A1-C1 8 1/4 8 1/2 9 9 1/2 10 1/8 10 5/8 11 3/8 20.9 21.7 22.9 24.2 25.6 27.1 28.8 A1-D1 15 15 5/8 16 5/8 17 3/8 18 1/4 19 1/2 20 5/8 38.0 39.6 42.1 44.3 46.4 49.7 52.5 A2 102 5/8 107 1/8 112 1/2 119 1/8 126 3/8 133 1/8 141 3/4 260.7 272.0 285.7 302.6 320.9 338.2 360.1 A2-B2 2 7/8 2 7/8 3 1/8 3 1/2 3 1/4 3 3/4 4 7.3 7.4 8.1 8. 8 8.4 9.7 10.2 A2-C2 8 1/4 8 1/2 8 7/8 9 1/2 10 10 5/8 11 1/4 20.8 21.6 22.7 24.0 25.5 26.9 28.7 A2-D2 14 7/8 15 1/2 16 3/8 17 1/4 18 1/8 19 3/8 20 5/8 37.9 39.4 41.7 44.0 46.1 49.4 52.3 A"
+ },
+ "main/performance-designs/Wing Loading Interpretations.pdf": {
+  "pages": 2,
+  "bytes": 55115,
+  "text": "Performance Designs, Inc. 1300 E. International Speedway Blvd DeLand, FL 32724 USA Tel: +1 (386) 738 2224 | Fax: +1 (386) 734 8297 www.performancedesigns.com CN-0089 Rev. 0 1 of 2 Wing Loading Chart Interpretation PD provides canopy sizing charts to help you select the size and type of canopy you will enjoy the most. We divide these sizing charts into categories based on the type of canopy, its size, and your exit weight. These categories indicate the level of skill and experience necessary to successfully operate a particular model/size at a particular wing loading. Since jump numbers are not a good indication of a person's canopy piloting abilities, there is no specific number of jumps associated with any of the categories. It is possible for someone with very few jumps to have a great understanding of canopy flight, just as there are people with many jumps who have never taken the tim"
+ },
+ "main/performance-designs/Zero Flight Characteristics.pdf": {
+  "pages": 11,
+  "bytes": 620236,
+  "text": "1300 E. International Speedway Blvd • DeLand, FL 32724 USA Tel: +1.386.738.2224 • Fax: +1.734.8297 • www.performancedesigns.com MAN-0034 REV.A Page 1 of 11 Performance Characteristics This document describes the opening, flying, and landing characteristics of the Zero in comparison to a similarly sized Classic or Parafoil . This will help potential users of the Zero learn as much as possible about the canopy before deciding to jump it. The Zero is intended primarily for precision accuracy, but is also perfectly suited for demonstration jumps, and can certainly be used for fun jumping. It is designed for use by pilots who consider themselves proficient in flying landing patterns to a 10-meter diameter circle or smaller (i.e., the 5 -meter foam/air mat “tuffet” used for competition). If this doesn’t describe you, keep jumping and keep learning, but do not attempt precision accuracy with th"
+ },
+ "main/performance-designs/Zero Line Trim Chart 205-255.pdf": {
+  "pages": 1,
+  "bytes": 49804,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 ZE-205 ZE-215 ZE-225 ZE-235 ZE-245 ZE-255 ZE-205 ZE-215 ZE- 225 ZE-235 ZE-245 ZE-255 A1 97 7/8 100 102 1/8 104 1/4 106 1/4 108 1/8 248.7 254.2 25 9.5 264.6 269.7 274.7 A1-B1 4 7/8 5 5 1/8 5 1/4 5 3/8 5 3/8 12.4 12.7 13.0 13.3 13.5 13.8 A1-C1 15 7/8 16 1/4 16 5/8 17 17 1/4 17 5/8 40.2 41.2 42.1 43 .0 43.9 44.8 A1-D1 28 3/4 29 3/8 30 1/8 30 3/4 31 3/8 32 72.9 74.7 76.4 78 .1 79.8 81.4 A2 97 7/8 100 102 1/8 104 1/4 106 1/4 108 1/8 248.7 254.2 25 9.5 264.6 269.7 274.7 A2-B2 4 7/8 5 5 1/8 5 1/4 5 3/8 5 3/8 12.4 12.7 13.0 13.3 13.5 13.8 A2-C2 15 7/8 16 1/4 16 5/8 17 17 1/4 17 5/8 40.2 41.2 42.1 43 .0 43.9 44.8 A2-D2 28 3/4 29 3/8 30 1/8 30 3/4 31 3/8 32 72.9 74.7 76.4 78 .1 79.8 81.4 A3 97 7/8 100 102 1/8 104 1/4 106 1/4 108 1/8 248.7 254.2 25 9.5 264.6 269.7 274.7 A3-B3 4 7/8 5 5 1/8 "
+ },
+ "main/performance-designs/Zero Line Trim Chart 265-305.pdf": {
+  "pages": 1,
+  "bytes": 58530,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 ZE-265 ZE-275 ZE-285 ZE-295 ZE-305 ZE-265 ZE-275 ZE-285 ZE- 295 ZE-305 A1 110 1/8 112 114 7/8 116 3/4 118 1/2 279.6 284.4 291.7 296 .4 301.0 A1-B1 5 1/2 5 5/8 5 3/4 5 3/4 5 7/8 14.0 14.3 14.5 14.8 15.0 A1-C1 18 18 1/4 17 5/8 17 7/8 18 1/4 45.6 46.5 44.7 45.5 46.3 A1-D1 32 5/8 33 1/4 32 7/8 33 1/2 34 83.0 84.6 83.5 85.0 86.5 A2 110 1/8 112 114 7/8 116 3/4 118 1/2 279.6 284.4 291.7 296 .4 301.0 A2-B2 5 1/2 5 5/8 5 3/4 5 3/4 5 7/8 14.0 14.3 14.5 14.8 15.0 A2-C2 18 18 1/4 17 5/8 17 7/8 18 1/4 45.6 46.5 44.7 45.5 46.3 A2-D2 32 5/8 33 1/4 32 7/8 33 1/2 34 83.0 84.6 83.5 85.0 86.5 A3 110 1/8 112 114 7/8 116 3/4 118 1/2 279.6 284.4 291.7 296 .4 301.0 A3-B3 5 1/2 5 5/8 5 3/4 5 3/4 5 7/8 14.0 14.3 14.5 14.8 15.0 A3-C3 18 18 1/4 17 5/8 17 7/8 18 1/4 45.6 46.5 44.7 45.5 46.3 A3-D3 32 5/8 33 "
+ },
+ "main/performance-designs/Zero Line Trim Chart 315-325.pdf": {
+  "pages": 1,
+  "bytes": 57393,
+  "text": "Performance Designs, Inc 1300 E Int'l Speedway Blvd DeLand FL 32724 Telephone: 386-738-2224 Fax: 386-734-8297 Measurement in Inches ZE-315 ZE-325 ZE-315 ZE-325 A1 120 1/4 122 A1 305.5 310.0 A1-B1 6 6 1/8 A1-B1 15.2 15.4 A1-C1 18 1/2 18 3/4 A1-C1 47.0 47.7 A1-D1 34 5/8 35 1/8 A1-D1 87.9 89.3 A2 120 1/4 122 A2 305.5 309.9 A2-B2 6 6 1/8 A2-B2 15.2 15.4 A2-C2 18 1/2 18 3/4 A2-C2 47.0 47.7 A2-D2 34 5/8 35 1/8 A2-D2 87.9 89.3 A3 120 1/4 122 A3 305.5 309.9 A3-B3 6 6 1/8 A3-B3 15.2 15.4 A3-C3 18 1/2 18 3/4 A3-C3 47.0 47.7 A3-D3 34 5/8 35 1/8 A3-D3 87.9 89.3 A4 118 119 5/8 A4 299.6 304.0 A4-B4 1 1/2 1 1/2 A4-B4 3.7 3.8 A4-C4 10 3/4 10 7/8 A4-C4 27.3 27.7 A4-D4 14 3/4 15 A4-D4 37.4 38.0 A4-UST1 36 5/8 37 1/4 A4-UST1 93.0 94.5 A4-UST2 36 5/8 37 1/4 A4-UST2 93.0 94.5 A4-UST3 36 5/8 37 1/4 A4-UST3 93.0 94.5 A4-UST4 36 5/8 37 1/4 A4-UST4 93.0 94.5 A4-UST5 36 5/8 37 1/4 A4-UST5 93.0 94.5 LST 68 1/4 69 "
  },
  "main/performance-designs/Zero Manual.pdf": {
   "pages": 14,
@@ -1925,10 +2376,20 @@
   "bytes": 415668,
   "text": "1 FAA-S-8081-25C U.S. Department of Transportation Federal Aviation Administration PARACHUTE RIGGER Practical Test Standards November 2023 FLIGHT STANDARDS SERVICE Washington, DC 20591 2 FOREWORD FAA-S-8081-25C, Parachute Rigger Practical Test Standards is published by the FAA to establish the standards for parachute rigger practical tests. FAA inspectors and designated examiners shall conduct practical tests in compliance with these standards. Instructors and applicants should find these standards helpful in practical test preparation. FAA-S-8081-25C supersedes FAA-S-8081-25B, Parachute Rigger Practical Test Standards, dated 2012. 3 Major Enhancements to Version FAA-S-8081-25C • Introduction: o Updated “General Information” section o Updated “PTS Concept” section o Updated “Use of the PTS” section o Updated “How to Conduct the Practical Tests” section o Updated “Additional Ratings” sect"
  },
+ "rigging/faa/AC 90-66C Non-Towered Airport Flight Operations.pdf": {
+  "pages": 28,
+  "bytes": 1970280,
+  "text": "U.S. Department of Transportation Federal Aviation Administration Advisory Circular Subject: Non-Towered Airport Flight Operations Date: 6/6/23 AC No: 90-66C Initiated by: AFS-800 Change: 1 PURPOSE OF THIS ADVISORY CIRCULAR (AC). This AC calls attention to regulatory requirements, recommended operations, and communications procedures for operating at an airport without a control tower or an airport with a control tower that operates only part time. It recommends traffic patterns, communications phraseology, and operational procedures for use by aircraft, lighter-than-air aircraft, gliders, parachutes, rotorcraft, and ultralight vehicles. This AC stresses safety as the primary objective in these operations. This AC is related to Title 14 of the Code of Federal Regulations (14 CFR) part 1, § 1.1 (traffic pattern), and part 91, § 91.13 (C areless or Reckless Operation), § 91.113 (R ight -of"
+ },
  "rigging/faa/Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Ri.pdf": {
   "pages": 145,
   "bytes": 32410196,
   "text": "Airman Knowledge Testing Supplement for Aviation Maintenance Technician – General, Airframe, and Powerplant; and Parachute Rigger U.S. Department of Transportation FEDERAL AVIATION ADMINISTRATION Flight Standards Service 2018"
+ },
+ "rigging/faa/Parachute Rigger Handbook Change 1 (changed pages only).pdf": {
+  "pages": 81,
+  "bytes": 4159073,
+  "text": "Change 1 (December 2015) Parachute Rigger Handbook U.S. Department of Transportation FEDERAL AVIATION ADMINISTRATION Flight Standards Service August 2015"
  },
  "sport/Aerodyne Karma.pdf": {
   "pages": 30,
@@ -1991,9 +2452,9 @@
   "text": "HARNESS/CONTAINER SYSTEM (AC100-3) OWNER’S MANUAL THE UNINSURED PEREGRINE MANUFACTURING INC 330 DAY STREET | BROOKLYN CT | 06234 | USA | 860-333-1461 WWW.PEREGRINEMFGINC.COM PMI-FALKYN REV 1.0 22APR2022 ii TABLE OF CONTENTS TABLE OF CONTENTS .......................................................... ii WARNING ................................................................................... ii THANK YOU .............................................................................. iii CONTACT US ............................................................................ iii USING THIS MANUAL ........................................................... iv CONVENTIONS ........................................................................ iv MANUAL REVISION HISTORY ............................................. v TECHNICAL SPECIFICATIONS ............................................ 1 OPE"
  },
  "sport/Racer 2k3.pdf": {
-  "pages": 45,
-  "bytes": 10919500,
-  "text": "SERIAL # OWNERS MANUAL Racer/2K3®, Racer/Trainer®, Racer/Tan dem®, Racer/Delta® PARACHUTE LABORATORIES INC. d.b.a. JUMP SHACK 1665 LEXINGTON AVE. SUITE 106 DELAND, FL. USA 32724 Art work by Nancy LaRiviere & Sandy Williams Ta ble of Con tentsGENERAL ...................................... 3 INTRODUCT ION ....................... 3 WARNING ........................... 3 DISCLAI MER ......................... 3 ABOUT THE MANUAL .................... 4 COPYRIGHTS ......................... 4 DATE OF MANUFAC TURER / SER IAL NUMBE R .... 4 OPERATIONAL LIMITATIONS ................... 5 TECHNI CAL DATA ...................... 5 MODIFYING YOUR RACE R ................. 5 COMPATIBI LITY ....................... 5 Pin Space Chang e in Res erve Fr ee Bag ............ 6 NEW DEPLOYME NT BAGS ................. 6 AngelFire Reserv e: ....................... 6 OPERATIONAL CHARACTE RISTICS ............. 7 GENERAL "
+  "pages": 51,
+  "bytes": 9523259,
+  "text": "SERIAL # SST/Racer ® OWNERS MANUAL Racer/2K3™, Racer/ Elite™, SST/ Racer, Racer/Trainer, Racer/Tandem, Racer/Tactical, AngelFire/Nighthawk Reserve PARACHUTE LABORATORIES INC. 1665 LEXINGTON A VE. SUITE 106 DELAND, FL. USA 32724 Art work by Nancy LaRiviere & Sandy Williams Ta ble of Con tents G E N E R A L .......................................3 I N T R O D U C T I O N ........................3 W A R N I N G ...........................3 D I S C L A I M E R ..........................3 ABOUT THE MANUAL . . . . . . . . . . . . . . . . . . . . 4 C O P Y R I G H T S .........................4 S E R I A L N U M B E R .......................4 O P E R A T I O N A L L I M I T A T I O N S...................5 T E C H N I C A L D A T A ......................5 M O D I F Y I N G Y O U R R A C E R .................5 C O M P A T I B I L I T Y.......................5 ANGELFIRE RESERVE . . . . . . . . . ."
  },
  "sport/Rigging Innovations Curv 2.0.pdf": {
   "pages": 77,
@@ -2085,6 +2546,11 @@
   "bytes": 16027302,
   "text": ""
  },
+ "sport/aerodyne/Miniforce System (three-ring release redesign article).pdf": {
+  "pages": 5,
+  "bytes": 2111825,
+  "text": "“Re-designing the three-ring release system” Author: Ian Bellis Over the passed several years we have heard and read about individuals that have had difficulty in breaking away from their main parachute. The accounts describe individuals that, much to their dismay, have encountered forces on their cutaway handles that were beyond their capability to pull. Many speculations have been offered regarding the cause of this phenomenon. Possible explanations have included: high “g” loading, higher wing loadings, smaller, more elliptical canopies, twisted risers, etc., etc. No one has a definitive answer. In 1998 however, The Relative Workshop commissioned a re-evaluation of the mini three-ring release system. The result of this study was a better understanding, and a new specification for the manufacture of three-ring systems. The adoption of cable housings (plastic or metal) in the risers, has"
+ },
  "sport/aerodyne/Packing Instructions Semi Stowless Bag.pdf": {
   "pages": 1,
   "bytes": 1126205,
@@ -2145,6 +2611,11 @@
   "bytes": 14535418,
   "text": "Butler Personnel Parachutes P.O. Box 6098 1820 Loudon Avenue, N.W. Roanoke, VA 24017-0098 www.butlerparachutes.com Phone: 540-342-2501 FAX: 540-342-4037 info@butlerparachutes.com Document Number: 50-1012 Revision C January 10, 2025 Butler Parachute Systems, Inc. High Speed Deployment Bag Assembly and Packing Instructions Butler Parachute Systems - Deployment Bag Assembly & Packing Document Number: 50-1012Revision C - January 2025 Page • 2 Issue Description Date Approving Authority 1.0 Initial Release 1/1/00 Manley Butler 2.0 Revision A 3/25/19 Roberto Montañez 3.0 Revision B 7/7/20 Roberto Montañez 3.0 Revision C 1/10/25 Roberto Montañez Title Back Pack Assembly and Packing Instructions The portion of the text affected by the changes to the preceding released document are indicated by a black vertical bar in the left outer margins of the page. List of Effective Changes 7 ................"
  },
+ "sport/butler/Lumbar Support Option User Sheet.pdf": {
+  "pages": 1,
+  "bytes": 1078646,
+  "text": "Butler Parachute Systems, Inc., P.O. BOX 6098, 1820 Loudon Ave., N.W., Roanoke, VA 24017 540-342-2501 Email: sales@butlerparachutes.com, www.butlerparachutes.com The lumbar support option on your parachute is adjustable. Move the pad vertically to the area of your back that you want to support. The movable pad can be filled with various amounts and density of foam to provide the desired support The pad comes with two layers of foam installed. The pad can be filled with additional layers of material to provide the desired support. Always be sure to install the foam so the yellow piece of foam will be against your back with the pink piece of foam behind it. These two pieces are glued together and should always be against your back when the pad is installed on the parachute. yellow piece on this side Butler Parachutes Lumbar Support Option Part Number: 701102"
+ },
  "sport/butler/SMARTChute Operations Manual.pdf": {
   "pages": 18,
   "bytes": 2049405,
@@ -2159,6 +2630,11 @@
   "pages": 28,
   "bytes": 10203068,
   "text": "Document Number: 50-1050 Revision C January 10, 2025 Butler Parachute Systems, Inc Butler Seat Type Personnel Parachute Container Assembly and Packing Instructions Butler Parachute Systems, Inc. P.O. Box 6098 1820 Loudon Avenue, N.W. Roanoke, VA 24017-0098 www.butlerparachutes.com Phone: 540-342-2501 FAX: 540-342-4037 info@butlerparachutes.com Butler Parachute Systems - Seat Pack Assembly & Packing Document Number: 50-1050Revision C - January 2025 Page • 2 Issue Description Date Approving Authority 0.1 Baseline Document 7/15/98 XX 1.0 Initial Release 1/1/00 Manley Butler 2.0 Revision A 2/30/18 Roberto Montañez 3.0 Revision B 2/20/19 Roberto Montañez 4.0 Revision C 1/10/25 Roberto Montañez Title Seat Pack Assembly and Packing Instructions The portion of the text affected by the changes to the preceding released document are indicated by a black vertical bar in the left outer margins of th"
+ },
+ "sport/butler/Sheepskin Care.pdf": {
+  "pages": 1,
+  "bytes": 115076,
+  "text": "Butler Parachute Systems, Inc., P.O. BOX 6098, 1820 Loudon Ave., N.W., Roanoke, VA 24017 540-342-2501 Email: sales@butlerparachutes.com, www.butlerparachutes.com Sheepskin Care Your sheepskin is chrome tanned and may be machine washed. However, for most purposes, basic cleaning should require only brushing (a pet brush is ideal) and vacuuming. Severe heat can damage sheepskin, resulting in shrinking and hardening of pelts. Do not use alkaline products to clean sheepskin. For mild cleaning: 1. Sponge clean with water and a mild detergent. 2 Comb the wool while wet and air-dry skins away from artificial or excessive heat. 3. Skins may tend to crimp after washing. If a straight hair appearance is preferred, brush fleece with a pet brush. For deeper cleaning: 1. Machine wash in warm water not exceeding 110 degrees F (90 degrees C). Using hotter water may shrink the seat cover 2. Use only pur"
  },
  "sport/butler/Static Line Installation Instructions.pdf": {
   "pages": 12,
@@ -2184,6 +2660,31 @@
   "pages": 1,
   "bytes": 122513,
   "text": "Butler Personnel Parachutes P.O. Box 6098 1820 Loudon Avenue, N.W. Roanoke, VA 24017-0098 Butler Parachute Systems High Speed - Custom Fit www.butlerparachutes.com Phone: 540-342-2501 FAX: 540-342-4037 info@butlerparachutes.com Activating the Capewell Canopy Release Grab the front cover of the release with your thumb and your index ﬁ nger. Hook your thumb through the cable loop. Pull the cover out and down to expose the cable loop. NEVER RELEASE THE CANOPY WHILE YOU ARE IN THE AIR. ONLY RELEASE THE CANOPY AFTER YOU HAVE LANDED AND ARE ON THE GROUND OR IN THE WATER. RELEASING THE CANOPY WHILE YOU ARE IN THE AIR WILL CAUSE SERIOUS INJURY OR DEATH.WARNING July 2009 - IR Pull the cable loop until the canopy riser releases."
+ },
+ "sport/jump-shack/AngelFire Reserve Canopy Specification Sheet.pdf": {
+  "pages": 1,
+  "bytes": 133305,
+  "text": "ANGELFIRE RESERVE CANOPY DEDICATED SPECIFICATION SHEET Configuration 7-cell rectangular reserve Certification TSO-C23 C and/or D Construction Inserted-rib construction with integrated, load- dissipating line attachment tabs Pack-volume update Latest material technology reduced pack volume approximately 12%-15% Model P/N Cells Area (sq ft) Chord (ft) Span (ft) Aspect Ratio Peak Force Pack Vol. (cu in) AngelFire 97 11001 7 97 6.5 15.5 2.32 3465 286 AngelFire 114 11002 7 114 6.9 16.0 2.32 3465 312 AngelFire 125 11003 7 125 7.8 17.5 2.32 3465 312 AngelFire 150 11004 7 150 8.3 18.0 2.32 3465 390 AngelFire 160 110041 7 160 9.0 19.1 2.32 3465 364 AngelFire 180 11005 7 180 9.25 19.5 2.32 3465 416 AngelFire 200 11006 7 200 9.75 20.6 2.32 3465 468 AngelFire 228 11007 7 228 10.4 22.0 2.32 3465 520 AngelFire 245 11008 7 245 10.8 22.75 2.32 3800 546 AngelFire 280 11009 7 280 11.5 24.3 2.32 3800 598 A"
+ },
+ "sport/jump-shack/BaseX Canopy Specification Sheet.pdf": {
+  "pages": 1,
+  "bytes": 132504,
+  "text": "BASEX CANOPY DEDICATED SPECIFICATION SHEET Configuration 7-cell BASE canopy Aspect ratio 2.3 Lift-to-drag ratio 3:1 +/- Material 0-3 cfm Silktique uncoated calendered 1.1 oz ripstop (F-111)+ Line type Dacron 550-650 Wing loading Recommendation depends on landing area Size (sq ft) PL Part Number Exit Wt Expert (lb) Exit Wt Expert (kg) Exit Wt Novice (lb) Exit Wt Novice (kg) Span (ft) Chord (ft) Pack Vol. (cu in) 180 12102 162 73.48 90 40.82 16.3 8.2 468 200 12103 180 81.65 120 54.43 21.0 9.6 520 228 12104 205 92.99 140 63.50 22.7 10.4 598 245 12105 220 99.79 150 68.04 23.3 10.7 650 266 12106 239 108.41 160 72.57 23.7 11.2 700 280 12107 252 114.31 170 77.11 24.9 11.4 728 300 12108 270 122.47 180 81.65 25.0 11.9 754 Performance note: The BaseX is specifically designed for fast, on-heading openings at sub-terminal speeds and may also be packed for terminal openings. BaseX canopy features: • "
+ },
+ "sport/jump-shack/FireBolt Main Parachute Specification Sheet.pdf": {
+  "pages": 1,
+  "bytes": 347455,
+  "text": "FIREBOLT ELLIPTICAL MAIN PARACHUTE SPORT MAIN CANOPY SPECIFICATIONS Cells 9 Aspect ratio 2.67:1 Lift-to-drag ratio Approx. 4:1 (varies with wing loading) Materials Hybrid 0-3 CFM Silktique / zero- porosity Ultrasil, or full zero-porosity Ultrasil Line type Spectra 500-725 Design True elliptical planform; 3-D CAD scaling; formed leading edge; split braking system Size (sq ft) Ship Wt. (lb) Pack Vol. (cu in) Expert Exit Wt. (lb) Expert Exit Wt. (kg) Novice Exit Wt. (lb) Novice Exit Wt. (kg) Span (ft) Longest Chord (ft) Avg. Chord (ft) Aspect Ratio PL Part No. 84 7 260 168 76.20 N/R N/R 14.93 6.26 5.64 2.67:1 12202 92 7 286 175 79.38 N/R N/R 15.67 6.37 5.87 2.67:1 12203 101 7 290 180 81.65 90 40.82 16.41 6.88 6.20 2.67:1 12204 110 7 296 195 88.45 95 43.09 17.10 7.17 6.46 2.67:1 12205 119 8 312 210 95.26 105 47.63 17.69 7.41 6.66 2.67:1 12206 128 8 325 225 102.06 110 49.90 18.37 7.70 6.94 2."
+ },
+ "sport/jump-shack/PLI Ram Air Canopy Owners Manual.pdf": {
+  "pages": 24,
+  "bytes": 11891798,
+  "text": "SERIAL # RAM AIR CANOPY OWNERS MANUAL Tandem Main & Reserve, BlackHawk Main & Reserve, NightHawk Main & Reserve AngelFire Reserve, Mentor, Basix, FireBolt PARACHUTE LABORATORIES INC. 1665 LEXINGTON A VE. SUITE 106 DELAND, FL. USA 32724 Table of Contents GENERAL ....................................... 3 INTRODUCTION ........................ 3 WARNING ........................... 3 DISCLAIMER .......................... 3 ABOUT THE MANUAL .................... 3 COPYRIGHTS ......................... 3 SERIAL NUMBER ....................... 4 TECHNICAL DATA ...................... 4 .................................. 4 OPERATIONAL LIMITATIONS ................... 5 CYCLIC INSPECTIONS .................... 5 PERSONNEL QUALIFICATIONS .............. 5 MAINTENANCE & ...................... 5 REPAIR PROCEDURES ................... 5 ASSEMBLY ...................................... 6 PARTS LIST ............"
+ },
+ "sport/jump-shack/Parachute Laboratories Egress System Technical and User Information.pdf": {
+  "pages": 2,
+  "bytes": 205401,
+  "text": "Parachute Laboratories, Inc. | 1657 Lexington Ave., DeLand, FL 32724 | 386 -734-5867 | sales@plabsinc.com | www.plabsinc.com EGRESS SYSTEM SUPPLEMENTAL TECHNICAL, FITTING & USER INFORMATION When the normal way out is no longer an option. The Parachute Laboratories Egress System is a purpose-built emergency parachute system intended to provide a supplemental, last-resort escape capability for appropriately trained and equipped users when conventional evacuation routes from elevated structures are no longer achievable. IMPORTANT SAFETY NOTICE This system is supplemental emergency equipment. It does not replace required exits, stairwells, fire-protection systems, emergency action plans, or instructions from fire and emergency-response authorities. Site-specific deployment procedures, anchor requirements, minimum operating parameters, and exit techniques must be established for the installat"
  },
  "sport/mars/ATL-15 (ATL-88-90-1A) Emergency Parachute User Manual.pdf": {
   "pages": 40,
@@ -2337,7 +2838,7 @@
  },
  "sport/paratec/NEXT Container Sizing Chart (container size vs reserve and main pack volume).pdf": {
   "pages": 3,
-  "bytes": 322656,
+  "bytes": 320007,
   "text": "Containersize Part- number Packvol. Reserve Reserve alt Reserve neu V3 Freebag Größe Packvol. Haupt Maincanopies (Vectran) max. weight backpad size Res. Loop (cm)* NENS-1X 30101 200 Speed 120 Speed 120 / 135 XS / NENX 230 FQ 97, RG 87 Velo 34 115 kg 17 × 10 12 NENSX 30101 200 Speed 120 Speed 120 / 135 XS / NENX 260 RG 97, X-fire 109, FQ 110, Velo 111, 103 115 kg 17,5 × 10,5 12 NENX 30101 200 Speed 120 Speed 120 / 135 XS / NENX 300 NRG 120, FQ 120, RG 107, X-fire 119 115 kg 18,5 × 10,5 12 NENS-1 30102 240 Speed 120 / 135 Speed 135 / 150 S / NEN 260 FQ 110, RG 97, X-fire 109, Velo 111 115 kg 17 × 11 12 NENS 30102 240 Speed 120 / 135 Speed 135 / 150 S / NEN 300 NRG 120, FQ 120, RG 107, X-fire 119 115 kg 18 × 11 12 NEN 30103 240 Speed 135 Speed 150 S / NEN 330 Sabre 135, FQ 135, X- fire 139, Saphire 149 115 kg 19 × 11 12 NV 1SX 30104 270 Speed 150 Speed 150 M / NV 1 330 Sabre 135, FQ 135, X-"
  },
  "sport/paratec/NEXT Millennium Tandem Closing the Main Container.pdf": {
@@ -2352,7 +2853,7 @@
  },
  "sport/paratec/RDS Slider System Manual (Handbuch - Manual, German and English).pdf": {
   "pages": 16,
-  "bytes": 2431707,
+  "bytes": 2416442,
   "text": "Warnung! Dieses RDS Slider System wurde konstruiert und entwickelt um vor Erreichen der vollständigen Freifallgeschwindigkeit verwendet zu werden. Warning! The RDS slider system was designed and developed to be used only at sub-terminal canopy deployment speeds. Achtung! Dieses RDS Slider System wurde eigens für Systeme der PARATEC Fallschirmbau – Technik – Service – Vertrieb GmbH Verkehrslandeplatz Saarlouis-Düren 66798 Wallerfangen entwickelt und getestet. Für die Verwendung in Verbindung mit anderen Herstellern wird keine Haftung übernommen. Note! This RDS slider system was only developed and tested to be used with systems of the PARATEC Fallschirmbau – Technik – Service – Vertrieb GmbH Verkehrslandeplatz Saarlouis-Düren 66798 Wallerfangen. For any other use no liability can be assumed. PARATEC RDS Handbuch /Manual 0 Inhaltsverzeichnis Contents Komplettübersicht Complete overview 1 RD"
  },
  "sport/paratec/Speed 2000 Reserve Owners Manual (Owners Manual - Betriebshandbuch, English and German).pdf": {
@@ -2375,10 +2876,20 @@
   "bytes": 1661128,
   "text": "RI Curv Owner’ s Manual Updated 12/2015 1 Rigging Innovations Owner’ s Manual Harness and Container System RI Curv Owner’ s Manual Updated 12/2015 2 Warning 1. Training and/or experience are required to lower the risk of serious bodily injury or death. NEVER use this equipment unless you have: A. Read the warning label and completed a “controlled program of instruction” in the use of this parachute assembly. - OR- B. Read the warning label and all appropriate owners / flight manuals, packing instructions and completed at least 100 ram-air parachute jumps. 2. Lower the risk of death, serious injury, canopy damage and hard openings by never exceeding the limits shown on the warning label. Warning labels may be found in the following locations • Ram-air parachute- center cell top skin at trailing edge. • Harness/container system-backpad. RI Curv Owner’ s Manual Updated 12/2015 3 Warning BOD"
  },
+ "sport/rigging-innovations/How Do You Define Rig Performance.pdf": {
+  "pages": 3,
+  "bytes": 16355,
+  "text": "How Do You Define Rig Performance? by Sandy Reid PERFORMANCE That elusive product that everyone claims to have, but is difficult to measure by any standard. For both you and me, defining canopy performance is relatively easy. The openings must be easy (a subjective term), consistent and clean. Flight performance must be to the level that the owner wants, depending on his or her needs. The landings must be smooth, controllable, consistent and tip-toe every time and finally, packing should be easy, consistent, and straight forward. However, rig performance is considerably more subjective. There are certain functional criteria that are mandatory in a rig to receive certification. It must work every time. The operation of its components have been tested and shown to function as designed. The design must serve the purpose. Unless the end result is a rig that addresses the needs of a style or "
+ },
  "sport/rigging-innovations/How to stow the brakes on RI swoop risers.pdf": {
   "pages": 2,
   "bytes": 272578,
   "text": "HOW TO STOW THE BRAKES ON RI SWOOP RISERS 1. There are 2 rings on swoop risers: an upper ring that the brake line goes through and a lower ring that will be used to stow the brakes. 2. Push the cat-eye through the lower ring. 3. Put the toggle tab through the cat eye 4. Stow toggle tabs in keepers"
+ },
+ "sport/rigging-innovations/PIA Canopy Volume Chart (PIA canopy study TS-104.18).pdf": {
+  "pages": 11,
+  "bytes": 25320,
+  "text": "PIA CANOPY STUDY TS-104.18 Manufacturer Model DOM Volume Line Fabric Area ADVANCED PARA SYS BOGY 178R 93/03 392 SPECTRA 170 ADVANCED PARA SYS LASER 250R 90/10 574 DACRON 247 ADVANCED PARA SYS LASER 7R 92/12 550 DACRON 221 ADVANCED PARA SYS LASER 9R 91/10 715 DACRON 290 ADVANCED PARA SYS LAZER 7R 92/12 550 DACRON 221 ADVANCED PARA SYS RASCAL 202 94/04 422 DACRON 201 ADVANCED PARA SYS RASCAL 262 91/10 643 DACRON 259 ADVANCED PARA SYS RASCAL 9 91/10 611 DACRON 228 AERODYNE RESEARCH AR11 120 92/10 460 SPECTRA 117 AERODYNE RESEARCH AR11 120 92/07 414 SPECTRA 119 AERODYNE RESEARCH AR11 140 92/11 538 SPECTRA 136 AERODYNE RESEARCH AR11 160 92/12 481 SPECTRA 158 AERODYNE RESEARCH AR11 160 93/04 516 SPECTRA 157 AERODYNE RESEARCH AR11 160 92/11 592 SPECTRA 156 AERODYNE RESEARCH AR11 180 93/04 515 SPECTRA 171 AERODYNE RESEARCH AR11 180 93/01 563 SPECTRA 174 AERODYNE RESEARCH AR7 163 93/07 579 DACRON"
  },
  "sport/rigging-innovations/PMP 1254 Telesis 2 RSL sleeve.pdf": {
   "pages": 3,
@@ -2500,6 +3011,11 @@
   "bytes": 1563168,
   "text": "RI CPX Owner’ s Manual Updated 12/2015 1 Rigging Innovations Owner’ s Manual Harness and Container System RI CPX Owner’ s Manual Updated 12/2015 2 Warning 1. Training and/or experience are required to lower the risk of serious bodily injury or death. NEVER use this equipment unless you have: A. Read the warning label and completed a “controlled program of instruction” in the use of this parachute assembly. - OR- B. Read the warning label and all appropriate owners / flight manuals, packing instructions and completed at least 100 ram-air parachute jumps. 2. Lower the risk of death, serious injury, canopy damage and hard openings by never exceeding the limits shown on the warning label. Warning labels may be found in the following locations • Ram-air parachute- center cell top skin at trailing edge. • Harness/container system-backpad. RI CPX Owner’ s Manual Updated 12/2015 3 Warning BODY F"
  },
+ "sport/sun-path/Cutaway Cable Trim R2.pdf": {
+  "pages": 1,
+  "bytes": 40351,
+  "text": ""
+ },
  "sport/sun-path/MOJO packing instructions.pdf": {
   "pages": 5,
   "bytes": 469647,
@@ -2595,6 +3111,11 @@
   "bytes": 1831358,
   "text": "Instruct-079 Rev 0 6/5/2025 Instruct-079 MDS Installation Modular Comfort System (MCS) Installation Instructions Instruct-079 Rev 0 6/5/2025 Instruct-079 MDS Installation PARTS REQUIRED: 1. Removeable Cummerbund P/N 012-018-018 S12 P/N 012-018-019 S13 2. Removeable Shoulder Pads P/N 012-018-016 S12 P/N 012-018-017 S13 3. MCS Locking Cable-Upper P/N 045-017-006 4. MCS Locking Cable- Lower P/N 045-017-007 5. Back Pad Removeable Shoulder pad Soft Link (x2) P/N 012-015-005 2. 1. 3. 4. 5. Instruct-079 Rev 0 6/5/2025 Instruct-079 MDS Installation Step 1 Identify the upper locking cable with the single cable. Thread each part of the cable through the upper Type-3 channels on the back pad as shown. Push Cables through until they exit at the back pad edge. The swage section should be centered between the two cable channels when installed. Upper Cable Channel Upper Cable Channel Cable swage"
  },
+ "sport/upt/Mutant Seat Extenders Explained.pdf": {
+  "pages": 1,
+  "bytes": 60041633,
+  "text": "S e a t E x t e n d e r s S o f t L i n k s S l i n k s ( s t a n d a r d ) D o u b l e S l i n k s 1 o p e n , 1 c l o s e d 1 . 5 ” D o u b l e S l i n k s 2 o p e n 2 . 5 ” S e a t E x t e n d e r 2 . 5 ” S e a t E x t e n d e r 3 . 5 ” S e a t E x t e n d e r 4 . 5 ”"
+ },
  "sport/upt/PIA Canopy Volume Chart.pdf": {
   "pages": 11,
   "bytes": 27393,
@@ -2675,10 +3196,20 @@
   "bytes": 67138,
   "text": "1645 Lexington Avenue DeLand, FL 32724-2106 USA ! Telephone 386 736 7589 ! Fax 386 734 7537 ! www.relativeworkshop.com Relative Workshop ! rws@relativeworkshop.com 1:1 This chart was designed to give you an idea which main and reserve canopies are compatible with one another in the Vector II harness and container system. If you already have a preference for certain canopies, then look up the pack volume in Appendix B and determine if the canopies will fit in the same rig. If not, then another main or reserve must be selected. If your Vector will be fitted with an AAD, you need to add 45cu.in. for a FXC and 11 cu.in for a Cypres to the reserve pack volume. Both Appendix A and B should serve as a reference only when determining which specific Vector II container will best fit your canopies. Many factors influence a canopyís pack volume, such as humidity, temperature, color of fabric, exper"
  },
+ "sport/upt/Vector 3 Main Canopy Packing Procedures and Tips (INSTRUCT-017).pdf": {
+  "pages": 8,
+  "bytes": 1164125,
+  "text": "INSTRUCT-017 Rev 1 10/23/2010 MAIN CANOPY PACKING PROCEDURES AND TIPS INTRODUCTION The Vector 3 is compatible with almost every ram-air canopy in use today. The Vector 3 is available with a variety of main container sizes. Consult with the United Parachut e Technologies or your dealer to ensure compatibility between the pack volume of your m a i n c a n o p y a n d y o u r V e c t o r 3 . Failure to follow manufacturer’s recommendations regarding proper canopy sizing (i.e., using oversized or undersized canopy volumes) may create a situation such as a pilot-chute-in tow or a premature opening of the main container. PACKING THE MAIN CONTAINER These Vector 3 packing instructions do not include instruct ions on how to pack the main canopy. Instructions for packing the main canopy can be found in the canopy ow ner’s manual. These procedures and tips begin with the canopy already in the bag a"
+ },
  "sport/upt/Vector 3 Main Packing Tips (INSTRUCT-004).pdf": {
   "pages": 3,
   "bytes": 181740,
   "text": "VECTOR 3 & MICRON PACKING TIPS & TRICKS ____________________________________ 1645 Lexington Avenue DeLand, FL 32724-2106 USA w Telephone 386 736 7589 w Fax 386 734 7537 www.uptvector.com Rigging Loft w rigging@uptvector.com INSTRUCT-004 Rev. 0 Page 1 of 3 Order of Importance: 1. Functionally safe and airworthy 2. Comfortable 3. Good looking Whether you pro-pack over the shoulder or on the floor: Ø Lay the canopy out on its side and pull all of the cell’s high points even before starting the pack job. Ø This reduces the amount of work required to flake the canopy and produce a neat, orderly pack job with good bulk distribution. Make all of your folds as neat and wrinkle free as possible. Ø Less wrinkles = less bulk=easier, neater pack job Use packing weights and tension techniques to keep the canopy under control at all times. Ø Develop handling methods which allow you to work on one sect"
+ },
+ "sport/upt/Vector 3SE Reserve Pin Cover Flap Replacement (INSTRUCT-065).pdf": {
+  "pages": 5,
+  "bytes": 1466751,
+  "text": "INSTRUCT-065 REV 1 Page 1 of 5 6/25/2026 INSTRUCT-065 V3SE Reserve Pin Cover Installation REV 1.docx VECTOR 3SE RESERVE PIN COVER FLAP REPLACEMENT Overview Removal and replacement of the Vector3SE Reserve Pin Cover Flap. This work must be performed by an FAA Certified Master Rigger or foreign equivalent. Please notify UPT once this work has been completed. Machines/Tools required Single needle 301 sewing machine Bartack machine - 42 stitch Zig zag – 304 or 308 (optional) Snips or scissors Seam ripper Lighter Pliers Screwdriver Awl (optional) Clamping tool for clamp (optional). Materials E thread Materials Supplied by UPT 1 x Replacement Reserve Pin Cover (RPC) 1 x Housing Clamp P/N: MIS-H-1EAR CLAMP 1 x 9/16” Type-webbing Optional Wax handmaking thread (not supplied by UPT) INSTRUCT-065 REV 1 Page 2 of 5 6/25/2026 INSTRUCT-065 V3SE Reserve Pin Cover Installation REV 1.docx Procedure Befo"
  },
  "sport/upt/Vector II Manual.pdf": {
   "pages": 84,
@@ -2688,6 +3219,11 @@
  "sport/upt/Wonderhog Manual.pdf": {
   "pages": 16,
   "bytes": 3744644,
+  "text": ""
+ },
+ "sport/upt/Wonderhog Student Manual.pdf": {
+  "pages": 94,
+  "bytes": 33300869,
   "text": ""
  },
  "sport/velocity/3-Ring Release Cable Trim Procedure (Product Modification Procedure).pdf": {
@@ -2940,6 +3476,11 @@
   "bytes": 3808668,
   "text": "Rev 0 09351 - 5/30/2003 2:121 TANDEM VECTOR 2 OWNER’S MANUAL Disclaimer - No Warranty Because of the unavoidable danger associated with the use of this parachute system, the manufacturer makes no warranty, either expressed or implied. The rig is sold with all its faults and without any warranty of fitness for any purpose. Manufacturer also disclaims any liability in tort for damages, direct or consequential, including personal injuries, resulting from a malfunction or from a defect in design, material, workmanship, or manufacturing whether caused by negligence on the part of the manufacturer or otherwise. By using this rig, or allowing it to be used by others, the buyer waives any liability for personal injuries or other damages arising from such use. If the buyer declines to waiver liability on the part of the manufacturer, buyer may obtain a full refund of the purchase price by returni"
  },
+ "tandem/wings/Wings Tandem Operations Manual.pdf": {
+  "pages": 70,
+  "bytes": 7972482,
+  "text": "v1.2a April 2015 Operations Manual WINGS TANDEM SYSTEMS, Inc. 6520 Fort King Road Zephyrhills, FL 33542 Ph: 813-417-8666 WingsTandem.com E-mail: office@WingsTandem.com i 1. Introduction ............................................................................................................... 2. Equipment Features .................................................................................................. 3. Currency Requirements .............................................................................................. 4. Discipline .................................................................................................................. 5. Who Can Jump? ........................................................................................................ 6. Standard Tandem Procedures ................................................................................"
+ },
  "uspa/A License Proficiency Card 2-page.pdf": {
   "pages": 2,
   "bytes": 253435,
@@ -2962,18 +3503,18 @@
  },
  "uspa/Application Foreign Affiliate.pdf": {
   "pages": 4,
-  "bytes": 238305,
-  "text": "Initial Application as a Foreign Affiliate Group Member of United States Parachute Association, Inc. (\"USPA\") The information you provide in this application will be used for listings for the Foreign Affiliate in USPA publications including Parachutist and USPA’ s online directory. ❏ Check here if you do not want the DZ included in a mailing list occasionally sold by USPA. Name of DZ (as you want it published): Airport Name: Airport’s City: Airport State/Country: DZ Latitude: DZ Longitude: DZ Physical Address: City: State/Country and Postal Code: Weekday Phone: Weekend Phone: Web Address: Email Address: DROP ZONE INFORMATION (TO BE PUBLISHED) Distance from Major City/Metro Area (miles/kilometers): Direction (north, south, east, west): City/Metro Area: Distance to Nearest Hotel (miles/kilometers): Number and Type of Aircraft Used at DZ on a Regular Basis: Instructional Programs Offered (p"
+  "bytes": 263553,
+  "text": "1 24-07 Initial Application as a USPA International Affiliate Drop Zone of United States Parachute Association, Inc. (\"USPA\") The information you provide in this application will be used for listings for International Affiliate Drop Zone listings in USPA publications including Parachutist and USPA’ s online directory.  Check here if you do not want the DZ included in a mailing list occasionally sold by USPA. DROP ZONE INFORMATION (TO BE PUBLISHED) Distance from Major City/Metro Area (miles/kilometers): ________________Direction (north, south, east, west): ________________________ City/Metro Area: _____________________________________________Distance to Nearest Hotel (miles/kilometers): ________________ Number and Type of Aircraft Used at DZ on a Regular Basis: _______________________________________________________________ Instructional Programs Offered (please check):  AFF  IAD  SL "
  },
  "uspa/Application Group Membership.pdf": {
   "pages": 6,
-  "bytes": 327860,
-  "text": "21-02 United States Parachute Association® 5401 Southpoint Centre Boulevard Fredericksburg, Virginia 22407 (540) 604-9740 | (540) 604-9741 (fax) uspa.org | groupmembers@uspa.org Initial Application for Group Membership in the United States Parachute Association, Inc. (\"USPA\") The information you provide in this application will be used for listings for the Group Member in USPA publications including Parachutist and USPA’ s on-line Group Member directory. Check here if you do not want the DZ included in a mailing list occasionally sold by USPA. DROP ZONE INFORMATION (TO BE PUBLISHED) DROP ZONE INFORMATION (TO BE PUBLISHED) Name of DZ (as you want it published): ______________________________________________________________________________ Airport Name: _________________________________________________________________________________________________ Airport’s City: ________________________"
+  "bytes": 287304,
+  "text": "24-07 United States Parachute Association® 5401 Southpoint Centre Boulevard Fredericksburg, Virginia 22407 (540) 604-9740 | (540) 604-9741 (fax) uspa.org | groupmembers@uspa.org Initial Application for Group Membership in the United States Parachute Association, Inc. (\"USPA\") The information you provide in this application will be used for listings for the Group Member in USPA publications including Parachutist and USPA’ s on-line Group Member directory. Check here if you do not want the DZ included in a mailing list occasionally sold by USPA. DROP ZONE INFORMATION (TO BE PUBLISHED) DROP ZONE INFORMATION (TO BE PUBLISHED) Name of DZ (as you want it published): ______________________________________________________________________________ Airport Name: _________________________________________________________________________________________________ Airport’s City: ________________________"
  },
  "uspa/Application S&TA Waiver.pdf": {
   "pages": 2,
-  "bytes": 188708,
-  "text": "United States Parachute Association Safety and Training Advisor Drop Zone Waiver Form A Safety and Training Advisor may waive any or all of the Basic Safety Requirements indicated below. Each waivered item should include an explanation of why the waiver has been issued and deemed acceptable by the Safety and Training advisor. This waiver shall remain in place indefinitely until the drop zone changes ownership or location. Once the form is completed, the Safety and Training Advisor should keep one copy on file at the drop zone, send a copy to the appropriate USPA regional director, and send a copy to the director of safety and training at USPA Headquarters. Date Safety and Training Advisor Name Safety and Training Advisor Membership Number Drop Zone Name Drop Zone Address City State Zip Code Items which may be waived by the Safety and Training Advisor include the following: 2-1 G.6. Stude"
+  "bytes": 101320,
+  "text": "USPA Safety and Training Advisor Drop Zone Waiver Form Page 1 of 2 23-12 A Safety and Training Advisor may waive any or all of the Basic Safety Requirements indicated below. Each waivered item should include an explanation of why the waiver has been issued and deemed acceptable by the Safety and Training advisor. This waiver shall remain in place indefinitely until the drop zone changes ownership or location. Once the form is completed, the Safety and Training Advisor should keep one copy on file at the drop zone, send a copy to the appropriate USPA regional director, and send a copy to the director of safety and training at USPA Headquarters. Date: Safety and Training Advisor Name: Safety and Training Advisor Membership Number: Drop Zone Name: Drop Zone Address: City: State Zip Code Items which may be waived by the Safety and Training Advisor include the following: 2-1 G.6. Students tra"
  },
  "uspa/Application Waiver Request.pdf": {
   "pages": 1,
@@ -2997,12 +3538,12 @@
  },
  "uspa/Award Wings.pdf": {
   "pages": 1,
-  "bytes": 463593,
+  "bytes": 185874,
   "text": "UNITED STATES PARACHUTE ASSOCIATION 5401 Southpoint Centre Boulevard Fredericksburg, VA 22407-2612 (540) 604-9740 | (540) 604-9741 (Fax) membership@uspa.org AFTER CERTIFICATE HAS BEEN ISSUED, ADDITIONAL PINS OR THOSE FOR HIGHER AWARD LEVELS MAY BE PURCHASED. EMAIL MEMBERSHIP@USPA.ORG TO PURCHASE PINS. OTHER SPECIAL INSTRUCTIONS Please provide the instruction on where to send the award(s). The Regional Director often makes the presentation at a suitable event so that the accomplishment can be recognized publicly. Photos may be submitted to Parachutist magazine under the Submissions tab at parachutistonline.com.  Use the information provided above.  Use the information provided below. ZIP CODESTATE MAILING ADDRESS CITY NAME OF APPLICANT (RECIPIENT) AS IT IS TO APPEAR ON THE CERTIFICATE COUNTRY CODE | | SHIPPING AND MAILING INFORMATION SHIPPING AND MAILING INFORMATION || JUMP WINGS FREEFA"
  },
  "uspa/B Canopy Piloting Proficiency Card.pdf": {
   "pages": 1,
-  "bytes": 85433,
+  "bytes": 86128,
   "text": "Jump 1 : Braked T urns, Accuracy, And Flare Evaluation • Collapse slider and loosen chest strap. • Inspect the canopy’s steering lines while in full flight, with the brakes released. • Practice flare technique based on the canopy type. • Braked turns • Pattern and landing Jump 2: Flight Cycle And Crosswind Landings • Flight Cycle Exercises • Braked Flares • Crosswind landing Jump 3: Stalls • Stall-practice procedure-perform above deci- sion altitude ʵ Stall using toggles ʵ Stall using rear risers • Three-quarter-braked turns • Choose a target for landing and execute a down- wind, base, and final approach into the wind Jump 4: Rear-Riser T urns And Flares • Rear-riser turns with brakes stowed • Rear-riser turns with brakes unstowed, keep- ing toggles in your hands • Rear-riser flares with brakes unstowed, keep- ing toggles in your hands Jump 5: Long Spot • Exit the aircraft at 5,000 feet "
  },
  "uspa/B-D License Application.pdf": {
@@ -3067,13 +3608,13 @@
  },
  "uspa/Proficiency Card AFF.pdf": {
   "pages": 2,
-  "bytes": 69636,
-  "text": "candidate: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA AFF Instructor Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this Proficiency Card. Sign-off dates may not be more than 12 months old as of the course start date. Many requirements may be performed in conjunction with a USPA AFF Instructor Rating Course. Verifying Officials: Use this form to record that the candidate has met all neces- sary requirements for the USPA AFF Instructor rating. The level of official verification is indicated with each requirement. Each of the under- signed certifies that he or she has personally verified those qualifications listed. *Current USPA Instructors need not meet starred requirements. AFF INSTRUCTOR RATING COURSE PROFICIENCY CARD PRIOR TO ARRIVAL AT THE USPA IN"
+  "bytes": 82806,
+  "text": "24-07 Candidate: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA AFF Instructor Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this Proficiency Card. Sign-off dates may not be more than 12 months old as of the course start date. Many requirements may be performed in conjunction with a USPA AFF Instructor Rating Course. Verifying OffiCials: Use this form to record that the candidate has met all necessary requirements for the USPA AFF Instructor rating. The level of official verification is indicated with each requirement. Each of the undersigned certifies that he or she has personally verified those qualifications listed. *Current USPA Instructors need not meet starred requirements. **Current instructors do not need to meet this FJC requirement if they have"
  },
  "uspa/Proficiency Card Coach.pdf": {
   "pages": 2,
-  "bytes": 64493,
-  "text": "CANDIDATE: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA Coach Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this proficiency card. Sign-off dates prior to the course may not be more than 12 months old as of the course start date. Many requirements may be performed in conjunction with a USPA Coach Rating Course. Verifying Officials: Use this form to record that the candidate has met all necessary requirements for the USPA Coach rating. The level of official verification is indicated with each requirement. Each of the undersigned certifies that he or she has personally verified those qualifications listed. PRIOR TO ARRIVAL AT THE USPA INSTRUCTOR RATING COURSE: 1. Correctly answered at least 80% of the questions on the USPA Coach Examination. Course exami"
+  "bytes": 77683,
+  "text": "24-07 CANDIDATE: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA Coach Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this proficiency card. Sign-off dates prior to the course may not be more than 12 months old as of the course start date. Many requirements may be performed in conjunction with a USPA Coach Rating Course. Verifying Officials: Use this form to record that the candidate has met all necessary requirements for the USPA Coach rating. The level of official verification is indicated with each requirement. Each of the undersigned certifies that he or she has personally verified those qualifications listed. PRIOR TO ARRIVAL AT THE USPA INSTRUCTOR RATING COURSE: 1. Correctly answered at least 80% of the questions on the USPA Coach Examination. Course"
  },
  "uspa/Proficiency Card Examiner.pdf": {
   "pages": 2,
@@ -3082,8 +3623,8 @@
  },
  "uspa/Proficiency Card IADSL.pdf": {
   "pages": 2,
-  "bytes": 65476,
-  "text": "candidate: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA IAD and Static-Line Instructor Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this proficiency card. Sign-off dates may not be more than 12 months old as of the course start date. Many requirements may be performed in conjunction with a USPA IAD or Static-Line Instructor Rating Course. Verifying Officials: Use this form to record that the candidate has met all necessary requirements for the USPA IAD or Static-Line Instructor rating. The level of official verification is indicated with each requirement. Each of the undersigned certifies that he or she has personally verified those qualifications listed. *Current USPA Instructors need not meet starred requirements. IAD AND STATIC-LINE INSTRUCTOR RATI"
+  "bytes": 82026,
+  "text": "24-07 Candidate: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA IAD and Static-Line Instructor Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this proficiency card. Sign-off dates may not be more than 12 months old as of the course start date. Many requirements may be performed in conjunction with a USPA IAD or Static-Line Instructor Rating Course. Verifying OffiCials: Use this form to record that the candidate has met all necessary requirements for the USPA IAD or Static-Line Instructor rating. The level of official veri- fication is indicated with each requirement. Each of the undersigned certifies that he or she has personally verified those qualifications listed. *Current USPA Instructors need not meet starred requirements. **Current instructors do no"
  },
  "uspa/Proficiency Card IRM Evaluation.pdf": {
   "pages": 6,
@@ -3107,8 +3648,8 @@
  },
  "uspa/Proficiency Card Tandem.pdf": {
   "pages": 2,
-  "bytes": 71339,
-  "text": "candidate: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA Tandem Instructor Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this proficiency card. Sign-off dates may not be more than 12 months old as of the course start date. Many requirements may be performed in conjunction with a USPA Tandem Instructor Rating Course. Course only requirements must be completed within 12 months of the start of the course. Verifying Officials: Use this form to record that the candidate has met all necessary requirements for the USPA Tandem Instructor rating. The level of official verification is indicated with each requirement. Each of the undersigned certifies that he or she has personally verified those qualifications listed. *Current USPA Instructors need not meet starre"
+  "bytes": 78779,
+  "text": "26-03 Candidate: Refer to the rating requirements listed in the Introduction and Orientation section of the USPA Tandem Instructor Rating Course outline in the USPA Instructional Rating Manual. Some requirements are listed there alone, and some are listed only on this proficiency card. Sign-off dates may not be more than 12 months old as of the course start date. Many require- ments may be performed in conjunction with a USPA Tandem Instructor Rating Course. Course only requirements must be completed within 12 months of the start of the course. Verifying OffiCials: Use this form to record that the candidate has met all necessary requirements for the USPA Tandem Instructor rating. The level of official verification is indicated with each requirement. Each of the undersigned certifies that he or she has personally verified those qualifications listed. *Current USPA Instructors need not mee"
  },
  "uspa/S&TA Handbook.pdf": {
   "pages": 23,
@@ -3125,6 +3666,11 @@
   "bytes": 9327846,
   "text": "Chapters UNITED STATES PARACHUTE ASSOCIATION SKYDIVER’S COMPETITION MANUAL OFFICIAL PUBLICATION OF THE U.S. PARACHUTE ASSOCIATION The competition will be conducted under the authority granted by the United States Parachute Association, according to the regulations of the Skydiver’s Competition Manual, as approved by the Board of Directors. All participants accept these rules and the USPA regulations as binding by registering in the competition. USPA AUTHORITY SKYDIVER’S COMPETITION MANUAL | NOVEMBER 2026 Table of Contents Chapters Chapter 1: USPA National Skydiving Championships General Competition Rules Chapter 2: USPA Judging Program Chapter 3: State, National And International Record Reporting Procedures Chapter 4: United States Parachute Team and Delegations Chapter 5: USPA Nationals Site Selection Chapter 6: International Parachuting Activities Chapter 7: USPA National Collegiate Sk"
  },
+ "uspa/Skydiving Aircraft Operations Manual.pdf": {
+  "pages": 8,
+  "bytes": 2404725,
+  "text": "United States P arachute Association © 2011 Skydiving Aircraft OPERATIONS MANUAL PHOTO BY JEFF JOHNSON USPA | Skydiving Aircraft Operations Manual 2 SECTION 1: General Information Introduction The sport of skydiving is defined as exiting an aircraft in flight, falling free and descending under a canopy. Although this is what skydivers do, it is not exclusively what the skydiving industry is all about. Skydiving operations include not only the jumping itself, but all the other activities involved in making a safe jump possible. Since skydiving began, the individual jumper has focused his attention on preparing for the jump, experiencing the chal - lenge and the thrill, and getting ready to do it all again. Most jumpers recognize that this process involves risk, but that risk is not limited to the jump itself. It also involves boarding an aircraft and riding to exit altitude. While aircraf"
+ },
  "uspa/Taking Parachutes Along (TSA letter, misc_tsaletter.pdf).pdf": {
   "pages": 1,
   "bytes": 128698,
@@ -3134,11 +3680,5 @@
   "pages": 13,
   "bytes": 381808,
   "text": "• USPA Drop Zone Compliance and Safety Inspection Checklist - 1 of 13 USPA Drop Zone Compliance and Safety Inspection Checklist Purpose of the Checklist This comprehensive checklist is designed to evaluate a drop zone’s alignment with United States Parachute Association (USPA) regulations, including the Basic Safety Requirements (BSRs), FAA Part 105, and policies outlined in the SIM, IRM, S&TA Handbook, Governance Manual, and Safety Management System (SMS) framework. Some checklist items also reflect recognized industry best practices that, while not explicitly documented in USPA publications, support enhanced safety and operational consistency. While the checklist can serve as a tool to verify basic compliance, it is intended primarily as a framework for thoughtful review and ongoing improvement. Rather than simply marking items as complete or incomplete, drop zone owners and managers a"
- },
- "bulletins/upt/PSB-2-230505.pdf": {
-  "pages": 8,
-  "bytes": 814291,
-  "title": "",
-  "text": "SERVICE BULLETIN Date: 5/23/2005 Service Bulletin #: PDSBLTN­002, RWSBLTN­230505 Subject: Inspection of Tandem VTC­III reserves (VR­360) A Line Attachments and Steering Lines. Status: MANDATORY IDENTIFICATION: Relative Workshop Tandem 360 reserve part number VTCIII, manufactured by Performance Designs Inc., Group­A: Built on or after July 1, 2003 in serial number range VR360­004801 to VR360­005353. Group­B: Built prior to the date range specified above, in serial number VR­360­000001 to VR­360­ 004800 BACKGROUND: I. A­Line Attachment Tab During a routine final inspection of a VR­360 reserve, a discrepancy was discovered in the positioning of the leading edge A­line tab bartack. The resulting investigation indicated it is likely other VR­360 reserves within Group A may have passed through our system without detection of this shift in positioning, and may have been placed in service. The resulting misalignment may affect the structural integrity of the A line attachments. Therefore inspection of VR­360 canopies in the date range specified above as “Group A” is mandatory at or before the next repack, or 120 days whichever comes first. As an additional precaution, all VR­360s in “Group B” must be inspected during the next repack. Canopies from either group passing this inspection may be returned to service. Note: Part of the investigation of this A­line tab alignment shift involved field inspections and various strength testing on these line tabs. The inspections helped identify "
  }
 }
