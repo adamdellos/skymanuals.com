@@ -7,6 +7,7 @@
 // Signed in (the My Rig / dashboard sign-in), a briefing can be saved to the account's "My demo jumps":
 // the owner edits it without the key, it stays after the jump, and it can be copied for the next one.
 require '/home/skymanuals/reminders/account.php';
+ac_db();   // makes sure team_briefs.owner_sub exists before it is read below
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: no-referrer');
@@ -21,7 +22,8 @@ if ($edit && !tb_can_edit($b, $k)) $k = '';
 $err = ''; $msg = '';
 $OK = ['new' => 'Your briefing is ready. Copy the team link below and send it to everyone on the jump.', 'saved' => 'Saved. Everyone with the team link sees the changes.',
        'plan' => 'The plan from the planner is now part of this briefing.', 'claimed' => 'Saved to My demo jumps on your dashboard. It stays after the jump, and you can copy it for the next one.',
-       'copied' => 'A copy of that jump, ready for a new date. Set the date and time on target in the planner below.', 'file' => 'File added.', 'gone' => 'File removed.', 'deleted' => 'Briefing deleted.'];
+       'copied' => 'A copy of that jump, ready for a new date. Set the date and time on target in the planner below.', 'file' => 'File added.', 'gone' => 'File removed.', 'deleted' => 'Briefing deleted.',
+       'travel' => 'Your travel is on the briefing. You can change it from this device any time.', 'travel-gone' => 'Travel line removed.'];
 if (isset($_GET['ok'], $OK[$_GET['ok']])) $msg = $OK[$_GET['ok']];
 function here($b, $k, $ok = '', $hash = '') { return '/winds/demo/team/?b=' . $b . '&k=' . $k . ($ok ? '&ok=' . $ok : '') . $hash; }
 function go($u) { header('Location: ' . $u, true, 303); exit; }
@@ -72,6 +74,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($edit && $a === 'delfile') {
         tb_del_file($b['id'], (string)($_POST['f'] ?? ''));
         go(here($b['id'], $k, 'gone', '#t-files'));
+    } elseif ($b && in_array($a, ['tt_add', 'tt_save', 'tt_del'], true)) {   // travel: anyone with the team link adds their own line
+        $back = '/winds/demo/team/?b=' . $b['id'] . ($edit && $k !== '' ? '&k=' . $k : '');
+        $t = $a === 'tt_add' ? null : tt_get($b['id'], (int)($_POST['tid'] ?? 0));
+        $f = tt_clean($_POST);
+        if (!empty($_POST['website'])) go($back . '#t-travel');
+        elseif ($a !== 'tt_add' && (!$t || !($edit || tt_mine($t)))) $err = 'Only the person who added that line, or the organizer, can change it.';
+        elseif ($a === 'tt_del') { tt_delete($t); go($back . '&ok=travel-gone#t-travel'); }
+        elseif ($f['name'] === '') $err = 'Please add your name.';
+        elseif ($f['arrive'] === '') $err = 'Please add when you expect to arrive.';
+        elseif ($f['depart'] !== '' && $f['depart'] < $f['arrive']) $err = 'Leaving is before arriving. Check the dates.';
+        elseif ($a === 'tt_add' && !rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 20, 3600, 'tt')) $err = 'Too many from here in the last hour. Please try again later.';
+        elseif ($a === 'tt_add' && !tt_add($b['id'], $f)) $err = 'This briefing has as many travel lines as we keep. Ask the organizer to remove old ones.';
+        else { if ($t) tt_update($t, $f); go($back . '&ok=travel#t-travel'); }
     } elseif ($edit && $a === 'delete') {
         tb_delete($b['id']);
         go('/winds/demo/team/?ok=deleted');
@@ -79,6 +94,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 function nl($s) { return nl2br(rm_h($s)); }
+
+// ---- Travel: who arrives when, where everyone stays, who leaves when ----
+function tt_when($dt) { return $dt ? date('D M j, g:i a', strtotime($dt)) : ''; }
+function tt_form($b, $k, $a, $t, $label) {
+    $t = $t ?: ['name' => '', 'arrive' => '', 'arrive_how' => '', 'hotel' => '', 'depart' => '', 'depart_how' => '', 'phone' => '', 'notes' => ''];
+    return '<form method="post" action="/winds/demo/team/"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="' . $a . '">'
+        . (isset($t['id']) ? '<input type="hidden" name="tid" value="' . (int)$t['id'] . '">' : '') . '<div class="t-grid">'
+        . inp('tname', 'Your name', $t['name'], 'text', ' maxlength="60" required')
+        . inp('arrive', 'Arriving (local time)', $t['arrive'], 'datetime-local', ' required')
+        . inp('arrive_how', 'How: flight number, or driving from', $t['arrive_how'], 'text', ' maxlength="80" placeholder="AA 1234 into PHX, or driving from Tucson"')
+        . inp('hotel', 'Hotel', $t['hotel'], 'text', ' maxlength="120" placeholder="Hampton Inn, Casa Grande"')
+        . inp('depart', 'Leaving (local time)', $t['depart'], 'datetime-local')
+        . inp('depart_how', 'How you leave', $t['depart_how'], 'text', ' maxlength="80" placeholder="WN 567 from PHX"')
+        . inp('tphone', 'Phone on the day (optional)', $t['phone'], 'tel', ' maxlength="30"')
+        . inp('tnotes', 'Notes (optional)', $t['notes'], 'text', ' maxlength="200" placeholder="Need a ride from the airport"') . '</div>'
+        . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
+        . '<button class="rm-btn ok">' . $label . '</button></form>';
+}
+function travel_box($b, $d, $edit, $k) {
+    $list = tt_list($b['id']);
+    $v = '<h2 id="t-travel">Travel</h2><p class="meta">Everyone adds their own arrival, hotel and departure, so the organizer sees who is in when. Anyone with the team link can see these lines.</p>';
+    // when the team needs to be there: the meet time, else the time on target, on the jump date
+    $need = $d['date'] ? $d['date'] . 'T' . ($d['meet_time'] ?: ($d['tot'] ?: '23:59')) : '';
+    if ($list) {
+        $late = array_filter($list, function ($t) use ($need) { return $need && $t['arrive'] > $need; });
+        $last = end($list); reset($list);
+        $hotels = array_count_values(array_filter(array_map(function ($t) { return $t['hotel']; }, $list)));
+        $v .= '<p><b>' . count($list) . '</b> travelling. ' . ($last['arrive'] ? 'Last in: <b>' . rm_h($last['name']) . '</b>, ' . rm_h(tt_when($last['arrive'])) . '.' : '')
+            . ($late ? ' <span class="rm-due over">' . count($late) . ' arriving after the ' . ($d['meet_time'] ? 'meet time' : 'time on target') . '</span>' : '') . '</p>';
+        if (count($hotels) > 0) { arsort($hotels); $v .= '<p class="meta">Hotels: ' . implode(' &middot; ', array_map(function ($h, $n) { return '<a href="https://www.google.com/maps/search/?api=1&amp;query=' . rawurlencode($h) . '" target="_blank" rel="noopener">' . rm_h($h) . '</a> (' . $n . ')'; }, array_keys($hotels), $hotels)) . '</p>'; }
+        $v .= '<div class="rg-scroll"><table class="rg-log t-travel"><tr><th>Who</th><th>Arrives</th><th>Hotel</th><th>Leaves</th><th></th></tr>';
+        foreach ($list as $t) {
+            $fl = tt_flight($t['arrive_how']); $fl2 = tt_flight($t['depart_how']);
+            $how = function ($txt, $f) { return $txt === '' ? '' : '<br><span class="meta">' . rm_h($txt) . ($f ? ' &middot; <a href="https://www.flightaware.com/live/flight/' . rawurlencode($f) . '" target="_blank" rel="noopener">flight status</a>' : '') . '</span>'; };
+            $can = $edit || tt_mine($t);
+            $v .= '<tr><td><b>' . rm_h($t['name']) . '</b>' . ($t['phone'] ? '<br><a href="tel:' . rm_h(tb_tel($t['phone'])) . '">' . rm_h($t['phone']) . '</a>' : '') . ($t['notes'] ? '<br><span class="meta">' . rm_h($t['notes']) . '</span>' : '') . '</td>'
+                . '<td>' . rm_h(tt_when($t['arrive'])) . ($need && $t['arrive'] > $need ? ' <span class="rm-due over">late</span>' : '') . $how($t['arrive_how'], $fl) . '</td>'
+                . '<td>' . rm_h($t['hotel']) . '</td>'
+                . '<td>' . rm_h(tt_when($t['depart'])) . $how($t['depart_how'], $fl2) . '</td>'
+                . '<td>' . ($can ? '<details><summary>Change</summary>' . tt_form($b, $k, 'tt_save', $t, 'Save')
+                    . '<form method="post" action="/winds/demo/team/"><input type="hidden" name="b" value="' . $b['id'] . '"><input type="hidden" name="k" value="' . rm_h($k) . '"><input type="hidden" name="a" value="tt_del"><input type="hidden" name="tid" value="' . (int)$t['id'] . '"><button class="rg-link">Remove</button></form></details>' : '') . '</td></tr>';
+        }
+        $v .= '</table></div>';
+    } else $v .= '<p class="meta">No travel added yet.</p>';
+    $v .= '<details class="wbox"' . (!$list && !$edit ? ' open' : '') . '><summary><b>+ Add my travel</b></summary>' . tt_form($b, $k, 'tt_add', null, 'Add my travel')
+        . '<p class="meta">You can change or remove your line later from this device. Travel lines are removed 30 days after the jump.</p></details>';
+    return $v;
+}
 function inp($name, $label, $val, $type = 'text', $x = '') { return '<label>' . rm_h($label) . ' <input type="' . $type . '" name="' . $name . '" value="' . rm_h($val) . '"' . $x . '></label>'; }
 function ta($name, $label, $val, $rows, $ph = '') { return '<label>' . rm_h($label) . ' <textarea name="' . $name . '" rows="' . $rows . '" placeholder="' . rm_h($ph) . '">' . rm_h($val) . '</textarea></label>'; }
 
@@ -142,7 +205,7 @@ if ($b) {
     $tot = $d['tot'] ? date('g:i a', strtotime('2000-01-01 ' . $d['tot'])) : '';
     $v = '<p class="crumbs"><a href="/winds/">Winds aloft</a> / <a href="/winds/demo/">Demo jump planner</a> / Team briefing</p>'
         . '<h1>' . rm_h($d['title'] ?: 'Demo jump') . '</h1>'
-        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/winds/demo/team/">Get help</a></p>' : '');
     if ($edit) {
         $v .= '<div class="wbox t-share"><b>Team link</b> (send this to everyone on the jump: they can see the briefing, not change it)<div class="t-copy"><input type="text" readonly id="t-link" value="' . rm_h($teamUrl) . '" aria-label="Team link"><button type="button" class="wbtn" id="t-copy">Copy</button></div>'
             . ($k !== '' ? '<p class="meta">You are on your private <b>edit link</b>. Bookmark it: it is the only way to change this briefing' . ($me ? '' : ' (or save it to your demo jumps)') . '. ' : '<p class="meta">')
@@ -179,6 +242,7 @@ if ($b) {
         $v .= '</div>';
     }
     if ($d['jumpers']) $v .= '<h2>Jumpers</h2><p class="t-pre">' . nl($d['jumpers']) . '</p>';
+    $v .= travel_box($b, $d, $edit, $k);
     if ($d['lz']) $v .= '<h2>Landing area, hazards and outs</h2><p class="t-pre">' . nl($d['lz']) . '</p>';
     $files = tb_files($b['id']);
     if ($d['links'] || $files || $edit) {
@@ -215,7 +279,7 @@ if ($b) {
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') $d = array_merge(tb_clean($_POST), ['plan' => tb_plan($_POST['plan'] ?? '')]);
     $view = '<p class="crumbs"><a href="/winds/">Winds aloft</a> / <a href="/winds/demo/">Demo jump planner</a> / Team briefing</p><h1>Demo Team Briefing</h1>'
-        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '')
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/winds/demo/team/">Get help</a></p>' : '')
         . '<p>Put everything your team needs for a demo jump behind one link: where and when, live winds at TOT, the map and outs, the schedule, who to call, the ground person, jumpers, aircraft and paperwork. Send the link once; update it any time and everyone sees the latest.</p>'
         . '<p class="meta">Free, no account. You get a private edit link; the team link is view-only. Anyone with the team link can see what you put here, including phone numbers, so share it only with the team. ' . ($me ? 'This one is saved to your <a href="/my/#demo">demo jumps</a>: it stays after the jump (files are removed ' . AC_FILE_DAYS . ' days after, with a copy emailed to you).' : 'Briefings are deleted ' . TB_KEEP_DAYS . ' days after the jump date. <a href="/my/">Sign in</a> to keep yours in My demo jumps instead.') . '</p>'
         . '<form method="post" action="/winds/demo/team/" class="wbox"><input type="hidden" name="a" value="create">' . form_fields($d)
@@ -282,19 +346,26 @@ if ($b) {
 			--tx2: #3f3737;
 			--tx3: #000;
 			--hr1: #000;
+			--lk1: #004c9e;
+			--ok: #1c7048;
+			--warn: #7a4500;
 			}
 			.dark {
 			--bg1: #242526;
 			--bg2: #18191a;
 			--bt1: #4d4f52;
 			--tx1: #e4e6e7;
-			--tx2: gray;
+			--tx2: #a8a8a8;
 			--tx3: #bdc1c6;
 			--hr1: #e4e6e7;
+			--lk1: #8fc1ff;
+			--ok: #4fd39b;
+			--warn: #f0b35a;
 			}
 			*{margin:0;border:0;padding:0;transition:background-color 0.5s,color 0.5s;}
 			html,body{background-color:var(--bg2);height:calc(100%);}
 			a{text-decoration:none;}
+			.dark a:not([class]){color:var(--lk1);}
 			.box-content{display:none;}
 			.box.expanded .box-content{display:flex;}
 			/* REMOVE DRAG, HIGHLIGHT, & POINTER */
@@ -413,7 +484,7 @@ if ($b) {
 			cursor:pointer;
 			display:flex;
 			border-radius:13px;
-			background-color:#2ea372;
+			background-color:#1f7a52;
 			}
 			.forwardsvg{
 			background-size:cover; 
@@ -436,6 +507,11 @@ if ($b) {
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* while searching, the panels between the box and the results step aside */
+			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
+			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
+			body.searching #searching-note{display:block;}
+			#search-clear{background:none;border:0;padding:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font:inherit;}
 			#search:focus{border-color:#0073e5;}
 			#search::placeholder{color:var(--tx2);}
 			#noresults{
@@ -479,6 +555,7 @@ if ($b) {
 			}
 			#search{
 			width:88.89vw;
+			margin-top:5.556vw;
 			margin-bottom:3.334vw;
 			padding:2.223vw 3.334vw;
 			font-size:2.778vw;
@@ -564,6 +641,7 @@ if ($b) {
 			}
 			#search{
 			width:800px;
+			margin-top:40px;
 			margin-bottom:30px;
 			padding:14px 24px;
 			font-size:23px;
@@ -636,11 +714,11 @@ if ($b) {
 			const setMode = (isDark) => {
 			document.documentElement.classList.toggle('dark', isDark);
 			localStorage.setItem('mode', isDark ? 'dark' : 'light');
-			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 			};
 			mql.addListener(e => setMode(e.matches));
 			toggleBtn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('dark')));
-			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 		});
 		})();
 	</script>
@@ -676,7 +754,7 @@ if ($b) {
 		.wbrief-next ul{margin:4px 0 0;padding-left:20px;}
 		@media (max-width:520px){.wbrief-list li{flex-direction:column;align-items:flex-start;gap:2px;}.wb-k{flex:none;}}
 		.wflag{background-color:#fff3cd;color:#5c4400;border-radius:8px;padding:8px 12px;margin:8px 0;}
-		.wwarn{border-left:4px solid #d9822b;padding-left:12px;}
+		.wwarn{border-left:4px solid #a85a0c;padding-left:12px;}
 		.wrow{display:grid;grid-template-columns:90px 36px 80px 1fr 1fr;gap:6px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bt1);}
 		.wrow .wbar{grid-column:1 / -1;height:6px;background-color:var(--bg2);border-radius:3px;overflow:hidden;}
 		.wrow .wbar span{display:block;height:100%;}
@@ -698,8 +776,8 @@ if ($b) {
 		.wrawt tr.under td{opacity:0.45;}
 		.wbtn,.wretry{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #0073e5;background-color:#0073e5;color:#fff;cursor:pointer;}
 		#w-tools a.wdemo,#w-tools a.wdemo:visited{color:#fff;text-decoration:none;}
-		#w-tools .wlink,#d-tools .wlink{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font-size:inherit;}
-		.wdemo{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #d9822b;background-color:#d9822b;color:#fff;text-decoration:none;font-weight:bold;}
+		#w-tools .wlink,#d-tools .wlink{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font-size:inherit;}
+		.wdemo{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #a85a0c;background-color:#a85a0c;color:#fff;text-decoration:none;font-weight:bold;}
 		.wdemo:hover{background-color:#b86a1f;border-color:#b86a1f;color:#fff;}
 		.wqform{display:flex;gap:6px;flex:1 1 100%;max-width:560px;}
 		.wqform input{flex:1;min-width:0;font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}
@@ -708,7 +786,7 @@ if ($b) {
 		.wqres p{margin:0;}
 		.wqlist{list-style:none;padding-left:0;margin:4px 0;}
 		.wqlist li{margin:2px 0;}
-		.wlink{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;cursor:pointer;font:inherit;text-align:left;}
+		.wlink{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font:inherit;text-align:left;}
 		.wcoords{font-variant-numeric:tabular-nums;}
 		.wobs h3{margin:0 0 4px 0;font-size:18px;}
 		.wobs p{margin:4px 0;}
@@ -1396,7 +1474,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		.d-maptools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:6px;}
 		.d-maptools label{white-space:nowrap;}
 		.wbtn2{background-color:var(--bg2);color:var(--tx1);}
-		#d-addout.on{background-color:#d9822b;border-color:#d9822b;color:#fff;}
+		#d-addout.on{background-color:#a85a0c;border-color:#a85a0c;color:#fff;}
 		.d-totok{font-size:13px;color:#1d6b2f;opacity:0;transition:opacity .3s;}
 		.d-totok.on{opacity:1;}
 		.d-plan .d-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px;}
@@ -1454,7 +1532,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 	</style>
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
 		.rm-btn{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}
-		.rm-btn.ok{background-color:#2ea372;}
+		.rm-btn.ok{background-color:#1f7a52;}
 		.rm-btn.stop{background-color:#d93025;}
 		.rm-btn.ghost{display:inline-block;background-color:var(--bg2);color:var(--tx1) !important;border:2px solid var(--bt1);text-decoration:none !important;font-size:15px;padding:8px 16px;}
 		.rm-glance{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}
@@ -1473,22 +1551,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
 			.rm-glance .meta::before{content:" \00b7  ";}
 		}
 		.rm-tag{display:inline-block;font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;}
-		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#c99a00;} .rm-tag.old{background-color:#777;}
+		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#0073e5;} .rm-tag.old{background-color:#5f6368;}
 		.rm-list{list-style:none;padding-left:0 !important;}
 		.rm-list li{margin:0 0 10px;}
-		.rm-sup{opacity:0.6;}
+		.rm-sup,.rm-sup a,.rm-sup .meta{color:var(--tx2) !important;}
 		.rm-refs h4{margin:10px 0 4px;}
 		.rm-form label,.article form label{display:block;margin:8px 0;font-weight:bold;}
 		.rm-rig{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}
 		.rm-rig h3{margin-top:0;}
-		.rm-rig.rm-hl,.rm-new{border-color:#2ea372;}
-		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
-		.rm-due.warn{background-color:#c77700;}.rm-due.over{background-color:#d93025;}
+		.rm-rig.rm-hl,.rm-new{border-color:#1f7a52;}
+		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
+		.rm-due.warn{background-color:#a15c00;}.rm-due.over{background-color:#d93025;}
 		.rm-err{border-color:#d93025;}
 		a.rm-btn{display:inline-block;text-decoration:none;}
-		.rm-link{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}
+		.rm-link{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font:inherit;cursor:pointer;}
 		.rm-hp{position:absolute;left:-9999px;}
-		.rg-linked{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}
+		.rg-linked{border-left:4px solid #1f7a52;padding:4px 10px;margin:8px 0;}
 		.rg-rec{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}
 		.rg-rec h4{margin:4px 0 6px;font-size:17px;}
 		.rg-scroll{overflow-x:auto;}
@@ -1499,10 +1577,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		.article form select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 		.article form input{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 	
-		.rm-due.none{background-color:#777;}
+		.rm-due.none{background-color:#5f6368;}
+		.rg-sb td,.rg-log td a b{white-space:normal;} .rg-sb td{vertical-align:top;} .rg-sb select,.rg-sb input[type=text]{font-size:14px;padding:4px;max-width:220px;}
+		tr.rg-done td{color:var(--tx2);} .rg-attn{border-color:#d93025;} .rg-attn ul{margin:4px 0;} .rg-attn h2{margin-top:0;} .gl-row{display:flex;gap:10px;flex-wrap:wrap;} .gl-hist td{white-space:normal;} .gl-list details summary{white-space:nowrap;}
 		.rg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
 		.rg-nav{font-family:Verdana,sans-serif;font-size:15px;}
-		.rg-link{background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}
+		.rg-link{background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}
 		.rg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px;}
 		.rg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px;}
 		.article form .rg-check{font-weight:normal;display:flex;gap:8px;align-items:flex-start;}
@@ -1519,8 +1599,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		.rg-card input,.article form .rg-card select{width:100%;box-sizing:border-box;margin:0;}
 		.rm-rig details{margin:8px 0;}
 		.rg-scroll{overflow-x:auto;}.rg-log td{white-space:nowrap;}
-		.rg-st{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#777;}
-		.rg-st.ok{background-color:#2ea372;}.rg-st.wait{background-color:#c77700;}.rg-st.bad{background-color:#d93025;}
+		.rg-st{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#5f6368;}
+		.rg-st.ok{background-color:#1f7a52;}.rg-st.wait{background-color:#a15c00;}.rg-st.bad{background-color:#d93025;}
 		.rm-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
 		@media(max-width:700px){.rg-card thead,.rg-card tr:first-child{display:none;}.rg-card tr,.rg-card td,.rg-card th{display:block;}.rg-card td{border:0;padding:2px 0;}.rg-card td input::placeholder{color:var(--tx2);}}
 	
@@ -1530,7 +1610,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		.t-row2{grid-template-columns:1fr 1.4fr;}
 		@media(max-width:700px){.t-row{grid-template-columns:1fr 1fr;}}
 		.article form input[type=url],.article form input[type=date],.article form input[type=time],.article form input[type=number]{width:100%;max-width:100%;box-sizing:border-box;}
-		.t-share{border:2px solid #2ea372;}
+		.t-share{border:2px solid #1f7a52;}
 		.t-copy{display:flex;gap:8px;margin:8px 0;}
 		.t-copy input{flex:1;min-width:0;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}
 		.t-when{font-size:18px;line-height:1.5;}
@@ -1559,7 +1639,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
+<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/nav.html'); ?>
 </header>

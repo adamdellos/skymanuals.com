@@ -75,19 +75,26 @@ exit;
 			--tx2: #3f3737;
 			--tx3: #000;
 			--hr1: #000;
+			--lk1: #004c9e;
+			--ok: #1c7048;
+			--warn: #7a4500;
 			}
 			.dark {
 			--bg1: #242526;
 			--bg2: #18191a;
 			--bt1: #4d4f52;
 			--tx1: #e4e6e7;
-			--tx2: gray;
+			--tx2: #a8a8a8;
 			--tx3: #bdc1c6;
 			--hr1: #e4e6e7;
+			--lk1: #8fc1ff;
+			--ok: #4fd39b;
+			--warn: #f0b35a;
 			}
 			*{margin:0;border:0;padding:0;transition:background-color 0.5s,color 0.5s;}
 			html,body{background-color:var(--bg2);height:calc(100%);}
 			a{text-decoration:none;}
+			.dark a:not([class]){color:var(--lk1);}
 			.box-content{display:none;}
 			.box.expanded .box-content{display:flex;}
 			/* REMOVE DRAG, HIGHLIGHT, & POINTER */
@@ -206,7 +213,7 @@ exit;
 			cursor:pointer;
 			display:flex;
 			border-radius:13px;
-			background-color:#2ea372;
+			background-color:#1f7a52;
 			}
 			.forwardsvg{
 			background-size:cover; 
@@ -229,6 +236,11 @@ exit;
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* while searching, the panels between the box and the results step aside */
+			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
+			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
+			body.searching #searching-note{display:block;}
+			#search-clear{background:none;border:0;padding:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font:inherit;}
 			#search:focus{border-color:#0073e5;}
 			#search::placeholder{color:var(--tx2);}
 			#noresults{
@@ -272,6 +284,7 @@ exit;
 			}
 			#search{
 			width:88.89vw;
+			margin-top:5.556vw;
 			margin-bottom:3.334vw;
 			padding:2.223vw 3.334vw;
 			font-size:2.778vw;
@@ -357,6 +370,7 @@ exit;
 			}
 			#search{
 			width:800px;
+			margin-top:40px;
 			margin-bottom:30px;
 			padding:14px 24px;
 			font-size:23px;
@@ -429,18 +443,18 @@ exit;
 			const setMode = (isDark) => {
 			document.documentElement.classList.toggle('dark', isDark);
 			localStorage.setItem('mode', isDark ? 'dark' : 'light');
-			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 			};
 			mql.addListener(e => setMode(e.matches));
 			toggleBtn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('dark')));
-			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 		});
 		})();
 	</script>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/acct.html'); ?>
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
 		.rm-btn{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}
-		.rm-btn.ok{background-color:#2ea372;}
+		.rm-btn.ok{background-color:#1f7a52;}
 		.rm-btn.stop{background-color:#d93025;}
 		.rm-btn.ghost{display:inline-block;background-color:var(--bg2);color:var(--tx1) !important;border:2px solid var(--bt1);text-decoration:none !important;font-size:15px;padding:8px 16px;}
 		.rm-glance{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}
@@ -459,22 +473,22 @@ exit;
 			.rm-glance .meta::before{content:" \00b7  ";}
 		}
 		.rm-tag{display:inline-block;font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;}
-		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#c99a00;} .rm-tag.old{background-color:#777;}
+		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#0073e5;} .rm-tag.old{background-color:#5f6368;}
 		.rm-list{list-style:none;padding-left:0 !important;}
 		.rm-list li{margin:0 0 10px;}
-		.rm-sup{opacity:0.6;}
+		.rm-sup,.rm-sup a,.rm-sup .meta{color:var(--tx2) !important;}
 		.rm-refs h4{margin:10px 0 4px;}
 		.rm-form label,.article form label{display:block;margin:8px 0;font-weight:bold;}
 		.rm-rig{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}
 		.rm-rig h3{margin-top:0;}
-		.rm-rig.rm-hl,.rm-new{border-color:#2ea372;}
-		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
-		.rm-due.warn{background-color:#c77700;}.rm-due.over{background-color:#d93025;}
+		.rm-rig.rm-hl,.rm-new{border-color:#1f7a52;}
+		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
+		.rm-due.warn{background-color:#a15c00;}.rm-due.over{background-color:#d93025;}
 		.rm-err{border-color:#d93025;}
 		a.rm-btn{display:inline-block;text-decoration:none;}
-		.rm-link{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}
+		.rm-link{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font:inherit;cursor:pointer;}
 		.rm-hp{position:absolute;left:-9999px;}
-		.rg-linked{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}
+		.rg-linked{border-left:4px solid #1f7a52;padding:4px 10px;margin:8px 0;}
 		.rg-rec{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}
 		.rg-rec h4{margin:4px 0 6px;font-size:17px;}
 		.rg-scroll{overflow-x:auto;}
@@ -485,10 +499,12 @@ exit;
 		.article form select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 		.article form input{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 	
-		.rm-due.none{background-color:#777;}
+		.rm-due.none{background-color:#5f6368;}
+		.rg-sb td,.rg-log td a b{white-space:normal;} .rg-sb td{vertical-align:top;} .rg-sb select,.rg-sb input[type=text]{font-size:14px;padding:4px;max-width:220px;}
+		tr.rg-done td{color:var(--tx2);} .rg-attn{border-color:#d93025;} .rg-attn ul{margin:4px 0;} .rg-attn h2{margin-top:0;} .gl-row{display:flex;gap:10px;flex-wrap:wrap;} .gl-hist td{white-space:normal;} .gl-list details summary{white-space:nowrap;}
 		.rg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
 		.rg-nav{font-family:Verdana,sans-serif;font-size:15px;}
-		.rg-link{background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}
+		.rg-link{background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}
 		.rg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px;}
 		.rg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px;}
 		.article form .rg-check{font-weight:normal;display:flex;gap:8px;align-items:flex-start;}
@@ -505,8 +521,8 @@ exit;
 		.rg-card input,.article form .rg-card select{width:100%;box-sizing:border-box;margin:0;}
 		.rm-rig details{margin:8px 0;}
 		.rg-scroll{overflow-x:auto;}.rg-log td{white-space:nowrap;}
-		.rg-st{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#777;}
-		.rg-st.ok{background-color:#2ea372;}.rg-st.wait{background-color:#c77700;}.rg-st.bad{background-color:#d93025;}
+		.rg-st{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#5f6368;}
+		.rg-st.ok{background-color:#1f7a52;}.rg-st.wait{background-color:#a15c00;}.rg-st.bad{background-color:#d93025;}
 		.rm-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
 		@media(max-width:700px){.rg-card thead,.rg-card tr:first-child{display:none;}.rg-card tr,.rg-card td,.rg-card th{display:block;}.rg-card td{border:0;padding:2px 0;}.rg-card td input::placeholder{color:var(--tx2);}}
 	</style>
@@ -517,7 +533,7 @@ exit;
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
+<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/nav.html'); ?>
 </header>

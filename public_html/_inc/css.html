@@ -21,8 +21,9 @@
 		#updates li,.article{font-family:Verdana,sans-serif;line-height:1.55;}
 		#updates .d{color:var(--tx2);font-weight:bold;}
 		#updates .more{font-family:Verdana,sans-serif;font-weight:bold;margin:12px 0 4px;}
-		#updates a,.article a{color:#0057b8;text-decoration:underline;}
-		.dark #updates a,.dark .article a{color:#7fb8ff;}
+		#updates a,.article a{color:#004c9e;text-decoration:underline;}
+		.dark #updates a,.dark .article a{color:#8fc1ff;}
+		.dark .leaflet-container a{color:#0078a8 !important;}.dark .article a.give-btn{color:#fff;}
 		.article{margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}
 		.article p,.article ul,.article ol{margin-bottom:1em;}
 		.article ul,.article ol{padding-left:1.4em;}
@@ -34,6 +35,7 @@
 		.hdr-r{display:flex;align-items:center;}
 		.support-pill{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}
 		.support-pill:hover{background-color:#b02457;}
+		.signin-link{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx1);text-decoration:underline;white-space:nowrap;display:inline-block;padding:4px 2px;}
 		#site-footer{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}
 		#site-footer p{margin:4px 0;}
 		#site-footer a{color:var(--tx1);}
@@ -41,7 +43,7 @@
 		@media(min-width:1px) and (max-width:900px){
 			#nav{gap:1.5vw 2.5vw;padding:0 1.5vw 2.223vw;}
 			.hdr-r{gap:2.5vw;}
-			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}
+			.support-pill{font-size:3vw;padding:1.2vw 2.8vw;}.signin-link{font-size:3.2vw;}
 			#site-footer{font-size:3vw;}
 			#nav a{font-size:3.2vw;}
 			#nav.n7 a{font-size:2.95vw;}
@@ -61,7 +63,7 @@
 		@media(min-width:901px){
 			#nav{gap:32px;padding:0 0 12px;}
 			.hdr-r{gap:16px;}
-			.support-pill{font-size:17px;padding:8px 18px;}
+			.support-pill{font-size:17px;padding:8px 18px;}.signin-link{font-size:16px;}
 			#site-footer{font-size:14px;}
 			#nav a{font-size:19px;}
 			#roles{gap:0 10px;padding:6px 0;}
@@ -76,4 +78,88 @@
 			.article h1{font-size:52px;margin-bottom:12px;}
 			.article h2{font-size:36px;margin:32px 0 8px;}
 		}
+		/* ---------- UI system: one button shape, visible focus, touch-sized targets, readable minimum text ---------- */
+		:root{--btn-h:40px;}
+		@media(pointer:coarse){:root{--btn-h:44px;}}
+		html body :is(button,input,select,textarea){font-family:Verdana,sans-serif;}
+		/* every action button is a pill: filled blue for the main action, outlined grey for the rest */
+		html body :is(.rm-btn,.rbtn,.wbtn,.wretry,.wdemo,#w-near,#d-near,#c-near,#dz-tools button,#rl-tools button,.wqform button,#w-tools button:not(.wunits button):not(.wlink),#d-tools button:not(.wlink),#c-tools button:not(.wlink),.whours button,.c-plan button){
+			border-radius:999px;min-height:var(--btn-h);padding:6px 18px;text-align:center;text-wrap:balance;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;box-sizing:border-box;
+			cursor:pointer;text-decoration:none;transition:filter .15s,box-shadow .15s,transform .05s;}
+		html body :is(.rm-btn,.rbtn,.wbtn,.wretry,.wdemo,#w-near,#d-near,#c-near,#dz-tools button,#rl-tools button,.wqform button,#w-tools button,#d-tools button,#c-tools button,.whours button,.c-plan button,.support-pill,.tile,.give-btn,.downloadbtn,.previewbtn,.forwardbtn):hover{filter:brightness(0.92);}
+		html body :is(.rm-btn,.rbtn,.wbtn,.wretry,.wdemo,#w-near,#d-near,#c-near,#dz-tools button,#rl-tools button,.wqform button,#w-tools button,#d-tools button,#c-tools button,.whours button,.c-plan button,.support-pill,.tile,.give-btn):active{transform:translateY(1px);}
+		html body :is(.rm-btn,.rbtn){background-color:#0073e5;color:#fff;border:0;font-size:16px;}
+		html body .wunits button{min-height:var(--btn-h);padding:0 16px;font-weight:bold;}
+		html body .wunits button:first-child{border-radius:999px 0 0 999px;}
+		html body .wunits button:last-child{border-radius:0 999px 999px 0;}
+		html body :is(button,input[type=submit]):disabled{opacity:0.55;cursor:not-allowed;filter:none;}
+		/* text fields share one look and one height */
+		html body :is(input[type=text],input[type=email],input[type=search],input[type=tel],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=url],input[type=password],select):not(#search){min-height:var(--btn-h);box-sizing:border-box;}
+		html body input:is([type=checkbox],[type=radio]){width:20px;height:20px;accent-color:#0073e5;vertical-align:-4px;cursor:pointer;}
+		/* keyboard users always see where they are */
+		html body :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--lk1);outline-offset:2px;border-radius:6px;}
+		html body #search:focus-visible{outline:none;}
+		/* small print never drops below 13px, and long text gets room to breathe */
+		html body .meta,html body .article .meta,html body .article .sources{font-size:max(13px,0.85em);}
+		html body :is(.psub,.rig-note,.filename,.rm-box p,.sb-meta,.sb-sum,.article li){line-height:1.45;}
+		html body .sb-links a,html body .sb-links{font-size:max(14px,0.9em);}
+		@media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;scroll-behavior:auto !important;}}
+		/* phones: menus and header controls big enough to read and tap */
+		@media(max-width:900px){
+			html body #roles .rolep{left:3vw;right:3vw;width:auto;transform:none;padding:12px 14px;gap:2px;}
+			html body #roles .rolep b{font-size:12px;padding:4px 8px 6px;}
+			html body #roles .rolep a{font-size:16px;padding:10px 8px;}
+			html body .support-pill{font-size:clamp(13px,3.4vw,17px);padding:8px 14px;}
+			html body .signin-link{font-size:clamp(14px,3.6vw,16px);padding:8px 2px;}
+			html body #toggle{width:max(36px,5.556vw);height:max(36px,5.556vw);}
+			html body #site-footer{font-size:14px;line-height:1.5;}
+			html body #site-footer a{display:inline-block;padding:6px 2px;}
+			html body .article{font-size:max(15px,3.6vw);}
+			html body #updates li{font-size:max(14px,2.778vw);}
+			/* phones zoom into any field under 16px when it is tapped: keep fields at 16px */
+			html body :is(input,select,textarea),html body #search{font-size:16px;}
+			html body #search{padding:10px 14px;}
+			html body .messagetext{font-size:max(14px,2.778vw);line-height:1.5;}
+			html body #noresults{font-size:15px;}
+			html body .buttons{width:auto;height:auto;min-height:36px;padding:0 18px;font-size:14px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;}
+			html body :is(.downloadbtn,.previewbtn){width:auto;height:auto;min-height:30px;font-size:13px;padding:0 10px 0 2px;align-items:center;}
+			html body :is(.downloadsvg,.previewsvg){margin-top:0;}
+			html body #pv-bar :is(a,button){min-height:36px;display:inline-flex;align-items:center;}
+			html body .wqform{max-width:100%;flex-wrap:wrap;}
+			html body .wqform input{min-width:0;flex:1 1 140px;}
+			html body .sb-tag,html body .dz-tc{font-size:12px;}
+			html body .article li{margin-bottom:0.4em;}
+			/* wide tables scroll inside their box instead of pushing the page sideways */
+			html body .article table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+			html body .article td a{display:inline-block;padding:4px 0;}
+			html body .psub{font-size:max(15px,2.9vw);}
+			html body .rig-note{font-size:max(13px,2.4vw);}
+			html body .rig-f{font-size:max(13px,2.7vw);}
+			html body .tile{font-size:max(14px,3.1vw);}
+			html body .sbb{font-size:max(12px,2.5vw);white-space:normal;display:inline-block;max-width:100%;line-height:1.35;}
+			html body #downloadbox .filename{font-size:max(14px,2.778vw);line-height:1.4;}
+			html body .filemeta{font-size:12px;}
+			html body .card-more{font-size:max(14px,2.7vw);}
+			html body .card-name{font-size:max(15px,3.6vw);}
+			html body .tg{font-size:max(12px,2.3vw);}
+			html body :is(#rig-out .rk,#rig-out .rmeta){font-size:max(13px,2.5vw);}
+			html body #rig-out li{font-size:max(14px,3vw);}
+			html body .rp-out{font-size:max(14px,3.2vw);}
+			html body .rm-msg{font-size:max(14px,2.9vw);}
+		}
+		html body .header{gap:8px;}
+		/* buttons that read as links look like links on every page */
+		html body :is(.rg-link,.rm-link,.wlink){background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font-family:inherit;}
+		html body .rg-link{padding:6px 2px;min-height:28px;}
+		html body :is(.rig-note,.psub,.messagetext,.rm-box,#noresults,.nf-links) a:not([class]){color:var(--lk1);}
+		html body .article summary{padding:6px 0;cursor:pointer;}
+		@media(max-width:600px){
+			html body #nav{gap:0;padding:0 4px 6px;}
+			html body #nav a,html body #nav.n7 a{font-size:clamp(13px,3.6vw,16px);padding:8px 9px;}
+			html body #roles{gap:0;padding:4px 4px;}
+			html body #roles summary{font-size:clamp(13px,3.5vw,15px);padding:8px 9px;}
+		}
+		@media(max-width:420px){html body .header{flex-wrap:wrap;justify-content:center;row-gap:6px;}}
+		@media(max-width:440px){html body:not(.sub) .header{flex-wrap:wrap;justify-content:center;row-gap:6px;}}
+		@media(min-width:901px){html body #nav a{padding:4px 2px;}}
 	</style>

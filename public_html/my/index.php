@@ -7,7 +7,7 @@ require '/home/skymanuals/reminders/account.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 header('Referrer-Policy: no-referrer');   // never leak this page's address
-const MY_LINKS = '{"Jumper": [["/myrig/", "My Rig: repack dates, gear, manuals and bulletins"], ["/winds/", "Winds aloft"], ["/cutaway/", "Cutaway finder"], ["/dropzones/", "Find a dropzone"], ["/riggers/find/", "Find a rigger"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Instructor": [["/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/manuals/uspa/", "Proficiency cards: AFF, Coach, Tandem and more"], ["/#cat-training", "Training manuals"], ["/safety/", "Load organizing and safety"], ["/winds/", "Winds aloft"], ["/start/", "Start Skydiving: send it to your students"], ["https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Examiner": [["https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"], ["/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"], ["/manuals/uspa/proficiency-card-examiner/", "Examiner proficiency card"], ["/manuals/uspa/proficiency-card-irm-evaluation/", "IRM evaluation card"], ["/manuals/uspa/", "All proficiency cards"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Rigger": [["/riggers/", "Rigger portal: customers, data cards, reminders"], ["/riggers/find/add/", "List your loft on the rigger locator"], ["/bulletins/", "Service bulletins and FAA ADs"], ["/manuals/", "Manuals by maker"], ["/manuals/faa/parachute-rigger-handbook/", "Parachute Rigger Handbook"], ["/manuals/faa/faa-parachute-rigger-practical-test-standards/", "Rigger Practical Test Standards"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Pilot": [["/winds/", "Winds aloft"], ["/safety/", "Exit order and separation"], ["/winds/demo/", "Demo jump planner"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["/dropzones/", "Dropzones"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "DZO": [["/dropzones/", "Dropzones"], ["/safety/", "Load organizing and safety"], ["/winds/demo/team/", "Demo team briefings"], ["/bulletins/", "Service bulletins and FAA ADs"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["/riggers/", "Rigger portal for your loft"], ["/riggers/find/", "Find a rigger"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "S&TA": [["/manuals/uspa/sta-handbook/", "S&TA Handbook"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/safety/", "Load organizing and safety"], ["/bulletins/", "Service bulletins and FAA ADs"], ["/cutaway/", "Cutaway finder"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Demo": [["/winds/demo/", "Demo jump planner: winds at time on target"], ["/winds/demo/team/", "Team briefings: one link for the whole team"], ["/winds/", "Winds aloft"], ["/manuals/uspa/proficiency-card-pro/", "PRO rating proficiency card"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]]}';   // the role menu's links, written by src/build.py
+const MY_LINKS = '{"Jumper": [["/myrig/", "My Rig: repack dates, gear, manuals and bulletins"], ["/winds/", "Winds aloft"], ["/cutaway/", "Cutaway finder"], ["/dropzones/", "Find a dropzone"], ["/riggers/find/", "Find a rigger"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/manuals/uspa/b-canopy-piloting-proficiency-card/", "Canopy proficiency card (B license)"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Instructor": [["/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/manuals/uspa/", "Proficiency cards: AFF, Coach, Tandem and more"], ["/#cat-training", "Training manuals"], ["/safety/", "Load organizing and safety"], ["/winds/", "Winds aloft"], ["/start/", "Start Skydiving: send it to your students"], ["https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Examiner": [["https://www.uspa.org/OCM", "USPA Online Course Manager (OCM)"], ["/manuals/uspa/examiner-and-evaluator-manual/", "Examiner and Evaluator Manual (EEM)"], ["/manuals/uspa/instructional-rating-manual/", "Instructional Rating Manual (IRM)"], ["/manuals/uspa/proficiency-card-examiner/", "Examiner proficiency card"], ["/manuals/uspa/proficiency-card-irm-evaluation/", "IRM evaluation card"], ["/manuals/uspa/", "All proficiency cards"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Rigger": [["/riggers/", "Rigger portal: customers, data cards, reminders"], ["/riggers/find/add/", "List your loft on the rigger locator"], ["/bulletins/", "Service bulletins and FAA ADs"], ["/manuals/", "Manuals by maker"], ["/manuals/faa/parachute-rigger-handbook/", "Parachute Rigger Handbook"], ["/manuals/faa/faa-parachute-rigger-practical-test-standards/", "Rigger Practical Test Standards"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Pilot": [["/winds/", "Winds aloft"], ["/safety/", "Exit order and separation"], ["/winds/demo/", "Demo jump planner"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["/dropzones/", "Dropzones"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "DZO": [["/dropzones/", "Dropzones"], ["/safety/", "Load organizing and safety"], ["/winds/demo/team/", "Demo team briefings"], ["/bulletins/", "Service bulletins and FAA ADs"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["/riggers/", "Rigger portal for your loft"], ["/riggers/find/", "Find a rigger"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "S&TA": [["/manuals/uspa/sta-handbook/", "S&TA Handbook"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/safety/", "Load organizing and safety"], ["/bulletins/", "Service bulletins and FAA ADs"], ["/cutaway/", "Cutaway finder"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]], "Demo": [["/winds/demo/", "Demo jump planner: winds at time on target"], ["/winds/demo/team/", "Team briefings: one link for the whole team"], ["/winds/", "Winds aloft"], ["/manuals/uspa/proficiency-card-pro/", "PRO rating proficiency card"], ["/manuals/faa/faa-ac-105-2e-sport-parachuting/", "AC 105-2E Sport Parachuting"], ["/manuals/uspa/skydiver-information-manual/", "Skydiver Information Manual (SIM)"], ["/manuals/uspa/governance-manual/", "USPA Governance Manual"], ["https://www.uspa.org/me", "My USPA profile (log in at USPA)"]]}';   // the role menu's links, written by src/build.py
 
 // Links in emails go through /myrig/ (a sign-in button; each link works once, within 24 hours). An old ?t= link
 // never signs in here: /myrig/ offers to email a fresh one.
@@ -60,7 +60,7 @@ $OKS = ['roles' => 'Saved. Your dashboard and the role menu at the top of every 
 if (isset($_GET['ok'], $OKS[$_GET['ok']])) $msg = $OKS[$_GET['ok']];
 if (($_GET['ok'] ?? '') === 'scan') $msg = (int)($_GET['n'] ?? 0) . ' date' . ((int)($_GET['n'] ?? 0) === 1 ? '' : 's') . ' saved from your card. Check them below.';
 
-$view = '<h1>My SkyManuals</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+$view = '<h1>My SkyManuals</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/my/">Get help</a></p>' : '');
 $roleBoxes = function ($have) {
     $o = '<div class="my-roles">';
     foreach (AC_ROLES as $r) $o .= '<label class="my-role"><input type="checkbox" name="roles[]" value="' . rm_h($r) . '"' . (in_array($r, $have, true) ? ' checked' : '') . '> ' . rm_h($r) . '</label>';
@@ -224,19 +224,26 @@ if (!$s) {
 			--tx2: #3f3737;
 			--tx3: #000;
 			--hr1: #000;
+			--lk1: #004c9e;
+			--ok: #1c7048;
+			--warn: #7a4500;
 			}
 			.dark {
 			--bg1: #242526;
 			--bg2: #18191a;
 			--bt1: #4d4f52;
 			--tx1: #e4e6e7;
-			--tx2: gray;
+			--tx2: #a8a8a8;
 			--tx3: #bdc1c6;
 			--hr1: #e4e6e7;
+			--lk1: #8fc1ff;
+			--ok: #4fd39b;
+			--warn: #f0b35a;
 			}
 			*{margin:0;border:0;padding:0;transition:background-color 0.5s,color 0.5s;}
 			html,body{background-color:var(--bg2);height:calc(100%);}
 			a{text-decoration:none;}
+			.dark a:not([class]){color:var(--lk1);}
 			.box-content{display:none;}
 			.box.expanded .box-content{display:flex;}
 			/* REMOVE DRAG, HIGHLIGHT, & POINTER */
@@ -355,7 +362,7 @@ if (!$s) {
 			cursor:pointer;
 			display:flex;
 			border-radius:13px;
-			background-color:#2ea372;
+			background-color:#1f7a52;
 			}
 			.forwardsvg{
 			background-size:cover; 
@@ -378,6 +385,11 @@ if (!$s) {
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* while searching, the panels between the box and the results step aside */
+			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
+			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
+			body.searching #searching-note{display:block;}
+			#search-clear{background:none;border:0;padding:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font:inherit;}
 			#search:focus{border-color:#0073e5;}
 			#search::placeholder{color:var(--tx2);}
 			#noresults{
@@ -421,6 +433,7 @@ if (!$s) {
 			}
 			#search{
 			width:88.89vw;
+			margin-top:5.556vw;
 			margin-bottom:3.334vw;
 			padding:2.223vw 3.334vw;
 			font-size:2.778vw;
@@ -506,6 +519,7 @@ if (!$s) {
 			}
 			#search{
 			width:800px;
+			margin-top:40px;
 			margin-bottom:30px;
 			padding:14px 24px;
 			font-size:23px;
@@ -578,18 +592,18 @@ if (!$s) {
 			const setMode = (isDark) => {
 			document.documentElement.classList.toggle('dark', isDark);
 			localStorage.setItem('mode', isDark ? 'dark' : 'light');
-			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 			};
 			mql.addListener(e => setMode(e.matches));
 			toggleBtn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('dark')));
-			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 		});
 		})();
 	</script>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/acct.html'); ?>
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
 		.rm-btn{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}
-		.rm-btn.ok{background-color:#2ea372;}
+		.rm-btn.ok{background-color:#1f7a52;}
 		.rm-btn.stop{background-color:#d93025;}
 		.rm-btn.ghost{display:inline-block;background-color:var(--bg2);color:var(--tx1) !important;border:2px solid var(--bt1);text-decoration:none !important;font-size:15px;padding:8px 16px;}
 		.rm-glance{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}
@@ -608,22 +622,22 @@ if (!$s) {
 			.rm-glance .meta::before{content:" \00b7  ";}
 		}
 		.rm-tag{display:inline-block;font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;}
-		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#c99a00;} .rm-tag.old{background-color:#777;}
+		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#0073e5;} .rm-tag.old{background-color:#5f6368;}
 		.rm-list{list-style:none;padding-left:0 !important;}
 		.rm-list li{margin:0 0 10px;}
-		.rm-sup{opacity:0.6;}
+		.rm-sup,.rm-sup a,.rm-sup .meta{color:var(--tx2) !important;}
 		.rm-refs h4{margin:10px 0 4px;}
 		.rm-form label,.article form label{display:block;margin:8px 0;font-weight:bold;}
 		.rm-rig{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}
 		.rm-rig h3{margin-top:0;}
-		.rm-rig.rm-hl,.rm-new{border-color:#2ea372;}
-		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
-		.rm-due.warn{background-color:#c77700;}.rm-due.over{background-color:#d93025;}
+		.rm-rig.rm-hl,.rm-new{border-color:#1f7a52;}
+		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
+		.rm-due.warn{background-color:#a15c00;}.rm-due.over{background-color:#d93025;}
 		.rm-err{border-color:#d93025;}
 		a.rm-btn{display:inline-block;text-decoration:none;}
-		.rm-link{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}
+		.rm-link{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font:inherit;cursor:pointer;}
 		.rm-hp{position:absolute;left:-9999px;}
-		.rg-linked{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}
+		.rg-linked{border-left:4px solid #1f7a52;padding:4px 10px;margin:8px 0;}
 		.rg-rec{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}
 		.rg-rec h4{margin:4px 0 6px;font-size:17px;}
 		.rg-scroll{overflow-x:auto;}
@@ -636,11 +650,11 @@ if (!$s) {
 	
 		.my-roles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;}
 		.my-role{display:flex;align-items:center;gap:6px;border:2px solid var(--bt1);border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:bold;}
-		.my-role:has(input:checked){border-color:#2ea372;background-color:rgba(46,163,114,0.15);}
+		.my-role:has(input:checked){border-color:#1f7a52;background-color:rgba(46,163,114,0.15);}
 		.my-panel{border-top:2px solid var(--bt1);margin-top:22px;padding-top:6px;}
 		.my-list{padding-left:20px;}.my-list li{margin:8px 0;}
 		.my-chip{display:inline-block;font-size:13px;font-weight:bold;border-radius:10px;padding:1px 9px;color:#fff;background-color:#2e7d32;}
-		.my-chip.warn{background-color:#c77700;}.my-chip.over{background-color:#d93025;}
+		.my-chip.warn{background-color:#a15c00;}.my-chip.over{background-color:#d93025;}
 		.my-rt{border-collapse:collapse;width:100%;}.my-rt th,.my-rt td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--bt1);vertical-align:top;}
 		.my-ed summary,.my-scan summary,.my-pick summary,.my-del summary{cursor:pointer;}
 		.my-add{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:12px 0;}
@@ -656,7 +670,7 @@ if (!$s) {
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
+<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/nav.html'); ?>
 </header>

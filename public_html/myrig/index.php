@@ -3,7 +3,9 @@
 // /myrig/ : a jumper's page (own rigs, riggers' records, reminders). Sign-in comes only from the session cookie; email links are
 // one-time sign-in links (?k=), or unsubscribe-only (?t=...&a=unsub). See the top of this file.
 // Links only show a button; changes happen on POST, so email scanners that open links change nothing.
-require '/home/skymanuals/reminders/riggers.php';   // loads lib.php too; riggers' records are joined by email
+require '/home/skymanuals/reminders/myrigger.php';
+require '/home/skymanuals/reminders/gearlog.php';    // My gear: inventory, which rig each piece is in, jump counts, history   // loads riggers.php, locator.php and lib.php too; riggers' records are joined by email
+const MR_UNC = '[{"id": "az-desert-skies-rigging", "business": "Desert Skies Rigging (Pin Check LLC)", "city": "Eloy", "state": "AZ", "dz": "Skydive Arizona (Eloy, AZ)", "lat": 32.80405, "lng": -111.58194, "services": ["reserve"], "note": "The \\"Pin Check Rigging Loft\\" on the Skydive Arizona field: reserve repacks and gear maintenance.", "phone": "", "website": "", "contact_url": "https://www.skydiveaz.com/facilities/", "source": "https://www.skydiveaz.com/facilities/", "checked": "2026-12-14"}, {"id": "az-western-parachute-service", "business": "Western Parachute Service", "city": "Phoenix area", "state": "AZ", "dz": "", "lat": 33.4484, "lng": -112.074, "services": ["reserve", "repair", "sales"], "note": "Parachute repacking and repair, custom sewing, new and used rigs. Sport, pilot bailout and military gear. No street address published; pin is approximate.", "phone": "602-617-4464", "website": "https://westernparachuteservice.com/", "contact_url": "", "source": "https://westernparachuteservice.com/", "checked": "2026-12-14"}, {"id": "az-rigger-please", "business": "Rigger Please LLC", "city": "Phoenix area", "state": "AZ", "dz": "", "lat": 33.4684, "lng": -112.074, "services": ["reserve", "inspect"], "note": "Reserve inspection and repack for sport and pilot rigs; repairs quoted per job. Contact through the website form. The site has not been updated in a while, so call ahead. No street address published; pin is approximate.", "phone": "", "website": "http://riggerpleasellc.com/", "contact_url": "http://riggerpleasellc.com/?page_id=12", "source": "http://riggerpleasellc.com/?page_id=18", "checked": "2026-12-14"}]';   // unclaimed rigging lofts (src/riggers-unclaimed.json), written by src/build.py, for "Add your rigger"
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 header('Referrer-Policy: no-referrer');   // a sign-in or unsubscribe link can be in the address
@@ -51,7 +53,7 @@ $expired = function ($why, $k, $old) use ($hidden) {
         . '<p>Sign-in links work once, within ' . RM_LINK_HOURS . ' hours. We can email a fresh one to the address this link was sent to.</p>'
         . '<form method="post" action="/myrig/">' . $hidden('a', 'resend') . ($k !== '' ? $hidden('k', $k) : '') . ($old !== '' ? $hidden('t', $old) : '')
         . '<button class="rm-btn ok">Email me a fresh sign-in link</button></form>'
-        . '<p class="meta">Or <a href="/myrig/#signin">enter your email</a> to get one.</p>';
+        . '<p class="meta">Or <a href="/myrig/#signin">enter your email</a> to get one. Still stuck? <a href="/suggest/?topic=help&amp;from=/myrig/">Get help</a>.</p>';
 };
 // the signed-in person's token on this device, or ''
 $t = rm_remembered();
@@ -124,6 +126,34 @@ function own_rig($s, $rid) {
     if (!$s) return null;
     foreach (rm_rigs($s['id']) as $r) if ((int)$r['id'] === $rid) return $r;
     return null;
+}
+// Put one of the jumper's own rigs on a data card in the portal of a rigger who already keeps their records, linked to it.
+function give_rig($s, $r, $x) {
+    rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, repack, created) VALUES (?,?,?,?,?,?)',
+         [$x['c']['id'], $x['r']['id'], $r['label'], json_encode(rg_card_from_parts(rm_rig_parts($r))), $r['repack'], gmdate('c')]);
+    $ng = (int)rg_db()->lastInsertId();
+    rg_link_rig($s, $r, $ng);
+    rg_check_moves(rg_rig_email(rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$ng])));
+    rm_log($s['id'], 'rig ' . $r['id'] . ' shared as rigger rig ' . $ng);
+    return $ng;
+}
+// The rigger a jumper picked for a rig already keeps their records here: put the rig in that rigger's portal too.
+function give_to_named($s, $rig_id, $nid, $recs) {
+    $n = mr_q('SELECT * FROM mr_named WHERE id = ? AND sub_id = ?', [(int)$nid, (int)$s['id']])->fetch(PDO::FETCH_ASSOC);
+    $r = own_rig($s, (int)$rig_id);
+    if (!$n || !$r || rg_linked_rig($s, $r)) return false;
+    [$st, , $src] = mr_status($n, []);
+    if ($st !== 'portal' || !$src) return false;
+    foreach ($recs as $x) if ((int)$x['r']['id'] === (int)$src['id'] && rg_customer_on($x['c']) && count($x['rigs']) < RG_MAX_RIGS_PER_CUSTOMER) { give_rig($s, $r, $x); return true; }
+    return false;
+}
+// After the jumper names a rigger: with just one rig that has no rigger yet, it is theirs; with more, ask which.
+function mr_after_add($s, $nid, $recs) {
+    if (!$nid) return '';
+    $rigs = rm_rigs($s['id']); $map = mr_rig_map($s['id']);
+    $free = array_values(array_filter($rigs, function ($r) use ($map, $s) { return !isset($map[(int)$r['id']]) && !rg_linked_rig($s, $r); }));
+    if (count($rigs) === 1 && count($free) === 1) { mr_rig_assign($s['id'], $free[0]['id'], $nid); give_to_named($s, $free[0]['id'], $nid, $recs); return ' We set them as the rigger for ' . $free[0]['label'] . '.'; }
+    return count($rigs) > 1 ? ' Tick which of your rigs they pack, under My riggers.' : '';
 }
 function rec_of($recs, $cid) { foreach ($recs as $x) if ((int)$x['c']['id'] === $cid) return $x; return null; }
 // A My Rig sign-up for someone who came in through a rigger's link (the link was emailed to them, so the address is theirs).
@@ -253,15 +283,7 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$r || !$x) $err = 'That rig or rigger is no longer on your list.';
         elseif (rg_linked_rig($s, $r)) $err = 'That rig is already linked to a rigger\'s record.';
         elseif (count($x['rigs']) >= RG_MAX_RIGS_PER_CUSTOMER) $err = 'That rigger already keeps the most rigs we allow for one person.';
-        else {
-            rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, repack, created) VALUES (?,?,?,?,?,?)',
-                 [$x['c']['id'], $x['r']['id'], $r['label'], json_encode(rg_card_from_parts(rm_rig_parts($r))), $r['repack'], $now]);
-            $ng = (int)rg_db()->lastInsertId();
-            rg_link_rig($s, $r, $ng);
-            rg_check_moves(rg_rig_email(rg_row('SELECT * FROM rg_rigs WHERE id = ?', [$ng])));
-            rm_log($s['id'], 'rig ' . $r['id'] . ' shared as rigger rig ' . $ng);
-            $msg = $r['label'] . ' is now in ' . rg_first_name($x['r']) . '\'s portal with your gear and repack date. Their reminders and pack log take it from here, and you get one email, not two.';
-        }
+        else { give_rig($s, $r, $x); $msg = $r['label'] . ' is now in ' . rg_first_name($x['r']) . '\'s portal with your gear and repack date. Their reminders and pack log take it from here, and you get one email, not two.'; }
     } elseif ($a === 'photo_add') {
         $gid = (int)($_POST['g'] ?? 0);
         $r = $rid ? own_rig($s, $rid) : null;
@@ -277,7 +299,7 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($ph && $ph['by_who'] === 'jumper' && photo_mine($p, $ph)) { rg_photo_del($ph); $msg = 'Photo removed.'; }
     } elseif ($a === 'remove') {
         $r = own_rig($s, $rid);
-        if ($r) { rg_photos_drop(0, $r['id']); $db->prepare('DELETE FROM rigs WHERE id = ?')->execute([$r['id']]); rm_log($s['id'], 'rig ' . $r['id'] . ' removed'); $msg = 'Removed ' . $r['label'] . '.'; }
+        if ($r) { rg_photos_drop(0, $r['id']); gl_rig_removed($s['id'], $r['id'], $r['label']); $db->prepare('DELETE FROM rigs WHERE id = ?')->execute([$r['id']]); rm_log($s['id'], 'rig ' . $r['id'] . ' removed'); $msg = 'Removed ' . $r['label'] . '.'; }
     } elseif ($a === 'add') {
         $l = rm_clean_text($_POST['label'] ?? '', 40);
         $g = rm_parts_clean($_POST['parts'] ?? []);
@@ -336,6 +358,91 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
             rm_log($s['id'], 'rig ' . $nr . ' added from rigger rig ' . $g['id']);
             $msg = 'Added ' . $g['label'] . ' to your rigs. Add your gear to it below; a repack ' . rg_first_name($x['r']) . ' logs keeps updating it.';
         }
+    } elseif (in_array($a, ['gl_add', 'gl_move', 'gl_jumps', 'gl_count', 'gl_edit', 'gl_retire', 'gl_back'], true)) {   // My gear
+        $gid = (int)($_POST['gid'] ?? 0);
+        $fields = function () {
+            return ['name' => rm_clean_text($_POST['name'] ?? '', 60), 'serial' => rm_clean_text($_POST['serial'] ?? '', 40),
+                    'dom' => rm_clean_text($_POST['dom'] ?? '', 20), 'notes' => rm_clean_text($_POST['notes'] ?? '', 200)];
+        };
+        if (!$s) $err = 'Please sign in first.';
+        elseif ($a === 'gl_add') {
+            $f = $fields() + ['kind' => (string)($_POST['kind'] ?? ''), 'jumps' => max(0, min(100000, (int)($_POST['jumps'] ?? 0))), 'rig_id' => (int)($_POST['gr'] ?? 0)];
+            if (!isset(GL_KINDS[$f['kind']])) $err = 'Pick what kind of gear it is.';
+            elseif ($f['name'] === '') $err = 'Give it a name, like "Sabre3 170 (blue)".';
+            elseif (!gl_own_rig($s['id'], $f['rig_id'])) $err = 'That rig is no longer on your list.';
+            elseif (!gl_add($s['id'], $f)) $err = 'That is the most gear we keep for one person. Retire something first.';
+            else { $msg = 'Added ' . $f['name'] . ' to your gear.'; rm_log($s['id'], 'gear added'); }
+        } elseif ($a === 'gl_move') {
+            $msg = gl_move($s['id'], $gid, (int)($_POST['gr'] ?? 0)) ? 'Moved. The change is in your gear history.' : 'Nothing to change.';
+        } elseif ($a === 'gl_jumps') {
+            $n = (int)($_POST['n'] ?? 0); $day = gl_date($_POST['day'] ?? '') ?: gmdate('Y-m-d');
+            if ($n < 1 || $n > GL_MAX_JUMPS_AT_ONCE) $err = 'Enter between 1 and ' . GL_MAX_JUMPS_AT_ONCE . ' jumps.';
+            else {
+                $done = gl_jumps($s['id'], $rid, $n, $day, rm_clean_text($_POST['note'] ?? '', 60));
+                $msg = $done ? 'Logged ' . $n . ' jump' . ($n === 1 ? '' : 's') . ': ' . implode(', ', array_map(function ($i) { return $i['name'] . ' now ' . $i['jumps']; }, $done)) . '.'
+                             : 'Put a main, AAD or container from My gear in this rig first, so the jumps have something to count on.';
+            }
+        } elseif ($a === 'gl_count') {
+            $msg = gl_set_count($s['id'], $gid, (int)($_POST['count'] ?? -1)) ? 'Count corrected.' : 'Nothing to change.';
+        } elseif ($a === 'gl_edit') {
+            $f = $fields();
+            if ($f['name'] === '') $err = 'Give it a name.';
+            else $msg = gl_edit($s['id'], $gid, $f) ? 'Saved.' : 'That gear is no longer on your list.';
+        } else {
+            $msg = gl_retire($s['id'], $gid, $a === 'gl_back') ? ($a === 'gl_back' ? 'Back in your gear.' : 'Retired. It stays in your gear history.') : 'Nothing to change.';
+        }
+    } elseif ($a === 'mr_rigs') {   // which of my rigs this rigger packs (ticked = theirs; unticking a rig only clears it if it was theirs)
+        $nid = (int)($_POST['nid'] ?? 0);
+        $tick = array_map('intval', (array)($_POST['rig'] ?? []));
+        if (!$s || !mr_q('SELECT id FROM mr_named WHERE id = ? AND sub_id = ?', [$nid, $s['id']])->fetchColumn()) $err = 'That rigger is no longer on your list.';
+        else {
+            $map = mr_rig_map($s['id']); $gave = 0;
+            foreach (rm_rigs($s['id']) as $r) {
+                $rid2 = (int)$r['id']; $mine = isset($map[$rid2]) && (int)$map[$rid2]['nid'] === $nid;
+                if (in_array($rid2, $tick, true) && !$mine) { mr_rig_assign($s['id'], $rid2, $nid); if (give_to_named($s, $rid2, $nid, $recs)) $gave++; }
+                elseif (!in_array($rid2, $tick, true) && $mine) mr_rig_assign($s['id'], $rid2, 0);
+            }
+            rm_log($s['id'], 'rigs per rigger saved');
+            $msg = 'Saved which rigs they pack.' . ($gave ? ' ' . $gave . ' rig' . ($gave === 1 ? ' is' : 's are') . ' now in their rigger portal too.' : '');
+        }
+    } elseif ($a === 'mr_assign') {   // the rigger for one rig, from the rig's own card
+        $r = own_rig($s, $rid); $nid = (int)($_POST['nid'] ?? 0);
+        if (!$r || !mr_rig_assign($s['id'], $rid, $nid)) $err = 'That rig or rigger is no longer on your list.';
+        else { $msg = $nid ? 'Saved your rigger for ' . $r['label'] . '.' . (give_to_named($s, $rid, $nid, $recs) ? ' It is now in their rigger portal too.' : '') : 'Cleared the rigger for ' . $r['label'] . '.'; rm_log($s['id'], 'rig ' . $rid . ' rigger set'); }
+    } elseif ($a === 'mr_pick' || $a === 'mr_invite' || $a === 'mr_remove') {   // "My rigger": name who packs your reserve
+        $unc = json_decode(MR_UNC, true) ?: [];
+        if (!($s = ensure_sub($p))) $err = 'We need an email address for you first.';
+        elseif ($a === 'mr_remove') { mr_remove($s['id'], (int)($_POST['nid'] ?? 0)); $msg = 'Removed from your riggers.'; }
+        elseif (mr_count($s['id']) >= MR_MAX_PER_JUMPER) $err = 'That is the most riggers we keep for one person. Remove one first.';
+        elseif ($a === 'mr_pick') {
+            $kind = (string)($_POST['kind'] ?? ''); $ref = (string)($_POST['ref'] ?? '');
+            $f = in_array($kind, ['portal', 'listing', 'unclaimed'], true) && preg_match('/^[a-z0-9-]{1,80}$/', $ref) ? mr_lookup($kind, $ref, $unc) : null;
+            if (!$f) $err = 'That rigger is no longer listed. Search again, or invite them below.';
+            else {
+                mr_add($s['id'], $kind, $ref, $f); rm_log($s['id'], "named rigger ($kind)");
+                $msg = 'Saved: ' . $f['name'] . ' is your rigger.' . ($kind === 'portal' ? ' They can now add you to their customers.' : '') . mr_after_add($s, mr_named_id($s['id'], $kind, $ref), $recs);
+            }
+        } else {
+            $nm = rm_clean_text($_POST['rname'] ?? '', 60);
+            $em = rg_email($_POST['remail'] ?? '');
+            $loft = rm_clean_text($_POST['rloft'] ?? '', 80);
+            $me = rm_clean_text($_POST['myname'] ?? '', 60);
+            if (!empty($_POST['website'])) $msg = 'Saved.';   // a bot filled the hidden field
+            elseif ($nm === '') $err = 'Please enter your rigger\'s name.';
+            elseif ($em === '') $err = 'Please enter your rigger\'s email address, so we can invite them.';
+            elseif ($em === rg_norm_email($s['email'])) $err = 'That is your own email address. Please enter your rigger\'s.';
+            elseif ($me === '') $err = 'Please enter your name, so your rigger knows who named them.';
+            elseif (!rm_rate_ok($_SERVER['REMOTE_ADDR'] ?? '', 6, 3600, 'mr-ip')) $err = 'Too many from here in the last hour. Please try again later.';
+            else {
+                if ($s['name'] === '' || $s['name'] === 'there') { $db->prepare('UPDATE subs SET name = ?, updated = ? WHERE id = ?')->execute([$me, $now, $s['id']]); }
+                [$iid, $how] = mr_invite($s, $em, $nm, $loft, $me);
+                mr_add($s['id'], 'invite', $iid, ['name' => $nm, 'loft' => $loft, 'city' => '']);
+                rm_log($s['id'], 'named rigger by email: ' . $how);
+                $msg = ($how === 'sent' ? 'Saved, and we emailed ' . $nm . ' a free invitation to join. Nothing is set up for them unless they choose to sign up.'
+                     : 'Saved to your riggers. We did not send an email this time' . ($how === 'cap' ? ' (we send only a few invitations a day; try again tomorrow if you like).' : '.'))
+                     . mr_after_add($s, mr_named_id($s['id'], 'invite', $iid), $recs);
+            }
+        }
     }
     $p = person_from($t);
     $s = $p ? $p['s'] : null;
@@ -343,7 +450,7 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (!$p) {
     $view = '<h1>My Rig</h1>'
-        . ($signinMsg ? '<p class="callout">' . rm_h($signinMsg) . '</p>' : '') . ($signinErr ? '<p class="callout rm-err">' . rm_h($signinErr) . '</p>' : '')
+        . ($signinMsg ? '<p class="callout">' . rm_h($signinMsg) . ' No email after a few minutes? <a href="/suggest/?topic=help&amp;from=/myrig/">Get help</a>.</p>' : '') . ($signinErr ? '<p class="callout rm-err">' . rm_h($signinErr) . ' <a href="/suggest/?topic=help&amp;from=/myrig/">Get help</a>.</p>' : '')
         . (isset($_GET['out']) ? '<p class="callout">' . ($_GET['out'] === 'all' ? 'Signed out everywhere. Every device that was signed in, and every sign-in link not used yet, no longer works.' : 'Signed out on this device.') . '</p>' : '')
         . '<p>Your reserve repack dates and reminders, your gear with its manuals and service bulletins, and your riggers, all in one place.</p>'
         . '<div class="rm-rig" id="signin"><h2>Already signed up? Sign in</h2><p>Enter the email you use for repack reminders, or the one your rigger has. We\'ll email you a sign-in link that opens your rigs: your own reminders and every rigger who keeps your repack records.</p>'
@@ -356,8 +463,42 @@ if (!$p) {
 } else {
     $hid = '';   // forms carry no link or token: the session cookie says who you are
     $act = function ($x, $r = 0, $c = 0) use ($hid) { return '<form method="post" action="/myrig/">' . $hid . '<input type="hidden" name="a" value="' . $x . '">' . ($r ? '<input type="hidden" name="r" value="' . (int)$r . '">' : '') . ($c ? '<input type="hidden" name="cid" value="' . (int)$c . '">' : ''); };
+    if ($s) mr_link_pending($s);   // a rigger added you and you said yes: their data cards now follow the rigs you gave them
     $rigs = $s ? rm_rigs($s['id']) : [];
     $today = gmdate('Y-m-d');
+    $namedAll = $s ? mr_named($s['id']) : [];
+    $rigMap = $s ? mr_rig_map($s['id']) : [];
+    $nameOf = []; foreach ($namedAll as $n) $nameOf[(int)$n['id']] = $n['name'];
+    // ---- My gear: what is in each rig, jump counts, swaps ----
+    $gearAll = $s ? gl_items($s['id']) : [];
+    $rigLabel = []; foreach ($rigs as $r0) $rigLabel[(int)$r0['id']] = $r0['label'];
+    $gName = function ($i) { return rm_h($i['name']) . ' <span class="meta">(' . rm_h(strtolower(GL_KINDS[$i['kind']] ?? $i['kind'])) . ')</span>'; };
+    $rigGear = function ($r) use ($act, $gearAll, $rigLabel, $gName, $today) {
+        $in = array_values(array_filter($gearAll, function ($i) use ($r) { return (int)$i['rig_id'] === (int)$r['id']; }));
+        $h = '<h4>Jumps and gear in this rig</h4>';
+        if ($in) {
+            $h .= '<table class="rg-log gl-in"><tr><th>Gear</th><th>Jumps</th></tr>';
+            foreach ($in as $i) $h .= '<tr><td>' . $gName($i) . '</td><td>' . (in_array($i['kind'], GL_COUNTS, true) ? '<b>' . number_format((int)$i['jumps']) . '</b>' : '<span class="meta">&ndash;</span>') . '</td></tr>';
+            $h .= '</table>';
+            if (array_filter($in, function ($i) { return in_array($i['kind'], GL_COUNTS, true); }))
+                $h .= $act('gl_jumps', $r['id']) . '<div class="gl-row"><label>Jumps made <input type="number" name="n" value="1" min="1" max="' . GL_MAX_JUMPS_AT_ONCE . '" inputmode="numeric" required></label>'
+                    . '<label>On <input type="date" name="day" value="' . $today . '" max="' . $today . '"></label>'
+                    . '<label>Note <span class="meta">(optional)</span> <input type="text" name="note" maxlength="60" placeholder="Boogie, demo at..."></label></div>'
+                    . '<button class="rm-btn ok">Log jumps</button></form><p class="meta">Adds them to the main, AAD and container in this rig.</p>';
+        } else $h .= '<p class="meta">No gear from <a href="#my-gear">My gear</a> in this rig yet. Add your main and AAD there to count jumps on them.</p>';
+        $opts = '';
+        foreach ($gearAll as $i) if ((int)$i['rig_id'] !== (int)$r['id']) $opts .= '<option value="' . (int)$i['id'] . '">' . rm_h($i['name'] . ' (' . strtolower(GL_KINDS[$i['kind']] ?? '') . ', ' . ($i['rig_id'] ? 'in ' . ($rigLabel[(int)$i['rig_id']] ?? 'another rig') : 'spare') . ')') . '</option>';
+        if ($opts !== '') $h .= $act('gl_move') . '<input type="hidden" name="gr" value="' . (int)$r['id'] . '"><label class="mr-who">Swap in gear <select name="gid">' . $opts . '</select></label> <button class="rm-btn ghost">Put in this rig</button></form>';
+        return $h;
+    };
+    // the rigger line on each of your own rigs: who packs it, and a picker
+    $rigRigger = function ($r) use ($act, $namedAll, $rigMap, $nameOf) {
+        $cur = isset($rigMap[(int)$r['id']]) ? (int)$rigMap[(int)$r['id']]['nid'] : 0;
+        if (!$namedAll) return '<p class="meta">Rigger: not set. <a href="#my-riggers">Add your rigger</a> to say who packs this one.</p>';
+        $o = '<option value="0">Not set</option>';
+        foreach ($namedAll as $n) $o .= '<option value="' . (int)$n['id'] . '"' . ($cur === (int)$n['id'] ? ' selected' : '') . '>' . rm_h($n['name']) . '</option>';
+        return $act('mr_assign', $r['id']) . '<label class="mr-who">Rigger for this rig <select name="nid">' . $o . '</select></label> <button class="rm-btn ghost">Save</button></form>';
+    };
     // photo thumbnails and the upload form for one rig: $r = own rig id, $g = rigger rig id
     $photoBox = function ($photos, $r, $g, $cid, $who) use ($act, $hid) {
         $grid = rg_photo_grid($photos, function ($i) { return '/myrig/?photo=' . $i; }, function ($ph) use ($act, $r, $cid) {
@@ -450,7 +591,7 @@ if (!$p) {
             $r = $o['r']; $lk = $o['lk']; $eol = $lk ? $lk['g']['aad_eol'] : '';
             $view .= '<tr><td><a href="#rig-' . (int)$r['id'] . '"><b>' . rm_h($r['label']) . '</b></a></td>'
                 . '<td>' . $chip(rm_days_left($r['repack'])) . '<br><span class="meta">Due ' . rm_h(rm_fmt(rm_due($r['repack']))) . '</span>' . ($eol ? '<br><span class="meta">AAD: ' . rm_h($eol) . '</span>' : '') . '</td>'
-                . '<td>' . ($lk ? rm_h($lk['r']['name']) . $tel($lk['r']) : '<span class="meta">You keep this date</span>') . '</td>'
+                . '<td>' . ($lk ? rm_h($lk['r']['name']) . $tel($lk['r']) : (isset($rigMap[(int)$r['id']], $nameOf[(int)$rigMap[(int)$r['id']]['nid']]) ? rm_h($nameOf[(int)$rigMap[(int)$r['id']]['nid']]) . '<br>' : '') . '<span class="meta">You keep this date</span>') . '</td>'
                 . '<td>' . $sbBadge($o['refs'], 'rig-' . (int)$r['id'] . '-refs') . '</td></tr>';
         }
         foreach ($recs as $x) foreach ($x['rigs'] as $g) {
@@ -479,7 +620,9 @@ if (!$p) {
                 . '<button class="rm-btn ok">' . ($hl ? 'Save my new repack date' : 'Update date') . '</button></form>'
                 . '<p class="meta">Repacked early, rode your reserve, or had it opened for an inspection? Set the new date: the 180 days start over and your reminders reset.</p>')
             . '<p>' . $cal($r['repack'], $r['label']) . '</p>'
-            . '<h4>Gear</h4>' . ($o['gear'] ? '<p>' . rm_h($o['gear']) . '</p>' : '<p class="meta">No gear picked yet: add it under "Edit gear, rename or remove".</p>')
+            . ($lk ? '' : $rigRigger($r))
+            . ($s ? $rigGear($r) : '')
+            . '<h4>Makes and models <span class="meta">(for manuals and bulletins)</span></h4>' . ($o['gear'] ? '<p>' . rm_h($o['gear']) . '</p>' : '<p class="meta">No gear picked yet: add it under "Edit gear, rename or remove".</p>')
             . $refsBox($o['refs'], 'rig-' . (int)$r['id'] . '-refs')
             . $photoBox(rg_photos($lk ? $lk['g']['id'] : 0, $r['id']), $r['id'], 0, 0, $lk ? rg_first_name($lk['r']) : '')
             . '<details><summary>Edit gear, rename or remove</summary>'
@@ -501,9 +644,123 @@ if (!$p) {
             . '<button class="rm-btn ok">Add rig</button></form></details>';
     }
 
-    // ---- 3. My riggers: what each rigger keeps for them; the rigger's data card is the record ----
+    // ---- 2b. My gear: everything you own, where it is, jump counts and the history of every change ----
+    if ($s) {
+        $view .= '<h2 id="my-gear">My gear</h2><p>Every main, reserve, AAD and container you own, which rig it is in, and its jump count. Swap a main between rigs and the history keeps track. Only you see this.</p>';
+        $rigSel = function ($cur) use ($rigs) {
+            $o = '<option value="0"' . (!$cur ? ' selected' : '') . '>Spare (not in a rig)</option>';
+            foreach ($rigs as $rr) $o .= '<option value="' . (int)$rr['id'] . '"' . ((int)$cur === (int)$rr['id'] ? ' selected' : '') . '>' . rm_h($rr['label']) . '</option>';
+            return $o;
+        };
+        if ($gearAll) {
+            $view .= '<div class="rg-scroll"><table class="rg-log gl-list"><tr><th>Gear</th><th>In rig</th><th>Jumps</th><th></th></tr>';
+            foreach ($gearAll as $i) {
+                $meta = array_filter([$i['serial'] !== '' ? 'SN ' . $i['serial'] : '', $i['dom'] !== '' ? 'DOM ' . $i['dom'] : '']);
+                $hist = '';
+                foreach (gl_history($s['id'], $i['id'], 30) as $hl) $hist .= '<tr><td>' . rm_h($hl['day']) . '</td><td>' . rm_h($hl['what']) . '</td><td>' . (int)$hl['jumps'] . '</td></tr>';
+                $view .= '<tr><td><b>' . rm_h($i['name']) . '</b><br><span class="meta">' . rm_h(GL_KINDS[$i['kind']] ?? $i['kind']) . ($meta ? ' &middot; ' . rm_h(implode(' &middot; ', $meta)) : '') . '</span>'
+                    . ($i['notes'] !== '' ? '<br><span class="meta">' . rm_h($i['notes']) . '</span>' : '') . '</td>'
+                    . '<td>' . $act('gl_move') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><select name="gr" aria-label="Rig for ' . rm_h($i['name']) . '">' . $rigSel($i['rig_id']) . '</select> <button class="rm-link">Move</button></form></td>'
+                    . '<td>' . (in_array($i['kind'], GL_COUNTS, true) || (int)$i['jumps'] ? '<b>' . number_format((int)$i['jumps']) . '</b>' : '<span class="meta">&ndash;</span>') . '</td>'
+                    . '<td><details><summary>History and edit</summary>'
+                    . ($hist !== '' ? '<table class="rg-log gl-hist"><tr><th>Date</th><th>What</th><th>Jumps after</th></tr>' . $hist . '</table>' : '')
+                    . $act('gl_count') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><label>Correct the jump count <span class="meta">(say, to what your AAD shows)</span> <input type="number" name="count" min="0" max="100000" value="' . (int)$i['jumps'] . '" inputmode="numeric"></label> <button class="rm-btn ghost">Save count</button></form>'
+                    . $act('gl_edit') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><div class="rg-grid">'
+                    . '<label>Name <input type="text" name="name" maxlength="60" value="' . rm_h($i['name']) . '" required></label>'
+                    . '<label>Serial number <input type="text" name="serial" maxlength="40" value="' . rm_h($i['serial']) . '"></label>'
+                    . '<label>Date of manufacture <input type="text" name="dom" maxlength="20" value="' . rm_h($i['dom']) . '" placeholder="2024-03"></label>'
+                    . '<label>Notes <input type="text" name="notes" maxlength="200" value="' . rm_h($i['notes']) . '"></label></div><button class="rm-btn">Save</button></form>'
+                    . $act('gl_retire') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><button class="rm-link">Retire (sold, worn out or gone)</button></form>'
+                    . '</details></td></tr>';
+            }
+            $view .= '</table></div>';
+        } else $view .= '<p class="meta">No gear added yet.</p>';
+        $kinds = ''; foreach (GL_KINDS as $k => $l) $kinds .= '<option value="' . $k . '">' . rm_h($l) . '</option>';
+        $view .= '<details class="rm-rig"' . (!$gearAll ? ' open' : '') . '><summary><b>+ Add gear</b></summary>' . $act('gl_add') . '<div class="rg-grid">'
+            . '<label>What it is <select name="kind">' . $kinds . '</select></label>'
+            . '<label>Name <input type="text" name="name" maxlength="60" placeholder="Sabre3 170 (blue)" required></label>'
+            . '<label>Jumps on it so far <input type="number" name="jumps" min="0" max="100000" value="0" inputmode="numeric"></label>'
+            . '<label>In rig <select name="gr">' . $rigSel(0) . '</select></label>'
+            . '<label>Serial number <span class="meta">(optional)</span> <input type="text" name="serial" maxlength="40"></label>'
+            . '<label>Date of manufacture <span class="meta">(optional)</span> <input type="text" name="dom" maxlength="20" placeholder="2024-03"></label></div>'
+            . '<label>Notes <span class="meta">(optional)</span> <input type="text" name="notes" maxlength="200" placeholder="Relined at 600 jumps"></label>'
+            . '<button class="rm-btn ok">Add gear</button></form></details>';
+        $recent = gl_history($s['id'], 0, 15);
+        $retired = gl_items($s['id'], true);
+        if ($recent) {
+            $view .= '<details><summary>Recent gear history</summary><div class="rg-scroll"><table class="rg-log gl-hist"><tr><th>Date</th><th>Gear</th><th>What</th><th>Jumps after</th></tr>';
+            foreach ($recent as $hl) $view .= '<tr><td>' . rm_h($hl['day']) . '</td><td>' . rm_h($hl['name']) . '</td><td>' . rm_h($hl['what']) . '</td><td>' . (int)$hl['jumps'] . '</td></tr>';
+            $view .= '</table></div></details>';
+        }
+        if ($retired) {
+            $view .= '<details><summary>Retired gear (' . count($retired) . ')</summary><table class="rg-log">';
+            foreach ($retired as $i) $view .= '<tr><td>' . rm_h($i['name']) . ' <span class="meta">' . rm_h(GL_KINDS[$i['kind']] ?? '') . ', ' . number_format((int)$i['jumps']) . ' jumps</span></td><td>'
+                . $act('gl_back') . '<input type="hidden" name="gid" value="' . (int)$i['id'] . '"><button class="rm-link">Bring back</button></form></td></tr>';
+            $view .= '</table></details>';
+        }
+    }
+
+    // ---- 3. My riggers: who packs your reserve (you name them), then what each rigger keeps for you ----
+    $view .= '<h2 id="my-riggers">My riggers</h2>';
+    $unc = json_decode(MR_UNC, true) ?: [];
+    $named = $namedAll;
+    $recIds = array_map(function ($x) { return (int)$x['r']['id']; }, $recs);
+    $nh = '';
+    foreach ($named as $n) {
+        [$st, $det, $src] = mr_status($n, $unc);
+        if ($st === 'portal' && $src && in_array((int)$src['id'], $recIds, true)) continue;   // they already keep your records: shown below
+        if ($st === 'portal' && $src && $s && ($cx = rg_row('SELECT * FROM rg_customers WHERE rigger_id = ? AND email = ?', [$src['id'], rg_norm_email($s['email'])]))) {
+            $det = $cx['unsubscribed'] ? 'Has you as a customer (you stopped their reminder emails)' : 'Added you to their customers: check your email to say yes to repack reminders from them';
+        }
+        $contact = '';
+        if ($src && $st === 'portal') $contact = ($src['phone'] !== '' ? '<a href="tel:' . rm_h(preg_replace('/[^0-9+]/', '', $src['phone'])) . '">' . rm_h($src['phone']) . '</a> &middot; ' : '') . '<a href="mailto:' . rm_h($src['email']) . '">' . rm_h($src['email']) . '</a>';
+        elseif ($src && $st === 'listing') $contact = implode(' &middot; ', array_filter([$src['phone'] !== '' ? '<a href="tel:' . rm_h(preg_replace('/[^0-9+]/', '', $src['phone'])) . '">' . rm_h($src['phone']) . '</a>' : '',
+            $src['show_email'] ? '<a href="mailto:' . rm_h($src['email']) . '">' . rm_h($src['email']) . '</a>' : '', $src['website'] !== '' ? '<a href="' . rm_h($src['website']) . '" target="_blank" rel="noopener">Website</a>' : '']));
+        elseif ($src && $st === 'unclaimed') $contact = implode(' &middot; ', array_filter([$src['phone'] !== '' ? rm_h($src['phone']) : '', $src['website'] !== '' ? '<a href="' . rm_h($src['website']) . '" target="_blank" rel="noopener">Website</a>' : '',
+            $src['contact_url'] !== '' ? '<a href="' . rm_h($src['contact_url']) . '" target="_blank" rel="noopener">Contact details</a>' : '']));
+        $packs = '';
+        if ($rigs) {
+            $boxes = '';
+            foreach ($rigs as $rr2) {
+                if (rg_linked_rig($s, $rr2)) continue;   // kept by a rigger already: shown on the rig
+                $on = isset($rigMap[(int)$rr2['id']]) && (int)$rigMap[(int)$rr2['id']]['nid'] === (int)$n['id'];
+                $other = isset($rigMap[(int)$rr2['id']]) && !$on ? ' <span class="meta">(now ' . rm_h($nameOf[(int)$rigMap[(int)$rr2['id']]['nid']] ?? 'another rigger') . ')</span>' : '';
+                $boxes .= '<label class="rg-check"><input type="checkbox" name="rig[]" value="' . (int)$rr2['id'] . '"' . ($on ? ' checked' : '') . '> ' . rm_h($rr2['label']) . $other . '</label>';
+            }
+            if ($boxes !== '') $packs = $act('mr_rigs') . '<input type="hidden" name="nid" value="' . (int)$n['id'] . '">' . $boxes . '<button class="rm-link">Save</button></form>';
+        }
+        $nh .= '<tr><td><b>' . rm_h($n['name']) . '</b>' . ($n['loft'] !== '' ? '<br><span class="meta">' . rm_h($n['loft']) . '</span>' : '') . ($n['city'] !== '' ? '<br><span class="meta">' . rm_h($n['city']) . '</span>' : '') . '</td>'
+            . '<td>' . rm_h($det) . ($contact !== '' ? '<br>' . $contact : '') . '</td>'
+            . '<td>' . $packs . '</td>'
+            . '<td>' . $act('mr_remove') . '<input type="hidden" name="nid" value="' . (int)$n['id'] . '"><button class="rm-link">Remove</button></form></td></tr>';
+    }
+    if ($nh !== '') $view .= '<div class="rg-scroll"><table class="rg-log mr-list"><tr><th>Rigger</th><th>Status</th><th>Packs which rigs</th><th></th></tr>' . $nh . '</table></div>';
+    $rq = trim((string)($_GET['rq'] ?? ''));
+    $found = mb_strlen($rq) >= 2 ? mr_search(mb_substr($rq, 0, 60), $unc) : [];
+    $view .= '<details class="rm-rig" id="add-rigger"' . ($rq !== '' || (!$named && !$recs) ? ' open' : '') . '><summary><b>+ Add your rigger</b></summary>'
+        . '<p>Who packs your reserve? Find them here. If they use SkyManuals.com, they can add you to their customers and send your repack reminders.</p>'
+        . '<form method="get" action="/myrig/#add-rigger" class="rg-search"><label>Rigger, loft, dropzone or town <input type="search" name="rq" value="' . rm_h($rq) . '" maxlength="60" minlength="2" required></label> <button class="rm-btn">Search</button></form>';
+    if ($rq !== '') {
+        if ($found) {
+            $view .= '<div class="rg-scroll"><table class="rg-log mr-list"><tr><th>Rigger</th><th>Where</th><th></th></tr>';
+            foreach ($found as $f) $view .= '<tr><td><b>' . rm_h($f['name']) . '</b>' . ($f['loft'] !== '' ? '<br><span class="meta">' . rm_h($f['loft']) . '</span>' : '') . '<br><span class="meta">' . rm_h($f['note']) . '</span></td><td>' . rm_h($f['city']) . '</td>'
+                . '<td>' . $act('mr_pick') . '<input type="hidden" name="kind" value="' . rm_h($f['kind']) . '"><input type="hidden" name="ref" value="' . rm_h($f['ref']) . '"><button class="rm-btn ok">This is my rigger</button></form></td></tr>';
+            $view .= '</table></div>';
+        } else $view .= '<p class="callout">No rigger found for "' . rm_h($rq) . '". Try a last name, a loft or a town, or invite them below.</p>';
+        $myname = $s && $s['name'] !== 'there' ? $s['name'] : '';
+        $view .= '<h3>Not listed? Invite your rigger</h3><p>Give us their name and email and we\'ll send them one friendly invitation to join SkyManuals.com, free. Nothing is set up or published for them unless they choose to sign up.</p>'
+            . $act('mr_invite') . '<div class="rg-grid">'
+            . '<label>Rigger\'s name <input type="text" name="rname" maxlength="60" required></label>'
+            . '<label>Rigger\'s email <input type="email" name="remail" maxlength="120" required></label>'
+            . '<label>Loft or dropzone <span class="meta">(optional)</span> <input type="text" name="rloft" maxlength="80"></label>'
+            . '<label>Your name <span class="meta">(we tell them who named them)</span> <input type="text" name="myname" maxlength="60" value="' . rm_h($myname) . '" required></label></div>'
+            . '<label class="rm-hp" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>'
+            . '<button class="rm-btn ok">Save and invite my rigger</button></form>'
+            . '<p class="meta">If they join, they see your name and email so they can add you to their customers. We invite an address once at most every ' . MR_INVITE_GAP_DAYS . ' days, and every invitation has a "don\'t email me again" link.</p>';
+    }
+    $view .= '</details>';
     if ($recs) {
-        $view .= '<h2>My riggers</h2><p class="meta">Your riggers keep these records. Only you see them together: your riggers don\'t see each other, or your own rigs unless you share one.</p>';
+        $view .= '<p class="meta">Your riggers keep the records below. Only you see them together: your riggers don\'t see each other, or your own rigs unless you share one.</p>';
         foreach ($recs as $x) {
             $c = $x['c']; $rr = $x['r']; $on = rg_customer_on($c);
             $info = '';
@@ -630,19 +887,26 @@ page_done:
 			--tx2: #3f3737;
 			--tx3: #000;
 			--hr1: #000;
+			--lk1: #004c9e;
+			--ok: #1c7048;
+			--warn: #7a4500;
 			}
 			.dark {
 			--bg1: #242526;
 			--bg2: #18191a;
 			--bt1: #4d4f52;
 			--tx1: #e4e6e7;
-			--tx2: gray;
+			--tx2: #a8a8a8;
 			--tx3: #bdc1c6;
 			--hr1: #e4e6e7;
+			--lk1: #8fc1ff;
+			--ok: #4fd39b;
+			--warn: #f0b35a;
 			}
 			*{margin:0;border:0;padding:0;transition:background-color 0.5s,color 0.5s;}
 			html,body{background-color:var(--bg2);height:calc(100%);}
 			a{text-decoration:none;}
+			.dark a:not([class]){color:var(--lk1);}
 			.box-content{display:none;}
 			.box.expanded .box-content{display:flex;}
 			/* REMOVE DRAG, HIGHLIGHT, & POINTER */
@@ -761,7 +1025,7 @@ page_done:
 			cursor:pointer;
 			display:flex;
 			border-radius:13px;
-			background-color:#2ea372;
+			background-color:#1f7a52;
 			}
 			.forwardsvg{
 			background-size:cover; 
@@ -784,6 +1048,11 @@ page_done:
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* while searching, the panels between the box and the results step aside */
+			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
+			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
+			body.searching #searching-note{display:block;}
+			#search-clear{background:none;border:0;padding:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font:inherit;}
 			#search:focus{border-color:#0073e5;}
 			#search::placeholder{color:var(--tx2);}
 			#noresults{
@@ -827,6 +1096,7 @@ page_done:
 			}
 			#search{
 			width:88.89vw;
+			margin-top:5.556vw;
 			margin-bottom:3.334vw;
 			padding:2.223vw 3.334vw;
 			font-size:2.778vw;
@@ -912,6 +1182,7 @@ page_done:
 			}
 			#search{
 			width:800px;
+			margin-top:40px;
 			margin-bottom:30px;
 			padding:14px 24px;
 			font-size:23px;
@@ -984,18 +1255,18 @@ page_done:
 			const setMode = (isDark) => {
 			document.documentElement.classList.toggle('dark', isDark);
 			localStorage.setItem('mode', isDark ? 'dark' : 'light');
-			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 			};
 			mql.addListener(e => setMode(e.matches));
 			toggleBtn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('dark')));
-			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 		});
 		})();
 	</script>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/acct.html'); ?>
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
 		.rm-btn{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}
-		.rm-btn.ok{background-color:#2ea372;}
+		.rm-btn.ok{background-color:#1f7a52;}
 		.rm-btn.stop{background-color:#d93025;}
 		.rm-btn.ghost{display:inline-block;background-color:var(--bg2);color:var(--tx1) !important;border:2px solid var(--bt1);text-decoration:none !important;font-size:15px;padding:8px 16px;}
 		.rm-glance{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}
@@ -1014,22 +1285,22 @@ page_done:
 			.rm-glance .meta::before{content:" \00b7  ";}
 		}
 		.rm-tag{display:inline-block;font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;}
-		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#c99a00;} .rm-tag.old{background-color:#777;}
+		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#0073e5;} .rm-tag.old{background-color:#5f6368;}
 		.rm-list{list-style:none;padding-left:0 !important;}
 		.rm-list li{margin:0 0 10px;}
-		.rm-sup{opacity:0.6;}
+		.rm-sup,.rm-sup a,.rm-sup .meta{color:var(--tx2) !important;}
 		.rm-refs h4{margin:10px 0 4px;}
 		.rm-form label,.article form label{display:block;margin:8px 0;font-weight:bold;}
 		.rm-rig{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}
 		.rm-rig h3{margin-top:0;}
-		.rm-rig.rm-hl,.rm-new{border-color:#2ea372;}
-		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
-		.rm-due.warn{background-color:#c77700;}.rm-due.over{background-color:#d93025;}
+		.rm-rig.rm-hl,.rm-new{border-color:#1f7a52;}
+		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
+		.rm-due.warn{background-color:#a15c00;}.rm-due.over{background-color:#d93025;}
 		.rm-err{border-color:#d93025;}
 		a.rm-btn{display:inline-block;text-decoration:none;}
-		.rm-link{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}
+		.rm-link{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font:inherit;cursor:pointer;}
 		.rm-hp{position:absolute;left:-9999px;}
-		.rg-linked{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}
+		.rg-linked{border-left:4px solid #1f7a52;padding:4px 10px;margin:8px 0;}
 		.rg-rec{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}
 		.rg-rec h4{margin:4px 0 6px;font-size:17px;}
 		.rg-scroll{overflow-x:auto;}
@@ -1067,8 +1338,8 @@ page_done:
 		.sbb.hot{background-color:#d93025;}
 		.sbb.none{background-color:transparent;color:var(--tx2);border:1px solid var(--bt1);font-weight:normal;}
 		a.sbb:hover{filter:brightness(1.15);}
-		.card-more{display:block;font-family:Verdana,sans-serif;color:#0057b8;text-decoration:underline;}
-		.dark .card-more{color:#7fb8ff;}
+		.card-more{display:block;font-family:Verdana,sans-serif;color:#004c9e;text-decoration:underline;}
+		.dark .card-more{color:#8fc1ff;}
 		#cat-most{border-bottom:3px solid var(--bt1);}
 		#totop{position:fixed;right:16px;bottom:18px;z-index:30;display:none;font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.3);}
 		#totop.show{display:block;}
@@ -1083,7 +1354,7 @@ page_done:
 		.rs-line{stroke:var(--tx2);stroke-width:1.2;fill:none;}
 		.rs-con{fill:#5f6b7a;}
 		.rs-strap{stroke:#2b2f36;stroke-width:7;stroke-linecap:round;fill:none;}
-		.rs-aad{fill:#2ea372;}
+		.rs-aad{fill:#1f7a52;}
 		.rs-dot{fill:#fff;}
 		.rs-band{fill:#2b2f36;}
 		.rs-alti{fill:#fff;stroke:#d93025;stroke-width:5;}
@@ -1102,25 +1373,25 @@ page_done:
 		.rig-f select,.rig-f input{width:100%;box-sizing:border-box;min-width:0;font-family:merienda;color:var(--tx1);background-color:var(--bg2);border:2px solid var(--bt1);border-radius:10px;outline:none;}
 		.rig-f select:focus,.rig-f input:focus{border-color:#0073e5;}
 		.rig-f .rig-other,.rig-f .rig-model{margin-top:4px;}.rig-f .rig-other{display:none;}.rig-f .rig-other.on{display:block;}.rig-f .rig-model.off{display:none;}
-		.rp-out{display:none;font-family:Verdana,sans-serif;border-radius:14px;color:#fff;background-color:#2ea372;text-align:center;}
+		.rp-out{display:none;font-family:Verdana,sans-serif;border-radius:14px;color:#fff;background-color:#1f7a52;text-align:center;}
 		.rp-out.show{display:block;}
 		.rig-me{display:none;font-family:Verdana,sans-serif;border:2px solid var(--bt1);border-radius:14px;padding:10px 16px;margin:14px 0;}.rig-me.show{display:block;}
 		.rig-me h3{margin:4px 0 8px;font-size:17px;}.rig-me ul{list-style:none;padding:0;margin:0;}.rig-me li{padding:8px 0;border-top:1px solid var(--bt1);font-size:15px;}
-		.rig-me li.on b{color:var(--lk1,#0073e5);}.me-g,.me-k{color:var(--tx2);font-size:13px;}.me-due{font-size:12px;font-weight:bold;color:#fff;background:#2ea372;border-radius:999px;padding:1px 8px;}.me-due.over{background:#d93025;}
+		.rig-me li.on b{color:var(--lk1);}.me-g,.me-k{color:var(--tx2);font-size:13px;}.me-due{font-size:12px;font-weight:bold;color:#fff;background:#1f7a52;border-radius:999px;padding:1px 8px;}.me-due.over{background:#d93025;}
 		.rig-me .rbtn{margin-top:6px;font-size:13px;padding:4px 12px;}
-		.rp-out.warn{background-color:#c77700;}
+		.rp-out.warn{background-color:#a15c00;}
 		.rp-out.over{background-color:#d93025;}
 		.rp-out b{display:block;}
 		#rig-out h3{font-family:Verdana,sans-serif;color:var(--tx1);}
 		#rig-out ul{list-style:none;}
 		#rig-out li{font-family:merienda;border-top:1px solid var(--bt1);}
-		#rig-out li a{color:#0057b8;text-decoration:underline;}
-		.dark #rig-out li a{color:#7fb8ff;}
+		#rig-out li a{color:#004c9e;text-decoration:underline;}
+		.dark #rig-out li a{color:#8fc1ff;}
 		#rig-out .rk{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx2);}
 		#rig-out .rmeta{display:block;font-family:Verdana,sans-serif;color:var(--tx2);}
 		.tg{font-family:Verdana,sans-serif;font-weight:bold;border-radius:999px;color:#fff;background-color:#5f6b7a;white-space:nowrap;}
-		.tg.mand{background-color:#d93025;}.tg.adv{background-color:#0073e5;}.tg.new{background-color:#c77700;}.tg.old{background-color:#9aa0a6;}
-		li.sup .rt{text-decoration:line-through;opacity:0.7;}
+		.tg.mand{background-color:#d93025;}.tg.adv{background-color:#0073e5;}.tg.new{background-color:#a15c00;}.tg.old{background-color:#5f6368;}
+		li.sup .rt{text-decoration:line-through;color:var(--tx2);}
 		.rig-actions{display:flex;flex-wrap:wrap;justify-content:center;}
 		.rbtn{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;cursor:pointer;}
 		.rbtn:hover{background-color:#2f53bd;}
@@ -1132,7 +1403,7 @@ page_done:
 		.rm-fields{display:grid;align-items:end;}
 		.rm-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
 		.rm-msg{font-family:Verdana,sans-serif;font-weight:bold;}
-		.rm-msg.ok{color:#2ea372;}.rm-msg.err{color:#d93025;}
+		.rm-msg.ok{color:var(--ok);}.rm-msg.err{color:#d93025;}
 		#rig-out li.more{display:none;}
 		#rig-out.all li.more{display:list-item;}
 		#rig-out .rmore{display:block;margin:8px auto 0;}
@@ -1205,7 +1476,7 @@ page_done:
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
+<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/nav.html'); ?>
 </header>

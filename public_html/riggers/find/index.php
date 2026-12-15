@@ -4,13 +4,16 @@
 // as an "ask about rigging" pin. The listings come from server/reminders/locator.php; the map is rigfind.js.
 require '/home/skymanuals/reminders/locator.php';
 header('Cache-Control: no-cache');   // a listing approved or removed shows at once
-$rl = [];
+const RL_UNC = '[{"id": "az-desert-skies-rigging", "business": "Desert Skies Rigging (Pin Check LLC)", "city": "Eloy", "state": "AZ", "dz": "Skydive Arizona (Eloy, AZ)", "lat": 32.80405, "lng": -111.58194, "services": ["reserve"], "note": "The \\"Pin Check Rigging Loft\\" on the Skydive Arizona field: reserve repacks and gear maintenance.", "phone": "", "website": "", "contact_url": "https://www.skydiveaz.com/facilities/", "source": "https://www.skydiveaz.com/facilities/", "checked": "2026-12-14"}, {"id": "az-western-parachute-service", "business": "Western Parachute Service", "city": "Phoenix area", "state": "AZ", "dz": "", "lat": 33.4484, "lng": -112.074, "services": ["reserve", "repair", "sales"], "note": "Parachute repacking and repair, custom sewing, new and used rigs. Sport, pilot bailout and military gear. No street address published; pin is approximate.", "phone": "602-617-4464", "website": "https://westernparachuteservice.com/", "contact_url": "", "source": "https://westernparachuteservice.com/", "checked": "2026-12-14"}, {"id": "az-rigger-please", "business": "Rigger Please LLC", "city": "Phoenix area", "state": "AZ", "dz": "", "lat": 33.4684, "lng": -112.074, "services": ["reserve", "inspect"], "note": "Reserve inspection and repack for sport and pilot rigs; repairs quoted per job. Contact through the website form. The site has not been updated in a while, so call ahead. No street address published; pin is approximate.", "phone": "", "website": "http://riggerpleasellc.com/", "contact_url": "http://riggerpleasellc.com/?page_id=12", "source": "http://riggerpleasellc.com/?page_id=18", "checked": "2026-12-14"}]';   // unclaimed business listings (src/riggers-unclaimed.json), written by src/build.py
+$rl = []; $ru = [];
 try { $rl = rl_public(); } catch (Throwable $e) { $rl = []; }
+try { $ru = rl_unc_public(json_decode(RL_UNC, true) ?: []); } catch (Throwable $e) { $ru = []; }
 $n = count($rl);
 $states = [];
 foreach ($rl as $r) $states[$r['state']] = 1;
 $view = '<h1>Find a Parachute Rigger Near You</h1>'
     . '<p>Need a reserve repack, an AAD service, a repair or a service bulletin inspection? <b>Blue pins</b> are FAA-certificated riggers who listed themselves here; we check each one against their certificate. '
+    . ($ru ? '<b>Orange dots</b> are rigging businesses we added from their own websites; they have not claimed their listing yet, so call to check. ' : '')
     . '<b>Grey dots</b> are dropzones: most have a rigger on the field or can point you to one, so call ahead.</p>'
     . '<div id="rl-tools" class="hidden"><input id="rl-q" type="search" placeholder="Town, ZIP code or address" aria-label="Find riggers near a place"><button id="rl-go" type="button">Search</button>'
     . '<button id="rl-near" type="button">Near me</button><select id="rl-svc" aria-label="Service"><option value="">Any service</option>'
@@ -21,7 +24,8 @@ $view = '<h1>Find a Parachute Rigger Near You</h1>'
     . '<div id="rl-list"></div>'
     . '<div class="rm-box rl-cta"><h2>Are you a rigger?</h2><p>Put your loft on the map for free, so jumpers near you can find you. <a class="rm-btn ok" href="/riggers/find/add/">List my rigging services</a></p>'
     . '<p class="meta">Already listed? <a href="/riggers/find/add/">Update or remove your listing</a>. Riggers can also keep customer data cards and send repack reminders in the free <a href="/riggers/">rigger portal</a>.</p></div>'
-    . '<script type="application/json" id="rl-data">' . json_encode($rl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) . '</script>';
+    . '<script type="application/json" id="rl-data">' . json_encode($rl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) . '</script>'
+    . '<script type="application/json" id="rl-unc">' . json_encode($ru, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) . '</script>';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -94,19 +98,26 @@ $view = '<h1>Find a Parachute Rigger Near You</h1>'
 			--tx2: #3f3737;
 			--tx3: #000;
 			--hr1: #000;
+			--lk1: #004c9e;
+			--ok: #1c7048;
+			--warn: #7a4500;
 			}
 			.dark {
 			--bg1: #242526;
 			--bg2: #18191a;
 			--bt1: #4d4f52;
 			--tx1: #e4e6e7;
-			--tx2: gray;
+			--tx2: #a8a8a8;
 			--tx3: #bdc1c6;
 			--hr1: #e4e6e7;
+			--lk1: #8fc1ff;
+			--ok: #4fd39b;
+			--warn: #f0b35a;
 			}
 			*{margin:0;border:0;padding:0;transition:background-color 0.5s,color 0.5s;}
 			html,body{background-color:var(--bg2);height:calc(100%);}
 			a{text-decoration:none;}
+			.dark a:not([class]){color:var(--lk1);}
 			.box-content{display:none;}
 			.box.expanded .box-content{display:flex;}
 			/* REMOVE DRAG, HIGHLIGHT, & POINTER */
@@ -225,7 +236,7 @@ $view = '<h1>Find a Parachute Rigger Near You</h1>'
 			cursor:pointer;
 			display:flex;
 			border-radius:13px;
-			background-color:#2ea372;
+			background-color:#1f7a52;
 			}
 			.forwardsvg{
 			background-size:cover; 
@@ -248,6 +259,11 @@ $view = '<h1>Find a Parachute Rigger Near You</h1>'
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* while searching, the panels between the box and the results step aside */
+			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
+			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
+			body.searching #searching-note{display:block;}
+			#search-clear{background:none;border:0;padding:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font:inherit;}
 			#search:focus{border-color:#0073e5;}
 			#search::placeholder{color:var(--tx2);}
 			#noresults{
@@ -291,6 +307,7 @@ $view = '<h1>Find a Parachute Rigger Near You</h1>'
 			}
 			#search{
 			width:88.89vw;
+			margin-top:5.556vw;
 			margin-bottom:3.334vw;
 			padding:2.223vw 3.334vw;
 			font-size:2.778vw;
@@ -376,6 +393,7 @@ $view = '<h1>Find a Parachute Rigger Near You</h1>'
 			}
 			#search{
 			width:800px;
+			margin-top:40px;
 			margin-bottom:30px;
 			padding:14px 24px;
 			font-size:23px;
@@ -448,11 +466,11 @@ $view = '<h1>Find a Parachute Rigger Near You</h1>'
 			const setMode = (isDark) => {
 			document.documentElement.classList.toggle('dark', isDark);
 			localStorage.setItem('mode', isDark ? 'dark' : 'light');
-			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = isDark ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 			};
 			mql.addListener(e => setMode(e.matches));
 			toggleBtn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('dark')));
-			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg">' : '<img src="/media/sun.svg">';
+			toggleBtn.innerHTML = mode === 'dark' ? '<img src="/media/moon.svg" alt="">' : '<img src="/media/sun.svg" alt="">';
 		});
 		})();
 	</script>
@@ -1123,7 +1141,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 <style nonce="8833aaad-f004-4fd9-88b6-bc3e6ded9171">
 		.rm-btn{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}
-		.rm-btn.ok{background-color:#2ea372;}
+		.rm-btn.ok{background-color:#1f7a52;}
 		.rm-btn.stop{background-color:#d93025;}
 		.rm-btn.ghost{display:inline-block;background-color:var(--bg2);color:var(--tx1) !important;border:2px solid var(--bt1);text-decoration:none !important;font-size:15px;padding:8px 16px;}
 		.rm-glance{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}
@@ -1142,22 +1160,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
 			.rm-glance .meta::before{content:" \00b7  ";}
 		}
 		.rm-tag{display:inline-block;font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;}
-		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#c99a00;} .rm-tag.old{background-color:#777;}
+		.rm-tag.mand{background-color:#d93025;} .rm-tag.adv{background-color:#0073e5;} .rm-tag.old{background-color:#5f6368;}
 		.rm-list{list-style:none;padding-left:0 !important;}
 		.rm-list li{margin:0 0 10px;}
-		.rm-sup{opacity:0.6;}
+		.rm-sup,.rm-sup a,.rm-sup .meta{color:var(--tx2) !important;}
 		.rm-refs h4{margin:10px 0 4px;}
 		.rm-form label,.article form label{display:block;margin:8px 0;font-weight:bold;}
 		.rm-rig{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}
 		.rm-rig h3{margin-top:0;}
-		.rm-rig.rm-hl,.rm-new{border-color:#2ea372;}
-		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
-		.rm-due.warn{background-color:#c77700;}.rm-due.over{background-color:#d93025;}
+		.rm-rig.rm-hl,.rm-new{border-color:#1f7a52;}
+		.rm-due{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}
+		.rm-due.warn{background-color:#a15c00;}.rm-due.over{background-color:#d93025;}
 		.rm-err{border-color:#d93025;}
 		a.rm-btn{display:inline-block;text-decoration:none;}
-		.rm-link{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}
+		.rm-link{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font:inherit;cursor:pointer;}
 		.rm-hp{position:absolute;left:-9999px;}
-		.rg-linked{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}
+		.rg-linked{border-left:4px solid #1f7a52;padding:4px 10px;margin:8px 0;}
 		.rg-rec{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}
 		.rg-rec h4{margin:4px 0 6px;font-size:17px;}
 		.rg-scroll{overflow-x:auto;}
@@ -1168,10 +1186,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		.article form select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 		.article form input{font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);margin-top:4px;}
 	
-		.rm-due.none{background-color:#777;}
+		.rm-due.none{background-color:#5f6368;}
+		.rg-sb td,.rg-log td a b{white-space:normal;} .rg-sb td{vertical-align:top;} .rg-sb select,.rg-sb input[type=text]{font-size:14px;padding:4px;max-width:220px;}
+		tr.rg-done td{color:var(--tx2);} .rg-attn{border-color:#d93025;} .rg-attn ul{margin:4px 0;} .rg-attn h2{margin-top:0;} .gl-row{display:flex;gap:10px;flex-wrap:wrap;} .gl-hist td{white-space:normal;} .gl-list details summary{white-space:nowrap;}
 		.rg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
 		.rg-nav{font-family:Verdana,sans-serif;font-size:15px;}
-		.rg-link{background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}
+		.rg-link{background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}
 		.rg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px;}
 		.rg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px;}
 		.article form .rg-check{font-weight:normal;display:flex;gap:8px;align-items:flex-start;}
@@ -1188,8 +1208,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		.rg-card input,.article form .rg-card select{width:100%;box-sizing:border-box;margin:0;}
 		.rm-rig details{margin:8px 0;}
 		.rg-scroll{overflow-x:auto;}.rg-log td{white-space:nowrap;}
-		.rg-st{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#777;}
-		.rg-st.ok{background-color:#2ea372;}.rg-st.wait{background-color:#c77700;}.rg-st.bad{background-color:#d93025;}
+		.rg-st{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#5f6368;}
+		.rg-st.ok{background-color:#1f7a52;}.rg-st.wait{background-color:#a15c00;}.rg-st.bad{background-color:#d93025;}
 		.rm-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
 		@media(max-width:700px){.rg-card thead,.rg-card tr:first-child{display:none;}.rg-card tr,.rg-card td,.rg-card th{display:block;}.rg-card td{border:0;padding:2px 0;}.rg-card td input::placeholder{color:var(--tx2);}}
 	
@@ -1202,14 +1222,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		#rl-map{height:60vh;min-height:360px;border-radius:12px;margin-bottom:8px;z-index:0;}
 		.rl-card{font-family:Verdana,sans-serif;font-size:14px;line-height:1.5;}
 		#rl-list .rl-card{border:2px solid var(--bt1);border-radius:12px;padding:8px 12px;margin:0 0 10px;}
-		.rl-rate{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:0 8px;margin-left:6px;}
+		.rl-rate{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:0 8px;margin-left:6px;}
 		.rl-svcs{font-size:13px;}
 		.rl-about{font-style:italic;}
 		.rl-contact{margin-top:4px;font-weight:bold;}
-		.rl-show{margin-top:6px;font-size:13px;background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;padding:0;}
+		.rl-show{margin-top:6px;font-size:13px;background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;padding:0;}
 		.rl-cta{margin-top:18px;}
+		.rl-utag{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#b85c00;border-radius:999px;padding:0 8px;margin-left:6px;}
+		#rl-list .rl-unc{border-color:#f28c28;}
+		.rl-unote{font-size:12px;margin-top:4px;}
+		.rl-claim{margin-bottom:16px;border-color:#f28c28;}
 		.rl-cta .rm-btn{display:inline-block;text-decoration:none !important;color:#fff !important;}
-		.rl-live{color:#2ea372;font-weight:bold;} .rl-wait{color:#a15c00;font-weight:bold;} .rl-off{color:#d93025;font-weight:bold;}
+		.rl-live{color:var(--ok);font-weight:bold;} .rl-wait{color:var(--warn);font-weight:bold;} .rl-off{color:#d93025;font-weight:bold;}
 		.hidden{display:none;}
 	</style>
 </head>
@@ -1219,7 +1243,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
+<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 <?php readfile($_SERVER['DOCUMENT_ROOT'] . '/_inc/nav.html'); ?>
 </header>
@@ -1239,6 +1263,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   var $ = function (id) { return document.getElementById(id); };
   var riggers = [];
   try { riggers = JSON.parse($("rl-data").textContent) || []; } catch (e) { riggers = []; }
+  // Unclaimed: rigging businesses we listed from their own websites (src/riggers-unclaimed.json), until they claim or remove it.
+  var unc = [];
+  try { unc = JSON.parse($("rl-unc").textContent) || []; } catch (e) { unc = []; }
+  unc.forEach(function (u) { u.unclaimed = true; u.name = u.business; });
   var dzs = window.DZ || [];
   L.Icon.Default.imagePath = "/dropzones/leaflet/images/";
   var map = L.map("rl-map", { scrollWheelZoom: false }).setView([39.5, -98.35], 4);
@@ -1254,7 +1282,29 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function dirs(lat, lng) { return link("https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lng, "Directions", true); }
   function miles(m) { return m == null ? "" : " · " + (m < 10 ? m.toFixed(1) : Math.round(m)) + " mi"; }
 
+  function uCard(r, mi) {
+    var d = el("div", "rl-card rl-unc");
+    d.appendChild(el("b", "", r.business));
+    d.appendChild(el("span", "rl-utag", "Unclaimed"));
+    d.appendChild(el("div", "meta", (r.dz ? "At " + r.dz : r.city + ", " + r.state) + miles(mi)));
+    if (r.services && r.services.length) d.appendChild(el("div", "rl-svcs", r.services.join(" · ")));
+    if (r.note) d.appendChild(el("div", "", r.note));
+    var c = el("div", "rl-contact");
+    if (r.phone) c.appendChild(link("tel:" + r.phone.replace(/[^0-9+]/g, ""), r.phone));
+    if (r.website) { if (c.childNodes.length) c.appendChild(document.createTextNode(" · ")); c.appendChild(link(r.website, "Website", true)); }
+    if (r.contact_url) { if (c.childNodes.length) c.appendChild(document.createTextNode(" · ")); c.appendChild(link(r.contact_url, "Contact details", true)); }
+    if (c.childNodes.length) c.appendChild(document.createTextNode(" · "));
+    c.appendChild(dirs(r.lat, r.lng));
+    d.appendChild(c);
+    var n = el("div", "rl-unote", "Unclaimed listing, from the business's own website, not checked by us" + (r.checked ? " (read " + r.checked + ")" : "") + ". ");
+    if (r.source) n.appendChild(link(r.source, "Source", true));
+    d.appendChild(n);
+    var cl = el("div", "rl-unote"); cl.appendChild(link("/riggers/find/add/?claim=" + encodeURIComponent(r.id), "Is this your business? Claim or remove it"));
+    d.appendChild(cl);
+    return d;
+  }
   function card(r, mi) {
+    if (r.unclaimed) return uCard(r, mi);
     var d = el("div", "rl-card");
     d.appendChild(el("b", "", r.name));
     if (r.rating) d.appendChild(el("span", "rl-rate", r.rating));
@@ -1283,7 +1333,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return d;
   }
 
-  var rMarks = riggers.map(function (r) { var m = L.marker([r.lat, r.lng], { title: r.name, zIndexOffset: 1000 }).bindPopup(function () { return card(r); }); m.r = r; return m; });
+  var rMarks = riggers.map(function (r) { var m = L.marker([r.lat, r.lng], { title: r.name, zIndexOffset: 1000 }).bindPopup(function () { return card(r); }); m.r = r; return m; })
+    // A loft at a dropzone sits a little east of the dropzone's grey dot, so both can be clicked.
+    .concat(unc.map(function (r) { var m = L.circleMarker([r.lat, r.lng + (r.dz ? 0.012 : 0)], { radius: 9, color: "#7a3d00", weight: 2, fillColor: "#f28c28", fillOpacity: 0.95 }).bindPopup(function () { return card(r); }); m.r = r; return m; }));
   var dzLayer = L.layerGroup(dzs.map(function (dz) {
     var m = L.circleMarker([dz.lat, dz.lng], { radius: 6, color: "#555", weight: 1, fillColor: "#999", fillOpacity: 0.8 }).bindPopup(function () { return dzPop(dz); });
     m.dz = dz; return m;
@@ -1302,14 +1354,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
     else rs.sort(function (a, b) { return (a.r.state + a.r.city + a.r.name).localeCompare(b.r.state + b.r.city + b.r.name); });
     var top = here ? rs.slice(0, 10) : rs;
     if (top.length) {
-      list.appendChild(el("h2", "", here ? "Riggers nearest you" : "All listed riggers"));
+      list.appendChild(el("h2", "", here ? "Riggers nearest you" : "All listed riggers and lofts"));
       top.forEach(function (x) {
         var c = card(x.r, x.mi);
         var b = el("button", "rl-show", "Show on map"); b.type = "button";
         b.addEventListener("click", function () { map.setView([x.r.lat, x.r.lng], 11); rMarks.filter(function (m) { return m.r === x.r; })[0].openPopup(); $("rl-map").scrollIntoView({ behavior: "smooth", block: "center" }); });
         c.appendChild(b); list.appendChild(c);
       });
-    } else if (riggers.length && svc) list.appendChild(el("p", "meta", "No listed rigger offers that service yet."));
+    } else if (rMarks.length && svc) list.appendChild(el("p", "meta", "No listed rigger offers that service yet."));
     if (here) {
       var near = dzs.map(function (dz) { return { dz: dz, mi: dist(dz) }; }).sort(function (a, b) { return a.mi - b.mi; }).slice(0, 5);
       list.appendChild(el("h2", "", "Nearest dropzones (ask about rigging)"));
@@ -1318,7 +1370,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       pts.push([here.lat, here.lng]);
       map.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 11 });
       var r0 = top[0];
-      $("rl-status").textContent = r0 ? "Nearest listed rigger: " + r0.r.name + " (" + Math.round(r0.mi) + " mi). Nearest dropzone: " + near[0].dz.name + " (" + Math.round(near[0].mi) + " mi)."
+      $("rl-status").textContent = r0 ? "Nearest listed rigger or loft: " + r0.r.name + " (" + Math.round(r0.mi) + " mi). Nearest dropzone: " + near[0].dz.name + " (" + Math.round(near[0].mi) + " mi)."
                                        : "No listed rigger near you yet. Nearest dropzone: " + near[0].dz.name + " (" + Math.round(near[0].mi) + " mi).";
     }
   }
