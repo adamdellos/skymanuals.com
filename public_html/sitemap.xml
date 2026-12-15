@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.skymanuals.com/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://www.skymanuals.com/start/</loc>
@@ -222,7 +222,7 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/updates/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://www.skymanuals.com/suggest/</loc>
@@ -314,6 +314,10 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/parasport/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/freefall-data-systems/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -418,6 +422,10 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/uspa/ac-90-66b-change-1-recommended-standard-traffic-patterns-uspa-copy/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/uspa/skydiving-aircraft-operations-manual/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -581,6 +589,10 @@
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/miniforce-system-three-ring-release-redesign-article/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
     <loc>https://www.skymanuals.com/manuals/butler/smartchute-operations-manual/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
@@ -645,7 +657,35 @@
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
+    <loc>https://www.skymanuals.com/manuals/butler/lumbar-support-option-user-sheet/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/butler/sheepskin-care/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
     <loc>https://www.skymanuals.com/manuals/jump-shack/jump-shack-racer-2k3/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/jump-shack/pli-ram-air-canopy-owners-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/jump-shack/angelfire-reserve-canopy-specification-sheet/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/jump-shack/firebolt-main-parachute-specification-sheet/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/jump-shack/basex-canopy-specification-sheet/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/jump-shack/parachute-laboratories-egress-system-technical-and-user-information/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -921,6 +961,14 @@
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
+    <loc>https://www.skymanuals.com/manuals/rigging-innovations/pia-canopy-volume-chart-pia-canopy-study-ts-104-18/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/rigging-innovations/how-do-you-define-rig-performance/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
     <loc>https://www.skymanuals.com/manuals/sun-path/sun-path-javelin-odyssey/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
@@ -970,6 +1018,10 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/sun-path/pmp-1243a-hard-housing-retrofit/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/sun-path/cutaway-cable-trim-r2/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -1102,6 +1154,22 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/upt/mutant-main-riser-magnetic-retainer-instruct-086/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/upt/wonderhog-student-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/upt/vector-3-main-canopy-packing-procedures-and-tips-instruct-017/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/upt/vector-3se-reserve-pin-cover-flap-replacement-instruct-065/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/upt/mutant-seat-extenders-explained/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -1393,11 +1461,307 @@
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/katana-flight-characteristics-fc-0006/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/zero-line-trim-chart-205-255/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/zero-line-trim-chart-265-305/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/zero-line-trim-chart-315-325/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/zero-flight-characteristics/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/fine-tuning-your-zero-man-036/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/lightning-line-trim-chart-113-143/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/lightning-line-trim-chart-160-176/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/lightning-line-trim-chart-193-218/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/lightning-line-trim-chart-176-253-demo-trim/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/lightning-line-trim-chart-160-253-demo-trim-pc/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/peregrine-original-pi-line-trim-chart/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/peregrine-line-trim-chart-pi-ra-rb-61-84/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/proxy-faqs/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/proxy-line-trim-chart/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/proxy-flight-characteristics-fc-0011/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/silhouette-line-trim-chart-190-260/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/silhouette-line-trim-chart-135-170/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/measuring-main-canopy-line-trims/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/spectre-flight-characteristics-fc-0012/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/spectre-line-trim-chart-097-135/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/spectre-line-trim-chart-150-230/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/spectre-crew-line-trim-chart-097-135/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/spectre-crew-line-trim-chart-150-230/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/stiletto-line-trim-chart-190/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/stiletto-line-trim-chart-89-170/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/stiletto-flight-characteristics-fc-0013/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/storm-line-trim-chart-97-107/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/storm-line-trim-chart-120-230/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/storm-flight-characteristics-fc-0014/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/cf-storm-line-trim-chart-097-107/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/cf-storm-line-trim-chart-120-230/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/horizon-line-trim-chart-120-150/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/horizon-line-trim-chart-170-190/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/horizon-flight-characteristics-fc-0004/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/horizon-faqs-man-0051/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/navigator-line-trim-chart-200-300/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/pulse-line-trim-chart-190-260/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/pulse-line-trim-chart-107-170/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/pulse-flight-characteristics-fc-0009/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/sabre3-line-trim-chart-190-230/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/sabre3-line-trim-chart-89-170/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/sabre3-flight-characteristics-and-faq-fc-0005/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/katana-line-trim-chart-83-170/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/valkyrie-line-trim-chart-67-111/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/valkyrie-flight-characteristics-and-faq-fc-0003/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/competition-velocity-line-trim-chart-71-111/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/competition-velocity-flight-characteristics-and-faq-fc-0001/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/choosing-the-right-canopy-part-2-cells-shapes-and-skins-cn-0121/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/pack-volume-the-untold-story-cn-0124/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/pack-volume-what-you-should-know/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/wing-loading-interpretations/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/performance-designs/parachute-maintenance-faq/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
     <loc>https://www.skymanuals.com/manuals/aerodyne/aerodyne-karma-canopy/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/aerodyne/aerodyne-main-canopy-packing-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/a2-line-trim-metric-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/diablo-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/mamba-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/pilot7-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/pilot7-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/pilot-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/pilot-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/sensei-cascaded-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/sensei-cascaded-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/sensei-direct-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/smart-smart-lpv-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/smart-smart-lpv-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/solo-dacron-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/solo-dacron-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/solo-spectra-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/triathlon-rw-spectra-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/triathlon-rw-spectra-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/vision-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/vision-line-trim-metric/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/zulu-x-line-trim-imperial/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/aerodyne/zulu-x-line-trim-metric/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -1773,6 +2137,18 @@
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
+    <loc>https://www.skymanuals.com/manuals/cypres/cypres-rigging-information-cypres-loop/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/cypres/cypres-disc-update-rigging-information/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/cypres/cypres-x-ray-card-12101007/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
     <loc>https://www.skymanuals.com/manuals/m2/mars-m2/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
@@ -1782,6 +2158,18 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/m2/h-c-next-nens-x-assembly-instructions-for-m2-aad-paratec/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/m2/installation-test-protocol-paraavis-spirit-vario-h-c-with-m2-aad-pia-ts-112/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/m2/rigging-innovations-sb-1552-approval-of-mars-m2-aad-in-ri-containers-talon-etc/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/m2/sunrise-manufacturing-wings-m2-aad-inspection-letter/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -1818,6 +2206,14 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/vigil/vigil-i-user-s-manual-english/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/vigil/vigil-x-ray-card-label-002-rev-2/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/vigil/vigil-transportation-regulation-including-lithium-batteries/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -1937,6 +2333,22 @@
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
+    <loc>https://www.skymanuals.com/manuals/larsen-brusgaard/viso-ii-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/larsen-brusgaard/protrack-3-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/larsen-brusgaard/military-altitrack-basic-instruction-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/larsen-brusgaard/military-altitrack-and-altiset-instruction-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
     <loc>https://www.skymanuals.com/manuals/parasport/parasport-altixl/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
@@ -1950,6 +2362,18 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/parasport/parasport-neoxs/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/parasport/skytronic-gfx-user-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/parasport/altix-user-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/parasport/altitron-user-manual-update-01-14/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
@@ -2065,6 +2489,10 @@
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>
+    <loc>https://www.skymanuals.com/manuals/wings/wings-tandem-operations-manual/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
     <loc>https://www.skymanuals.com/manuals/faa/parachute-rigger-handbook/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
@@ -2078,6 +2506,14 @@
   </url>
   <url>
     <loc>https://www.skymanuals.com/manuals/faa/airman-knowledge-testing-supplement-for-amt-general-airframe-powerplant-and-parachute-rigger-2018-37-mb/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/faa/parachute-rigger-handbook-change-1-changed-pages-only/</loc>
+    <lastmod>2026-12-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.skymanuals.com/manuals/faa/ac-90-66c-non-towered-airport-flight-operations/</loc>
     <lastmod>2026-12-10</lastmod>
   </url>
   <url>

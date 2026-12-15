@@ -98,6 +98,13 @@
 "kind": "manual"
 },
 {
+"file": "uspa/Skydiving Aircraft Operations Manual.pdf",
+"url": "/manuals/uspa/skydiving-aircraft-operations-manual/",
+"title": "Skydiving Aircraft Operations Manual",
+"maker": "USPA",
+"kind": "manual"
+},
+{
 "file": "uspa/A License Proficiency Card.pdf",
 "url": "/manuals/uspa/a-license-progression-card/",
 "title": "A License Progression Card",
@@ -378,6 +385,13 @@
 "kind": "manual"
 },
 {
+"file": "sport/aerodyne/Miniforce System (three-ring release redesign article).pdf",
+"url": "/manuals/aerodyne/miniforce-system-three-ring-release-redesign-article/",
+"title": "Miniforce System (three-ring release redesign article)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
 "file": "sport/butler/SMARTChute Operations Manual.pdf",
 "url": "/manuals/butler/smartchute-operations-manual/",
 "title": "SMARTChute Operations Manual",
@@ -490,9 +504,58 @@
 "kind": "manual"
 },
 {
+"file": "sport/butler/Lumbar Support Option User Sheet.pdf",
+"url": "/manuals/butler/lumbar-support-option-user-sheet/",
+"title": "Lumbar Support Option User Sheet",
+"maker": "Butler Parachute Systems",
+"kind": "manual"
+},
+{
+"file": "sport/butler/Sheepskin Care.pdf",
+"url": "/manuals/butler/sheepskin-care/",
+"title": "Sheepskin Care",
+"maker": "Butler Parachute Systems",
+"kind": "manual"
+},
+{
 "file": "sport/Racer 2k3.pdf",
 "url": "/manuals/jump-shack/jump-shack-racer-2k3/",
 "title": "Jump Shack Racer 2k3",
+"maker": "Jump Shack",
+"kind": "manual"
+},
+{
+"file": "sport/jump-shack/PLI Ram Air Canopy Owners Manual.pdf",
+"url": "/manuals/jump-shack/pli-ram-air-canopy-owners-manual/",
+"title": "PLI Ram Air Canopy Owners Manual",
+"maker": "Jump Shack",
+"kind": "manual"
+},
+{
+"file": "sport/jump-shack/AngelFire Reserve Canopy Specification Sheet.pdf",
+"url": "/manuals/jump-shack/angelfire-reserve-canopy-specification-sheet/",
+"title": "AngelFire Reserve Canopy Specification Sheet",
+"maker": "Jump Shack",
+"kind": "manual"
+},
+{
+"file": "sport/jump-shack/FireBolt Main Parachute Specification Sheet.pdf",
+"url": "/manuals/jump-shack/firebolt-main-parachute-specification-sheet/",
+"title": "FireBolt Main Parachute Specification Sheet",
+"maker": "Jump Shack",
+"kind": "manual"
+},
+{
+"file": "sport/jump-shack/BaseX Canopy Specification Sheet.pdf",
+"url": "/manuals/jump-shack/basex-canopy-specification-sheet/",
+"title": "BaseX Canopy Specification Sheet",
+"maker": "Jump Shack",
+"kind": "manual"
+},
+{
+"file": "sport/jump-shack/Parachute Laboratories Egress System Technical and User Information.pdf",
+"url": "/manuals/jump-shack/parachute-laboratories-egress-system-technical-and-user-information/",
+"title": "Parachute Laboratories Egress System Technical and User Information",
 "maker": "Jump Shack",
 "kind": "manual"
 },
@@ -973,6 +1036,20 @@
 "kind": "manual"
 },
 {
+"file": "sport/rigging-innovations/PIA Canopy Volume Chart (PIA canopy study TS-104.18).pdf",
+"url": "/manuals/rigging-innovations/pia-canopy-volume-chart-pia-canopy-study-ts-104-18/",
+"title": "PIA Canopy Volume Chart (PIA canopy study TS-104.18)",
+"maker": "Rigging Innovations",
+"kind": "manual"
+},
+{
+"file": "sport/rigging-innovations/How Do You Define Rig Performance.pdf",
+"url": "/manuals/rigging-innovations/how-do-you-define-rig-performance/",
+"title": "How Do You Define Rig Performance",
+"maker": "Rigging Innovations",
+"kind": "manual"
+},
+{
 "file": "sport/SunPath.pdf",
 "url": "/manuals/sun-path/sun-path-javelin-odyssey/",
 "title": "Sun Path Javelin Odyssey",
@@ -1060,6 +1137,13 @@
 "file": "sport/sun-path/PMP 1243A Hard housing retrofit.pdf",
 "url": "/manuals/sun-path/pmp-1243a-hard-housing-retrofit/",
 "title": "PMP 1243A Hard housing retrofit",
+"maker": "Sun Path",
+"kind": "manual"
+},
+{
+"file": "sport/sun-path/Cutaway Cable Trim R2.pdf",
+"url": "/manuals/sun-path/cutaway-cable-trim-r2/",
+"title": "Cutaway Cable Trim R2",
 "maker": "Sun Path",
 "kind": "manual"
 },
@@ -1291,6 +1375,34 @@
 "file": "sport/upt/MUTANT Main Riser Magnetic Retainer (Instruct-086).pdf",
 "url": "/manuals/upt/mutant-main-riser-magnetic-retainer-instruct-086/",
 "title": "MUTANT Main Riser Magnetic Retainer (Instruct-086)",
+"maker": "UPT",
+"kind": "manual"
+},
+{
+"file": "sport/upt/Wonderhog Student Manual.pdf",
+"url": "/manuals/upt/wonderhog-student-manual/",
+"title": "Wonderhog Student Manual",
+"maker": "UPT",
+"kind": "manual"
+},
+{
+"file": "sport/upt/Vector 3 Main Canopy Packing Procedures and Tips (INSTRUCT-017).pdf",
+"url": "/manuals/upt/vector-3-main-canopy-packing-procedures-and-tips-instruct-017/",
+"title": "Vector 3 Main Canopy Packing Procedures and Tips (INSTRUCT-017)",
+"maker": "UPT",
+"kind": "manual"
+},
+{
+"file": "sport/upt/Vector 3SE Reserve Pin Cover Flap Replacement (INSTRUCT-065).pdf",
+"url": "/manuals/upt/vector-3se-reserve-pin-cover-flap-replacement-instruct-065/",
+"title": "Vector 3SE Reserve Pin Cover Flap Replacement (INSTRUCT-065)",
+"maker": "UPT",
+"kind": "manual"
+},
+{
+"file": "sport/upt/Mutant Seat Extenders Explained.pdf",
+"url": "/manuals/upt/mutant-seat-extenders-explained/",
+"title": "Mutant Seat Extenders Explained",
 "maker": "UPT",
 "kind": "manual"
 },
@@ -1799,6 +1911,377 @@
 "kind": "manual"
 },
 {
+"file": "main/performance-designs/Katana Flight Characteristics (FC-0006).pdf",
+"url": "/manuals/performance-designs/katana-flight-characteristics-fc-0006/",
+"title": "Katana Flight Characteristics (FC-0006)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Zero Line Trim Chart 205-255.pdf",
+"url": "/manuals/performance-designs/zero-line-trim-chart-205-255/",
+"title": "Zero Line Trim Chart 205-255",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Zero Line Trim Chart 265-305.pdf",
+"url": "/manuals/performance-designs/zero-line-trim-chart-265-305/",
+"title": "Zero Line Trim Chart 265-305",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Zero Line Trim Chart 315-325.pdf",
+"url": "/manuals/performance-designs/zero-line-trim-chart-315-325/",
+"title": "Zero Line Trim Chart 315-325",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Zero Flight Characteristics.pdf",
+"url": "/manuals/performance-designs/zero-flight-characteristics/",
+"title": "Zero Flight Characteristics",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Fine-Tuning Your Zero (MAN-036).pdf",
+"url": "/manuals/performance-designs/fine-tuning-your-zero-man-036/",
+"title": "Fine-Tuning Your Zero (MAN-036)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Lightning Line Trim Chart 113-143.pdf",
+"url": "/manuals/performance-designs/lightning-line-trim-chart-113-143/",
+"title": "Lightning Line Trim Chart 113-143",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Lightning Line Trim Chart 160-176.pdf",
+"url": "/manuals/performance-designs/lightning-line-trim-chart-160-176/",
+"title": "Lightning Line Trim Chart 160-176",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Lightning Line Trim Chart 193-218.pdf",
+"url": "/manuals/performance-designs/lightning-line-trim-chart-193-218/",
+"title": "Lightning Line Trim Chart 193-218",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Lightning Line Trim Chart 176-253 (demo trim).pdf",
+"url": "/manuals/performance-designs/lightning-line-trim-chart-176-253-demo-trim/",
+"title": "Lightning Line Trim Chart 176-253 (demo trim)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Lightning Line Trim Chart 160-253 (demo trim, PC).pdf",
+"url": "/manuals/performance-designs/lightning-line-trim-chart-160-253-demo-trim-pc/",
+"title": "Lightning Line Trim Chart 160-253 (demo trim, PC)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Peregrine Original PI Line Trim Chart.pdf",
+"url": "/manuals/performance-designs/peregrine-original-pi-line-trim-chart/",
+"title": "Peregrine Original PI Line Trim Chart",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Peregrine Line Trim Chart PI RA RB 61-84.pdf",
+"url": "/manuals/performance-designs/peregrine-line-trim-chart-pi-ra-rb-61-84/",
+"title": "Peregrine Line Trim Chart PI RA/RB 61-84",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Proxy FAQs.pdf",
+"url": "/manuals/performance-designs/proxy-faqs/",
+"title": "Proxy FAQs",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Proxy Line Trim Chart.pdf",
+"url": "/manuals/performance-designs/proxy-line-trim-chart/",
+"title": "Proxy Line Trim Chart",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Proxy Flight Characteristics (FC-0011).pdf",
+"url": "/manuals/performance-designs/proxy-flight-characteristics-fc-0011/",
+"title": "Proxy Flight Characteristics (FC-0011)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Silhouette Line Trim Chart 190-260.pdf",
+"url": "/manuals/performance-designs/silhouette-line-trim-chart-190-260/",
+"title": "Silhouette Line Trim Chart 190-260",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Silhouette Line Trim Chart 135-170.pdf",
+"url": "/manuals/performance-designs/silhouette-line-trim-chart-135-170/",
+"title": "Silhouette Line Trim Chart 135-170",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Measuring Main Canopy Line Trims.pdf",
+"url": "/manuals/performance-designs/measuring-main-canopy-line-trims/",
+"title": "Measuring Main Canopy Line Trims",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Spectre Flight Characteristics (FC-0012).pdf",
+"url": "/manuals/performance-designs/spectre-flight-characteristics-fc-0012/",
+"title": "Spectre Flight Characteristics (FC-0012)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Spectre Line Trim Chart 097-135.pdf",
+"url": "/manuals/performance-designs/spectre-line-trim-chart-097-135/",
+"title": "Spectre Line Trim Chart 097-135",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Spectre Line Trim Chart 150-230.pdf",
+"url": "/manuals/performance-designs/spectre-line-trim-chart-150-230/",
+"title": "Spectre Line Trim Chart 150-230",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Spectre CREW Line Trim Chart 097-135.pdf",
+"url": "/manuals/performance-designs/spectre-crew-line-trim-chart-097-135/",
+"title": "Spectre CREW Line Trim Chart 097-135",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Spectre CREW Line Trim Chart 150-230.pdf",
+"url": "/manuals/performance-designs/spectre-crew-line-trim-chart-150-230/",
+"title": "Spectre CREW Line Trim Chart 150-230",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Stiletto Line Trim Chart 190.pdf",
+"url": "/manuals/performance-designs/stiletto-line-trim-chart-190/",
+"title": "Stiletto Line Trim Chart 190",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Stiletto Line Trim Chart 89-170.pdf",
+"url": "/manuals/performance-designs/stiletto-line-trim-chart-89-170/",
+"title": "Stiletto Line Trim Chart 89-170",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Stiletto Flight Characteristics (FC-0013).pdf",
+"url": "/manuals/performance-designs/stiletto-flight-characteristics-fc-0013/",
+"title": "Stiletto Flight Characteristics (FC-0013)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Storm Line Trim Chart 97-107.pdf",
+"url": "/manuals/performance-designs/storm-line-trim-chart-97-107/",
+"title": "Storm Line Trim Chart 97-107",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Storm Line Trim Chart 120-230.pdf",
+"url": "/manuals/performance-designs/storm-line-trim-chart-120-230/",
+"title": "Storm Line Trim Chart 120-230",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Storm Flight Characteristics (FC-0014).pdf",
+"url": "/manuals/performance-designs/storm-flight-characteristics-fc-0014/",
+"title": "Storm Flight Characteristics (FC-0014)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/CF Storm Line Trim Chart 097-107.pdf",
+"url": "/manuals/performance-designs/cf-storm-line-trim-chart-097-107/",
+"title": "CF Storm Line Trim Chart 097-107",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/CF Storm Line Trim Chart 120-230.pdf",
+"url": "/manuals/performance-designs/cf-storm-line-trim-chart-120-230/",
+"title": "CF Storm Line Trim Chart 120-230",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Horizon Line Trim Chart 120-150.pdf",
+"url": "/manuals/performance-designs/horizon-line-trim-chart-120-150/",
+"title": "Horizon Line Trim Chart 120-150",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Horizon Line Trim Chart 170-190.pdf",
+"url": "/manuals/performance-designs/horizon-line-trim-chart-170-190/",
+"title": "Horizon Line Trim Chart 170-190",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Horizon Flight Characteristics (FC-0004).pdf",
+"url": "/manuals/performance-designs/horizon-flight-characteristics-fc-0004/",
+"title": "Horizon Flight Characteristics (FC-0004)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Horizon FAQs (MAN-0051).pdf",
+"url": "/manuals/performance-designs/horizon-faqs-man-0051/",
+"title": "Horizon FAQs (MAN-0051)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Navigator Line Trim Chart 200-300.pdf",
+"url": "/manuals/performance-designs/navigator-line-trim-chart-200-300/",
+"title": "Navigator Line Trim Chart 200-300",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Pulse Line Trim Chart 190-260.pdf",
+"url": "/manuals/performance-designs/pulse-line-trim-chart-190-260/",
+"title": "Pulse Line Trim Chart 190-260",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Pulse Line Trim Chart 107-170.pdf",
+"url": "/manuals/performance-designs/pulse-line-trim-chart-107-170/",
+"title": "Pulse Line Trim Chart 107-170",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Pulse Flight Characteristics (FC-0009).pdf",
+"url": "/manuals/performance-designs/pulse-flight-characteristics-fc-0009/",
+"title": "Pulse Flight Characteristics (FC-0009)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Sabre3 Line Trim Chart 190-230.pdf",
+"url": "/manuals/performance-designs/sabre3-line-trim-chart-190-230/",
+"title": "Sabre3 Line Trim Chart 190-230",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Sabre3 Line Trim Chart 89-170.pdf",
+"url": "/manuals/performance-designs/sabre3-line-trim-chart-89-170/",
+"title": "Sabre3 Line Trim Chart 89-170",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Sabre3 Flight Characteristics and FAQ (FC-0005).pdf",
+"url": "/manuals/performance-designs/sabre3-flight-characteristics-and-faq-fc-0005/",
+"title": "Sabre3 Flight Characteristics and FAQ (FC-0005)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Katana Line Trim Chart 83-170.pdf",
+"url": "/manuals/performance-designs/katana-line-trim-chart-83-170/",
+"title": "Katana Line Trim Chart 83-170",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Valkyrie Line Trim Chart 67-111.pdf",
+"url": "/manuals/performance-designs/valkyrie-line-trim-chart-67-111/",
+"title": "Valkyrie Line Trim Chart 67-111",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Valkyrie Flight Characteristics and FAQ (FC-0003).pdf",
+"url": "/manuals/performance-designs/valkyrie-flight-characteristics-and-faq-fc-0003/",
+"title": "Valkyrie Flight Characteristics and FAQ (FC-0003)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Competition Velocity Line Trim Chart 71-111.pdf",
+"url": "/manuals/performance-designs/competition-velocity-line-trim-chart-71-111/",
+"title": "Competition Velocity Line Trim Chart 71-111",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Competition Velocity Flight Characteristics and FAQ (FC-0001).pdf",
+"url": "/manuals/performance-designs/competition-velocity-flight-characteristics-and-faq-fc-0001/",
+"title": "Competition Velocity Flight Characteristics and FAQ (FC-0001)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Choosing the Right Canopy, Part 2 Cells, Shapes, and Skins (CN-0121).pdf",
+"url": "/manuals/performance-designs/choosing-the-right-canopy-part-2-cells-shapes-and-skins-cn-0121/",
+"title": "Choosing the Right Canopy, Part 2: Cells, Shapes, and Skins (CN-0121)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Pack Volume, The Untold Story (CN-0124).pdf",
+"url": "/manuals/performance-designs/pack-volume-the-untold-story-cn-0124/",
+"title": "Pack Volume, The Untold Story (CN-0124)",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Pack Volume What You Should Know.pdf",
+"url": "/manuals/performance-designs/pack-volume-what-you-should-know/",
+"title": "Pack Volume: What You Should Know",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Wing Loading Interpretations.pdf",
+"url": "/manuals/performance-designs/wing-loading-interpretations/",
+"title": "Wing Loading Interpretations",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
+"file": "main/performance-designs/Parachute Maintenance FAQ.pdf",
+"url": "/manuals/performance-designs/parachute-maintenance-faq/",
+"title": "Parachute Maintenance FAQ",
+"maker": "Performance Designs",
+"kind": "manual"
+},
+{
 "file": "sport/Aerodyne Karma.pdf",
 "url": "/manuals/aerodyne/aerodyne-karma-canopy/",
 "title": "Aerodyne Karma Canopy",
@@ -1809,6 +2292,153 @@
 "file": "main/Aerodyne Main Canopy Packing.pdf",
 "url": "/manuals/aerodyne/aerodyne-main-canopy-packing-manual/",
 "title": "Aerodyne Main Canopy Packing Manual",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/A2 Line Trim (Metric Imperial).pdf",
+"url": "/manuals/aerodyne/a2-line-trim-metric-imperial/",
+"title": "A2 Line Trim (Metric & Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Diablo Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/diablo-line-trim-metric/",
+"title": "Diablo Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Mamba Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/mamba-line-trim-imperial/",
+"title": "Mamba Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Pilot7 Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/pilot7-line-trim-imperial/",
+"title": "Pilot7 Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Pilot7 Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/pilot7-line-trim-metric/",
+"title": "Pilot7 Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Pilot Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/pilot-line-trim-imperial/",
+"title": "Pilot Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Pilot Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/pilot-line-trim-metric/",
+"title": "Pilot Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Sensei Cascaded Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/sensei-cascaded-line-trim-imperial/",
+"title": "Sensei Cascaded Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Sensei Cascaded Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/sensei-cascaded-line-trim-metric/",
+"title": "Sensei Cascaded Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Sensei Direct Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/sensei-direct-line-trim-metric/",
+"title": "Sensei Direct Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Smart Smart LPV Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/smart-smart-lpv-line-trim-imperial/",
+"title": "Smart / Smart LPV Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Smart Smart LPV Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/smart-smart-lpv-line-trim-metric/",
+"title": "Smart / Smart LPV Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Solo Dacron Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/solo-dacron-line-trim-imperial/",
+"title": "Solo Dacron Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Solo Dacron Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/solo-dacron-line-trim-metric/",
+"title": "Solo Dacron Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Solo Spectra Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/solo-spectra-line-trim-metric/",
+"title": "Solo Spectra Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Triathlon RW Spectra Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/triathlon-rw-spectra-line-trim-imperial/",
+"title": "Triathlon RW Spectra Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Triathlon RW Spectra Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/triathlon-rw-spectra-line-trim-metric/",
+"title": "Triathlon RW Spectra Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Vision Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/vision-line-trim-imperial/",
+"title": "Vision Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/Vision Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/vision-line-trim-metric/",
+"title": "Vision Line Trim (Metric)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/ZULU-X Line Trim (Imperial).pdf",
+"url": "/manuals/aerodyne/zulu-x-line-trim-imperial/",
+"title": "ZULU-X Line Trim (Imperial)",
+"maker": "Aerodyne",
+"kind": "manual"
+},
+{
+"file": "main/aerodyne/ZULU-X Line Trim (Metric).pdf",
+"url": "/manuals/aerodyne/zulu-x-line-trim-metric/",
+"title": "ZULU-X Line Trim (Metric)",
 "maker": "Aerodyne",
 "kind": "manual"
 },
@@ -2464,6 +3094,27 @@
 "kind": "manual"
 },
 {
+"file": "aad/cypres/CYPRES Rigging Information CYPRES Loop.pdf",
+"url": "/manuals/cypres/cypres-rigging-information-cypres-loop/",
+"title": "CYPRES Rigging Information: CYPRES Loop",
+"maker": "Cypres",
+"kind": "manual"
+},
+{
+"file": "aad/cypres/CYPRES Disc Update (rigging information).pdf",
+"url": "/manuals/cypres/cypres-disc-update-rigging-information/",
+"title": "CYPRES Disc Update (rigging information)",
+"maker": "Cypres",
+"kind": "manual"
+},
+{
+"file": "aad/cypres/CYPRES X-Ray Card (12101007).pdf",
+"url": "/manuals/cypres/cypres-x-ray-card-12101007/",
+"title": "CYPRES X-Ray Card (12101007)",
+"maker": "Cypres",
+"kind": "manual"
+},
+{
 "file": "aad/M2.pdf",
 "url": "/manuals/m2/mars-m2/",
 "title": "MarS M2",
@@ -2481,6 +3132,27 @@
 "file": "aad/m2/H-C NEXT NENS X - assembly instructions for m2 AAD (PARATEC).pdf",
 "url": "/manuals/m2/h-c-next-nens-x-assembly-instructions-for-m2-aad-paratec/",
 "title": "H/C NEXT NENS X - assembly instructions for m2 AAD (PARATEC)",
+"maker": "MarS m2",
+"kind": "manual"
+},
+{
+"file": "aad/m2/Installation Test Protocol ParAAvis Spirit Vario H C with m2 AAD (PIA TS-112).pdf",
+"url": "/manuals/m2/installation-test-protocol-paraavis-spirit-vario-h-c-with-m2-aad-pia-ts-112/",
+"title": "Installation Test Protocol: ParAAvis Spirit Vario H/C with m2 AAD (PIA TS-112)",
+"maker": "MarS m2",
+"kind": "manual"
+},
+{
+"file": "aad/m2/Rigging Innovations SB-1552 Approval of MarS M2 AAD in RI containers (Talon etc.).pdf",
+"url": "/manuals/m2/rigging-innovations-sb-1552-approval-of-mars-m2-aad-in-ri-containers-talon-etc/",
+"title": "Rigging Innovations SB-1552: Approval of MarS M2 AAD in RI containers (Talon etc.)",
+"maker": "MarS m2",
+"kind": "manual"
+},
+{
+"file": "aad/m2/Sunrise Manufacturing (Wings) m2 AAD inspection letter.pdf",
+"url": "/manuals/m2/sunrise-manufacturing-wings-m2-aad-inspection-letter/",
+"title": "Sunrise Manufacturing (Wings) m2 AAD inspection letter",
 "maker": "MarS m2",
 "kind": "manual"
 },
@@ -2544,6 +3216,20 @@
 "file": "aad/vigil/Vigil I Users Manual, ENGLISH.pdf",
 "url": "/manuals/vigil/vigil-i-user-s-manual-english/",
 "title": "Vigil I User's Manual, ENGLISH",
+"maker": "Vigil",
+"kind": "manual"
+},
+{
+"file": "aad/vigil/Vigil X-Ray Card (Label-002 Rev 2).pdf",
+"url": "/manuals/vigil/vigil-x-ray-card-label-002-rev-2/",
+"title": "Vigil X-Ray Card (Label-002 Rev 2)",
+"maker": "Vigil",
+"kind": "manual"
+},
+{
+"file": "aad/vigil/Vigil transportation regulation including Lithium batteries.pdf",
+"url": "/manuals/vigil/vigil-transportation-regulation-including-lithium-batteries/",
+"title": "Vigil transportation regulation including Lithium batteries",
 "maker": "Vigil",
 "kind": "manual"
 },
@@ -2751,6 +3437,34 @@
 "kind": "manual"
 },
 {
+"file": "altimeter/larsen-brusgaard/VISO II+ Manual.pdf",
+"url": "/manuals/larsen-brusgaard/viso-ii-manual/",
+"title": "VISO II+ Manual",
+"maker": "L&B",
+"kind": "manual"
+},
+{
+"file": "altimeter/larsen-brusgaard/PROTRACK 3 Manual.pdf",
+"url": "/manuals/larsen-brusgaard/protrack-3-manual/",
+"title": "PROTRACK 3 Manual",
+"maker": "L&B",
+"kind": "manual"
+},
+{
+"file": "altimeter/larsen-brusgaard/Military ALTITRACK Basic Instruction Manual.pdf",
+"url": "/manuals/larsen-brusgaard/military-altitrack-basic-instruction-manual/",
+"title": "Military ALTITRACK Basic Instruction Manual",
+"maker": "L&B",
+"kind": "manual"
+},
+{
+"file": "altimeter/larsen-brusgaard/Military ALTITRACK and ALTISET Instruction Manual.pdf",
+"url": "/manuals/larsen-brusgaard/military-altitrack-and-altiset-instruction-manual/",
+"title": "Military ALTITRACK and ALTISET Instruction Manual",
+"maker": "L&B",
+"kind": "manual"
+},
+{
 "file": "altimeter/Parasport  AltiXl.pdf",
 "url": "/manuals/parasport/parasport-altixl/",
 "title": "Parasport AltiXl",
@@ -2775,6 +3489,27 @@
 "file": "altimeter/Parasport NeoXs.pdf",
 "url": "/manuals/parasport/parasport-neoxs/",
 "title": "Parasport NeoXs",
+"maker": "Parasport",
+"kind": "manual"
+},
+{
+"file": "altimeter/parasport/Skytronic GFX User Manual.pdf",
+"url": "/manuals/parasport/skytronic-gfx-user-manual/",
+"title": "Skytronic GFX User Manual",
+"maker": "Parasport",
+"kind": "manual"
+},
+{
+"file": "altimeter/parasport/AltiX User Manual.pdf",
+"url": "/manuals/parasport/altix-user-manual/",
+"title": "AltiX User Manual",
+"maker": "Parasport",
+"kind": "manual"
+},
+{
+"file": "altimeter/parasport/Altitron User Manual Update 01 14.pdf",
+"url": "/manuals/parasport/altitron-user-manual-update-01-14/",
+"title": "Altitron User Manual Update 01/14",
 "maker": "Parasport",
 "kind": "manual"
 },
@@ -2975,6 +3710,13 @@
 "kind": "manual"
 },
 {
+"file": "tandem/wings/Wings Tandem Operations Manual.pdf",
+"url": "/manuals/wings/wings-tandem-operations-manual/",
+"title": "Wings Tandem Operations Manual",
+"maker": "Wings",
+"kind": "manual"
+},
+{
 "file": "rigging/Parachute Rigger Handbook.pdf",
 "url": "/manuals/faa/parachute-rigger-handbook/",
 "title": "Parachute Rigger Handbook",
@@ -2999,6 +3741,20 @@
 "file": "rigging/faa/Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Ri.pdf",
 "url": "/manuals/faa/airman-knowledge-testing-supplement-for-amt-general-airframe-powerplant-and-parachute-rigger-2018-37-mb/",
 "title": "Airman Knowledge Testing Supplement for AMT General, Airframe, Powerplant and Parachute Rigger (2018 (37 MB))",
+"maker": "FAA",
+"kind": "manual"
+},
+{
+"file": "rigging/faa/Parachute Rigger Handbook Change 1 (changed pages only).pdf",
+"url": "/manuals/faa/parachute-rigger-handbook-change-1-changed-pages-only/",
+"title": "Parachute Rigger Handbook Change 1 (changed pages only)",
+"maker": "FAA",
+"kind": "manual"
+},
+{
+"file": "rigging/faa/AC 90-66C Non-Towered Airport Flight Operations.pdf",
+"url": "/manuals/faa/ac-90-66c-non-towered-airport-flight-operations/",
+"title": "AC 90-66C Non-Towered Airport Flight Operations",
 "maker": "FAA",
 "kind": "manual"
 },
