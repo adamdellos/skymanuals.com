@@ -284,11 +284,11 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		html body .article summary{{padding:6px 0;cursor:pointer;}}
 		/* Scrolling tables: the key column (altitude, item, rig, date) stays put while the data scrolls sideways,
 		   and on the wind grids the time row stays put if the grid is taller than the screen. */
-		html body :is(:is(.wgridwrap,.c-wtwrap,.rg-scroll) > table,.article table:not(:is(td,th,.wgridwrap,.c-wtwrap,.rg-scroll) table)) > * > tr > :is(th,td):first-child{{position:sticky;left:0;z-index:1;background-color:var(--bg1);box-shadow:inset -1px 0 0 var(--bt1);}}
+		html body :where(:is(.wgridwrap,.c-wtwrap,.rg-scroll) > table,.article table:not(:is(td,th,.wgridwrap,.c-wtwrap,.rg-scroll) table)) > * > tr > :is(th,td):first-child{{position:sticky;left:0;z-index:1;background-color:var(--bg1);box-shadow:inset -1px 0 0 var(--bt1);}}
 		html body .wgridwrap{{max-height:72vh;overflow:auto;overscroll-behavior-x:contain;}}
 		html body .wgridwrap thead th{{position:sticky;top:0;z-index:2;background-color:var(--bg1);box-shadow:inset 0 -1px 0 var(--bt1);}}
 		html body .wgridwrap thead th:first-child{{left:0;z-index:3;box-shadow:inset -1px -1px 0 var(--bt1);}}
-		html body .wgridwrap thead th.on{{background-image:linear-gradient(rgba(0,115,229,0.12),rgba(0,115,229,0.12));}}
+		html body .wgridwrap thead th.on{{background-color:var(--bg1);background-image:linear-gradient(rgba(0,115,229,0.12),rgba(0,115,229,0.12));}}
 		html body :is(.c-wtwrap,.rg-scroll){{overscroll-behavior-x:contain;}}
 		@media(max-width:600px){{
 			html body #nav{{gap:0;padding:0 4px 6px;}}
