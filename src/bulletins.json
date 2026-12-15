@@ -2964,10 +2964,10 @@
      "date_display": "Undated",
      "applies_to": "Firebird EVO harness/containers with the Tear Off Flap main pin cover",
      "summary": "Explains that the main pin cover Tear Off Flap releases at 30 to 40 lb in a line snag, is tacked at delivery with coloured thread that the owner may remove, and can be left tacked to act as a normal flap.",
-     "status": "",
+     "status": "Archived",
      "type": "adv",
-     "superseded": false,
-     "superseded_note": "",
+     "superseded": true,
+     "superseded_note": "Archived by Firebird (discontinued product notice)",
      "official": "https://www.flyfirebird.com/support/documents/tear-off-flap-notice-website",
      "pdf_source": "",
      "file": ""
