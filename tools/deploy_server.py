@@ -6,7 +6,7 @@ Only .php files are uploaded; the data/ folder on the server (the database) is n
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from deploy import api, uapi_ok, REPO, git  # noqa: E402
+from deploy import api, uapi_ok, REPO, git, snapshot  # noqa: E402
 
 
 def main():
@@ -21,6 +21,7 @@ def main():
         sys.exit(f"deploy_server: this deploys LIVE server code and only runs from main (you are on {branch}).")
     if git("status", "--porcelain", "--", "server/" + sub).strip():
         sys.exit("deploy_server: server/" + sub + " has uncommitted changes; commit first so the live code matches git.")
+    snapshot("server-" + sub + "-" + git("rev-parse", "--short=8", "HEAD").strip())
     src = os.path.join(REPO, "server", sub)
     r = api("/json-api/cpanel", params={"cpanel_jsonapi_version": 2, "cpanel_jsonapi_module": "Fileman",
                                         "cpanel_jsonapi_func": "mkdir", "path": "/home/skymanuals", "name": sub, "permissions": "0700"})

@@ -66,6 +66,31 @@ def mkdirs(rel_dir, made):
         cur = nxt
 
 
+SNAP_DIRS = ("reminders/data", "stats/data")  # the only live data that is not in git
+
+
+def snapshot(label):
+    """Incremental backup before a live deploy: copy the server-only data (databases, briefing
+    files) into ~/site-backups/snap-<UTC time>-<label>/. Pages and server code are in git, so a
+    rollback is a redeploy of an older commit; this keeps the data that git does not have.
+    Small (KB to a few MB), so every snapshot is kept. Stops the deploy if the copy fails."""
+    name = "snap-" + time.strftime("%Y%m%d-%H%M%S", time.gmtime()) + "-" + label
+    def api2(func, **kw):
+        return api("/json-api/cpanel", {"cpanel_jsonapi_apiversion": 2, "cpanel_jsonapi_module": "Fileman",
+                                       "cpanel_jsonapi_func": func, **kw})
+    api2("mkdir", path="/home/skymanuals/site-backups", name=name)
+    dest = f"/home/skymanuals/site-backups/{name}"
+    for d in SNAP_DIRS:
+        top = d.split("/")[0]
+        api2("mkdir", path=dest, name=top)
+        api2("fileop", op="copy", sourcefiles=f"/home/skymanuals/{d}", destfiles=f"{dest}/{top}", doubledecode=0)
+        got = api("/execute/Fileman/list_files", {"dir": f"{dest}/{d}"})
+        if got.get("status") != 1 or not got.get("data"):
+            sys.exit(f"deploy: snapshot of {d} failed; nothing deployed. {got.get('errors')}")
+    print(f"deploy: data snapshot saved in ~/site-backups/{name}")
+    return name
+
+
 def git(*a):
     return subprocess.run(["git", "-C", REPO, *a], check=True, capture_output=True, text=True).stdout
 
@@ -92,6 +117,8 @@ def main():
         base = res["data"]["content"].strip()
     if base == head:
         print("deploy: server is already at", head[:8]); return
+    if not a.dry_run:
+        snapshot(head[:8])
 
     changes = [l.split("\t") for l in git("diff", "--name-status", "--no-renames", f"{base}..{head}", "--", "public_html").splitlines() if l]
     if not changes:
