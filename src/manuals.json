@@ -3008,6 +3008,89 @@
        "kind": "download"
       }
      ]
+    },
+    {
+     "name": "Freefall Data Systems (FDS)",
+     "maker": "freefall-data-systems",
+     "items": [
+      {
+       "label": "DigiAlti 3 Manual",
+       "href": "https://www.freefalldatasystems.com/digialti_3_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "MetaAlti Manual",
+       "href": "https://www.freefalldatasystems.com/metaalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SirenAlti Manual",
+       "href": "https://www.freefalldatasystems.com/sirenalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "VoxAlti Manual",
+       "href": "https://www.freefalldatasystems.com/voxalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "FDS Logbook App Manual",
+       "href": "https://www.freefalldatasystems.com/fds_logbook_manual",
+       "kind": "forward"
+      }
+     ],
+     "more": [
+      {
+       "label": "SonoAlti 4V Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_4v_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 3V Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_3v_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 3 Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_3_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 2V Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_2v_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti 2 Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_2_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "SonoAlti Manual",
+       "href": "https://www.freefalldatasystems.com/sonoalti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "ColorAlti 3 Manual",
+       "href": "https://www.freefalldatasystems.com/coloralti_3_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "ColorAlti 2 Manual",
+       "href": "https://www.freefalldatasystems.com/coloralti_2_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "ColorAlti Manual",
+       "href": "https://www.freefalldatasystems.com/coloralti_manual",
+       "kind": "forward"
+      },
+      {
+       "label": "DigiAlti Manual",
+       "href": "https://www.freefalldatasystems.com/digialti_manual",
+       "kind": "forward"
+      }
+     ]
     }
    ],
    "part": "altimeter"
@@ -3915,6 +3998,67 @@
     "kw": [
      "neoxs"
     ]
+   },
+   {
+    "label": "FDS DigiAlti 3",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/digialti_3_manual"
+    ],
+    "kw": [
+     "digialti"
+    ]
+   },
+   {
+    "label": "FDS MetaAlti",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/metaalti_manual"
+    ],
+    "kw": [
+     "metaalti"
+    ]
+   },
+   {
+    "label": "FDS SirenAlti",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/sirenalti_manual"
+    ],
+    "kw": [
+     "sirenalti"
+    ]
+   },
+   {
+    "label": "FDS VoxAlti",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/voxalti_manual"
+    ],
+    "kw": [
+     "voxalti"
+    ]
+   },
+   {
+    "label": "FDS SonoAlti 3V / 4V",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/sonoalti_3v_manual",
+     "https://www.freefalldatasystems.com/sonoalti_4v_manual"
+    ],
+    "kw": [
+     "sonoalti"
+    ]
+   },
+   {
+    "label": "FDS ColorAlti 3",
+    "maker": "freefall-data-systems",
+    "docs": [
+     "https://www.freefalldatasystems.com/coloralti_3_manual"
+    ],
+    "kw": [
+     "coloralti"
+    ]
    }
   ]
  },
@@ -4058,6 +4202,23 @@
    "full": "Parasport Italia",
    "about": "Altimaster and NeoXs altimeters.",
    "bulletins": []
+  },
+  "freefall-data-systems": {
+   "name": "Freefall Data Systems",
+   "full": "Freefall Data Systems (FDS)",
+   "about": "DigiAlti, MetaAlti, SirenAlti and VoxAlti altimeters, earlier ColorAlti and SonoAlti models, and the FDS Logbook app. FDS publishes its manuals as web pages, so these links open on its site.",
+   "bulletins": [
+    "Freefall Data Systems"
+   ],
+   "info": {
+    "site": "https://www.freefalldatasystems.com/",
+    "manuals_page": "https://www.freefalldatasystems.com/legacy",
+    "bulletins_page": "https://www.freefalldatasystems.com/sonoalti_3v",
+    "owner": "Freefall Data Systems LLC, founded in 2016 in Lompoc, California; moved to Lutz, Florida in 2025. Products are made and tested in Lutz.",
+    "status": "In business",
+    "support": "Contact form: https://www.freefalldatasystems.com/contact (repairs: https://www.freefalldatasystems.com/repairs)"
+   },
+   "more_title": "Manuals for earlier models"
   },
   "strong": {
    "name": "Strong (Paradigm)",

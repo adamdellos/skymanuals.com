@@ -2603,6 +2603,28 @@
    ]
   },
   {
+   "name": "Freefall Data Systems",
+   "site": "https://www.freefalldatasystems.com/",
+   "bulletins_page": "https://www.freefalldatasystems.com/sonoalti_3v",
+   "bulletins": [
+    {
+     "id": "FDSSB1",
+     "title": "SonoAlti 3V Service Bulletin: speaker failures, firmware update",
+     "date": "2024-05-02",
+     "date_display": "May 2, 2024",
+     "applies_to": "SonoAlti 3V units with firmware 1.0 or 1.1",
+     "summary": "Some units have failing speakers; update the firmware (and optionally the sound files) using the files on the FDS SonoAlti 3V firmware page, or send the altimeter to FDS to have it done.",
+     "status": "Highly recommended",
+     "type": "adv",
+     "superseded": false,
+     "superseded_note": "",
+     "official": "https://www.freefalldatasystems.com/sonoalti_3v",
+     "pdf_source": "https://www.freefalldatasystems.com/bulletin/FDSSB1.pdf",
+     "file": ""
+    }
+   ]
+  },
+  {
    "name": "Precision Aerodynamics",
    "site": "https://www.precision.net/",
    "bulletins_page": "https://www.precision.net/",
