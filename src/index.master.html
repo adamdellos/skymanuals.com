@@ -462,11 +462,11 @@
 			const setMode = (isDark) => {
 			document.documentElement.classList.toggle('dark', isDark);
 			localStorage.setItem('mode', isDark ? 'dark' : 'light');
-			toggleBtn.innerHTML = isDark ? '<img src="media/moon.svg">' : '<img src="media/sun.svg">';
+			toggleBtn.innerHTML = isDark ? '<img src="media/moon.svg" alt="">' : '<img src="media/sun.svg" alt="">';
 			};
 			mql.addListener(e => setMode(e.matches));
 			toggleBtn.addEventListener('click', () => setMode(!document.documentElement.classList.contains('dark')));
-			toggleBtn.innerHTML = mode === 'dark' ? '<img src="media/moon.svg">' : '<img src="media/sun.svg">';
+			toggleBtn.innerHTML = mode === 'dark' ? '<img src="media/moon.svg" alt="">' : '<img src="media/sun.svg" alt="">';
 		});
 		})();
 	</script>
@@ -477,7 +477,7 @@
 <header id="header">
 <div class="header">
 <h1 class="title" draggable="false">SkyManuals.com <span class="h1-sub">Free Skydiving Manuals</span></h1>
-<button id="toggle"><img src="media/sun.svg"></button>
+<button id="toggle" aria-label="Switch between light and dark mode"><img src="media/sun.svg" alt=""></button>
 </div>
 <!-- NAV -->
 </header>
@@ -488,8 +488,7 @@
 <section id="messagebox">
 <div class="messagetext">
 <span draggable="false">The #1 place for aviation manuals.
-If we're missing any manuals, please email </span>
-<span>suggestions@skymanuals.com</span><span draggable="false">.</span>
+Missing a manual? </span><a href="/suggest/?topic=manual&amp;from=/"><b>Tell us and we'll add it</b></a><span draggable="false">.</span>
 <br><br><span draggable="false">
 For those looking to learn to solo skydive, we recommend contacting your local skydiving facility for information on AFF (Accelerated Free-Fall School).
 Your ultimate objective should be to obtain the A-License, which never needs renewing as long as you keep your USPA membership current.

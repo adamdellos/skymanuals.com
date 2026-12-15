@@ -163,7 +163,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		.hdr-r{{display:flex;align-items:center;}}
 		.support-pill{{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}}
 		.support-pill:hover{{background-color:#b02457;}}
-		.signin-link{{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx1);text-decoration:underline;white-space:nowrap;}}
+		.signin-link{{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx1);text-decoration:underline;white-space:nowrap;display:inline-block;padding:4px 2px;}}
 		#site-footer{{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}}
 		#site-footer p{{margin:4px 0;}}
 		#site-footer a{{color:var(--tx1);}}
@@ -206,6 +206,90 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 			.article h1{{font-size:52px;margin-bottom:12px;}}
 			.article h2{{font-size:36px;margin:32px 0 8px;}}
 		}}
+		/* ---------- UI system: one button shape, visible focus, touch-sized targets, readable minimum text ---------- */
+		:root{{--btn-h:40px;}}
+		@media(pointer:coarse){{:root{{--btn-h:44px;}}}}
+		html body :is(button,input,select,textarea){{font-family:Verdana,sans-serif;}}
+		/* every action button is a pill: filled blue for the main action, outlined grey for the rest */
+		html body :is(.rm-btn,.rbtn,.wbtn,.wretry,.wdemo,#w-near,#d-near,#c-near,#dz-tools button,#rl-tools button,.wqform button,#w-tools button:not(.wunits button):not(.wlink),#d-tools button:not(.wlink),#c-tools button:not(.wlink),.whours button,.c-plan button){{
+			border-radius:999px;min-height:var(--btn-h);padding:6px 18px;text-align:center;text-wrap:balance;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;box-sizing:border-box;
+			cursor:pointer;text-decoration:none;transition:filter .15s,box-shadow .15s,transform .05s;}}
+		html body :is(.rm-btn,.rbtn,.wbtn,.wretry,.wdemo,#w-near,#d-near,#c-near,#dz-tools button,#rl-tools button,.wqform button,#w-tools button,#d-tools button,#c-tools button,.whours button,.c-plan button,.support-pill,.tile,.give-btn,.downloadbtn,.previewbtn,.forwardbtn):hover{{filter:brightness(0.92);}}
+		html body :is(.rm-btn,.rbtn,.wbtn,.wretry,.wdemo,#w-near,#d-near,#c-near,#dz-tools button,#rl-tools button,.wqform button,#w-tools button,#d-tools button,#c-tools button,.whours button,.c-plan button,.support-pill,.tile,.give-btn):active{{transform:translateY(1px);}}
+		html body :is(.rm-btn,.rbtn){{background-color:#0073e5;color:#fff;border:0;font-size:16px;}}
+		html body .wunits button{{min-height:var(--btn-h);padding:0 16px;font-weight:bold;}}
+		html body .wunits button:first-child{{border-radius:999px 0 0 999px;}}
+		html body .wunits button:last-child{{border-radius:0 999px 999px 0;}}
+		html body :is(button,input[type=submit]):disabled{{opacity:0.55;cursor:not-allowed;filter:none;}}
+		/* text fields share one look and one height */
+		html body :is(input[type=text],input[type=email],input[type=search],input[type=tel],input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=url],input[type=password],select):not(#search){{min-height:var(--btn-h);box-sizing:border-box;}}
+		html body input:is([type=checkbox],[type=radio]){{width:20px;height:20px;accent-color:#0073e5;vertical-align:-4px;cursor:pointer;}}
+		/* keyboard users always see where they are */
+		html body :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible{{outline:3px solid var(--lk1);outline-offset:2px;border-radius:6px;}}
+		html body #search:focus-visible{{outline:none;}}
+		/* small print never drops below 13px, and long text gets room to breathe */
+		html body .meta,html body .article .meta,html body .article .sources{{font-size:max(13px,0.85em);}}
+		html body :is(.psub,.rig-note,.filename,.rm-box p,.sb-meta,.sb-sum,.article li){{line-height:1.45;}}
+		html body .sb-links a,html body .sb-links{{font-size:max(14px,0.9em);}}
+		@media(prefers-reduced-motion:reduce){{*{{transition:none !important;animation:none !important;scroll-behavior:auto !important;}}}}
+		/* phones: menus and header controls big enough to read and tap */
+		@media(max-width:900px){{
+			html body #roles .rolep{{left:3vw;right:3vw;width:auto;transform:none;padding:12px 14px;gap:2px;}}
+			html body #roles .rolep b{{font-size:12px;padding:4px 8px 6px;}}
+			html body #roles .rolep a{{font-size:16px;padding:10px 8px;}}
+			html body .support-pill{{font-size:clamp(13px,3.4vw,17px);padding:8px 14px;}}
+			html body .signin-link{{font-size:clamp(14px,3.6vw,16px);padding:8px 2px;}}
+			html body #toggle{{width:max(36px,5.556vw);height:max(36px,5.556vw);}}
+			html body #site-footer{{font-size:14px;line-height:1.5;}}
+			html body #site-footer a{{display:inline-block;padding:6px 2px;}}
+			html body .article{{font-size:max(15px,3.6vw);}}
+			html body #updates li{{font-size:max(14px,2.778vw);}}
+			/* phones zoom into any field under 16px when it is tapped: keep fields at 16px */
+			html body :is(input,select,textarea),html body #search{{font-size:16px;}}
+			html body #search{{padding:10px 14px;}}
+			html body .messagetext{{font-size:max(14px,2.778vw);line-height:1.5;}}
+			html body #noresults{{font-size:15px;}}
+			html body .buttons{{width:auto;height:auto;min-height:36px;padding:0 18px;font-size:14px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;}}
+			html body :is(.downloadbtn,.previewbtn){{width:auto;height:auto;min-height:30px;font-size:13px;padding:0 10px 0 2px;align-items:center;}}
+			html body :is(.downloadsvg,.previewsvg){{margin-top:0;}}
+			html body #pv-bar :is(a,button){{min-height:36px;display:inline-flex;align-items:center;}}
+			html body .wqform{{max-width:100%;flex-wrap:wrap;}}
+			html body .wqform input{{min-width:0;flex:1 1 140px;}}
+			html body .sb-tag,html body .dz-tc{{font-size:12px;}}
+			html body .article li{{margin-bottom:0.4em;}}
+			/* wide tables scroll inside their box instead of pushing the page sideways */
+			html body .article table{{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}}
+			html body .article td a{{display:inline-block;padding:4px 0;}}
+			html body .psub{{font-size:max(15px,2.9vw);}}
+			html body .rig-note{{font-size:max(13px,2.4vw);}}
+			html body .rig-f{{font-size:max(13px,2.7vw);}}
+			html body .tile{{font-size:max(14px,3.1vw);}}
+			html body .sbb{{font-size:max(12px,2.5vw);white-space:normal;display:inline-block;max-width:100%;line-height:1.35;}}
+			html body #downloadbox .filename{{font-size:max(14px,2.778vw);line-height:1.4;}}
+			html body .filemeta{{font-size:12px;}}
+			html body .card-more{{font-size:max(14px,2.7vw);}}
+			html body .card-name{{font-size:max(15px,3.6vw);}}
+			html body .tg{{font-size:max(12px,2.3vw);}}
+			html body :is(#rig-out .rk,#rig-out .rmeta){{font-size:max(13px,2.5vw);}}
+			html body #rig-out li{{font-size:max(14px,3vw);}}
+			html body .rp-out{{font-size:max(14px,3.2vw);}}
+			html body .rm-msg{{font-size:max(14px,2.9vw);}}
+		}}
+		html body .header{{gap:8px;}}
+		/* buttons that read as links look like links on every page */
+		html body :is(.rg-link,.rm-link,.wlink){{background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font-family:inherit;}}
+		html body .rg-link{{padding:6px 2px;min-height:28px;}}
+		html body :is(.rig-note,.psub,.messagetext,.rm-box,#noresults,.nf-links) a:not([class]){{color:var(--lk1);}}
+		html body .article summary{{padding:6px 0;cursor:pointer;}}
+		@media(max-width:600px){{
+			html body #nav{{gap:0;padding:0 4px 6px;}}
+			html body #nav a,html body #nav.n7 a{{font-size:clamp(13px,3.6vw,16px);padding:8px 9px;}}
+			html body #roles{{gap:0;padding:4px 4px;}}
+			html body #roles summary{{font-size:clamp(13px,3.5vw,15px);padding:8px 9px;}}
+		}}
+		@media(max-width:420px){{html body .header{{flex-wrap:wrap;justify-content:center;row-gap:6px;}}}}
+		@media(max-width:440px){{html body:not(.sub) .header{{flex-wrap:wrap;justify-content:center;row-gap:6px;}}}}
+		@media(min-width:901px){{html body #nav a{{padding:4px 2px;}}}}
 	</style>"""
 
 
@@ -345,7 +429,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
+<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 {nav("")}
 </header>
@@ -503,16 +587,16 @@ def lib_card(g):
 # The clickable rig drawing: each part jumps to its category.
 RIG_SVG = """<svg class="rigsvg" viewBox="0 0 380 270" role="img" aria-labelledby="rigsvg-t">
 <title id="rigsvg-t">A skydiving rig: tap a part to jump to its manuals</title>
-<a href="#cat-canopies" class="hot"><path class="rs-can" d="M40 92 Q190 -14 340 92 L340 100 Q190 34 40 100 Z"/>
+<a href="#cat-canopies" class="hot" aria-label="Main and reserve canopies"><path class="rs-can" d="M40 92 Q190 -14 340 92 L340 100 Q190 34 40 100 Z"/>
 <path class="rs-cell" d="M77 70 L80 77 M115 53 L117 61 M152 44 L153 52 M190 41 L190 49 M228 44 L227 52 M265 53 L263 61 M303 70 L300 77"/>
 <path class="rs-line" d="M60 98 L172 160 M110 76 L176 160 M160 64 L182 160 M220 64 L198 160 M270 76 L204 160 M320 98 L208 160"/>
 <text x="190" y="24" class="rs-lab">Main &amp; reserve canopies</text></a>
-<a href="#cat-rigs" class="hot"><rect class="rs-con" x="148" y="158" width="84" height="98" rx="16"/>
+<a href="#cat-rigs" class="hot" aria-label="Containers and harness"><rect class="rs-con" x="148" y="158" width="84" height="98" rx="16"/>
 <path class="rs-strap" d="M156 166 L140 246 M224 166 L240 246 M148 214 L232 214"/>
 <line class="rs-lead" x1="234" y1="236" x2="276" y2="236"/><text x="280" y="232" class="rs-lab rs-l">Containers</text><text x="280" y="250" class="rs-lab rs-l rs-sm">&amp; harness</text></a>
-<a href="#cat-aads" class="hot"><rect class="rs-aad" x="170" y="172" width="40" height="22" rx="5"/><circle class="rs-dot" cx="182" cy="183" r="4"/>
+<a href="#cat-aads" class="hot" aria-label="AADs"><rect class="rs-aad" x="170" y="172" width="40" height="22" rx="5"/><circle class="rs-dot" cx="182" cy="183" r="4"/>
 <line class="rs-lead" x1="210" y1="183" x2="276" y2="183"/><text x="280" y="188" class="rs-lab rs-l">AAD</text></a>
-<a href="#cat-altimeters" class="hot"><rect class="rs-band" x="62" y="196" width="48" height="12" rx="6"/><circle class="rs-alti" cx="86" cy="202" r="21"/>
+<a href="#cat-altimeters" class="hot" aria-label="Altimeters"><rect class="rs-band" x="62" y="196" width="48" height="12" rx="6"/><circle class="rs-alti" cx="86" cy="202" r="21"/>
 <path class="rs-needle" d="M86 202 L98 191"/><circle class="rs-dot" cx="86" cy="202" r="3"/>
 <text x="86" y="248" class="rs-lab">Altimeters</text></a>
 </svg>"""
@@ -601,7 +685,7 @@ def library_html():
     secs = [{"id": "most", "title": "Most used", "heading": "Most Used", "groups": [{"name": "", "items": LIBD["most_used"]}]}] + LIBD["sections"]
     bar = "".join(f'<a href="#cat-{x["id"]}">{html.escape(x["title"])}</a>' for x in secs)
     out = [f'<nav id="catbar" aria-label="Manual categories">{bar}<a href="#myrig">&#9733; My Rig</a></nav>', '<section id="downloadbox">',
-           '<div id="noresults">No manuals match that search. Email suggestions@skymanuals.com and we\'ll add it.</div>']
+           '<div id="noresults">No manuals match that search. Check the spelling, try the maker\'s name, or <a href="/suggest/?topic=manual&amp;from=/">tell us which one is missing</a> and we\'ll add it.</div>']
     for x in secs:
         n = sum(len(g["items"]) for g in x["groups"])
         out.append(f'<div class="box expanded" id="cat-{x["id"]}">\n<div class="category box-header">{html.escape(x["heading"])} <span class="cnt">({n})</span></div>')
@@ -779,7 +863,7 @@ _bt = '<div id="buttons">'
 assert home.count(_bt) == 1
 home = home.replace(_bt, myrig_html() + "\n" + rigpick_html() + "\n" + _bt, 1)
 NONCE_HOME = re.search(r"script-src 'nonce-([^']+)'", CSP).group(1)
-_tg = '<button id="toggle"><img src="media/sun.svg"></button>'
+_tg = '<button id="toggle" aria-label="Switch between light and dark mode"><img src="media/sun.svg" alt=""></button>'
 assert home.count(_tg) == 1 and home.count("</body>") == 1
 home = home.replace(_tg, '<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
 home = home.replace("</body>", FOOTER + "\n</body>")
@@ -958,7 +1042,7 @@ if HAS_DZ:
 
     sources_html = (f'<p class="sources">Source: <a href="https://www.uspa.org/dzlocator" rel="noopener" target="_blank">USPA Group Member Dropzone Locator</a>, retrieved {retrieved}'
                     + (f', plus {len(extra_dzs)} dropzone{"s" if len(extra_dzs) != 1 else ""} we added from {"their" if len(extra_dzs) != 1 else "its"} own website' if extra_dzs else "")
-                    + '. Always confirm details with the dropzone before you go. Know of a change or a dropzone we missed? Email suggestions@skymanuals.com.</p>')
+                    + '. Always confirm details with the dropzone before you go. Know of a change or a dropzone we missed? <a href="/suggest/?topic=other&amp;from=/dropzones/">Tell us</a>.</p>')
     state_links = "".join(f'<li><a href="/dropzones/{slug(c)}/">{E(SN(c))}</a> <span class="meta">({sum(1 for d in dzs if d["state"] == c)})</span></li>' for c in present)
 
     # Leaflet's CSS is inlined (nonce'd) rather than linked: Safari on iPhone blocked the
@@ -1387,7 +1471,8 @@ if HAS_WINDS:
 		.c-plan input[type=number]{{width:80px;box-sizing:border-box;}}
 		.c-plan .c-chk{{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;}}
 		.c-plan .c-row>label:not(.c-chk){{white-space:nowrap;}}
-		.c-plan input[type=checkbox]{{padding:0;width:18px;height:18px;flex:none;margin:0;}}
+		.c-plan .c-row>label:has(select){{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%;}}.c-plan select{{max-width:100%;}}
+		.c-plan input[type=checkbox]{{padding:0;width:22px;height:22px;flex:none;margin:0;}}
 		#c-items{{display:flex;flex-wrap:wrap;}}
 		.c-sw{{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 2px #000;vertical-align:-2px;margin-right:6px;}}
 		.c-chk .c-sw{{margin-right:0;}}
@@ -1575,7 +1660,7 @@ if HAS_SB:
 <p class="sb-jump">{jump}</p>
 <p class="sb-none" id="sb-none">No bulletins match that search.</p>
 {"".join(secs)}
-<p class="sources">Bulletins are copies of each manufacturer's or the FAA's own documents, kept here so they are easy to find and read. They belong to their publishers. Spot one we're missing? Email <a href="mailto:suggestions@skymanuals.com">suggestions@skymanuals.com</a>.</p>"""
+<p class="sources">Bulletins are copies of each manufacturer's or the FAA's own documents, kept here so they are easy to find and read. They belong to their publishers. Spot one we're missing? <a href="/suggest/?topic=manual&amp;from=/bulletins/">Tell us</a>.</p>"""
     sb_js = f"""<script nonce="{NONCE}">
 (function(){{var f=document.getElementById("sb-filter"),none=document.getElementById("sb-none");
 var secs=document.querySelectorAll(".sb-maker");
@@ -2041,6 +2126,31 @@ if HAS_PRIVACY:
     m = re.match(r"<!--\s*title:(.*?)\|\s*description:(.*?)\|\s*updated:\s*(\S+)\s*-->", pv)
     pv_title, pv_desc, pv_updated = m.group(1).strip(), m.group(2).strip(), m.group(3)
     write("privacy/index.html", page("/privacy/", pv_title, pv_desc, pv))
+
+# ---------- 404: a missing address lands here (ErrorDocument in .htaccess), never on the server's bare page ----------
+NF_BODY = """<h1>We can't find that page</h1>
+<p>The address may be old, or the page may have moved. Search the library, or pick where you were headed.</p>
+<form action="/" method="get" class="nf-search" role="search"><label for="nf-q" class="nf-lab">Search manuals</label>
+<input type="search" id="nf-q" name="q" placeholder="e.g. Vector, Cypres, SIM" autocomplete="off"><button type="submit" class="rm-btn">Search</button></form>
+<ul class="nf-links">
+<li><a href="/">Manual library</a></li>
+<li><a href="/bulletins/">Service bulletins</a></li>
+<li><a href="/dropzones/">Find a dropzone</a></li>
+<li><a href="/winds/">Winds aloft</a></li>
+<li><a href="/myrig/">My Rig</a></li>
+<li><a href="/riggers/find/">Find a rigger</a></li>
+</ul>
+<p>Followed a link here from our site or a manual? <a href="/suggest/?topic=wrong">Tell us it's broken</a> and we'll fix it.</p>"""
+NF_CSS = f"""<style nonce="{SNONCE}">
+.nf-search{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 20px;}}
+.nf-lab{{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}}
+.nf-search input{{flex:1 1 220px;font-size:16px;padding:8px 14px;border-radius:999px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
+.nf-links{{columns:2;column-gap:24px;}}
+.nf-links a{{display:inline-block;padding:5px 0;}}
+</style>"""
+write("404.html", page("/404.html", "Page not found | SkyManuals.com", "That page isn't here. Search the skydiving manual library or pick a section.", NF_BODY,
+                       csp=CSP.replace("form-action 'none'", "form-action 'self'"),
+                       robots='\n<meta name="robots" content="noindex">').replace("</head>", NF_CSS + "\n</head>", 1))
 
 # ---------- one page per PDF: /manuals/<maker>/<doc>/ and /bulletins/<maker>/<id>/ ----------
 # The page IS the viewer (the PDF opens right away), with an "About" section under it for search engines.

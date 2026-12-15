@@ -27,6 +27,8 @@ Header set Cache-Control "no-cache"
 Require all denied
 </FilesMatch>
 Options -Indexes
+# Missing pages get our own page (search plus the main sections), not the server's bare 404.
+ErrorDocument 404 /404.html
 <IfModule mod_headers.c>
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "SAMEORIGIN"

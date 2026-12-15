@@ -72,6 +72,7 @@ Options -Indexes +SymLinksIfOwnerMatch +IncludesNOEXEC
 AddOutputFilter INCLUDES .html
 # The dev copy runs a newer PHP than the live site (the host picks the version per folder this way).
 AddHandler application/x-httpd-alt-php83___lsphp .php
+ErrorDocument 404 /404.html
 
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow"
