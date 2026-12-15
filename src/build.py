@@ -1177,8 +1177,8 @@ if HAS_DZ:
                 {"@type": "ListItem", "position": 3, "name": name, "item": SITE + sp}]},
             {"@type": "ItemList", "name": f"Skydiving dropzones in {name}", "numberOfItems": n,
              "itemListElement": [{"@type": "ListItem", "position": k + 1, "item": place(d)} for k, d in enumerate(sub)]}]})
-        title = f"Skydiving in {name}: {n} {'Dropzone' if n == 1 else 'Dropzones'} and Map | Sky Manuals"
-        desc = (f"Where to skydive in {name}: " + (f"all {n} dropzones" if n > 1 else "the dropzone") + f" in {words(cities)}, with a map, airports and links to each dropzone's website.")
+        title = f"Skydiving in {name}: {n} {'Dropzone' if n == 1 else 'Dropzones'} (Map) | Sky Manuals"
+        desc = (f"Where to skydive in {name}: " + (f"all {n} dropzones" if n > 1 else "the dropzone") + f" in {words(cities)}, with a map, nearby airports and links to each dropzone for tandem jumps, first-jump courses and fun jumping.")
         write(f"dropzones/{slug(c)}/index.html", dz_page(sp, title, desc, body, sub, True, head))
         DZ_STATE_PAGES.append((sp, max([DZD["retrieved"]] + [d.get("added", "") for d in sub])))
 
@@ -2273,12 +2273,14 @@ if HAS_SB:
         sib = [DOCS[x] for x in d["siblings"] if x in DOCS][:12]
         who = d["maker_name"] or "Sky Manuals"
         kindword = "service bulletin" if d["kind"] == "bulletin" else "manual"
-        title = f'{d["title"]} PDF | {who} | Sky Manuals'
-        if len(title) > 70: title = f'{d["title"]} | Sky Manuals'
+        lead = d["title"] if not d["maker_name"] or d["maker_name"].lower() in d["title"].lower() else d["maker_name"] + " " + d["title"]
+        title = f'{lead} PDF | Sky Manuals'
+        if len(title) > 70: title = f'{lead} | Sky Manuals'
+        if len(title) > 70: title = lead
         desc = (f'Read the {d["title"]}' + (f' ({d["maker"]})' if d["maker"] and d["maker_name"].lower() not in d["title"].lower() else "")
                 + " online, or download the PDF free." + (f' {d["edition"]}.' if d["edition"] else "")
-                + (f' {meta["pages"]} pages.' if meta.get("pages") else "") + (" " + b["summary"] if b.get("summary") else ""))
-        sub = " &middot; ".join(x for x in [E(d["maker"]) if d["maker"] else "", E(d["edition"]), f'{meta["pages"]} pages' if meta.get("pages") else "", '<a href="#about">About this ' + kindword + '</a>'] if x)
+                + (f' {meta["pages"]} page{"s" if meta["pages"] != 1 else ""}.' if meta.get("pages") else "") + (" " + b["summary"] if b.get("summary") else ""))
+        sub = " &middot; ".join(x for x in [E(d["maker"]) if d["maker"] else "", E(d["edition"]), f'{meta["pages"]} page{"s" if meta["pages"] != 1 else ""}' if meta.get("pages") else "", '<a href="#about">About this ' + kindword + '</a>'] if x)
         body = (f'<div id="pv-bar">\n<h1 id="pv-title">{E(d["title"])}</h1>\n<span class="pv-sub">{sub}</span>\n'
                 f'<a id="pv-close" href="{d["maker_url"]}" title="Back (Esc)">&#10005; Close</a>\n'
                 '<span>Page <span id="pv-page">1</span> of <span id="pv-total">' + str(meta.get("pages") or "?") + '</span></span>\n'
