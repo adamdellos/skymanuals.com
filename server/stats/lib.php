@@ -21,5 +21,12 @@ function st_db() {
     // How many log lines each day was last counted from. A log line, once written, never goes away, so a day
     // is only recounted when at least as many lines are found for it (see cron.php).
     $db->exec('CREATE TABLE IF NOT EXISTS day_lines (day TEXT PRIMARY KEY, lines INTEGER NOT NULL)');
+    // Estimated people (added 2026-12-15): people_js = browsers that sent the /hi.gif ping (a real browser that stayed
+    // a few seconds or scrolled, tapped or typed); people_assets = page visitors that also loaded the site's fonts or
+    // icons, which most bots skip. Older days only have the second.
+    $cols = [];
+    foreach ($db->query('PRAGMA table_info(site_day)') as $c) $cols[$c['name']] = 1;
+    if (!isset($cols['people_js'])) $db->exec('ALTER TABLE site_day ADD COLUMN people_js INTEGER NOT NULL DEFAULT 0');
+    if (!isset($cols['people_assets'])) $db->exec('ALTER TABLE site_day ADD COLUMN people_assets INTEGER NOT NULL DEFAULT 0');
     return $db;
 }

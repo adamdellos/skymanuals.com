@@ -44,6 +44,8 @@ $doc = [];      // day|file => [views, downloads, prints, direct]
 $docU = [];     // dedupe keys
 $pages = [];    // day|path => views
 $site = [];     // day => [pageviews, visitors set, bot hits]
+$pingers = [];  // day => set of visitors that sent the /hi.gif people ping
+$assets = [];   // day => set of visitors that loaded fonts or icons from /media/
 $refs = [];     // day|source => count
 $miss = [];     // day|path => count (404s from people)
 $lines = 0;
@@ -97,6 +99,9 @@ foreach ($sources as $src) {
             bump($doc, $day . '|' . $file, $kind);
             continue;
         }
+        // People signals (see lib.php): the ping and the site's own fonts and icons
+        if ($path === '/hi.gif') { if ($st === 200 || $st === 304) $pingers[$day][$who] = 1; continue; }
+        if (preg_match('~^/media/[^/]+\.(ttf|svg)$~', $path)) { if ($st === 200 || $st === 304) $assets[$day][$who] = 1; continue; }
         // Pages people look at
         $isPage = substr($path, -1) === '/' || preg_match('~\.(html|php)$~', $path);
         if (!$isPage || strpos($path, '/admin/') === 0 || strpos($path, '/winds/metar.php') === 0 || strpos($path, '/reminders/') === 0 || strpos($path, '/myrig/') === 0) continue;
@@ -144,8 +149,8 @@ $ins = $db->prepare('INSERT INTO doc_day (day, file, views, downloads, prints, d
 foreach ($doc as $k => $v) { [$d, $f] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $f, $v[0], $v[1], $v[2], $v[3]]); }
 $ins = $db->prepare('INSERT INTO page_day (day, path, views) VALUES (?, ?, ?)');
 foreach ($pages as $k => $v) { [$d, $p] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $p, $v]); }
-$ins = $db->prepare('INSERT INTO site_day (day, pageviews, visitors, bot_hits) VALUES (?, ?, ?, ?)');
-foreach ($site as $d => $v) if (isset($write[$d])) $ins->execute([$d, $v[0], count($v[1]), $v[2]]);
+$ins = $db->prepare('INSERT INTO site_day (day, pageviews, visitors, bot_hits, people_js, people_assets) VALUES (?, ?, ?, ?, ?, ?)');
+foreach ($site as $d => $v) if (isset($write[$d])) $ins->execute([$d, $v[0], count($v[1]), $v[2], count($pingers[$d] ?? []), count(array_intersect_key($v[1], $assets[$d] ?? []))]);
 $ins = $db->prepare('INSERT INTO ref_day (day, source, visits) VALUES (?, ?, ?)');
 foreach ($refs as $k => $v) { [$d, $s] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $s, $v]); }
 $ins = $db->prepare('INSERT INTO miss_day (day, path, hits) VALUES (?, ?, ?)');

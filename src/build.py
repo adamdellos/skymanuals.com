@@ -110,6 +110,13 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         'if(!j&&!r)return;document.querySelectorAll(".signin-link").forEach(function(e){{e.remove();}});var b=document.createElement("div");b.id="acct";'
         'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/my/">My dashboard</a> <a href="/myrig/">My Rig</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
         f'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>\n'
+        # People counter: a real browser that keeps the page open a few seconds, or scrolls, taps or types, asks for
+        # /hi.gif once a day. Bots rarely run scripts and wait, and test browsers (navigator.webdriver) never ask.
+        # Nothing is stored in the browser but the date; the stats job counts it from the server log (no IPs kept).
+        f'<script nonce="{_AN}">(function(){{if(navigator.webdriver)return;var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),s=0;'
+        f'try{{if(localStorage.getItem("smhi")===k)return;}}catch(e){{}}'
+        f'function go(){{if(s||document.visibilityState!=="visible")return;s=1;try{{localStorage.setItem("smhi",k);}}catch(e){{}}(new Image()).src="/hi.gif?d="+k;}}'
+        f'setTimeout(go,4000);["scroll","pointerdown","keydown"].forEach(function(t){{addEventListener(t,go,{{once:true,passive:true}});}});}})();</script>\n'
         f'<script nonce="{_AN}">(function(){{function rs(){{return document.querySelectorAll("#roles details[open]");}}'
         f'function shut(k){{rs().forEach(function(d){{if(d!==k)d.open=false;}});}}'
         f'document.addEventListener("toggle",function(e){{var d=e.target;if(d.matches&&d.matches("#roles details")&&d.open)shut(d);}},true);'
@@ -992,6 +999,14 @@ DZ_STATE_PAGES = []
 if HAS_DZ:
     DZD = jload(read("dropzones.json"))
     uspa_dzs = DZD["dropzones"]
+    # Website corrections for dead USPA links (see the note in the file); "" falls back to the USPA listing.
+    if os.path.exists(os.path.join(HERE, "dropzones-fixes.json")):
+        _fx = jload(read("dropzones-fixes.json"))["fixes"]
+        for _d in uspa_dzs:
+            _f = _fx.get(str(_d.get("uspa_id")))
+            if _f is not None:
+                _d["website"] = _f["website"]
+                _d["website_ok"] = bool(_f["website"])
     extra_dzs = jload(read("dropzones-extra.json"))["dropzones"] if os.path.exists(os.path.join(HERE, "dropzones-extra.json")) else []
     known = {(d["name"].lower(), d["state"]) for d in uspa_dzs}
     extra_dzs = [d for d in extra_dzs if (d["name"].lower(), d["state"]) not in known]
@@ -1162,8 +1177,8 @@ if HAS_DZ:
                 {"@type": "ListItem", "position": 3, "name": name, "item": SITE + sp}]},
             {"@type": "ItemList", "name": f"Skydiving dropzones in {name}", "numberOfItems": n,
              "itemListElement": [{"@type": "ListItem", "position": k + 1, "item": place(d)} for k, d in enumerate(sub)]}]})
-        title = f"Skydiving in {name}: {n} {'Dropzone' if n == 1 else 'Dropzones'} and Map | Sky Manuals"
-        desc = (f"Where to skydive in {name}: " + (f"all {n} dropzones" if n > 1 else "the dropzone") + f" in {words(cities)}, with a map, airports and links to each dropzone's website.")
+        title = f"Skydiving in {name}: {n} {'Dropzone' if n == 1 else 'Dropzones'} (Map) | Sky Manuals"
+        desc = (f"Where to skydive in {name}: " + (f"all {n} dropzones" if n > 1 else "the dropzone") + f" in {words(cities)}, with a map, nearby airports and links to each dropzone for tandem jumps, first-jump courses and fun jumping.")
         write(f"dropzones/{slug(c)}/index.html", dz_page(sp, title, desc, body, sub, True, head))
         DZ_STATE_PAGES.append((sp, max([DZD["retrieved"]] + [d.get("added", "") for d in sub])))
 
@@ -2258,12 +2273,14 @@ if HAS_SB:
         sib = [DOCS[x] for x in d["siblings"] if x in DOCS][:12]
         who = d["maker_name"] or "Sky Manuals"
         kindword = "service bulletin" if d["kind"] == "bulletin" else "manual"
-        title = f'{d["title"]} PDF | {who} | Sky Manuals'
-        if len(title) > 70: title = f'{d["title"]} | Sky Manuals'
+        lead = d["title"] if not d["maker_name"] or d["maker_name"].lower() in d["title"].lower() else d["maker_name"] + " " + d["title"]
+        title = f'{lead} PDF | Sky Manuals'
+        if len(title) > 70: title = f'{lead} | Sky Manuals'
+        if len(title) > 70: title = lead
         desc = (f'Read the {d["title"]}' + (f' ({d["maker"]})' if d["maker"] and d["maker_name"].lower() not in d["title"].lower() else "")
                 + " online, or download the PDF free." + (f' {d["edition"]}.' if d["edition"] else "")
-                + (f' {meta["pages"]} pages.' if meta.get("pages") else "") + (" " + b["summary"] if b.get("summary") else ""))
-        sub = " &middot; ".join(x for x in [E(d["maker"]) if d["maker"] else "", E(d["edition"]), f'{meta["pages"]} pages' if meta.get("pages") else "", '<a href="#about">About this ' + kindword + '</a>'] if x)
+                + (f' {meta["pages"]} page{"s" if meta["pages"] != 1 else ""}.' if meta.get("pages") else "") + (" " + b["summary"] if b.get("summary") else ""))
+        sub = " &middot; ".join(x for x in [E(d["maker"]) if d["maker"] else "", E(d["edition"]), f'{meta["pages"]} page{"s" if meta["pages"] != 1 else ""}' if meta.get("pages") else "", '<a href="#about">About this ' + kindword + '</a>'] if x)
         body = (f'<div id="pv-bar">\n<h1 id="pv-title">{E(d["title"])}</h1>\n<span class="pv-sub">{sub}</span>\n'
                 f'<a id="pv-close" href="{d["maker_url"]}" title="Back (Esc)">&#10005; Close</a>\n'
                 '<span>Page <span id="pv-page">1</span> of <span id="pv-total">' + str(meta.get("pages") or "?") + '</span></span>\n'
