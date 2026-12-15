@@ -4,6 +4,7 @@
 require_once __DIR__ . '/lib.php';
 
 const SG_TOPICS = [
+    'help' => 'I need help (signing in, My Rig, a rigger or team page)',
     'idea' => 'An idea for a new feature',
     'manual' => 'A manual or bulletin we are missing',
     'wrong' => 'Something is wrong or broken',

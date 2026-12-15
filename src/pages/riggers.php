@@ -310,7 +310,7 @@ if ($me) {
     $out = $form('signout') . '<button class="rg-link">Sign out</button></form>'
          . $form('signout_all') . '<button class="rg-link" title="Ends every signed-in device and every sign-in link not used yet">Sign out everywhere</button></form>';
     $view = '<div class="rg-top"><h1>Rigger portal</h1>' . $out . '</div>' . $nav
-        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '') . $invBox;
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/riggers/">Get help</a></p>' : '') . $invBox;
     $mid = (int)$me['id'];
 
     if ($v === 'csv') {
@@ -529,11 +529,11 @@ if ($me) {
 } else {
     // signed out
     $t = (string)($_GET['login'] ?? '');
-    $view = '<h1>Rigger portal</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '') . $invBox;
+    $view = '<h1>Rigger portal</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/riggers/">Get help</a></p>' : '') . $invBox;
     if ($t !== '' && !$post) {
         $view .= rg_login_valid($t)
             ? '<div class="rm-rig rm-new"><h2>Sign in</h2><form method="post" action="/riggers/"><input type="hidden" name="a" value="login"><input type="hidden" name="t" value="' . rm_h($t) . '"><button class="rm-btn ok">Sign me in</button></form></div>'
-            : '<p class="callout rm-err">That sign-in link has expired or was already used. Enter your email below for a new one.</p>';
+            : '<p class="callout rm-err">That sign-in link has expired or was already used. Enter your email below for a new one. Still stuck? <a href="/suggest/?topic=help&amp;from=/riggers/">Get help</a>.</p>';
     }
     $view .= '<p>A free tool for parachute riggers. Keep your customers, their rigs and every repack in one place, and let SkyManuals.com email them a friendly reminder, with your name and your note, 30 days, 7 days and 1 day before each reserve repack is due.</p>'
         . '<ul><li><b>Digital data card</b> for each rig: reserve, harness and container, and AAD, with serial numbers, dates of manufacture and the full pack log.</li>'

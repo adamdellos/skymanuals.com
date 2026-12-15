@@ -107,7 +107,7 @@ _AN = re.search(r'<script nonce="([^"]+)"', DARK).group(1)
 ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:14px Verdana,sans-serif;'
         f'padding:7px 12px;background-color:var(--bg2);border-bottom:1px solid var(--bt1);}}#acct span{{color:var(--tx2);}}#acct a{{font-weight:bold;}}</style>\n'
         f'<script nonce="{_AN}">document.addEventListener("DOMContentLoaded",function(){{var c=document.cookie,j=/(?:^|; )smj=1/.test(c),r=/(?:^|; )smr=1/.test(c);'
-        'if(!j&&!r)return;var b=document.createElement("div");b.id="acct";'
+        'if(!j&&!r)return;document.querySelectorAll(".signin-link").forEach(function(e){{e.remove();}});var b=document.createElement("div");b.id="acct";'
         'var h="<span>Signed in on this device</span>";if(j)h+=\' <a href="/my/">My dashboard</a> <a href="/myrig/">My Rig</a>\';if(r)h+=\' <a href="/riggers/">Rigger portal</a>\';'
         f'h+=\' <a href="/signout/">Log out</a>\';b.innerHTML=h;var hd=document.getElementById("header");if(hd)hd.parentNode.insertBefore(b,hd.nextSibling);}});</script>\n'
         f'<script nonce="{_AN}">(function(){{function rs(){{return document.querySelectorAll("#roles details[open]");}}'
@@ -149,8 +149,9 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#updates li,.article{{font-family:Verdana,sans-serif;line-height:1.55;}}
 		#updates .d{{color:var(--tx2);font-weight:bold;}}
 		#updates .more{{font-family:Verdana,sans-serif;font-weight:bold;margin:12px 0 4px;}}
-		#updates a,.article a{{color:#0057b8;text-decoration:underline;}}
-		.dark #updates a,.dark .article a{{color:#7fb8ff;}}
+		#updates a,.article a{{color:#004c9e;text-decoration:underline;}}
+		.dark #updates a,.dark .article a{{color:#8fc1ff;}}
+		.dark .leaflet-container a{{color:#0078a8 !important;}}.dark .article a.give-btn{{color:#fff;}}
 		.article{{margin-left:auto;margin-right:auto;border-radius:20px;background-color:var(--bg1);color:var(--tx3);}}
 		.article p,.article ul,.article ol{{margin-bottom:1em;}}
 		.article ul,.article ol{{padding-left:1.4em;}}
@@ -162,6 +163,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		.hdr-r{{display:flex;align-items:center;}}
 		.support-pill{{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#d6336c;border-radius:999px;text-decoration:none;white-space:nowrap;}}
 		.support-pill:hover{{background-color:#b02457;}}
+		.signin-link{{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx1);text-decoration:underline;white-space:nowrap;}}
 		#site-footer{{text-align:center;font-family:Verdana,sans-serif;color:var(--tx2);padding:0 16px 30px;}}
 		#site-footer p{{margin:4px 0;}}
 		#site-footer a{{color:var(--tx1);}}
@@ -169,7 +171,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		@media(min-width:1px) and (max-width:900px){{
 			#nav{{gap:1.5vw 2.5vw;padding:0 1.5vw 2.223vw;}}
 			.hdr-r{{gap:2.5vw;}}
-			.support-pill{{font-size:3vw;padding:1.2vw 2.8vw;}}
+			.support-pill{{font-size:3vw;padding:1.2vw 2.8vw;}}.signin-link{{font-size:3.2vw;}}
 			#site-footer{{font-size:3vw;}}
 			#nav a{{font-size:3.2vw;}}
 			#nav.n7 a{{font-size:2.95vw;}}
@@ -189,7 +191,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		@media(min-width:901px){{
 			#nav{{gap:32px;padding:0 0 12px;}}
 			.hdr-r{{gap:16px;}}
-			.support-pill{{font-size:17px;padding:8px 18px;}}
+			.support-pill{{font-size:17px;padding:8px 18px;}}.signin-link{{font-size:16px;}}
 			#site-footer{{font-size:14px;}}
 			#nav a{{font-size:19px;}}
 			#roles{{gap:0 10px;padding:6px 0;}}
@@ -283,7 +285,7 @@ def updates_box(limit=6):
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
-          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/suggest/?topic=help">Get help</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
 
 
 SHARED[:] = [("acct", ACCT), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
@@ -343,7 +345,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
+<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle"><img src="/media/sun.svg" alt="Toggle dark mode"></button></div>
 </div>
 {nav("")}
 </header>
@@ -631,8 +633,8 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 		.sbb.hot{{background-color:#d93025;}}
 		.sbb.none{{background-color:transparent;color:var(--tx2);border:1px solid var(--bt1);font-weight:normal;}}
 		a.sbb:hover{{filter:brightness(1.15);}}
-		.card-more{{display:block;font-family:Verdana,sans-serif;color:#0057b8;text-decoration:underline;}}
-		.dark .card-more{{color:#7fb8ff;}}
+		.card-more{{display:block;font-family:Verdana,sans-serif;color:#004c9e;text-decoration:underline;}}
+		.dark .card-more{{color:#8fc1ff;}}
 		#cat-most{{border-bottom:3px solid var(--bt1);}}
 		#totop{{position:fixed;right:16px;bottom:18px;z-index:30;display:none;font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.3);}}
 		#totop.show{{display:block;}}
@@ -647,7 +649,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 		.rs-line{{stroke:var(--tx2);stroke-width:1.2;fill:none;}}
 		.rs-con{{fill:#5f6b7a;}}
 		.rs-strap{{stroke:#2b2f36;stroke-width:7;stroke-linecap:round;fill:none;}}
-		.rs-aad{{fill:#2ea372;}}
+		.rs-aad{{fill:#1f7a52;}}
 		.rs-dot{{fill:#fff;}}
 		.rs-band{{fill:#2b2f36;}}
 		.rs-alti{{fill:#fff;stroke:#d93025;stroke-width:5;}}
@@ -666,25 +668,25 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 		.rig-f select,.rig-f input{{width:100%;box-sizing:border-box;min-width:0;font-family:merienda;color:var(--tx1);background-color:var(--bg2);border:2px solid var(--bt1);border-radius:10px;outline:none;}}
 		.rig-f select:focus,.rig-f input:focus{{border-color:#0073e5;}}
 		.rig-f .rig-other,.rig-f .rig-model{{margin-top:4px;}}.rig-f .rig-other{{display:none;}}.rig-f .rig-other.on{{display:block;}}.rig-f .rig-model.off{{display:none;}}
-		.rp-out{{display:none;font-family:Verdana,sans-serif;border-radius:14px;color:#fff;background-color:#2ea372;text-align:center;}}
+		.rp-out{{display:none;font-family:Verdana,sans-serif;border-radius:14px;color:#fff;background-color:#1f7a52;text-align:center;}}
 		.rp-out.show{{display:block;}}
 		.rig-me{{display:none;font-family:Verdana,sans-serif;border:2px solid var(--bt1);border-radius:14px;padding:10px 16px;margin:14px 0;}}.rig-me.show{{display:block;}}
 		.rig-me h3{{margin:4px 0 8px;font-size:17px;}}.rig-me ul{{list-style:none;padding:0;margin:0;}}.rig-me li{{padding:8px 0;border-top:1px solid var(--bt1);font-size:15px;}}
-		.rig-me li.on b{{color:var(--lk1,#0073e5);}}.me-g,.me-k{{color:var(--tx2);font-size:13px;}}.me-due{{font-size:12px;font-weight:bold;color:#fff;background:#2ea372;border-radius:999px;padding:1px 8px;}}.me-due.over{{background:#d93025;}}
+		.rig-me li.on b{{color:var(--lk1);}}.me-g,.me-k{{color:var(--tx2);font-size:13px;}}.me-due{{font-size:12px;font-weight:bold;color:#fff;background:#1f7a52;border-radius:999px;padding:1px 8px;}}.me-due.over{{background:#d93025;}}
 		.rig-me .rbtn{{margin-top:6px;font-size:13px;padding:4px 12px;}}
-		.rp-out.warn{{background-color:#c77700;}}
+		.rp-out.warn{{background-color:#a15c00;}}
 		.rp-out.over{{background-color:#d93025;}}
 		.rp-out b{{display:block;}}
 		#rig-out h3{{font-family:Verdana,sans-serif;color:var(--tx1);}}
 		#rig-out ul{{list-style:none;}}
 		#rig-out li{{font-family:merienda;border-top:1px solid var(--bt1);}}
-		#rig-out li a{{color:#0057b8;text-decoration:underline;}}
-		.dark #rig-out li a{{color:#7fb8ff;}}
+		#rig-out li a{{color:#004c9e;text-decoration:underline;}}
+		.dark #rig-out li a{{color:#8fc1ff;}}
 		#rig-out .rk{{font-family:Verdana,sans-serif;font-weight:bold;color:var(--tx2);}}
 		#rig-out .rmeta{{display:block;font-family:Verdana,sans-serif;color:var(--tx2);}}
 		.tg{{font-family:Verdana,sans-serif;font-weight:bold;border-radius:999px;color:#fff;background-color:#5f6b7a;white-space:nowrap;}}
-		.tg.mand{{background-color:#d93025;}}.tg.adv{{background-color:#0073e5;}}.tg.new{{background-color:#c77700;}}.tg.old{{background-color:#9aa0a6;}}
-		li.sup .rt{{text-decoration:line-through;opacity:0.7;}}
+		.tg.mand{{background-color:#d93025;}}.tg.adv{{background-color:#0073e5;}}.tg.new{{background-color:#a15c00;}}.tg.old{{background-color:#5f6368;}}
+		li.sup .rt{{text-decoration:line-through;color:var(--tx2);}}
 		.rig-actions{{display:flex;flex-wrap:wrap;justify-content:center;}}
 		.rbtn{{font-family:Verdana,sans-serif;font-weight:bold;color:#fff;background-color:#0073e5;border-radius:999px;cursor:pointer;}}
 		.rbtn:hover{{background-color:#2f53bd;}}
@@ -696,7 +698,7 @@ LIBRARY_CSS = f"""<style nonce="{SNONCE}">
 		.rm-fields{{display:grid;align-items:end;}}
 		.rm-hp{{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}}
 		.rm-msg{{font-family:Verdana,sans-serif;font-weight:bold;}}
-		.rm-msg.ok{{color:#2ea372;}}.rm-msg.err{{color:#d93025;}}
+		.rm-msg.ok{{color:var(--ok);}}.rm-msg.err{{color:#d93025;}}
 		#rig-out li.more{{display:none;}}
 		#rig-out.all li.more{{display:list-item;}}
 		#rig-out .rmore{{display:block;margin:8px auto 0;}}
@@ -771,14 +773,15 @@ assert home.count(_si) == 1
 _cs = "connect-src https://*.clarity.ms"
 assert home.count(_cs) == 1
 home = home.replace(_cs, "connect-src 'self' https://*.clarity.ms", 1)
-home = home.replace(_si, rigpick_html() + "\n" + _si, 1)
+# The search box is at the top of the page. While a search is on, the panels between it and the library
+# (welcome text, Recently Updated, My Rig, Find your manual) step aside, so the results sit right under the box.
 _bt = '<div id="buttons">'
 assert home.count(_bt) == 1
-home = home.replace(_bt, myrig_html() + "\n" + _bt, 1)
+home = home.replace(_bt, myrig_html() + "\n" + rigpick_html() + "\n" + _bt, 1)
 NONCE_HOME = re.search(r"script-src 'nonce-([^']+)'", CSP).group(1)
 _tg = '<button id="toggle"><img src="media/sun.svg"></button>'
 assert home.count(_tg) == 1 and home.count("</body>") == 1
-home = home.replace(_tg, '<div class="hdr-r"><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
+home = home.replace(_tg, '<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
 home = home.replace("</body>", FOOTER + "\n</body>")
 # Remember the reader's place (scroll, collapsed sections, search) when they open a preview,
 # and put it back when they come back, even if the browser reloads the page.
@@ -977,7 +980,7 @@ if HAS_DZ:
 		.dz-list h2{{font-size:24px;margin-bottom:2px;}}
 		.dz-states{{columns:3 160px;list-style:none;padding-left:0;}}
 		.dz-states li{{margin-bottom:4px;}}
-		.dz-tc{{font-size:0.75em;background-color:#2ea372;color:#fff;border-radius:6px;padding:1px 6px;margin-right:6px;}}
+		.dz-tc{{font-size:0.75em;background-color:#1f7a52;color:#fff;border-radius:6px;padding:1px 6px;margin-right:6px;}}
 		.dz-pop{{font-family:Verdana,sans-serif;font-size:13px;line-height:1.5;}}
 		.dz-pop .dz-tc{{display:inline-block;margin-top:2px;}}
 		.dz-pop .dz-go{{display:inline-block;margin-top:6px;font-weight:bold;}}
@@ -1154,7 +1157,7 @@ if HAS_WINDS:
 		.wbrief-next ul{{margin:4px 0 0;padding-left:20px;}}
 		@media (max-width:520px){{.wbrief-list li{{flex-direction:column;align-items:flex-start;gap:2px;}}.wb-k{{flex:none;}}}}
 		.wflag{{background-color:#fff3cd;color:#5c4400;border-radius:8px;padding:8px 12px;margin:8px 0;}}
-		.wwarn{{border-left:4px solid #d9822b;padding-left:12px;}}
+		.wwarn{{border-left:4px solid #a85a0c;padding-left:12px;}}
 		.wrow{{display:grid;grid-template-columns:90px 36px 80px 1fr 1fr;gap:6px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bt1);}}
 		.wrow .wbar{{grid-column:1 / -1;height:6px;background-color:var(--bg2);border-radius:3px;overflow:hidden;}}
 		.wrow .wbar span{{display:block;height:100%;}}
@@ -1176,8 +1179,8 @@ if HAS_WINDS:
 		.wrawt tr.under td{{opacity:0.45;}}
 		.wbtn,.wretry{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #0073e5;background-color:#0073e5;color:#fff;cursor:pointer;}}
 		#w-tools a.wdemo,#w-tools a.wdemo:visited{{color:#fff;text-decoration:none;}}
-		#w-tools .wlink,#d-tools .wlink{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font-size:inherit;}}
-		.wdemo{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #d9822b;background-color:#d9822b;color:#fff;text-decoration:none;font-weight:bold;}}
+		#w-tools .wlink,#d-tools .wlink{{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font-size:inherit;}}
+		.wdemo{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 12px;border-radius:8px;border:2px solid #a85a0c;background-color:#a85a0c;color:#fff;text-decoration:none;font-weight:bold;}}
 		.wdemo:hover{{background-color:#b86a1f;border-color:#b86a1f;color:#fff;}}
 		.wqform{{display:flex;gap:6px;flex:1 1 100%;max-width:560px;}}
 		.wqform input{{flex:1;min-width:0;font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
@@ -1186,7 +1189,7 @@ if HAS_WINDS:
 		.wqres p{{margin:0;}}
 		.wqlist{{list-style:none;padding-left:0;margin:4px 0;}}
 		.wqlist li{{margin:2px 0;}}
-		.wlink{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;cursor:pointer;font:inherit;text-align:left;}}
+		.wlink{{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font:inherit;text-align:left;}}
 		.wcoords{{font-variant-numeric:tabular-nums;}}
 		.wobs h3{{margin:0 0 4px 0;font-size:18px;}}
 		.wobs p{{margin:4px 0;}}
@@ -1298,7 +1301,7 @@ if HAS_WINDS:
 		.d-maptools{{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:6px;}}
 		.d-maptools label{{white-space:nowrap;}}
 		.wbtn2{{background-color:var(--bg2);color:var(--tx1);}}
-		#d-addout.on{{background-color:#d9822b;border-color:#d9822b;color:#fff;}}
+		#d-addout.on{{background-color:#a85a0c;border-color:#a85a0c;color:#fff;}}
 		.d-totok{{font-size:13px;color:#1d6b2f;opacity:0;transition:opacity .3s;}}
 		.d-totok.on{{opacity:1;}}
 		.d-plan .d-row{{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px;}}
@@ -1374,12 +1377,12 @@ if HAS_WINDS:
 		#c-tools{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;}}
 		#c-tools.hidden,#c-res.hidden,#c-hint.hidden,.c-plan .c-row.hidden{{display:none;}}
 		#c-tools select{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);max-width:100%;}}
-		#c-tools .wlink{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font-size:inherit;cursor:pointer;}}
+		#c-tools .wlink{{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font-size:inherit;cursor:pointer;}}
 		#c-tools button,.c-plan input{{font-family:Verdana,sans-serif;font-size:15px;padding:6px 10px;border-radius:8px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}}
 		#c-near{{background-color:#0073e5 !important;border-color:#0073e5 !important;color:#fff !important;cursor:pointer;}}
 		#c-map{{height:62vh;min-height:360px;border-radius:12px;margin:8px 0;z-index:0;cursor:crosshair;}}
 		.wbtn2{{background-color:var(--bg2);color:var(--tx1);}}
-		.c-hint{{font-family:Verdana,sans-serif;font-weight:bold;color:#0073e5;}}
+		.c-hint{{font-family:Verdana,sans-serif;font-weight:bold;color:var(--lk1);}}
 		.c-plan .c-row{{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:8px;}}
 		.c-plan input[type=number]{{width:80px;box-sizing:border-box;}}
 		.c-plan .c-chk{{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;}}
@@ -1500,8 +1503,8 @@ if HAS_SB:
 		.sb-tag.mand{{background-color:#d93025;}}
 		.sb-tag.ad{{background-color:#8e3ccb;}}
 		.sb-tag.adv{{background-color:#0073e5;}}
-		.sb-tag.old{{background-color:#9aa0a6;}}
-		.sb-list li.sup .sb-title{{text-decoration:line-through;opacity:0.7;}}
+		.sb-tag.old{{background-color:#5f6368;}}
+		.sb-list li.sup .sb-title{{text-decoration:line-through;color:var(--tx2);}}
 		.sb-meta{{font-size:0.85em;color:var(--tx2);margin-top:2px;}}
 		.sb-sum{{font-size:0.92em;margin-top:3px;}}
 		.sb-links{{font-size:0.8em;margin-top:3px;}}
@@ -1704,7 +1707,7 @@ if HAS_SUPPORT:
 		.article .give-card h2{{margin-top:0;}}
 		.give-card img{{width:200px;max-width:100%;height:auto;border-radius:12px;background-color:#fff;padding:8px;margin-top:12px;}}
 		.article .give-btn{{display:inline-block;font-weight:bold;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;}}
-		.article .give-btn.venmo{{background-color:#008cff;}}
+		.article .give-btn.venmo{{background-color:#0067bd;}}
 		.article .give-btn.paypal{{background-color:#003087;}}
 		.article .give-btn:hover{{filter:brightness(1.15);}}
 	</style>"""
@@ -1750,7 +1753,7 @@ if HAS_REMINDERS:
     assert RCSP != CSP
     RM_CSS = f"""<style nonce="{SNONCE}">
 		.rm-btn{{font-family:Verdana,sans-serif;font-weight:bold;font-size:16px;color:#fff;background-color:#0073e5;border-radius:999px;padding:10px 20px;cursor:pointer;margin:6px 0;}}
-		.rm-btn.ok{{background-color:#2ea372;}}
+		.rm-btn.ok{{background-color:#1f7a52;}}
 		.rm-btn.stop{{background-color:#d93025;}}
 		.rm-btn.ghost{{display:inline-block;background-color:var(--bg2);color:var(--tx1) !important;border:2px solid var(--bt1);text-decoration:none !important;font-size:15px;padding:8px 16px;}}
 		.rm-glance{{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;}}
@@ -1769,22 +1772,22 @@ if HAS_REMINDERS:
 			.rm-glance .meta::before{{content:" \\00b7  ";}}
 		}}
 		.rm-tag{{display:inline-block;font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;color:#fff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;}}
-		.rm-tag.mand{{background-color:#d93025;}} .rm-tag.adv{{background-color:#c99a00;}} .rm-tag.old{{background-color:#777;}}
+		.rm-tag.mand{{background-color:#d93025;}} .rm-tag.adv{{background-color:#0073e5;}} .rm-tag.old{{background-color:#5f6368;}}
 		.rm-list{{list-style:none;padding-left:0 !important;}}
 		.rm-list li{{margin:0 0 10px;}}
-		.rm-sup{{opacity:0.6;}}
+		.rm-sup,.rm-sup a,.rm-sup .meta{{color:var(--tx2) !important;}}
 		.rm-refs h4{{margin:10px 0 4px;}}
 		.rm-form label,.article form label{{display:block;margin:8px 0;font-weight:bold;}}
 		.rm-rig{{border:2px solid var(--bt1);border-radius:16px;padding:14px 18px;margin:14px 0;display:block;}}
 		.rm-rig h3{{margin-top:0;}}
-		.rm-rig.rm-hl,.rm-new{{border-color:#2ea372;}}
-		.rm-due{{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}}
-		.rm-due.warn{{background-color:#c77700;}}.rm-due.over{{background-color:#d93025;}}
+		.rm-rig.rm-hl,.rm-new{{border-color:#1f7a52;}}
+		.rm-due{{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:2px 10px;vertical-align:3px;white-space:nowrap;}}
+		.rm-due.warn{{background-color:#a15c00;}}.rm-due.over{{background-color:#d93025;}}
 		.rm-err{{border-color:#d93025;}}
 		a.rm-btn{{display:inline-block;text-decoration:none;}}
-		.rm-link{{background:none;border:none;padding:0;color:#0073e5;text-decoration:underline;font:inherit;cursor:pointer;}}
+		.rm-link{{background:none;border:none;padding:0;color:var(--lk1);text-decoration:underline;font:inherit;cursor:pointer;}}
 		.rm-hp{{position:absolute;left:-9999px;}}
-		.rg-linked{{border-left:4px solid #2ea372;padding:4px 10px;margin:8px 0;}}
+		.rg-linked{{border-left:4px solid #1f7a52;padding:4px 10px;margin:8px 0;}}
 		.rg-rec{{border-top:1px solid var(--bt1);padding-top:8px;margin-top:10px;}}
 		.rg-rec h4{{margin:4px 0 6px;font-size:17px;}}
 		.rg-scroll{{overflow-x:auto;}}
@@ -1850,11 +1853,11 @@ if HAS_REMINDERS:
     MY_CSS = RM_CSS.replace("</style>", """
 		.my-roles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;}
 		.my-role{display:flex;align-items:center;gap:6px;border:2px solid var(--bt1);border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:bold;}
-		.my-role:has(input:checked){border-color:#2ea372;background-color:rgba(46,163,114,0.15);}
+		.my-role:has(input:checked){border-color:#1f7a52;background-color:rgba(46,163,114,0.15);}
 		.my-panel{border-top:2px solid var(--bt1);margin-top:22px;padding-top:6px;}
 		.my-list{padding-left:20px;}.my-list li{margin:8px 0;}
 		.my-chip{display:inline-block;font-size:13px;font-weight:bold;border-radius:10px;padding:1px 9px;color:#fff;background-color:#2e7d32;}
-		.my-chip.warn{background-color:#c77700;}.my-chip.over{background-color:#d93025;}
+		.my-chip.warn{background-color:#a15c00;}.my-chip.over{background-color:#d93025;}
 		.my-rt{border-collapse:collapse;width:100%;}.my-rt th,.my-rt td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--bt1);vertical-align:top;}
 		.my-ed summary,.my-scan summary,.my-pick summary,.my-del summary{cursor:pointer;}
 		.my-add{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:12px 0;}
@@ -1881,12 +1884,12 @@ if HAS_REMINDERS:
 HAS_RIGGERS = HAS_REMINDERS and os.path.exists(os.path.join(HERE, "pages", "riggers.php"))
 if HAS_RIGGERS:
     RG_CSS = RM_CSS.replace("</style>", """
-		.rm-due.none{{background-color:#777;}}
+		.rm-due.none{{background-color:#5f6368;}}
 		.rg-sb td,.rg-log td a b{{white-space:normal;}} .rg-sb td{{vertical-align:top;}} .rg-sb select,.rg-sb input[type=text]{{font-size:14px;padding:4px;max-width:220px;}}
-		tr.rg-done td{{opacity:.6;}} .rg-attn{{border-color:#d93025;}} .rg-attn ul{{margin:4px 0;}} .rg-attn h2{{margin-top:0;}} .gl-row{{display:flex;gap:10px;flex-wrap:wrap;}} .gl-hist td{{white-space:normal;}} .gl-list details summary{{white-space:nowrap;}}
+		tr.rg-done td{{color:var(--tx2);}} .rg-attn{{border-color:#d93025;}} .rg-attn ul{{margin:4px 0;}} .rg-attn h2{{margin-top:0;}} .gl-row{{display:flex;gap:10px;flex-wrap:wrap;}} .gl-hist td{{white-space:normal;}} .gl-list details summary{{white-space:nowrap;}}
 		.rg-top{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}}
 		.rg-nav{{font-family:Verdana,sans-serif;font-size:15px;}}
-		.rg-link{{background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}}
+		.rg-link{{background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;font-size:15px;padding:0;}}
 		.rg-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px;}}
 		.rg-two{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px;}}
 		.article form .rg-check{{font-weight:normal;display:flex;gap:8px;align-items:flex-start;}}
@@ -1903,8 +1906,8 @@ if HAS_RIGGERS:
 		.rg-card input,.article form .rg-card select{{width:100%;box-sizing:border-box;margin:0;}}
 		.rm-rig details{{margin:8px 0;}}
 		.rg-scroll{{overflow-x:auto;}}.rg-log td{{white-space:nowrap;}}
-		.rg-st{{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#777;}}
-		.rg-st.ok{{background-color:#2ea372;}}.rg-st.wait{{background-color:#c77700;}}.rg-st.bad{{background-color:#d93025;}}
+		.rg-st{{font-family:Verdana,sans-serif;font-size:12px;font-weight:bold;border-radius:999px;padding:2px 9px;white-space:nowrap;vertical-align:3px;color:#fff;background-color:#5f6368;}}
+		.rg-st.ok{{background-color:#1f7a52;}}.rg-st.wait{{background-color:#a15c00;}}.rg-st.bad{{background-color:#d93025;}}
 		.rm-hp{{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}}
 		@media(max-width:700px){{.rg-card thead,.rg-card tr:first-child{{display:none;}}.rg-card tr,.rg-card td,.rg-card th{{display:block;}}.rg-card td{{border:0;padding:2px 0;}}.rg-card td input::placeholder{{color:var(--tx2);}}}}
 	</style>""".replace("{{", "{").replace("}}", "}"))
@@ -1947,18 +1950,18 @@ if HAS_RIGGERS and HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "rigfin
 		#rl-map{height:60vh;min-height:360px;border-radius:12px;margin-bottom:8px;z-index:0;}
 		.rl-card{font-family:Verdana,sans-serif;font-size:14px;line-height:1.5;}
 		#rl-list .rl-card{border:2px solid var(--bt1);border-radius:12px;padding:8px 12px;margin:0 0 10px;}
-		.rl-rate{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#2ea372;border-radius:999px;padding:0 8px;margin-left:6px;}
+		.rl-rate{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#1f7a52;border-radius:999px;padding:0 8px;margin-left:6px;}
 		.rl-svcs{font-size:13px;}
 		.rl-about{font-style:italic;}
 		.rl-contact{margin-top:4px;font-weight:bold;}
-		.rl-show{margin-top:6px;font-size:13px;background:none;border:0;color:var(--lk1,#0073e5);text-decoration:underline;cursor:pointer;padding:0;}
+		.rl-show{margin-top:6px;font-size:13px;background:none;border:0;color:var(--lk1);text-decoration:underline;cursor:pointer;padding:0;}
 		.rl-cta{margin-top:18px;}
 		.rl-utag{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background-color:#b85c00;border-radius:999px;padding:0 8px;margin-left:6px;}
 		#rl-list .rl-unc{border-color:#f28c28;}
 		.rl-unote{font-size:12px;margin-top:4px;}
 		.rl-claim{margin-bottom:16px;border-color:#f28c28;}
 		.rl-cta .rm-btn{display:inline-block;text-decoration:none !important;color:#fff !important;}
-		.rl-live{color:#2ea372;font-weight:bold;} .rl-wait{color:#a15c00;font-weight:bold;} .rl-off{color:#d93025;font-weight:bold;}
+		.rl-live{color:var(--ok);font-weight:bold;} .rl-wait{color:var(--warn);font-weight:bold;} .rl-off{color:#d93025;font-weight:bold;}
 		.hidden{display:none;}
 	</style>""", 1)
     _dzlite = [{k: d.get(k) for k in ("name", "city", "state", "lat", "lng", "website", "uspa_id")} for d in dzs]
@@ -1999,7 +2002,7 @@ if HAS_WINDS and HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "tea
 		.t-row2{grid-template-columns:1fr 1.4fr;}
 		@media(max-width:700px){.t-row{grid-template-columns:1fr 1fr;}}
 		.article form input[type=url],.article form input[type=date],.article form input[type=time],.article form input[type=number]{width:100%;max-width:100%;box-sizing:border-box;}
-		.t-share{border:2px solid #2ea372;}
+		.t-share{border:2px solid #1f7a52;}
 		.t-copy{display:flex;gap:8px;margin:8px 0;}
 		.t-copy input{flex:1;min-width:0;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--bt1);background-color:var(--bg2);color:var(--tx1);}
 		.t-when{font-size:18px;line-height:1.5;}

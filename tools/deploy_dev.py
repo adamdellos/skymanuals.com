@@ -36,8 +36,8 @@ SKIP_TOP = {"download"}              # the server-side link to the live PDFs
 GA_RE = re.compile(r'<!-- Google tag \(gtag\.js\) -->.*?</script>\s*<script nonce="[^"]+">.*?</script>\s*'
                    r'<!-- Microsoft Clarity -->\s*<script nonce="[^"]+">.*?</script>', re.S)
 BAR_CSS = (".devbar{position:sticky;top:0;z-index:5000;background-color:#b3261e;color:#fff;text-align:center;"
-           "font:bold 13px Verdana,sans-serif;padding:4px 8px;}.devbar a{color:#fff;text-decoration:underline;}")
-BAR = '<div class="devbar">DEV SITE: for testing only. Changes here are not live. <a href="https://www.skymanuals.com/">Live site</a></div>'
+           "font:bold 13px Verdana,sans-serif;padding:4px 8px;}.devbar a,.dark .devbar a{color:#fff;text-decoration:underline;}")
+BAR = '<div class="devbar">DEV SITE: for testing only. Changes here are not live. <a class="devlive" href="https://www.skymanuals.com/">Live site</a></div>'
 
 ADMIN_HTACCESS = """# Dev admin page, written by tools/deploy_dev.py: same password as the live admin page.
 AuthType Basic

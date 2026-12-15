@@ -52,7 +52,7 @@ $expired = function ($why, $k, $old) use ($hidden) {
         . '<p>Sign-in links work once, within ' . RM_LINK_HOURS . ' hours. We can email a fresh one to the address this link was sent to.</p>'
         . '<form method="post" action="/myrig/">' . $hidden('a', 'resend') . ($k !== '' ? $hidden('k', $k) : '') . ($old !== '' ? $hidden('t', $old) : '')
         . '<button class="rm-btn ok">Email me a fresh sign-in link</button></form>'
-        . '<p class="meta">Or <a href="/myrig/#signin">enter your email</a> to get one.</p>';
+        . '<p class="meta">Or <a href="/myrig/#signin">enter your email</a> to get one. Still stuck? <a href="/suggest/?topic=help&amp;from=/myrig/">Get help</a>.</p>';
 };
 // the signed-in person's token on this device, or ''
 $t = rm_remembered();
@@ -449,7 +449,7 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (!$p) {
     $view = '<h1>My Rig</h1>'
-        . ($signinMsg ? '<p class="callout">' . rm_h($signinMsg) . '</p>' : '') . ($signinErr ? '<p class="callout rm-err">' . rm_h($signinErr) . '</p>' : '')
+        . ($signinMsg ? '<p class="callout">' . rm_h($signinMsg) . ' No email after a few minutes? <a href="/suggest/?topic=help&amp;from=/myrig/">Get help</a>.</p>' : '') . ($signinErr ? '<p class="callout rm-err">' . rm_h($signinErr) . ' <a href="/suggest/?topic=help&amp;from=/myrig/">Get help</a>.</p>' : '')
         . (isset($_GET['out']) ? '<p class="callout">' . ($_GET['out'] === 'all' ? 'Signed out everywhere. Every device that was signed in, and every sign-in link not used yet, no longer works.' : 'Signed out on this device.') . '</p>' : '')
         . '<p>Your reserve repack dates and reminders, your gear with its manuals and service bulletins, and your riggers, all in one place.</p>'
         . '<div class="rm-rig" id="signin"><h2>Already signed up? Sign in</h2><p>Enter the email you use for repack reminders, or the one your rigger has. We\'ll email you a sign-in link that opens your rigs: your own reminders and every rigger who keeps your repack records.</p>'

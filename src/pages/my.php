@@ -59,7 +59,7 @@ $OKS = ['roles' => 'Saved. Your dashboard and the role menu at the top of every 
 if (isset($_GET['ok'], $OKS[$_GET['ok']])) $msg = $OKS[$_GET['ok']];
 if (($_GET['ok'] ?? '') === 'scan') $msg = (int)($_GET['n'] ?? 0) . ' date' . ((int)($_GET['n'] ?? 0) === 1 ? '' : 's') . ' saved from your card. Check them below.';
 
-$view = '<h1>My SkyManuals</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+$view = '<h1>My SkyManuals</h1>' . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/my/">Get help</a></p>' : '');
 $roleBoxes = function ($have) {
     $o = '<div class="my-roles">';
     foreach (AC_ROLES as $r) $o .= '<label class="my-role"><input type="checkbox" name="roles[]" value="' . rm_h($r) . '"' . (in_array($r, $have, true) ? ' checked' : '') . '> ' . rm_h($r) . '</label>';

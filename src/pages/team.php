@@ -204,7 +204,7 @@ if ($b) {
     $tot = $d['tot'] ? date('g:i a', strtotime('2000-01-01 ' . $d['tot'])) : '';
     $v = '<p class="crumbs"><a href="/winds/">Winds aloft</a> / <a href="/winds/demo/">Demo jump planner</a> / Team briefing</p>'
         . '<h1>' . rm_h($d['title'] ?: 'Demo jump') . '</h1>'
-        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '');
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/winds/demo/team/">Get help</a></p>' : '');
     if ($edit) {
         $v .= '<div class="wbox t-share"><b>Team link</b> (send this to everyone on the jump: they can see the briefing, not change it)<div class="t-copy"><input type="text" readonly id="t-link" value="' . rm_h($teamUrl) . '" aria-label="Team link"><button type="button" class="wbtn" id="t-copy">Copy</button></div>'
             . ($k !== '' ? '<p class="meta">You are on your private <b>edit link</b>. Bookmark it: it is the only way to change this briefing' . ($me ? '' : ' (or save it to your demo jumps)') . '. ' : '<p class="meta">')
@@ -278,7 +278,7 @@ if ($b) {
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') $d = array_merge(tb_clean($_POST), ['plan' => tb_plan($_POST['plan'] ?? '')]);
     $view = '<p class="crumbs"><a href="/winds/">Winds aloft</a> / <a href="/winds/demo/">Demo jump planner</a> / Team briefing</p><h1>Demo Team Briefing</h1>'
-        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . '</p>' : '')
+        . ($msg ? '<p class="callout">' . rm_h($msg) . '</p>' : '') . ($err ? '<p class="callout rm-err">' . rm_h($err) . ' <a href="/suggest/?topic=help&amp;from=/winds/demo/team/">Get help</a></p>' : '')
         . '<p>Put everything your team needs for a demo jump behind one link: where and when, live winds at TOT, the map and outs, the schedule, who to call, the ground person, jumpers, aircraft and paperwork. Send the link once; update it any time and everyone sees the latest.</p>'
         . '<p class="meta">Free, no account. You get a private edit link; the team link is view-only. Anyone with the team link can see what you put here, including phone numbers, so share it only with the team. ' . ($me ? 'This one is saved to your <a href="/my/#demo">demo jumps</a>: it stays after the jump (files are removed ' . AC_FILE_DAYS . ' days after, with a copy emailed to you).' : 'Briefings are deleted ' . TB_KEEP_DAYS . ' days after the jump date. <a href="/my/">Sign in</a> to keep yours in My demo jumps instead.') . '</p>'
         . '<form method="post" action="/winds/demo/team/" class="wbox"><input type="hidden" name="a" value="create">' . form_fields($d)

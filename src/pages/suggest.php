@@ -25,22 +25,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 function sel($a, $b) { return $a === $b ? ' selected' : ''; }
 if ($done) {
-    $view = '<h1>Thank you!</h1><p>We got your suggestion. Every one is read by a real person. If you left your email, we may write back.</p>'
+    $view = '<h1>Thank you!</h1><p>We got your message. Every one is read by a real person. If you left your email, we may write back.</p>'
           . '<p><a href="/updates/">See what has changed lately</a> &middot; <a href="/suggest/">Send another</a> &middot; <a href="/">Back to the manuals</a></p>';
 } else {
     $opts = '';
     foreach (SG_TOPICS as $k => $label) $opts .= '<option value="' . rm_h($k) . '"' . sel($k, $f['topic']) . '>' . rm_h($label) . '</option>';
-    $view = '<h1>Send us a suggestion</h1>'
-          . '<p>SkyManuals.com grows from what jumpers, instructors, riggers and DZOs ask for. Tell us about a manual we are missing, a tool you wish existed, or anything that is wrong.</p>'
+    $help = $f['topic'] === 'help';
+    $view = ($help ? '<h1>Get help</h1><p>Tell us what you were trying to do and what happened instead. A real person reads every message. Leave your email so we can write back.</p>'
+                   . '<p class="meta">Sign-in link not arriving? Check your spam folder first, and make sure it is the email you signed up with. Each link works once, within 24 hours.</p>'
+                   : '<h1>Send us a suggestion</h1>'
+          . '<p>SkyManuals.com grows from what jumpers, instructors, riggers and DZOs ask for. Tell us about a manual we are missing, a tool you wish existed, or anything that is wrong. Need help with something? Pick &ldquo;I need help&rdquo; below.</p>')
           . ($err !== '' ? '<p class="sg-err" role="alert">' . rm_h($err) . '</p>' : '')
           . '<form method="post" action="/suggest/" class="sg-form">'
           . '<label for="sg-topic">What is it about?</label><select id="sg-topic" name="topic">' . $opts . '</select>'
-          . '<label for="sg-msg">Your suggestion</label><textarea id="sg-msg" name="message" rows="7" maxlength="4000" required>' . rm_h($f['message']) . '</textarea>'
+          . '<label for="sg-msg">' . ($help ? 'What happened?' : 'Your suggestion') . '</label><textarea id="sg-msg" name="message" rows="7" maxlength="4000" required>' . rm_h($f['message']) . '</textarea>'
           . '<label for="sg-name">Your name <span class="meta">(optional)</span></label><input id="sg-name" name="name" type="text" maxlength="80" autocomplete="name" value="' . rm_h($f['name']) . '">'
-          . '<label for="sg-email">Your email <span class="meta">(optional, only if you would like a reply)</span></label><input id="sg-email" name="email" type="email" maxlength="200" autocomplete="email" value="' . rm_h($f['email']) . '">'
+          . '<label for="sg-email">Your email <span class="meta">(' . ($help ? 'so we can reply' : 'optional, only if you would like a reply') . ')</span></label><input id="sg-email" name="email" type="email" maxlength="200" autocomplete="email" value="' . rm_h($f['email']) . '">'
           . '<div class="sg-hp" aria-hidden="true"><label for="sg-web">Leave this empty</label><input id="sg-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
           . '<input type="hidden" name="page" value="' . rm_h($f['page']) . '">'
-          . '<button type="submit" class="rm-btn">Send suggestion</button>'
+          . '<button type="submit" class="rm-btn">' . ($help ? 'Send' : 'Send suggestion') . '</button>'
           . '</form>'
           . '<p class="meta">We only use your email to reply, never for a mailing list. See our <a href="/privacy/">privacy page</a>. You can also email <a href="mailto:' . SG_TO . '">' . SG_TO . '</a>.</p>'
           . '<p><a href="/updates/">See everything we have added and improved</a></p>';
