@@ -451,6 +451,7 @@ SetEnvIf Request_URI "^/download/bulletins/upt/PSB-20110322(.|%[0-9A-Fa-f]{2})pd
 SetEnvIf Request_URI "^/download/bulletins/upt/PSB-20110523(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/upt/psb-20110523/
 SetEnvIf Request_URI "^/download/bulletins/upt/PSB-9122(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/upt/psb-9122/
 SetEnvIf Request_URI "^/download/bulletins/upt/PSB-300107(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/upt/psb-300107/
+SetEnvIf Request_URI "^/download/bulletins/upt/PSB-2-230505(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/upt/psb-2-230505/
 SetEnvIf Request_URI "^/download/bulletins/upt/PSB-1-230505(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/upt/psb-1-230505/
 SetEnvIf Request_URI "^/download/bulletins/upt/PSB-CW03-01(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/upt/psb-cw03-01/
 SetEnvIf Request_URI "^/download/bulletins/upt/PSB-20031202(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/upt/psb-20031202/
