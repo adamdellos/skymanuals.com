@@ -259,6 +259,7 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 			html body .article li{{margin-bottom:0.4em;}}
 			/* wide tables scroll inside their box instead of pushing the page sideways */
 			html body .article table{{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}}
+			html body :is(.wgridwrap,.c-wtwrap,.rg-scroll) table{{display:table;max-width:none;overflow:visible;}}
 			html body .article td a{{display:inline-block;padding:4px 0;}}
 			html body .psub{{font-size:max(15px,2.9vw);}}
 			html body .rig-note{{font-size:max(13px,2.4vw);}}
@@ -281,6 +282,14 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		html body .rg-link{{padding:6px 2px;min-height:28px;}}
 		html body :is(.rig-note,.psub,.messagetext,.rm-box,#noresults,.nf-links) a:not([class]){{color:var(--lk1);}}
 		html body .article summary{{padding:6px 0;cursor:pointer;}}
+		/* Scrolling tables: the key column (altitude, item, rig, date) stays put while the data scrolls sideways,
+		   and on the wind grids the time row stays put if the grid is taller than the screen. */
+		html body :is(:is(.wgridwrap,.c-wtwrap,.rg-scroll) > table,.article table:not(:is(td,th,.wgridwrap,.c-wtwrap,.rg-scroll) table)) > * > tr > :is(th,td):first-child{{position:sticky;left:0;z-index:1;background-color:var(--bg1);box-shadow:inset -1px 0 0 var(--bt1);}}
+		html body .wgridwrap{{max-height:72vh;overflow:auto;overscroll-behavior-x:contain;}}
+		html body .wgridwrap thead th{{position:sticky;top:0;z-index:2;background-color:var(--bg1);box-shadow:inset 0 -1px 0 var(--bt1);}}
+		html body .wgridwrap thead th:first-child{{left:0;z-index:3;box-shadow:inset -1px -1px 0 var(--bt1);}}
+		html body .wgridwrap thead th.on{{background-image:linear-gradient(rgba(0,115,229,0.12),rgba(0,115,229,0.12));}}
+		html body :is(.c-wtwrap,.rg-scroll){{overscroll-behavior-x:contain;}}
 		@media(max-width:600px){{
 			html body #nav{{gap:0;padding:0 4px 6px;}}
 			html body #nav a,html body #nav.n7 a{{font-size:clamp(13px,3.6vw,16px);padding:8px 9px;}}
