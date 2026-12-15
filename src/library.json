@@ -124,7 +124,8 @@
       "official": "https://www.m2aad.com/documents/"
     },
     "aad/M2 Multi.pdf": {
-      "official": "https://www.m2aad.com/documents/"
+      "official": "https://www.m2aad.com/documents/",
+      "edition": "04.26.10"
     },
     "aad/Vigil Cuatro.pdf": {
       "official": "https://www.vigil.aero/manuals",
@@ -2053,6 +2054,19 @@
     "rigging/faa/AC 90-66C Non-Towered Airport Flight Operations.pdf": {
       "edition": "2023-06-06",
       "official": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"
+    },
+    "aad/m2/Installation Test Protocol Paratec NEXT NENS X H C with m2 AAD (PIA TS-112).pdf": {
+      "official": "https://www.m2aad.com/documents/"
+    },
+    "aad/m2/Aerodyne approval letter m2 AAD in Icon containers.pdf": {
+      "official": "https://www.m2aad.com/documents/"
+    },
+    "aad/m2/Sun Path Products approval letter for m2 AAD.pdf": {
+      "official": "https://www.m2aad.com/documents/"
+    },
+    "aad/m2/Mirage Approved AAD List.pdf": {
+      "edition": "20 April 2012",
+      "official": "https://www.m2aad.com/documents/"
     }
   }
 }

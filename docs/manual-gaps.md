@@ -2,17 +2,10 @@
 
 Useful documents the manufacturers publish that SkyManuals.com does not host yet. The weekly update works through this list (see `docs/weekly-update.md`, step 2) and keeps it current. Only English owner's, packing, rigging and user documents are listed; brochures, price lists and order forms are left out.
 
-Last full sweep of every listed maker: 2026-12-15. It added 125 documents (current PD and Aerodyne trim charts, newer USPA cards and forms, L&B, m2, Vigil and Racer editions, and more). On purpose we do not host translations, older archive editions (MarS ATL archive manuals) or non-skydiving products (PD powered-parachute wings, Fluid Wings ROK and Sitta).
+Last full sweep of every listed maker: 2026-12-15. It added 130 documents (current PD and Aerodyne trim charts, newer USPA cards and forms, L&B, m2 Multi, Vigil and Racer editions, and more). On purpose we do not host translations, older archive editions (MarS ATL archive manuals) or non-skydiving products (PD powered-parachute wings, Fluid Wings ROK and Sitta).
 
 ## Still to fetch
 
-- MarS m2 (rate limited on 2026-12-15, try again slowly):
-  - m2 multi user manual, English 04.26.10 (April 2026), newer than ours: https://www.m2aad.com/wp-content/uploads/2026/04/manual_m2_multi_en_04_26_10_web.pdf
-  - Installation test protocol, Paratec NEXT NENS X H/C: https://www.m2aad.com/wp-content/uploads/2018/12/report_hc_next_m2aad.pdf
-  - Rigging Innovations SB-1552 (m2 approval): https://www.m2aad.com/wp-content/uploads/2018/12/sb-1552_ri_m20.pdf
-  - Aerodyne approval of m2 AAD: https://www.m2aad.com/wp-content/uploads/2018/12/aerodyne-approval0.pdf
-  - Sun Path Products approval of m2 AAD: https://www.m2aad.com/wp-content/uploads/2018/12/sun-path-products-approval0.pdf
-  - Mirage Approved AAD List: https://www.m2aad.com/wp-content/uploads/2018/12/mirage-approved-aad-list.pdf
 - JYRO: the files sit on nzaerosports.com (their old domain), which refuses scripts. Fetch in a browser or wait for JYRO to rehost:
   - Softlink instructions, Sport and Tandem (ver. 5, 2021), and Spot Cleaning of Nylon Parachute Fabric, linked from help.jyro.com.
 

@@ -21,8 +21,8 @@
   },
   {
     "path": "download/aad/M2 Multi.pdf",
-    "bytes": 2231607,
-    "modified": "2024-07-06"
+    "bytes": 1451607,
+    "modified": "2026-12-15"
   },
   {
     "path": "download/aad/M2.pdf",
@@ -3692,6 +3692,26 @@
   {
     "path": "download/altimeter/parasport/AltiX User Manual.pdf",
     "bytes": 1144786,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/m2/Installation Test Protocol Paratec NEXT NENS X H C with m2 AAD (PIA TS-112).pdf",
+    "bytes": 381236,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/m2/Aerodyne approval letter m2 AAD in Icon containers.pdf",
+    "bytes": 159802,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/m2/Sun Path Products approval letter for m2 AAD.pdf",
+    "bytes": 346537,
+    "modified": "2026-12-15"
+  },
+  {
+    "path": "download/aad/m2/Mirage Approved AAD List.pdf",
+    "bytes": 241386,
     "modified": "2026-12-15"
   }
 ]
