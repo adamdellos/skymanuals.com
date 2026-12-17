@@ -275,6 +275,21 @@ if ($p && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$r) $err = 'That rig is no longer on your list.';
         elseif (!rg_link_rig($s, $r, (int)($_POST['g'] ?? 0))) $err = 'That rigger record is no longer available.';
         else { rm_log($s['id'], 'rig ' . $r['id'] . ' link ' . (int)($_POST['g'] ?? 0)); $msg = (int)($_POST['g'] ?? 0) ? 'Linked. ' . $r['label'] . ' now follows your rigger\'s repack dates.' : 'Unlinked ' . $r['label'] . '.'; }
+    } elseif ($a === 'link_to') {
+        // from a rigger's card: "this is my rig" joins it to one of the jumper's own rigs, so there is one shared card, not two
+        $r = own_rig($s, $rid);
+        $x = rec_of($recs, $cid);
+        $gid = (int)($_POST['g'] ?? 0);
+        $g = null;
+        if ($x) foreach ($x['rigs'] as $gg) if ((int)$gg['id'] === $gid) $g = $gg;
+        if (!$r || !$g) $err = 'That rig or rigger record is no longer on your list.';
+        elseif (rg_linked_rig($s, $r)) $err = $r['label'] . ' is already linked to a rigger\'s record.';
+        elseif (rg_q('SELECT COUNT(*) FROM rigs WHERE sub_id = ? AND rg_rig_id = ?', [$s['id'], $gid])->fetchColumn()) $err = 'That record is already linked to another of your rigs.';
+        elseif (!rg_link_rig($s, $r, $gid)) $err = 'That rigger record is no longer available.';
+        else {
+            rm_log($s['id'], 'rig ' . $r['id'] . ' link ' . $gid . ' (from the rigger card)');
+            $msg = 'Linked. ' . $r['label'] . ' and ' . rg_first_name($x['r']) . '\'s "' . $g['label'] . '" are now one shared data card: edit it under your rigs, and a repack they log updates it.';
+        }
     } elseif ($a === 'rg_give') {
         // the jumper hands one of their own rigs to a rigger: a data card in that rigger's portal, linked to this rig
         $r = own_rig($s, $rid);
@@ -801,7 +816,14 @@ if (!$p) {
                 else $view .= '<details><summary>Moved this rig to another rigger?</summary><p class="meta">Pauses ' . rm_h(rg_first_name($rr)) . '\'s reminders for it. We tell them it moved, not who packs it now.</p>'
                     . $act('rg_moved', 0, $c['id']) . '<input type="hidden" name="g" value="' . (int)$g['id'] . '"><button class="rm-btn">I moved this rig</button></form></details>';
                 if (isset($linkedG[(int)$g['id']])) $view .= '<p class="meta">In your rigs as <a href="#rig-' . (int)array_search($linkedG[(int)$g['id']], array_column(array_column($own, 'r'), 'label', 'id')) . '">' . rm_h($linkedG[(int)$g['id']]) . '</a>.</p>';
-                elseif (rm_valid_date($g['repack']) && $p['email'] !== '') $view .= $act('rg_track', 0, $c['id']) . '<input type="hidden" name="g" value="' . (int)$g['id'] . '"><button class="rm-btn">Add to my rigs</button></form>';
+                else {
+                    // the same rig may already be in their own list (they added it before the rigger did): one shared card, not two
+                    $mine = '';
+                    if ($s && $c['consent'] == 1) foreach ($own as $o) if (!$o['lk']) $mine .= '<option value="' . (int)$o['r']['id'] . '">' . rm_h($o['r']['label']) . '</option>';
+                    if ($mine !== '') $view .= '<div class="callout"><p>Is this one of your own rigs? Link them, so you and ' . rm_h(rg_first_name($rr)) . ' share one data card: you can edit it, and a repack they log updates your rig.</p>'
+                        . $act('link_to', 0, $c['id']) . '<input type="hidden" name="g" value="' . (int)$g['id'] . '"><label>This is my rig <select name="r">' . $mine . '</select></label><button class="rm-btn ok">Link</button></form></div>';
+                    if (rm_valid_date($g['repack']) && $p['email'] !== '') $view .= $act('rg_track', 0, $c['id']) . '<input type="hidden" name="g" value="' . (int)$g['id'] . '"><button class="rm-btn">' . ($mine !== '' ? 'It\'s a different rig: add it to my rigs' : 'Add to my rigs') . '</button></form>';
+                }
                 $view .= '</div>';
             }
             if (!$x['rigs']) $view .= '<p class="meta">No rigs yet.</p>';

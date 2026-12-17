@@ -187,11 +187,33 @@ if ($me && $post && $a !== '' && !in_array($a, ['login', 'signin', 'signup'], tr
             elseif ($em !== '' && rg_row('SELECT id FROM rg_customers WHERE rigger_id = ? AND email = ?', [$mid, $em])) $err = 'You already have a customer with that email. Open them from your list to add another rig.';
             elseif ($count >= RG_MAX_CUSTOMERS) $err = 'You have reached the most customers we can keep for one rigger. Email suggestions@skymanuals.com and we will raise it.';
             else {
+                // (looked up before the customer is saved: the list leaves out jumpers already on your customer list)
+                $named = null;
+                if ($em !== '') foreach (mr_for_rigger($me) as $y) if (rg_norm_email($y['email']) === $em) $named = $y;
                 rg_q('INSERT INTO rg_customers (rigger_id, first, last, email, phone, notes, token, created) VALUES (?,?,?,?,?,?,?,?)',
                      [$mid, $c['first'], $c['last'], $em, $c['phone'], $c['notes'], rg_token(), $now]);
                 $newc = (int)rg_db()->lastInsertId();
-                rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, created) VALUES (?,?,?,?,?)', [$newc, $mid, $label, '{}', $now]);
-                $newr = (int)rg_db()->lastInsertId();
+                // this jumper already named you in My Rig: start from the rigs they gave you (linked once they say yes),
+                // not a blank rig, so they don't end up with two records of the same rig
+                $newr = 0;
+                if ($named && $named['rigs']) {
+                    $norm = function ($t) { return strtolower(trim(preg_replace('/[^a-z0-9]+/i', ' ', $t))); };
+                    $given = array_slice($named['rigs'], 0, RG_MAX_RIGS_PER_CUSTOMER);
+                    foreach ($given as $jr) {
+                        rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, repack, created) VALUES (?,?,?,?,?,?)',
+                             [$newc, $mid, $jr['label'], json_encode(rg_card_from_parts(rm_rig_parts($jr))), $jr['repack'], $now]);
+                        $gid = (int)rg_db()->lastInsertId();
+                        mr_q('UPDATE mr_rig_named SET rg_rig_id = ? WHERE rig_id = ? AND nid = ?', [$gid, (int)$jr['id'], (int)$named['id']]);
+                        // the rig you typed is this one when it is their only rig, or the names match ("Red" and "Red Boiiiii")
+                        $a1 = $norm($label); $b1 = $norm($jr['label']);
+                        if (!$newr && (count($given) === 1 || ($a1 !== '' && $b1 !== '' && (strpos($b1, $a1) === 0 || strpos($a1, $b1) === 0)))) $newr = $gid;
+                    }
+                    rm_log(null, "rigger $mid added a jumper who named them (by email)");
+                }
+                if (!$newr) {
+                    rg_q('INSERT INTO rg_rigs (customer_id, rigger_id, label, card, created) VALUES (?,?,?,?,?)', [$newc, $mid, $label, '{}', $now]);
+                    $newr = (int)rg_db()->lastInsertId();
+                }
                 if ($last !== '') {
                     rg_q('INSERT INTO rg_packs (rig_id, rigger_id, day, place, remarks, cert, seal, by_name, created) VALUES (?,?,?,?,?,?,?,?,?)',
                          [$newr, $mid, $last, rg_text($_POST['place'] ?? '', 60), rg_text($_POST['remarks'] ?? '', 60), $me['cert'], $me['seal'], $me['name'], $now]);
@@ -504,7 +526,8 @@ if ($me) {
                 $view .= '<tr><td><a href="/riggers/?v=c&amp;id=' . (int)$c['id'] . '">' . rm_h(trim($c['first'] . ' ' . $c['last'])) . '</a></td><td>' . rm_h($g['label']) . '</td><td>' . rm_h(rm_due($g['repack'])->format('M j, Y')) . '</td><td>' . due_chip($s[0]) . '</td></tr>'; }
             $view .= '</table>';
         }
-        $view .= '<h2>Add a customer</h2><details class="rm-rig"' . (!$custs ? ' open' : '') . '><summary><b>+ New customer</b></summary>' . $form('cust_add') . '<div class="rg-grid">'
+        $view .= '<h2>Add a customer</h2>' . ($named ? '<p class="meta">Is your customer in "Jumpers who named you" above? Use "Add as customer" there, so you share the rigs they already keep instead of making new ones.</p>' : '')
+            . '<details class="rm-rig"' . (!$custs ? ' open' : '') . '><summary><b>+ New customer</b></summary>' . $form('cust_add') . '<div class="rg-grid">'
             . f('first', 'First name', '', 'text', ' maxlength="40" required') . f('last', 'Last name', '', 'text', ' maxlength="40"')
             . f('email', 'Email', '', 'email', ' maxlength="120"') . f('phone', 'Phone', '', 'tel', ' maxlength="30"')
             . f('label', 'Rig name', 'Main rig', 'text', ' maxlength="40"') . f('repack', 'Last reserve repack (optional)', '', 'date', ' max="' . $today . '"')
