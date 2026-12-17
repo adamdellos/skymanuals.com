@@ -9,7 +9,8 @@
 //   downloads the Download button (?dl=1) or an on-site download link
 //   prints    the Print button (?print=1)
 //   direct    the PDF itself was opened from outside the site (Google, a bookmark, a shared link)
-// Each kind counts once per visitor per PDF per day. Our own test tools add "SkyManualsTest" to their browser
+// Each kind counts once per visitor per PDF per day, and only for people: visitors who sent the /hi.gif ping or
+// loaded the site's fonts and icons that day, or who came to the PDF from a link elsewhere. Our own test tools add "SkyManualsTest" to their browser
 // name and are skipped like bots.
 //
 // Safety: once a day the host empties the live log and only writes those lines into the monthly archive some
@@ -27,7 +28,7 @@ $byUrl = [];
 $byFile = [];
 foreach ($catalog as $c) { $byUrl[$c['url']] = $c['file']; $byFile['/download/' . $c['file']] = $c['file']; }
 
-$bot = '~skymanualstest|bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|httpclient|java/|go-http|headless|lighthouse|monitor|scan|fetch|okhttp|axios|ahrefs|semrush|mj12|dotbot|petal|yandex|baidu|applebot|gpt|claude|anthropic|perplexity|bytespider|amazon|dataforseo|bing|google(?!.*chrome)|^-$|^$~i';
+$bot = '~skymanualstest|bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|httpclient|java/|go-http|headless|lighthouse|monitor|scan|fetch|okhttp|axios|ahrefs|semrush|mj12|dotbot|petal|yandex|baidu|applebot|gpt|claude|anthropic|perplexity|bytespider|meta-externalagent|meta-webindexer|amazon|dataforseo|bing|google(?!.*chrome)|^-$|^$~i';
 $line_re = '~^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) (\S+) "([^"]*)" "([^"]*)"~';
 
 // Months to (re)build: this one and the last one.
@@ -42,6 +43,7 @@ $sources[] = $home . '/access-logs/skymanuals.com-ssl_log';
 $seen = [];
 $doc = [];      // day|file => [views, downloads, prints, direct]
 $docU = [];     // dedupe keys
+$docEv = [];    // [day, file, kind, who, from a link elsewhere]: counted at the end, people only (see below)
 $pages = [];    // day|path => views
 $site = [];     // day => [pageviews, visitors set, bot hits]
 $pingers = [];  // day => set of visitors that sent the /hi.gif people ping
@@ -96,7 +98,7 @@ foreach ($sources as $src) {
             $k = $day . '|' . $file . '|' . $kind . '|' . $who;
             if (isset($docU[$k])) continue;
             $docU[$k] = 1;
-            bump($doc, $day . '|' . $file, $kind);
+            $docEv[] = [$day, $file, $kind, $who, $refHost !== '' && !$onSite];
             continue;
         }
         // People signals (see lib.php): the ping and the site's own fonts and icons
@@ -125,10 +127,19 @@ foreach ($sources as $src) {
         elseif ($path === '/viewer/' && preg_match('~(^|&)file=([^&]+)~', $query, $q)) $vf = $byFile[rawurldecode($q[2])] ?? null;
         if ($vf !== null) {
             $k = $day . '|' . $vf . '|0|' . $who;
-            if (!isset($docU[$k])) { $docU[$k] = 1; bump($doc, $day . '|' . $vf, 0); }
+            if (!isset($docU[$k])) { $docU[$k] = 1; $docEv[] = [$day, $vf, 0, $who, false]; }
         }
     }
     $gz ? gzclose($fh) : fclose($fh);
+}
+
+// Manuals opened and downloaded count people only: a visitor who sent the people ping or loaded the site's own fonts
+// and icons that day. Scrapers posing as browsers (one pulled the whole library on 2026-12-17) never do either.
+// A PDF opened straight from a link elsewhere (a Google result) counts too: those visitors never load our pages.
+$skipped = 0;
+foreach ($docEv as [$d, $f, $kind, $who, $fromLink]) {
+    if (isset($pingers[$d][$who]) || isset($assets[$d][$who]) || ($kind === 3 && $fromLink)) bump($doc, $d . '|' . $f, $kind);
+    else $skipped++;
 }
 
 $db = st_db();
@@ -157,7 +168,7 @@ $ins = $db->prepare('INSERT INTO miss_day (day, path, hits) VALUES (?, ?, ?)');
 foreach ($miss as $k => $v) { [$d, $p] = explode('|', $k, 2); if (isset($write[$d])) $ins->execute([$d, $p, $v]); }
 $db->commit();
 
-$summary = gmdate('c') . ' lines=' . $lines . ' days=' . count($site) . ' doc_rows=' . count($doc) . ' kept_days=' . $kept . ' secs=' . round(microtime(true) - $started, 1) . "\n";
+$summary = gmdate('c') . ' lines=' . $lines . ' days=' . count($site) . ' doc_rows=' . count($doc) . ' doc_not_people=' . $skipped . ' kept_days=' . $kept . ' secs=' . round(microtime(true) - $started, 1) . "\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $summary);
 
 // Short report for the weekly summary: last 7 days, top documents and totals (titles and counts only).
