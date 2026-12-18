@@ -1,6 +1,6 @@
 {
   "note": "Website corrections laid over the USPA dropzone data (src/dropzones.json), keyed by USPA id, so the weekly refresh does not bring a dead link back. A website of \"\" sends visitors to the dropzone's USPA listing instead. Remove an entry once USPA's own data is right again. Official sources only: the dropzone's own site, or its own old domain forwarding to the new one.",
-  "checked": "2026-12-15",
+  "checked": "2026-12-18",
   "fixes": {
     "159183": {"website": "https://houston.skydivespaceland.com", "why": "USPA lists www.houston.skydivespaceland.com, which no longer exists; the dropzone's site is houston.skydivespaceland.com"},
     "120052": {"website": "https://sky-palatka.squarespace.com", "why": "skydivepalatka.com no longer answers; the dropzone's own site (owner's About page, Kay Larkin airport address) is on Squarespace"},
@@ -9,6 +9,7 @@
     "370692": {"website": "", "why": "highskyadventurepc.com no longer answers and no official replacement was found"},
     "301771": {"website": "", "why": "skydivecentralnc.com no longer exists and no official replacement was found"},
     "338961": {"website": "", "why": "skydivesaratoga.com returns not found and has an invalid certificate; no official replacement was found"},
-    "363265": {"website": "", "why": "the Indiana State club page returns not found"}
+    "363265": {"website": "", "why": "the Indiana State club page returns not found"},
+    "217961": {"website": "https://skydivekentucky.com/", "why": "USPA lists www.skydiveky.com, which answers 503 or resets the connection; skydivekentucky.com is the dropzone's own site (1824 Kitty Hawk Drive, Elizabethtown, KY)"}
   }
 }

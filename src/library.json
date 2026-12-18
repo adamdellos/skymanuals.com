@@ -1,6 +1,6 @@
 {
   "_about": "Edition label and official source for each hosted file. The builder adds these to the homepage rows. 'checked' is the date the official source was last compared.",
-  "checked": "2026-12-15",
+  "checked": "2026-12-18",
   "files": {
     "uspa/Skydiver Information Manual.pdf": {
       "edition": "2026",
@@ -24,7 +24,7 @@
     },
     "uspa/S&TA Handbook.pdf": {
       "edition": "Apr 2023",
-      "official": "https://www.uspa.org/professionals/safety-training-advisors"
+      "official": "https://www.uspa.org/locator/sta"
     },
     "uspa/A License Proficiency Card.pdf": {
       "edition": "Form 25-10",
@@ -39,7 +39,8 @@
       "official": "https://www.uspa.org/members/licenses/b-c-and-d-license-requirements-and-forms"
     },
     "uspa/Membership and Rating renewal Application.pdf": {
-      "official": "https://www.uspa.org/members/uspa-membership/renew-my-membership-or-ratings-or-license"
+      "edition": "Form 26-10",
+      "official": "https://www.uspa.org/downloads"
     },
     "rigging/Parachute Rigger Handbook.pdf": {
       "edition": "FAA-H-8083-17A, Change 1",
@@ -192,7 +193,7 @@
       "edition": "Mar 2026"
     },
     "rigging/AC 105-2E Sport Parachuting.pdf": {
-      "official": "https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/1022353",
+      "official": "https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentNumber/105-2E",
       "edition": "AC 105-2E, Editorial Update 2"
     },
     "rigging/Parachute Rigger Practical Test Standards.pdf": {
@@ -1522,7 +1523,7 @@
       "official": "https://www.dankswoops.com/"
     },
     "The Tunnel Book.pdf": {
-      "edition": "",
+      "edition": "Fourth revised edition, May 2025",
       "official": "https://tunnelinstructor.com/"
     },
     "main/Psycho Pack.pdf": {
@@ -1535,7 +1536,7 @@
     },
     "sport/Racer 2k3.pdf": {
       "edition": "June 2015",
-      "official": "https://www.jumpshack.com/"
+      "official": "https://www.plabsinc.com/plabs-manuals"
     },
     "sport/SunPath Split Collins Lanyard.pdf": {
       "edition": "",
@@ -1593,8 +1594,8 @@
       "official": "https://www.uspa.org/competition-and-records/competition-and-record-documents"
     },
     "uspa/Demo Insurance.pdf": {
-      "edition": "",
-      "official": "https://www.uspa.org/demo"
+      "edition": "KAI 11/13/2026",
+      "official": "https://www.uspa.org/downloads"
     },
     "uspa/Incident Report.pdf": {
       "edition": "",

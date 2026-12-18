@@ -4844,6 +4844,13 @@
 "kind": "bulletin"
 },
 {
+"file": "bulletins/paratec/LTA-PT-01-07.pdf",
+"url": "/bulletins/paratec/lta-pt-01-07/",
+"title": "LTA-PT-01-07: Technical notice 02/2007: CYPRES cutter relocation (German only)",
+"maker": "Paratec",
+"kind": "bulletin"
+},
+{
 "file": "bulletins/mars/SB 05-09-2023.pdf",
 "url": "/bulletins/mars/sb-05-09-2023/",
 "title": "SB 05/09/2023: VV-075 Reserve Canopy Freebag with RAX Preparation",
@@ -5135,6 +5142,13 @@
 "url": "/bulletins/paraflite/pfisb-1-02/",
 "title": "PFISB 1-02: Main Closing Loop Retainer",
 "maker": "Paraflite",
+"kind": "bulletin"
+},
+{
+"file": "bulletins/airborne/SB 2026-0001.pdf",
+"url": "/bulletins/airborne-systems/sb-2026-0001/",
+"title": "SB 2026-0001: Gemini Risers",
+"maker": "Airborne Systems",
 "kind": "bulletin"
 },
 {

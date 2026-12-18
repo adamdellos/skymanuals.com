@@ -1,6 +1,6 @@
 {
  "_about": "Service bulletins and FAA ADs shown on /bulletins/. 'official' is the publisher's page or PDF; 'file' is our hosted copy under public_html/download/ (empty = link out only). Checked weekly (docs/weekly-update.md).",
- "checked": "2026-12-10",
+ "checked": "2026-12-18",
  "no_bulletins": [
   "Peregrine Manufacturing"
  ],
@@ -2896,6 +2896,21 @@
      "official": "https://paratec.de/safety-notifications/?lang=en",
      "pdf_source": "https://paratec.de/wp-content/uploads/2024/03/technische-mitteilung-01-2009-cutter-buffer.pdf",
      "file": "bulletins/paratec/Technical notice 01-2009.pdf"
+    },
+    {
+     "id": "LTA-PT-01-07",
+     "title": "Technical notice 02/2007: CYPRES cutter relocation (German only)",
+     "date": "2007-02-15",
+     "date_display": "Feb 15, 2007",
+     "applies_to": "Ultra and Next (Sport, Student, Tandem) and TW7 280/315 and TW9 340/402 harness/containers, all serial numbers",
+     "summary": "Following an Airtec instruction, the CYPRES cutter holder must be moved from its current position to the underside of flap 3, above the reserve pilot chute, so long closing loops cannot delay the container opening; do it at the next repack and report the serial number and rigger's name to Paratec.",
+     "status": "Mandatory, at the next repack",
+     "type": "mand",
+     "superseded": false,
+     "superseded_note": "",
+     "official": "https://paratec.de/safety-notifications/?lang=en",
+     "pdf_source": "https://paratec.de/wp-content/uploads/2026/12/LTA-PT-01-07_Cypres.pdf",
+     "file": "bulletins/paratec/LTA-PT-01-07.pdf"
     }
    ]
   },
@@ -3651,6 +3666,28 @@
      "official": "https://airborne-sys.com/riggers-corner/",
      "pdf_source": "https://airborne-sys.com/service-bulletin-pfisb-1-02-08-20-2002/",
      "file": "bulletins/paraflite/PFISB 1-02.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Airborne Systems",
+   "site": "https://airborne-sys.com/",
+   "bulletins_page": "https://airborne-sys.com/riggers-corner/",
+   "bulletins": [
+    {
+     "id": "SB 2026-0001",
+     "title": "Gemini Risers",
+     "date": "2026-06-15",
+     "date_display": "Jun 15, 2026",
+     "applies_to": "Gemini 530 tandem main risers (No. 2 ring, P/N 11-1-3539); the Gemini 430 is not affected",
+     "summary": "No. 2 rings on Gemini 530 main risers have been found deformed, mostly near maximum weight or at higher deployment altitudes, so Airborne Systems is sending replacement risers with an M-Ring and a new right-side cutaway housing; until they are fitted, inspect the No. 2 ring before and after every jump and take the system out of service if it is deformed.",
+     "status": "Inspect the No. 2 ring before and after each jump until new risers are installed",
+     "type": "mand",
+     "superseded": false,
+     "superseded_note": "",
+     "official": "https://airborne-sys.com/riggers-corner/",
+     "pdf_source": "https://airborne-sys.com/wp-content/uploads/2026/06/SERVICE-BULLETIN-2026-0001-Gemini-Risers.pdf",
+     "file": "bulletins/airborne/SB 2026-0001.pdf"
     }
    ]
   },
