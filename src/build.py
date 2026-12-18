@@ -154,6 +154,24 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'var a=document.querySelectorAll("#nav a");for(var i=0;i<a.length;i++){{var h=a[i].getAttribute("href");'
         f'if(h===p||(h==="/news/"&&p.indexOf("/news/")===0))a[i].className="on";}}}});</script>')
 
+# Site search on every page: suggestions, shorthand, typos (src/search.js and src/search.css). Shared through /_inc/,
+# so a change to search uploads one small file. The header button that opens it is HSEARCH.
+SEARCH_PIECE = (f'<style nonce="{SNONCE}">\n' + read("search.css") + '</style>\n'
+                f'<script nonce="{_AN}">\n' + read("search.js") + '</script>')
+HSEARCH = ('<button type="button" id="hsearch" aria-label="Search the site" aria-expanded="false">'
+           '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'
+           '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>')
+
+
+def self_connect(c):
+    """Every page may fetch from this site (the search list at /manuals/search.json)."""
+    c = re.sub(r"connect-src\s*(?=[;\"])", "connect-src 'self'", c)  # private pages lose every analytics host
+    m = re.search(r"connect-src ([^;\"]*)", c)
+    if m and "'self'" not in m.group(1).split():
+        c = c[:m.start(1)] + "'self' " + c[m.start(1):]
+    return c
+
+
 EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		header{{flex-direction:column;align-items:center;}}
 		#nav{{display:flex;justify-content:center;flex-wrap:wrap;}}
@@ -422,7 +440,7 @@ FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built an
           '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/suggest/?topic=help">Get help</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
 
 
-SHARED[:] = [("acct", ACCT), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
+SHARED[:] = [("base", STYLE), ("acct", ACCT), ("search", SEARCH_PIECE), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
 for _n, _piece in SHARED:
     write("_inc/%s.html" % _n, ext_links(_piece))
 
@@ -463,7 +481,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <meta name="twitter:site" content="@dankswoops">
 <meta name="twitter:image" content="{SITE}/media/twitter.jpg">
 
-{no_analytics_csp(csp or CSP) if path in NO_ANALYTICS else (csp or CSP)}
+{self_connect(no_analytics_csp(csp or CSP) if path in NO_ANALYTICS else (csp or CSP))}
 
 {"" if path in NO_ANALYTICS else GA}
 
@@ -472,6 +490,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 
 {DARK.replace('media/moon.svg', '/media/moon.svg').replace('media/sun.svg', '/media/sun.svg')}
 {ACCT}
+{SEARCH_PIECE}
 </head>
 
 <body class="sub">
@@ -479,7 +498,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
+<div class="hdr-r">{HSEARCH}<a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 {nav("")}
 </header>
@@ -915,7 +934,7 @@ home = home.replace(_bt, myrig_html() + "\n" + rigpick_html() + "\n" + _bt, 1)
 NONCE_HOME = re.search(r"script-src 'nonce-([^']+)'", CSP).group(1)
 _tg = '<button id="toggle" aria-label="Switch between light and dark mode"><img src="media/sun.svg" alt=""></button>'
 assert home.count(_tg) == 1 and home.count("</body>") == 1
-home = home.replace(_tg, '<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
+home = home.replace(_tg, '<div class="hdr-r">' + HSEARCH + '<a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
 home = home.replace("</body>", FOOTER + "\n</body>")
 # Remember the reader's place (scroll, collapsed sections, search) when they open a preview,
 # and put it back when they come back, even if the browser reloads the page.
@@ -943,7 +962,9 @@ home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>
 home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
 home = home.replace("</style>", "</style>\n" + LIBRARY_CSS, 1)
-write("index.html", home.replace("</head>", ACCT + "\n</head>", 1))
+_hs = re.search(r'<style nonce="[^"]+">.*?</style>', home, re.S)
+home = home[:_hs.start()] + STYLE + home[_hs.end():]
+write("index.html", home.replace("</head>", ACCT + "\n" + SEARCH_PIECE + "\n</head>", 1))
 
 # ---------- start guide ----------
 start = read("pages/start.html") if HAS_START else ""
