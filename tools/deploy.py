@@ -91,9 +91,12 @@ def zip_push(dest_rel, items, tag="deploy"):
     groups.append(cur)
     for gi, group in enumerate(groups):
         buf = io.BytesIO()
+        # every file gets the time of this deploy: the host's compressed-file cache and browsers go by a file's
+        # date, so a fixed or old date would keep serving the previous copy
+        stamp = time.localtime()[:6]
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
             for rel, content in group:
-                zi = zipfile.ZipInfo(rel, date_time=(2020, 1, 1, 0, 0, 0))
+                zi = zipfile.ZipInfo(rel, date_time=stamp)
                 zi.external_attr = 0o644 << 16
                 zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, content)
