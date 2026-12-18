@@ -1,5 +1,30 @@
 [
  {
+  "slug": "house-passes-rotor-act-ads-b-in-mandate-heads-to-president",
+  "date": "2026-12-17",
+  "title": "House passes ROTOR Act: ADS-B In mandate heads to the president",
+  "summary": [
+   "The House passed the compromise ROTOR Act as a standalone bill on Wednesday, December 16, by a vote of 413 to 9. That came a day after the defense bill carrying it failed in the House. The Senate had already passed the same text unanimously on December 10, so the bill now goes to President Trump to be signed into law.",
+   "This is the deal we covered on December 7. Aircraft that operate where ADS-B Out is required would also need working ADS-B In by the end of 2031. Some smaller general aviation aircraft could meet that with a portable receiver instead of installed avionics. Military aircraft would also have to broadcast ADS-B Out, except on sensitive government missions."
+  ],
+  "why_it_matters": "Once it is signed, jump plane owners and operators have a fixed deadline to plan for. The final FAA rules will set the details, including exactly which aircraft can use a portable receiver.",
+  "sources": [
+   {
+    "name": "KWCH",
+    "url": "https://www.kwch.com/2026/12/17/push-pays-off-after-two-years-pressure-flight-5342-families-rotor-act-heads-presidents-desk/"
+   },
+   {
+    "name": "AVweb",
+    "url": "https://avweb.com/aviation-news/ntsb-families-push-for-rotor-act-passage/"
+   },
+   {
+    "name": "U.S. Senate Commerce Committee",
+    "url": "https://commerce.senate.gov/press/rep/release/senate-unanimously-approves-bipartisan-bicameral-rotor-act"
+   }
+  ],
+  "related_manual": null
+ },
+ {
   "slug": "congress-strikes-deal-on-aviation-safety-bill-ads-b-in",
   "date": "2026-12-07",
   "title": "Congress strikes deal on aviation safety bill: ADS-B In required by 2031",
