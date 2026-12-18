@@ -46,6 +46,13 @@ function rm_db() {
         $db->exec('ALTER TABLE rigs ADD COLUMN parts TEXT NOT NULL DEFAULT \'\'');
         $db->exec('PRAGMA user_version = 2');
     }
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 3) {
+        // version 3: the AAD maker is written CYPRES (their own spelling); saved maker picks and rigger cards follow
+        $db->exec("UPDATE rigs SET parts = REPLACE(parts, '\"mk:Cypres\"', '\"mk:CYPRES\"') WHERE parts LIKE '%mk:Cypres%'");
+        if ($db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'rg_rigs'")->fetchColumn())
+            $db->exec("UPDATE rg_rigs SET card = REPLACE(card, '\"mfr\":\"Cypres\"', '\"mfr\":\"CYPRES\"') WHERE card LIKE '%\"mfr\":\"Cypres\"%'");
+        $db->exec('PRAGMA user_version = 3');
+    }
     // emailed sign-in links: one row per link, stored as a hash; it works once, for RM_LINK_HOURS
     $db->exec('CREATE TABLE IF NOT EXISTS rm_logins (hash TEXT PRIMARY KEY, token TEXT NOT NULL, expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)');
     $db->exec('CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, ts INTEGER NOT NULL)');
@@ -149,7 +156,7 @@ const RG_MAKERS = [   // current makers plus older ones riggers still see on res
                'Paratec', 'Performance Designs', 'Precision Aerodynamics', 'Squirrel', 'Strong (Paradigm)', 'UPT'],
     'container' => ['Aerodyne', 'Basik Air Concept', 'Butler Parachute Systems', 'Firebird', 'Jump Shack', 'MarS', 'Mirage', 'Para-Phernalia', 'Parachutes de France', 'Paratec',
                     'Peregrine', 'Rigging Innovations', 'Strong (Paradigm)', 'Sun Path', 'UPT', 'Velocity', 'Wings'],
-    'aad' => ['Cypres', 'FXC', 'MarS m2', 'Vigil'],
+    'aad' => ['CYPRES', 'FXC', 'MarS m2', 'Vigil'],
 ];
 // Every choice for one part of a jumper's own rig: the library's gear (it links manuals and bulletins),
 // then each listed manufacturer the library doesn't cover ("mk:Name"), A to Z, then Other with a typed name.

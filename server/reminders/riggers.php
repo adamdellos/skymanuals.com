@@ -426,9 +426,9 @@ function rg_parts_from_card($card, $keep = []) {
             $w = array_values(array_filter($hits, function ($o) use ($norm, $model) { return strpos(' ' . $norm($o[1]) . ' ', ' ' . $norm($model) . ' ') !== false; }));
             if (count($w) === 1 && (count($hits) === 1 || $norm($model) !== '' && !ctype_digit(str_replace(' ', '', $norm($model))))) $pick = $w[0][0];
         }
-        if ($model === '') foreach (rm_gear_options($part) as $o) if ($o[0] === 'mk:' . $mk) $pick = $o[0];   // maker only: no model to lose
+        if ($model === '') foreach (rm_gear_options($part) as $o) if (strcasecmp($o[0], 'mk:' . $mk) === 0) $pick = $o[0];   // maker only: no model to lose
         // a listed maker with a model the library doesn't name: keep the maker and put the model in the model box
-        if ($pick === '' && $model !== '') foreach (rm_gear_options($part) as $o) if ($o[0] === 'mk:' . $mk) $pick = $o[0];
+        if ($pick === '' && $model !== '') foreach (rm_gear_options($part) as $o) if (strcasecmp($o[0], 'mk:' . $mk) === 0) $pick = $o[0];
         if ($pick === '' && $model !== '') { $gen = array_values(array_filter($hits, function ($o) { return preg_match('/^(main|reserve)\b/i', trim(substr($o[1], strlen($o[2] ?? '')))); })); if (count($gen) === 1) $pick = $gen[0][0]; }
         if ($pick !== '') { $out[$part] = $pick; if ($model !== '' && in_array($part, RM_MODELED, true)) $out[$part . '_model'] = $model; }
         else { $out[$part] = 'other'; $out[$part . '_other'] = trim($mk . ' ' . $model); }
