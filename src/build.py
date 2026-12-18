@@ -468,7 +468,7 @@ def updates_box(limit=6):
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
-          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/suggest/?topic=help">Get help</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/suggest/?topic=help">Get help</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/ideas/">Vote on ideas</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
 
 
 SHARED[:] = [("base", STYLE), ("acct", ACCT), ("search", SEARCH_PIECE), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
@@ -2135,6 +2135,52 @@ if HAS_RIGGERS:
                                                               "Tell us about a missing manual, a tool you would like, or anything that is wrong on SkyManuals.com.",
                                                               "<?php echo $view; ?>", csp=RCSP).replace("</head>", SG_CSS + "\n</head>", 1))
 
+# ---------- ideas board (/ideas/: vote and "yes, and"; server code in server/reminders/ideas.php) ----------
+if HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "ideas.php")):
+    ID_CSS = SG_CSS.replace("</style>", """
+		.ideas{display:flex;flex-direction:column;gap:16px;margin:20px 0;}
+		.idea{display:flex;gap:16px;align-items:flex-start;border:2px solid var(--bt1);border-radius:14px;padding:16px;background-color:var(--bg2);scroll-margin-top:90px;}
+		.idea:target{border-color:#0073e5;}
+		.idea .ib{flex:1;min-width:0;}
+		.idea h2{margin:2px 0 8px;font-size:21px;}
+		.idea .ib>p{margin:0 0 10px;}
+		.iv-f{margin:0;flex:none;}
+		.iv,.iv-done{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;min-height:72px;box-sizing:border-box;border-radius:12px;font-family:Verdana,sans-serif;color:var(--tx1);}
+		.iv{border:2px solid var(--bt1);background-color:var(--bg1);cursor:pointer;padding:6px 4px;}
+		.iv:hover{border-color:#0073e5;}
+		.iv.on{border-color:#0073e5;background-color:#0073e5;color:#fff;}
+		.iv .ia{font-size:16px;line-height:1;}
+		.iv b,.iv-done b{font-size:20px;line-height:1.3;}
+		.iv .il,.iv-done span{font-size:12px;}
+		.iv-done{flex:none;border:2px dashed var(--bt1);}
+		.ist{display:inline-block;font:bold 12px Verdana,sans-serif;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:3px 10px;margin:0 0 6px !important;border:1px solid var(--bt1);color:var(--tx2);}
+		.ist.st-planned{border-color:#0073e5;color:#0073e5;}
+		.ist.st-building{border-color:#b26a00;color:#b26a00;}
+		.ist.st-done{border-color:#1e8e3e;color:#1e8e3e;}
+		.yes{list-style:none;padding:0;margin:10px 0;}
+		.yes li{border-left:3px solid #0073e5;padding:6px 10px;margin:0 0 8px;background-color:var(--bg1);border-radius:0 8px 8px 0;}
+		.ya summary{cursor:pointer;font-weight:bold;color:var(--lk1);display:inline-block;padding:4px 0;}
+		.ya-f label{display:block;font-weight:bold;margin:10px 0 4px;}
+		.article .ya-f textarea,.article .ya-f input{display:block;width:100%;max-width:640px;box-sizing:border-box;font-size:16px;padding:8px;border:2px solid var(--bt1);border-radius:8px;background-color:var(--bg1);color:var(--tx1);font-family:Verdana,sans-serif;}
+		.ya-f .rm-btn{display:block;margin-top:12px;border:0;}
+		.ya-ok{border:2px solid #1e8e3e;border-radius:10px;padding:8px 12px;font-weight:bold;}
+		.iv-msg{font-size:14px;color:#d93025;font-weight:bold;}
+		@media(max-width:600px){.idea{gap:12px;padding:12px;}.iv,.iv-done{width:54px;min-height:64px;}.idea h2{font-size:18px;}}
+	</style>""", 1)
+    # votes go through without a page reload when scripts run; the plain form still works without them
+    ID_JS = f'''<script nonce="{NONCE}">document.addEventListener("submit",function(e){{var f=e.target.closest&&e.target.closest(".iv-f");if(!f)return;e.preventDefault();
+var b=f.querySelector(".iv");b.disabled=true;
+fetch("/ideas/",{{method:"POST",body:new FormData(f),headers:{{"X-SM":"vote"}},credentials:"same-origin"}}).then(function(r){{return r.json();}}).then(function(d){{b.disabled=false;
+var card=f.closest(".idea"),m=card.querySelector(".iv-msg");if(m)m.remove();
+if(!d.ok){{m=document.createElement("p");m.className="iv-msg";m.setAttribute("role","alert");m.textContent=d.msg||"That vote did not go through.";card.querySelector(".ib").prepend(m);return;}}
+b.classList.toggle("on",d.voted);b.setAttribute("aria-pressed",d.voted?"true":"false");b.querySelector("b").textContent=d.votes;b.querySelector(".il").textContent=d.voted?"Voted":"Vote";
+b.setAttribute("aria-label","Vote for this idea, "+d.votes+(d.votes===1?" vote":" votes"));}}).catch(function(){{f.submit();}});}});</script>'''
+    id_head, _ = read("pages/ideas.php").split("<!-- IDEAS_BODY -->")
+    write("ideas/index.php", id_head.rstrip() + "\n" + page("/ideas/", "Ideas Board: Vote on What We Build Next | Sky Manuals",
+                                                            "Vote for the SkyManuals.com features you want next, and build on ideas with a yes, and. Free tools for skydivers, instructors, riggers and DZOs.",
+                                                            "<?php echo $view; ?>", csp=RCSP, scripts=ID_JS).replace("</head>", ID_CSS + "\n</head>", 1))
+
+
 # ---------- rigger locator (/riggers/find/ map, /riggers/find/add/ listings; server code in server/reminders/locator.php) ----------
 if HAS_RIGGERS and HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "rigfind.php")):
     RLCSP = DCSP.replace("connect-src ", "connect-src 'self' https://photon.komoot.io ", 1)
@@ -2423,6 +2469,7 @@ if HAS_SB:
               ["List your rigging loft", "/riggers/find/add/", "For riggers", "t", "rigger loft listing add my loft"],
               ["All manuals by maker", "/manuals/", "Library", "t", "manuals library makers index"],
               ["Support the site", "/support/", "Site", "t", "donate support venmo paypal"],
+              ["Ideas board: vote on what we build next", "/ideas/", "Site", "t", "ideas vote voting feature request roadmap wishlist upvote"],
               ["Send a suggestion", "/suggest/", "Site", "t", "suggestion feedback idea contact"],
               ["Get help", "/suggest/?topic=help", "Site", "t", "help sign in problem contact"],
               ["Privacy", "/privacy/", "Site", "t", "privacy data cookies"]]
@@ -2536,6 +2583,7 @@ if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if updates: urls.append(("/updates/", max(u["date"] for u in updates)))
 if HAS_RIGGERS: urls.append(("/suggest/", today))
+if HAS_RIGGERS: urls.append(("/ideas/", today))
 if HAS_RIGGERS and HAS_DZ: urls.append(("/riggers/find/", today))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))
 if HAS_RIGGERS: urls.append(("/riggers/", today))
