@@ -12,7 +12,7 @@
    "kind": "download"
   },
   {
-   "label": "Cypres 2",
+   "label": "CYPRES 2",
    "href": "download/aad/Cypres 2.pdf",
    "kind": "download"
   },
@@ -1124,12 +1124,12 @@
        "kind": "download"
       },
       {
-       "label": "PMP 1233 Cypres Retrofit",
+       "label": "PMP 1233 CYPRES Retrofit",
        "href": "download/sport/sun-path/PMP 1233 Cypres Retrofit.pdf",
        "kind": "download"
       },
       {
-       "label": "PMP 1239A Revised Cypres Control Unit Re-location",
+       "label": "PMP 1239A Revised CYPRES Control Unit Re-location",
        "href": "download/sport/sun-path/PMP 1239A Revised Cypres Control Unit Re-location.pdf",
        "kind": "download"
       },
@@ -2549,25 +2549,25 @@
    "heading": "AADs (Automatic Activation Devices)",
    "groups": [
     {
-     "name": "Cypres",
+     "name": "CYPRES",
      "items": [
       {
-       "label": "Cypres 2",
+       "label": "CYPRES 2",
        "href": "download/aad/Cypres 2.pdf",
        "kind": "download"
       },
       {
-       "label": "Cypres 2 Expert 25",
+       "label": "CYPRES 2 Expert 25",
        "href": "download/aad/Cypres 2 Expert 25.pdf",
        "kind": "download"
       },
       {
-       "label": "Cypres 2 Quick Guide",
+       "label": "CYPRES 2 Quick Guide",
        "href": "download/aad/Cypres 2 Quick Guide.pdf",
        "kind": "download"
       },
       {
-       "label": "Cypres Rigging Tips",
+       "label": "CYPRES Rigging Tips",
        "href": "download/aad/Cypres Rigging Tips.pdf",
        "kind": "download"
       }
@@ -3735,7 +3735,7 @@
   ],
   "aad": [
    {
-    "label": "Cypres 2",
+    "label": "CYPRES 2",
     "maker": "cypres",
     "docs": [
      "download/aad/Cypres 2.pdf",
@@ -3747,7 +3747,7 @@
     ]
    },
    {
-    "label": "Cypres 2 Expert 25",
+    "label": "CYPRES 2 Expert 25",
     "maker": "cypres",
     "docs": [
      "download/aad/Cypres 2 Expert 25.pdf",
@@ -4180,7 +4180,7 @@
    }
   },
   "cypres": {
-   "name": "Cypres",
+   "name": "CYPRES",
    "full": "Airtec (CYPRES)",
    "about": "CYPRES 2 automatic activation devices.",
    "bulletins": [
