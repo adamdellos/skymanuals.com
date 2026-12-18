@@ -170,9 +170,9 @@ function rl_notify_owner($l) {
 function rl_send_approved($l) {
     $first = preg_split('/\s+/', $l['name'])[0];
     $u = RM_SITE . '/riggers/find/';
-    $text = "Hi $first,\r\n\r\nYour listing is now on the SkyManuals.com rigger locator:\r\n$u\r\n\r\nTo update or remove it, use the link in the email you confirmed, or ask for a new one on that page.\r\n\r\nBlue skies,\r\nSkyManuals.com";
+    $text = "Hi $first,\r\n\r\nYour listing is now on the SkyManuals.com rigger locator:\r\n$u\r\n\r\nTo update or remove it, use the link in the email you confirmed, or ask for a new one on that page.\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_ideas_text();
     $html = rm_html_wrap('You are on the rigger locator', '<p>Hi ' . rm_h($first) . ',</p><p>Your listing is now on the SkyManuals.com rigger locator, so jumpers near you can find you.</p>'
-        . rm_button($u, 'See the map') . '<p>To update or remove it, use the link in the email you confirmed, or ask for a new one on that page.</p><p>Blue skies,<br>SkyManuals.com</p>');
+        . rm_button($u, 'See the map') . '<p>To update or remove it, use the link in the email you confirmed, or ask for a new one on that page.</p><p>Blue skies,<br>SkyManuals.com</p>' . rm_ideas_html());
     return rm_mail($l['email'], 'You are on the SkyManuals.com rigger locator', $text, $html);
 }
 

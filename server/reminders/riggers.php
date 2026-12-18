@@ -333,11 +333,11 @@ function rg_send_signup_ack($r) {
 function rg_send_approved($r) {
     $url = RM_SITE . '/riggers/';
     $text = "Hi " . rg_first_name($r) . ",\r\n\r\nYour SkyManuals.com rigger portal account is ready. Sign in here with this email address: $url\r\n\r\n"
-          . "Add your customers and their rigs, record each repack, and we'll send them friendly reminders with your name on them before each repack is due.\r\n\r\nBlue skies,\r\nSkyManuals.com";
+          . "Add your customers and their rigs, record each repack, and we'll send them friendly reminders with your name on them before each repack is due.\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_ideas_text();
     $html = rm_html_wrap('Your rigger account is ready',
         '<p>Hi ' . rm_h(rg_first_name($r)) . ',</p><p>Your SkyManuals.com rigger portal account is ready. Sign in with this email address.</p>'
         . rm_button($url, 'Open the rigger portal')
-        . '<p>Add your customers and their rigs, record each repack, and we\'ll send them friendly reminders with your name on them before each repack is due.</p><p>Blue skies,<br>SkyManuals.com</p>');
+        . '<p>Add your customers and their rigs, record each repack, and we\'ll send them friendly reminders with your name on them before each repack is due.</p><p>Blue skies,<br>SkyManuals.com</p>' . rm_ideas_html());
     return rm_mail($r['email'], 'Your rigger portal account is ready', $text, $html);
 }
 

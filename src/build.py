@@ -194,6 +194,8 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#updates ul{{list-style:none;}}
 		#updates li,.article{{font-family:Verdana,sans-serif;line-height:1.55;}}
 		#updates .d{{color:var(--tx2);font-weight:bold;}}
+		#updates .pin{{border-left:4px solid #d6336c;padding-left:10px;margin:0 0 8px -14px;}}
+		#updates .pin .d{{color:#d6336c;}}
 		#updates .more{{font-family:Verdana,sans-serif;font-weight:bold;margin:12px 0 4px;}}
 		#updates a,.article a{{color:#004c9e;text-decoration:underline;}}
 		.dark #updates a,.dark .article a{{color:#8fc1ff;}}
@@ -432,6 +434,12 @@ def _search_roles():
     return {"w": words, "g": groups}
 
 
+# Every role menu ends with the ideas board: people find it where they already look, without a new header link.
+IDEAS_ROLE_LINK = ("/ideas/", "Vote on what we build next")
+for _rn, _rl in ROLES:
+    _rl.append(IDEAS_ROLE_LINK)
+
+
 def roles_nav():
     out = []
     for name, links in ROLES:
@@ -463,8 +471,10 @@ def updates_box(limit=6):
     for u in sorted(updates, key=lambda x: x["date"], reverse=True)[:limit]:
         text = update_html(u)
         rows.append(f'<li><span class="d">{E(fmt_date(u["date"]))}:</span> {text}</li>')
-    return ('<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n' + "\n".join(rows) + "\n</ul>\n"
-            '<p class="more"><a href="/updates/">See all updates</a> &middot; <a href="/suggest/">Send us a suggestion</a></p>\n</section>')
+    # Pinned items (set in admin, server/reminders/pins.php) come first. The server pulls the file in on every request;
+    # errmsg="" keeps the box clean when nothing has been pinned yet and the file does not exist.
+    return ('<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n<!--#config errmsg="" --><!--#include virtual="/_inc/pinned.html" -->\n' + "\n".join(rows) + "\n</ul>\n"
+            '<p class="more"><a href="/ideas/"><b>Vote on what we build next</b></a> &middot; <a href="/updates/">See all updates</a> &middot; <a href="/suggest/">Send us a suggestion</a></p>\n</section>')
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
@@ -1923,6 +1933,8 @@ if updates:
 		.up-list li{{border-left:4px solid var(--bt1);padding:4px 0 4px 12px;margin:0 0 10px;}}
 		.up-list .d{{color:var(--tx2);font-weight:bold;font-size:0.9em;display:block;}}
 		.up-cta{{border:2px solid var(--bt1);border-radius:16px;padding:10px 16px;margin:1.2em 0;}}
+		.up-ideas{{border-color:#0073e5;}}.up-ideas p{{margin:.4em 0;}}
+		.up-go{{display:inline-block;background-color:#0073e5;color:#fff !important;font-weight:bold;text-decoration:none;border-radius:999px;padding:8px 18px;margin:4px 6px 4px 0;}}.up-go:hover{{background-color:#005bb5;}}
 	</style>"""
     _ups = sorted(updates, key=lambda x: x["date"], reverse=True)
     _months, _out = [], []
@@ -1937,7 +1949,8 @@ if updates:
     _out.append("</ul>")
     up_body = ('<h1>What\'s New on SkyManuals.com</h1>\n'
                f'<p>Every manual, tool and fix we have added, newest first. {len(_ups)} updates so far, and the library is checked for new editions every week.</p>\n'
-               '<p class="up-cta">Have an idea, or is a manual missing? <a href="/suggest/">Send us a suggestion</a>. Many of the tools below started as one.</p>\n'
+               '<div class="up-cta up-ideas"><p><b>Help pick what we build next.</b> Many of the tools below started as someone\'s idea. Vote on the ideas you want most, or add a &ldquo;yes, and&rdquo; to make one better.</p>'
+               '<p><a href="/ideas/" class="up-go">Vote on the ideas board</a> <span class="meta">or</span> <a href="/suggest/?topic=idea&amp;from=/updates/">send a new idea</a> &middot; Manual missing? <a href="/suggest/?topic=manual&amp;from=/updates/">Tell us</a>.</p></div>\n'
                + "\n".join(_out))
     write("updates/index.html", page("/updates/", "What's New: Every Update to SkyManuals.com | Sky Manuals",
                                      "Every manual, bulletin, tool and fix added to SkyManuals.com, newest first.", up_body).replace("</head>", UP_CSS + "\n</head>", 1))

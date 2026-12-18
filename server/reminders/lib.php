@@ -349,6 +349,15 @@ function rm_html_wrap($title, $inner) {
         . '</table></td></tr></table></body></html>';
 }
 
+// One quiet line in the friendly emails (welcome, reminders, "it's live"...) pointing at the ideas board.
+// Left out of sign-in, confirm, safety bulletin and admin emails, which stay about one thing.
+function rm_ideas_html() {
+    return '<p style="font-size:13px;color:#555;margin:16px 0 0;">Got an idea for the site? <a href="' . RM_SITE . '/ideas/">Vote on what we build next</a>.</p>';
+}
+function rm_ideas_text($nl = "\r\n") {
+    return $nl . $nl . 'Got an idea for the site? Vote on what we build next: ' . RM_SITE . '/ideas/';
+}
+
 function rm_button($url, $label, $color = '#0073e5') {
     return '<p style="margin:18px 0;"><a href="' . rm_h($url) . '" style="background:' . $color . ';color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;display:inline-block;">' . rm_h($label) . '</a></p>';
 }
@@ -405,14 +414,14 @@ function rm_send_welcome($s) {
     $text = "Hi " . $s['name'] . ",\r\n\r\nYou're all set! We'll email you 30 days, 7 days and 1 day before each reserve repack is due, and once if one goes overdue.\r\n\r\n"
           . "Your rigs:\r\n" . rm_rig_lines_text($rigs)
           . "\r\nOpen your page now (this link works once, within " . RM_LINK_HOURS . " hours): $page\r\n" . rm_personal_text() . "\r\n"
-          . "Your manuals and service bulletins: " . RM_SITE . "/#myrig\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_footer_text($s['token']);
+          . "Your manuals and service bulletins: " . RM_SITE . "/#myrig\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_ideas_text() . rm_footer_text($s['token']);
     $html = rm_html_wrap("You're all set",
         '<p>Hi ' . rm_h($s['name']) . ',</p><p>You\'re all set! We\'ll email you <b>30 days, 7 days and 1 day</b> before each reserve repack is due, and once if one goes overdue.</p>'
         . '<p><b>Your rigs:</b></p>' . rm_rig_lines_html($rigs)
         . rm_button($page, 'Open my reminders page')
         . rm_personal_box()
         . '<p>Before each repack, check <a href="' . RM_SITE . '/#myrig">My Rig</a> for service bulletins that mention your gear.</p>'
-        . '<p>Blue skies,<br>SkyManuals.com</p>' . rm_footer_html($s['token']));
+        . '<p>Blue skies,<br>SkyManuals.com</p>' . rm_ideas_html() . rm_footer_html($s['token']));
     return rm_mail($s['email'], "You're all set: your repack reminders are on", $text, $html, $s['token']);
 }
 
@@ -450,14 +459,14 @@ function rm_send_reminder($s, $r, $stage, $many) {
     $early = 'Repacked early, rode your reserve, or had it opened for an inspection? Tap the button and enter the real date: the 180 days start over from there.';
     $text = "Hi " . $s['name'] . ",\r\n\r\n$lead\r\n\r\n" . ($gear ? "$gear\r\n\r\n" : '')
           . "Got repacked? Set the new date here so we remind you next time: $repacked\r\n$early\r\n\r\n"
-          . "Your manuals and service bulletins: " . RM_SITE . "/#myrig\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_footer_text($s['token']);
+          . "Your manuals and service bulletins: " . RM_SITE . "/#myrig\r\n\r\nBlue skies,\r\nSkyManuals.com" . rm_ideas_text() . rm_footer_text($s['token']);
     $html = rm_html_wrap($subject,
         '<p>Hi ' . rm_h($s['name']) . ',</p><p>' . rm_h($lead) . '</p>'
         . ($gear ? '<p style="color:#555;">' . rm_h($gear) . '</p>' : '')
         . rm_button($repacked, 'I got repacked: set my new date', '#2ea372')
         . '<p style="font-size:13px;color:#555;">' . rm_h($early) . '</p>'
         . '<p>Before your rigger opens it up, check <a href="' . RM_SITE . '/#myrig">My Rig</a> for service bulletins that mention your gear.</p>'
-        . '<p>Blue skies,<br>SkyManuals.com</p>' . rm_footer_html($s['token']));
+        . '<p>Blue skies,<br>SkyManuals.com</p>' . rm_ideas_html() . rm_footer_html($s['token']));
     return rm_mail($s['email'], $subject, $text, $html, $s['token']);
 }
 

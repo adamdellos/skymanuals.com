@@ -58,6 +58,8 @@ foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) {
 $acSent = ac_rating_cron();   // membership and rating dates coming up
 $acFiles = ac_file_cron();    // briefing files, emailed to the organizer, then removed 30 days after the jump
 $tbGone = tb_cleanup();       // team briefings not saved to an account, 60 days after the jump
+require_once __DIR__ . '/pins.php';
+pn_write();                   // homepage pins: drop the ones whose date has passed
 $tot = $db->query('SELECT COUNT(*) FROM subs WHERE confirmed = 1 AND unsubscribed = 0')->fetchColumn();
 $line = gmdate('c') . " active=$tot rigs=$nrigs sent=$sent left_to_rigger=$linked failed=$fail rigger_rigs=$rgRigs rigger_sent=$rgSent rigger_failed=$rgFail briefings_removed=$tbGone rating_emails=$acSent briefing_files_removed=$acFiles\n";
 file_put_contents(__DIR__ . '/data/cron-last.txt', $line);
