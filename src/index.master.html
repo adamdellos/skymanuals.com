@@ -612,7 +612,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 						else return;
 					}
 					if(H.t.indexOf(al.w.join(" "))===0)sc+=8;
-					sc+=({k:3,t:2,m:1,b:0})[x[3]]||0; sc-=H.t.length/200;
+					sc+=({k:3,t:2,s:2,z:1.5,m:1,p:0.5,b:0})[x[3]]||0; sc-=H.t.length/200;
 					if(sc>top){top=sc;fz=f;}
 				});
 				if(top>=0)best.push([top,k,fz]);
@@ -621,7 +621,7 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 			var ex=best.filter(function(b){return !b[2];});
 			if(ex.length)best=ex;
 			best.sort(function(a,b){return (a[2]-b[2])||(b[0]-a[0]);});
-			var kind={m:"Manual",b:"Bulletin",k:"Maker",t:""},h="";
+			var kind={m:"Manual",b:"Bulletin",k:"Maker",t:"",s:"State",z:"Dropzone",p:"Section"},h="";
 			best.slice(0,8).forEach(function(b,i){
 				var x=SD.d[b[1]];
 				h+='<a role="option" id="sugg-'+i+'" href="'+x[1]+'"><span class="st"></span><span class="ss"></span></a>';
