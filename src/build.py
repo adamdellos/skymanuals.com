@@ -2328,6 +2328,25 @@ if HAS_SB:
     # Old /viewer/?file= links (bookmarks, My Rig) jump to the new page.
     _map = {"/download/" + f: d["url"] for f, d in DOCS.items()}
     write("manuals/catalog.json", json.dumps([{"file": f, "url": d["url"], "title": d["title"], "maker": d["maker_name"], "kind": d["kind"]} for f, d in DOCS.items()], ensure_ascii=False, indent=0))
+    # the search box's suggestions: every document, maker page and tool, plus the shorthand people type (SIM, IRM...)
+    _tools = [["Winds aloft", "/winds/", "Tool", "t", "wind forecast weather uppers jump run spot"],
+              ["Demo jump planner", "/winds/demo/", "Tool", "t", "demo wdi time on target landing area"],
+              ["Dropzone map", "/dropzones/", "Tool", "t", "dropzone dz map directions where to jump"],
+              ["Service bulletins", "/bulletins/", "Tool", "t", "bulletin sb psb ad airworthiness directive"],
+              ["My Rig: repack reminders", "/myrig/", "Tool", "t", "my rig repack reminder reserve gear"],
+              ["Find a rigger", "/riggers/find/", "Tool", "t", "rigger repack loft near me"],
+              ["Rigger portal", "/riggers/", "Tool", "t", "rigger portal data card pack log customers"],
+              ["Cutaway finder", "/cutaway/", "Tool", "t", "cutaway lost main freebag handles"],
+              ["Start Skydiving", "/start/", "Guide", "t", "tandem aff first jump a license student"],
+              ["Load organizing and DZ safety", "/safety/", "Guide", "t", "safety exit order load organizing separation"],
+              ["What's new", "/updates/", "Site", "t", "updates new changes"]]
+    _alias = jload(read("search_aliases.json"))["aliases"]
+    _sd = {"d": [[d["title"], d["url"], d["maker_name"], "b" if d["kind"] == "bulletin" else "m",
+                  " ".join(filter(None, [d.get("maker", ""), d.get("group", ""), d.get("category", "")]))] for d in DOCS.values()]
+                + [[m["full"], f"/manuals/{s}/", "All manuals and bulletins", "k", m["name"]] for s, m in MAKERS.items()]
+                + _tools,
+           "a": _alias}
+    write("manuals/search.json", json.dumps(_sd, ensure_ascii=False, separators=(",", ":")))
     _redir = (f'<script nonce="{NONCE}">(function(){{var M=' + json.dumps(_map, ensure_ascii=False).replace("</", "<\\/")
               + ';var q=new URLSearchParams(location.search),k=q.get("file")||"",u=Object.prototype.hasOwnProperty.call(M,k)&&M[k];if(u){var p=q.get("page");location.replace(u+(p?"?page="+encodeURIComponent(p):"")+location.hash);}})();</script>')
     vh = open(os.path.join(OUT, "viewer/index.html"), encoding="utf-8").read()
