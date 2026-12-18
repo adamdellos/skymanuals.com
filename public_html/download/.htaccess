@@ -709,6 +709,7 @@ SetEnvIf Request_URI "^/download/bulletins/paratec/TM(.|%[0-9A-Fa-f]{2})1-2018(.
 SetEnvIf Request_URI "^/download/bulletins/paratec/Technical(.|%[0-9A-Fa-f]{2})notice(.|%[0-9A-Fa-f]{2})10-2009(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/paratec/technical-notice-10-2009/
 SetEnvIf Request_URI "^/download/bulletins/paratec/Technical(.|%[0-9A-Fa-f]{2})notice(.|%[0-9A-Fa-f]{2})05-2009(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/paratec/technical-notice-05-2009/
 SetEnvIf Request_URI "^/download/bulletins/paratec/Technical(.|%[0-9A-Fa-f]{2})notice(.|%[0-9A-Fa-f]{2})01-2009(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/paratec/technical-notice-01-2009/
+SetEnvIf Request_URI "^/download/bulletins/paratec/LTA-PT-01-07(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/paratec/lta-pt-01-07/
 SetEnvIf Request_URI "^/download/bulletins/mars/SB(.|%[0-9A-Fa-f]{2})05-09-2023(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/mars/sb-05-09-2023/
 SetEnvIf Request_URI "^/download/bulletins/mars/SB(.|%[0-9A-Fa-f]{2})08-11-2019(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/mars/sb-08-11-2019/
 SetEnvIf Request_URI "^/download/bulletins/mars/SB(.|%[0-9A-Fa-f]{2})05-07-2019(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/mars/sb-05-07-2019/
@@ -751,6 +752,7 @@ SetEnvIf Request_URI "^/download/bulletins/para-phernalia/CW03-01(.|%[0-9A-Fa-f]
 SetEnvIf Request_URI "^/download/bulletins/paraflite/PFISB(.|%[0-9A-Fa-f]{2})8601(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/paraflite/pfisb-8601/
 SetEnvIf Request_URI "^/download/bulletins/paraflite/PFISB(.|%[0-9A-Fa-f]{2})9401(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/paraflite/pfisb-9401/
 SetEnvIf Request_URI "^/download/bulletins/paraflite/PFISB(.|%[0-9A-Fa-f]{2})1-02(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/paraflite/pfisb-1-02/
+SetEnvIf Request_URI "^/download/bulletins/airborne/SB(.|%[0-9A-Fa-f]{2})2026-0001(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/airborne-systems/sb-2026-0001/
 SetEnvIf Request_URI "^/download/bulletins/performance-designs/PD(.|%[0-9A-Fa-f]{2})SB(.|%[0-9A-Fa-f]{2})002(.|%[0-9A-Fa-f]{2})(.|%[0-9A-Fa-f]{2})RW(.|%[0-9A-Fa-f]{2})SB(.|%[0-9A-Fa-f]{2})230505(.|%[0-9A-Fa-f]{2})(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/performance-designs/pd-sb-002-rw-sb-230505/
 SetEnvIf Request_URI "^/download/bulletins/faa/AD-2022-24-04(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/faa/ad-2022-24-04/
 SetEnvIf Request_URI "^/download/bulletins/faa/AD-2022-07-05(.|%[0-9A-Fa-f]{2})pdf$" SMDOC=/bulletins/faa/ad-2022-07-05/

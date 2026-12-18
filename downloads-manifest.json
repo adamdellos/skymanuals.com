@@ -6,8 +6,8 @@
   },
   {
     "path": "download/The Tunnel Book.pdf",
-    "bytes": 7889778,
-    "modified": "2024-07-06"
+    "bytes": 66228036,
+    "modified": "2026-12-18"
   },
   {
     "path": "download/aad/Cypres 2 Expert 25.pdf",
@@ -366,8 +366,8 @@
   },
   {
     "path": "download/uspa/Demo Insurance.pdf",
-    "bytes": 1330862,
-    "modified": "2024-07-06"
+    "bytes": 221139,
+    "modified": "2026-12-18"
   },
   {
     "path": "download/uspa/Examiner and Evaluator Manual.pdf",
@@ -391,8 +391,8 @@
   },
   {
     "path": "download/uspa/Membership and Rating renewal Application.pdf",
-    "bytes": 514645,
-    "modified": "2024-07-06"
+    "bytes": 125689,
+    "modified": "2026-12-18"
   },
   {
     "path": "download/uspa/Proficiency Card AFF.pdf",
@@ -3713,5 +3713,15 @@
     "path": "download/aad/m2/Mirage Approved AAD List.pdf",
     "bytes": 241386,
     "modified": "2026-12-15"
+  },
+  {
+    "path": "download/bulletins/airborne/SB 2026-0001.pdf",
+    "bytes": 313983,
+    "modified": "2026-12-18"
+  },
+  {
+    "path": "download/bulletins/paratec/LTA-PT-01-07.pdf",
+    "bytes": 52685,
+    "modified": "2026-12-18"
   }
 ]

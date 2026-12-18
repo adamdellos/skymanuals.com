@@ -1,6 +1,6 @@
 {
  "source": "USPA Group Member Dropzone Locator (https://www.uspa.org/dzlocator)",
- "retrieved": "2026-12-09",
+ "retrieved": "2026-12-18",
  "dropzones": [
   {
    "name": "Alaska Skydive Center",
@@ -495,18 +495,6 @@
    "uspa_id": 248202
   },
   {
-   "name": "Skydive Sebastian",
-   "city": "Sebastian",
-   "state": "FL",
-   "lat": 27.81323,
-   "lng": -80.49558,
-   "website": "http://www.skydiveseb.com",
-   "website_ok": true,
-   "airport": "Sebastian Municipal Airport (X26)",
-   "training_center": true,
-   "uspa_id": 100549
-  },
-  {
    "name": "Skydive Space Center",
    "city": "Titusville",
    "state": "FL",
@@ -776,7 +764,7 @@
    "state": "KY",
    "lat": 37.686,
    "lng": -85.92503,
-   "website": "https://skydivekentucky.com/",
+   "website": "http://www.skydiveky.com",
    "website_ok": true,
    "airport": "Addington Field (EKX)",
    "training_center": true,
