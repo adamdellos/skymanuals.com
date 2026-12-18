@@ -236,6 +236,16 @@ exit;
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* suggestions under the search box */
+			#sugg{display:none;box-sizing:border-box;margin:-10px auto 18px;border:2px solid var(--bt1);border-radius:13px;background-color:var(--bg1);color:var(--tx1);font-family:Verdana,sans-serif;padding:8px 0;max-width:94vw;}
+			#sugg.show{display:block;}
+			#sugg .sh{margin:2px 16px 6px;font-size:13px;font-weight:bold;color:var(--tx2);}
+			#sugg .si{margin:0 16px 8px;font-size:14px;color:var(--tx1);}
+			#sugg .si.egg{font-family:caveat,cursive;font-size:22px;font-weight:bold;color:var(--tx1);margin:4px 16px 10px;}
+			#sugg a{display:block;padding:8px 16px;text-decoration:none;color:var(--tx1);border-top:1px solid var(--bt1);}
+			#sugg a:hover,#sugg a.on{background-color:var(--bt1);}
+			#sugg .st{display:block;font-size:16px;font-weight:bold;color:var(--lk1);}
+			#sugg .ss{display:block;font-size:13px;color:var(--tx2);margin-top:2px;}
 			/* while searching, the panels between the box and the results step aside */
 			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
 			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
@@ -282,6 +292,7 @@ exit;
 			#buttons{
 			gap:2.223vw;
 			}
+			#sugg{width:88.89vw;}
 			#search{
 			width:88.89vw;
 			margin-top:5.556vw;
@@ -368,6 +379,7 @@ exit;
 			#buttons{
 			gap:20px;
 			}
+			#sugg{width:800px;}
 			#search{
 			width:800px;
 			margin-top:40px;

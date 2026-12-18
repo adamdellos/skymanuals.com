@@ -230,6 +230,16 @@
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* suggestions under the search box */
+			#sugg{display:none;box-sizing:border-box;margin:-10px auto 18px;border:2px solid var(--bt1);border-radius:13px;background-color:var(--bg1);color:var(--tx1);font-family:Verdana,sans-serif;padding:8px 0;max-width:94vw;}
+			#sugg.show{display:block;}
+			#sugg .sh{margin:2px 16px 6px;font-size:13px;font-weight:bold;color:var(--tx2);}
+			#sugg .si{margin:0 16px 8px;font-size:14px;color:var(--tx1);}
+			#sugg .si.egg{font-family:caveat,cursive;font-size:22px;font-weight:bold;color:var(--tx1);margin:4px 16px 10px;}
+			#sugg a{display:block;padding:8px 16px;text-decoration:none;color:var(--tx1);border-top:1px solid var(--bt1);}
+			#sugg a:hover,#sugg a.on{background-color:var(--bt1);}
+			#sugg .st{display:block;font-size:16px;font-weight:bold;color:var(--lk1);}
+			#sugg .ss{display:block;font-size:13px;color:var(--tx2);margin-top:2px;}
 			/* while searching, the panels between the box and the results step aside */
 			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
 			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
@@ -276,6 +286,7 @@
 			#buttons{
 			gap:2.223vw;
 			}
+			#sugg{width:88.89vw;}
 			#search{
 			width:88.89vw;
 			margin-top:5.556vw;
@@ -362,6 +373,7 @@
 			#buttons{
 			gap:20px;
 			}
+			#sugg{width:800px;}
 			#search{
 			width:800px;
 			margin-top:40px;
@@ -465,7 +477,7 @@
 
 <p>Thinking about learning to skydive? Good. Here's the path most of us took, laid out plainly, with links to the official sources and the manuals that go with each step. Rules and prices change, so your dropzone and the current <a href="/manuals/uspa/skydiver-information-manual/">USPA Skydiver's Information Manual (SIM)</a> always have the final word.</p>
 
-<h2>1. Start with a tandem</h2>
+<h2 id="start-with-a-tandem">1. Start with a tandem</h2>
 <p>On a tandem you're harnessed to an instructor who handles the parachute, so all you have to do is show up and pay attention. It's the best way to find out whether you love this before you commit to a course.</p>
 <ul>
 <li><b>Altitude and freefall:</b> most dropzones exit between 9,000 and 14,500 feet, which gives roughly 30 to 60 seconds of freefall. Some offer higher "high-altitude" jumps for extra.</li>
@@ -475,7 +487,7 @@
 </ul>
 <p>If your dropzone offers Tandem Progression training (below), those training tandems count as the first steps of your student program, so they aren't wasted if you keep going.</p>
 
-<h2>2. Pick a training path</h2>
+<h2 id="pick-a-training-path">2. Pick a training path</h2>
 <p>USPA's Integrated Student Program (ISP) takes every student through the same eight categories of skills (A through H). What changes is how you get your first jumps:</p>
 <ul>
 <li><b>AFF (Accelerated Freefall), also called Harness Hold:</b> you jump solo from your first jump, with one or two instructors holding on in freefall until you're stable. Fastest route, usually about 15 planned jumps through the program.</li>
@@ -485,7 +497,7 @@
 <p>Ask your dropzone which methods it offers and what's included in the price. Source: <a href="/manuals/uspa/skydiver-information-manual/?page=9">SIM Chapter 1, Integrated Student Program</a>.</p>
 <p><b>Tip:</b> a few minutes in an indoor wind tunnel before AFF is time well spent. USPA has written about how <a href="https://www.uspa.org/Information/News/rating-corner-wind-tunnel-training-and-the-first-skydive" rel="noopener" target="_blank">tunnel training can help prepare for a first skydive</a>. Page 17 of <a href="/?q=tunnel">The Tunnel Book</a> in our library is a great place to start.</p>
 
-<h2>3. Earn your A license</h2>
+<h2 id="earn-your-a-license">3. Earn your A license</h2>
 <p>The A license is the goal: it means you can jump without an instructor, pack your own main parachute, and jump with other licensed skydivers. Under the 2026 SIM (<a href="/manuals/uspa/skydiver-information-manual/?page=119">Section 3-1</a>) you need:</p>
 <ul>
 <li><b>25 jumps</b></li>
@@ -499,7 +511,7 @@
 <h3>Does the A license expire?</h3>
 <p>No, it never needs renewing. But it's only valid while your <b>USPA membership is current</b>, so if your membership lapses you can't use it until you renew (<a href="https://www.uspa.org/members/licenses/license-faq" rel="noopener" target="_blank">USPA License FAQ</a>). And skills fade faster than paperwork: USPA recommends a supervised recurrency jump if an A-license holder hasn't jumped in 60 days.</p>
 
-<h2>4. After the A: B, C and D</h2>
+<h2 id="after-the-a-b-c-and-d">4. After the A: B, C and D</h2>
 <ul>
 <li><b>B license:</b> 50 jumps, 30 minutes of freefall, the B-License Canopy Proficiency Card and water landing training, plus accuracy and formation skills.</li>
 <li><b>C license:</b> 200 jumps and 60 minutes of freefall, plus more advanced requirements.</li>
@@ -507,7 +519,7 @@
 </ul>
 <p>Full details are in <a href="/manuals/uspa/skydiver-information-manual/?page=119">SIM Section 3-1</a>.</p>
 
-<h2>5. Gear: don't rush it</h2>
+<h2 id="gear-don-t-rush-it">5. Gear: don't rush it</h2>
 <p>Most of us jump student gear for a while, and that's smart. When you're ready to buy:</p>
 <ul>
 <li><b>Canopy size matters more than anything.</b> The 2026 SIM has a minimum canopy size chart by jump number and weight; for jumpers with 0 to 25 jumps it ranges from about 190 to 280 square feet. When you downsize, go one size at a time and change size or design, not both. See USPA's <a href="https://www.uspa.org/downsize" rel="noopener" target="_blank">downsizing guidance</a>.</li>
@@ -516,7 +528,7 @@
 <li><b>Reserve repacks:</b> by FAA rule, your reserve must be repacked by a certificated rigger every <b>180 days</b> (<a href="https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-105/subpart-C/section-105.43" rel="noopener" target="_blank">14 CFR 105.43</a>).</li>
 </ul>
 
-<h2>6. The manuals worth reading, in order</h2>
+<h2 id="the-manuals-worth-reading-in-order">6. The manuals worth reading, in order</h2>
 <ol>
 <li><b>Before or during your first course:</b> the <a href="/?q=information">Skydiver's Information Manual</a>, especially Section 4 (student training) and Section 5 (emergency procedures).</li>
 <li><b>Before AFF:</b> <a href="/?q=tunnel">The Tunnel Book</a> for body position.</li>
@@ -524,10 +536,10 @@
 <li><b>When you buy gear:</b> the manuals for your container, canopy, AAD and altimeter, plus the manufacturers' service bulletins, all linked in our <a href="/">library</a>.</li>
 </ol>
 
-<h2>7. Find a dropzone</h2>
+<h2 id="find-a-dropzone">7. Find a dropzone</h2>
 <p>Use our <a href="/dropzones/">map of USPA Group Member dropzones</a> to find one near you. Group Members agree to follow USPA's Basic Safety Requirements, which is a good baseline for where to learn.</p>
 
-<h2>Other things people ask</h2>
+<h2 id="other-things-people-ask">Other things people ask</h2>
 <ul>
 <li><b>How old do I have to be?</b> For tandems, 18 in the US. For solo student training, USPA's minimum age now follows local law on who can sign a binding waiver, which in practice means 18 at most dropzones. See <a href="https://www.uspa.org/about-uspa/uspa-news/minimum-age-to-skydive" rel="noopener" target="_blank">USPA's minimum age update</a>.</li>
 <li><b>Do I need a medical?</b> No FAA medical is required. USPA requires students to have an FAA or DOT medical, a doctor's fitness certificate, or to agree to USPA's medical statement. Your dropzone will walk you through it.</li>

@@ -230,6 +230,16 @@
 			outline:none;
 			}
 			#search.hidden{display:none;}
+			/* suggestions under the search box */
+			#sugg{display:none;box-sizing:border-box;margin:-10px auto 18px;border:2px solid var(--bt1);border-radius:13px;background-color:var(--bg1);color:var(--tx1);font-family:Verdana,sans-serif;padding:8px 0;max-width:94vw;}
+			#sugg.show{display:block;}
+			#sugg .sh{margin:2px 16px 6px;font-size:13px;font-weight:bold;color:var(--tx2);}
+			#sugg .si{margin:0 16px 8px;font-size:14px;color:var(--tx1);}
+			#sugg .si.egg{font-family:caveat,cursive;font-size:22px;font-weight:bold;color:var(--tx1);margin:4px 16px 10px;}
+			#sugg a{display:block;padding:8px 16px;text-decoration:none;color:var(--tx1);border-top:1px solid var(--bt1);}
+			#sugg a:hover,#sugg a.on{background-color:var(--bt1);}
+			#sugg .st{display:block;font-size:16px;font-weight:bold;color:var(--lk1);}
+			#sugg .ss{display:block;font-size:13px;color:var(--tx2);margin-top:2px;}
 			/* while searching, the panels between the box and the results step aside */
 			body.searching #messagebox,body.searching #updates,body.searching #myrig,body.searching #rigpick,body.searching #buttons{display:none !important;}
 			#searching-note{display:none;text-align:center;font-family:Verdana,sans-serif;font-size:15px;color:var(--tx1);margin:0 auto 14px;}
@@ -276,6 +286,7 @@
 			#buttons{
 			gap:2.223vw;
 			}
+			#sugg{width:88.89vw;}
 			#search{
 			width:88.89vw;
 			margin-top:5.556vw;
@@ -362,6 +373,7 @@
 			#buttons{
 			gap:20px;
 			}
+			#sugg{width:800px;}
 			#search{
 			width:800px;
 			margin-top:40px;
@@ -1118,7 +1130,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		#dz-map{height:60vh;min-height:360px;border-radius:12px;margin-bottom:12px;z-index:0;}
 		.dz-state h2{font-size:30px;}
 		.dz-state ul,.dz-list{list-style:none;padding-left:0;}
-		.dz-row{margin-bottom:10px;}
+		.dz-row{margin-bottom:10px;scroll-margin-top:80px;}
+		.dz-row:target{outline:3px solid #0073e5;outline-offset:6px;border-radius:6px;}
 		.dz-list .dz-row{margin-bottom:18px;}
 		.dz-list h2{font-size:24px;margin-bottom:2px;}
 		.dz-states{columns:3 160px;list-style:none;padding-left:0;}
@@ -1155,7 +1168,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <span id="dz-count" class="meta"></span>
 </div>
 <div id="dz-map" tabindex="0" aria-label="Map of dropzones"></div>
-<ul class="dz-list"><li class="dz-row" data-i="0" data-state="WA" data-search="kapowsin air sports shelton sanderson field (shn)"><h2><a href="#dz-map" class="dz-show">Kapowsin Air Sports</a></h2> <span class="dz-tc">USPA Training Center</span><span class="meta">Shelton, Washington · Sanderson Field (SHN)</span> · <a href="http://www.skydivekapowsin.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.23356,-123.14756" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=kapowsin-air-sports-wa">winds aloft</a></li><li class="dz-row" data-i="1" data-state="WA" data-search="rattlesnake mountain skydiving prosser prosser airport"><h2><a href="#dz-map" class="dz-show">Rattlesnake Mountain Skydiving</a></h2><span class="meta">Prosser, Washington · Prosser Airport</span> · <a href="http://www.rattlesnakemountainskydiving.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=46.21311,-119.79077" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=rattlesnake-mountain-skydiving-wa">winds aloft</a></li><li class="dz-row" data-i="2" data-state="WA" data-search="skydive chelan chelan lake chelan airport (s10)"><h2><a href="#dz-map" class="dz-show">Skydive Chelan</a></h2><span class="meta">Chelan, Washington · Lake Chelan Airport (S10)</span> · <a href="http://www.skydivechelan.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.86281,-119.9459" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-chelan-wa">winds aloft</a></li><li class="dz-row" data-i="3" data-state="WA" data-search="skydive snohomish snohomish harvey field"><h2><a href="#dz-map" class="dz-show">Skydive Snohomish</a></h2><span class="meta">Snohomish, Washington · Harvey Field</span> · <a href="http://www.skydivesnohomish.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.90487,-122.10275" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-snohomish-wa">winds aloft</a></li><li class="dz-row" data-i="4" data-state="WA" data-search="skydive toledo toledo ed carlson memorial field/winlock airport (tdo)"><h2><a href="#dz-map" class="dz-show">Skydive Toledo</a></h2><span class="meta">Toledo, Washington · Ed Carlson Memorial Field/Winlock Airport (TDO)</span> · <a href="http://www.skydivetoledo.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=46.47717,-122.80648" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-toledo-wa">winds aloft</a></li><li class="dz-row" data-i="5" data-state="WA" data-search="skydive west plains ritzville ritzville aero recreation"><h2><a href="#dz-map" class="dz-show">Skydive West Plains</a></h2> <span class="dz-tc">USPA Training Center</span><span class="meta">Ritzville, Washington · Ritzville Aero Recreation</span> · <a href="http://skydivewestplains.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.16056,-118.29028" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-west-plains-wa">winds aloft</a></li></ul>
+<ul class="dz-list"><li class="dz-row" id="dz-kapowsin-air-sports-wa" data-i="0" data-state="WA" data-search="kapowsin air sports shelton sanderson field (shn)"><h2><a href="#dz-map" class="dz-show">Kapowsin Air Sports</a></h2> <span class="dz-tc">USPA Training Center</span><span class="meta">Shelton, Washington · Sanderson Field (SHN)</span> · <a href="http://www.skydivekapowsin.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.23356,-123.14756" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=kapowsin-air-sports-wa">winds aloft</a></li><li class="dz-row" id="dz-rattlesnake-mountain-skydiving-wa" data-i="1" data-state="WA" data-search="rattlesnake mountain skydiving prosser prosser airport"><h2><a href="#dz-map" class="dz-show">Rattlesnake Mountain Skydiving</a></h2><span class="meta">Prosser, Washington · Prosser Airport</span> · <a href="http://www.rattlesnakemountainskydiving.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=46.21311,-119.79077" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=rattlesnake-mountain-skydiving-wa">winds aloft</a></li><li class="dz-row" id="dz-skydive-chelan-wa" data-i="2" data-state="WA" data-search="skydive chelan chelan lake chelan airport (s10)"><h2><a href="#dz-map" class="dz-show">Skydive Chelan</a></h2><span class="meta">Chelan, Washington · Lake Chelan Airport (S10)</span> · <a href="http://www.skydivechelan.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.86281,-119.9459" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-chelan-wa">winds aloft</a></li><li class="dz-row" id="dz-skydive-snohomish-wa" data-i="3" data-state="WA" data-search="skydive snohomish snohomish harvey field"><h2><a href="#dz-map" class="dz-show">Skydive Snohomish</a></h2><span class="meta">Snohomish, Washington · Harvey Field</span> · <a href="http://www.skydivesnohomish.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.90487,-122.10275" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-snohomish-wa">winds aloft</a></li><li class="dz-row" id="dz-skydive-toledo-wa" data-i="4" data-state="WA" data-search="skydive toledo toledo ed carlson memorial field/winlock airport (tdo)"><h2><a href="#dz-map" class="dz-show">Skydive Toledo</a></h2><span class="meta">Toledo, Washington · Ed Carlson Memorial Field/Winlock Airport (TDO)</span> · <a href="http://www.skydivetoledo.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=46.47717,-122.80648" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-toledo-wa">winds aloft</a></li><li class="dz-row" id="dz-skydive-west-plains-wa" data-i="5" data-state="WA" data-search="skydive west plains ritzville ritzville aero recreation"><h2><a href="#dz-map" class="dz-show">Skydive West Plains</a></h2> <span class="dz-tc">USPA Training Center</span><span class="meta">Ritzville, Washington · Ritzville Aero Recreation</span> · <a href="http://skydivewestplains.com" rel="noopener" target="_blank">website</a> · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=47.16056,-118.29028" rel="noopener" target="_blank" class="dz-dir">directions</a> · <a href="/winds/?dz=skydive-west-plains-wa">winds aloft</a></li></ul>
 <h2>Before your first jump in Washington</h2>
 <p>New to skydiving? Our <a href="/start/">Start Skydiving guide</a> covers your first tandem, the training paths to a USPA A license, what it costs and what gear to buy later. Every licensed skydiver should know the <a href="/manuals/uspa/skydiver-information-manual/">Skydiver's Information Manual</a>, and you can find gear manuals for most rigs and AADs in our <a href="/">free manual library</a>.</p>
 <p class="sources">Source: <a href="https://www.uspa.org/dzlocator" rel="noopener" target="_blank">USPA Group Member Dropzone Locator</a>, retrieved December 9, 2026, plus 1 dropzone we added from its own website. Always confirm details with the dropzone before you go. Know of a change or a dropzone we missed? <a href="/suggest/?topic=other&amp;from=/dropzones/">Tell us</a>.</p>
