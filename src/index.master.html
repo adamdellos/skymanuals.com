@@ -261,6 +261,7 @@
 			#sugg.show{display:block;}
 			#sugg .sh{margin:2px 16px 6px;font-size:13px;font-weight:bold;color:var(--tx2);}
 			#sugg .si{margin:0 16px 8px;font-size:14px;color:var(--tx1);}
+			#sugg .si.egg{font-family:caveat,cursive;font-size:22px;font-weight:bold;color:var(--tx1);margin:4px 16px 10px;}
 			#sugg a{display:block;padding:8px 16px;text-decoration:none;color:var(--tx1);border-top:1px solid var(--bt1);}
 			#sugg a:hover,#sugg a.on{background-color:var(--bt1);}
 			#sugg .st{display:block;font-size:16px;font-weight:bold;color:var(--lk1);}
@@ -493,7 +494,7 @@
 <!-- NAV -->
 </header>
 
-<input type="search" id="search" class="hidden" placeholder="Search manuals, e.g. Vector, CYPRES, SIM" aria-label="Search manuals" autocomplete="off">
+<input type="search" id="search" class="hidden" placeholder="Search manuals, dropzones, winds and more" aria-label="Search manuals, dropzones and more" autocomplete="off">
 <p id="searching-note" role="status">Showing manuals that match your search. <button type="button" id="search-clear">Clear search</button></p>
 
 <section id="messagebox">
@@ -583,12 +584,12 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 		}
 		// the ways to read what was typed: as typed, and as each shorthand it spells out (SIM -> Skydiver Information Manual)
 		function sAlts(q){
-			var n=sNorm(q),alts=[{w:n?n.split(" "):[],b:0}],hint="";
-			var A=SD?SD.a:null; if(!A||!n)return {alts:alts,hint:hint};
+			var n=sNorm(q),alts=[{w:n?n.split(" "):[],b:0}],hint="",egg=false;
+			var A=SD?SD.a:null; if(!A||!n)return {alts:alts,hint:hint,egg:egg};
 			var hit=A[n]||A[n.replace(/ /g,"")];
-			if(hit){hit.to.forEach(function(p){alts.push({w:sNorm(p).split(" "),b:40});});hint=hit.hint||"";}
+			if(hit){hit.to.forEach(function(p){alts.push({w:sNorm(p).split(" "),b:40});});hint=hit.hint||"";egg=!!hit.egg;}
 			else{var ws=n.split(" ");ws.forEach(function(w,i){var h=A[w];if(h&&ws.length>1)h.to.forEach(function(p){var c=ws.slice();c.splice(i,1,sNorm(p));alts.push({w:c.join(" ").split(" "),b:10});});});}
-			return {alts:alts,hint:hint};
+			return {alts:alts,hint:hint,egg:egg};
 		}
 		function sNear(a,b){ // one typo: a letter wrong, missing or extra
 			if(Math.abs(a.length-b.length)>1)return false; var i=0,j=0,e=0;
@@ -619,22 +620,28 @@ Additionally, read the entire </span><a href="download/uspa/Skydiver Information
 			});
 			// typo matches only when nothing matches as typed
 			var ex=best.filter(function(b){return !b[2];});
-			if(ex.length)best=ex;
+			if(ex.length||R.egg)best=ex;
 			best.sort(function(a,b){return (a[2]-b[2])||(b[0]-a[0]);});
 			var kind={m:"Manual",b:"Bulletin",k:"Maker",t:"",s:"State",z:"Dropzone",p:"Section"},h="";
 			best.slice(0,8).forEach(function(b,i){
 				var x=SD.d[b[1]];
 				h+='<a role="option" id="sugg-'+i+'" href="'+x[1]+'"><span class="st"></span><span class="ss"></span></a>';
 			});
-			box.innerHTML=best.length?'<p class="sh">Suggested based on what you typed</p>'+(R.hint?'<p class="si"></p>':'')+'<div class="sl" role="listbox">'+h+'</div>':"";
+			box.innerHTML=(best.length||R.egg)?(best.length?'<p class="sh">Suggested based on what you typed</p>':'')+(R.hint?'<p class="si'+(R.egg?' egg':'')+'"></p>':'')+'<div class="sl" role="listbox">'+h+'</div>':"";
 			if(R.hint)box.querySelector(".si").textContent=R.hint;
 			best.slice(0,8).forEach(function(b,i){var x=SD.d[b[1]],a=document.getElementById("sugg-"+i);a.querySelector(".st").textContent=x[0];a.querySelector(".ss").textContent=[x[2],kind[x[3]]].filter(Boolean).join(" \u00b7 ");});
-			box.classList.toggle("show",!!best.length); sAct=-1;
+			box.classList.toggle("show",!!(best.length||R.egg)); sAct=-1;
 		}
 		var sAct=-1;
 		var sBox=document.createElement("div"); sBox.id="sugg"; sBox.setAttribute("aria-live","polite"); search.parentNode.insertBefore(sBox,search.nextSibling);
 		search.setAttribute("aria-controls","sugg");
 		search.addEventListener("focus",sLoad);
+		// the placeholder shows what the search can do, one example at a time, until someone types
+		(function(){
+			var tips=["Search manuals, dropzones, winds and more","Try: SIM","Try: Skydive Phoenix","Try: sigma owner","Try: Arizona","Try: javlin (typos are fine)","Try: AAD","Try: exit order"],i=0;
+			var t=setInterval(function(){ if(search.value||document.activeElement===search)return; i=(i+1)%tips.length; search.setAttribute("placeholder",tips[i]); },2600);
+			search.addEventListener("input",function(){ if(search.value){clearInterval(t);search.setAttribute("placeholder",tips[0]);} });
+		})();
 		search.addEventListener("keydown",function(e){
 			var it=sBox.querySelectorAll("a[role=option]"); if(!it.length)return;
 			if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault(); sAct=(sAct+(e.key==="ArrowDown"?1:-1)+it.length+1)%(it.length+1)-0; if(sAct===it.length)sAct=-1;
