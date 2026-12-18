@@ -401,6 +401,37 @@ ROLES = [
 ]
 
 
+# Typing a role ("instructor", "dzo", "rigger"...) in search shows that role's menu as one short group, so a
+# broad word gives the pages that role uses most instead of whichever titles happen to contain the word.
+ROLE_WORDS = {
+    "Jumper": ["jumper", "jumpers", "fun jumper", "fun jumpers", "skydiver", "skydivers", "licensed jumper"],
+    "Instructor": ["instructor", "instructors", "aff instructor", "aff i", "affi", "tandem instructor", "ti", "coach", "coaches", "instruction"],
+    "Examiner": ["examiner", "examiners", "evaluator", "evaluators", "course director"],
+    "Rigger": ["rigger", "riggers", "senior rigger", "master rigger", "rigging", "loft"],
+    "Pilot": ["pilot", "pilots", "jump pilot", "jump pilots"],
+    "DZO": ["dzo", "dzos", "dz owner", "dropzone owner", "drop zone owner", "dz operator", "dropzone operator", "manifest"],
+    "S&TA": ["s&ta", "sta", "stas", "s ta", "safety and training advisor", "safety advisor"],
+    "Demo": ["demo", "demos", "demo jump", "demo jumps", "demo jumper", "demo jumpers", "demo team", "pro rating"],
+}
+
+
+def _search_roles():
+    import unicodedata
+    def n(t):
+        t = unicodedata.normalize("NFD", t.lower())
+        t = re.sub(r"[\u0300-\u036f]", "", t)
+        t = re.sub(r"[.'\u2019&]", "", t)
+        return re.sub(r"[^a-z0-9]+", " ", t).strip()
+    groups, words = [], {}
+    for name, links in ROLES:
+        who = {"DZO": "DZOs", "S&TA": "S&TAs", "Demo": "demo jumpers"}.get(name, name.lower() + "s")
+        assert name in ROLE_WORDS, name
+        for w in ROLE_WORDS[name]:
+            words[n(w)] = len(groups)
+        groups.append({"t": f"For {who}", "l": [[t, u] for u, t in links]})
+    return {"w": words, "g": groups}
+
+
 def roles_nav():
     out = []
     for name, links in ROLES:
@@ -2400,7 +2431,8 @@ if HAS_SB:
                   " ".join(filter(None, [d.get("maker", ""), d.get("group", ""), d.get("category", "")]))] for d in DOCS.values()]
                 + [[m["full"], f"/manuals/{s}/", "All manuals and bulletins", "k", m["name"]] for s, m in MAKERS.items()]
                 + _tools + SEARCH_PLACES + SEARCH_SECTIONS,
-           "a": _alias}
+           "a": _alias,
+           "r": _search_roles()}
     write("manuals/search.json", json.dumps(_sd, ensure_ascii=False, separators=(",", ":")))
     _redir = (f'<script nonce="{NONCE}">(function(){{var M=' + json.dumps(_map, ensure_ascii=False).replace("</", "<\\/")
               + ';var q=new URLSearchParams(location.search),k=q.get("file")||"",u=Object.prototype.hasOwnProperty.call(M,k)&&M[k];if(u){var p=q.get("page");location.replace(u+(p?"?page="+encodeURIComponent(p):"")+location.hash);}})();</script>')

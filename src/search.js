@@ -53,18 +53,35 @@ window.SMS = (function () {
 		return { best: best.slice(0, 8), R: R };
 	}
 	var KIND = { m: "Manual", b: "Bulletin", k: "Maker", t: "", s: "State", z: "Dropzone", p: "Section" };
+	function role(q) { // "instructor", "dzo", "rigger"...: that role's menu (built from ROLES in src/build.py)
+		var n = norm(q), R = SD && SD.r; if (!R || !n) return null;
+		var i = R.w.hasOwnProperty(n) ? R.w[n] : (R.w.hasOwnProperty(n.replace(/ /g, "")) ? R.w[n.replace(/ /g, "")] : -1);
+		return i > -1 ? R.g[i] : null;
+	}
 	function render(b) {
 		var box = b.box, q = b.input.value, pre = b.box.id;
 		b.act = -1; b.input.removeAttribute("aria-activedescendant");
 		if (!norm(q)) { box.innerHTML = ""; box.classList.remove("show"); return; }
 		if (!SD) { load(); return; }
-		var r = rank(q), best = r.best, R = r.R, h = "";
-		best.forEach(function (x, i) { h += '<a role="option" id="' + pre + '-' + i + '" href="' + SD.d[x[1]][1] + '"><span class="st"></span><span class="ss"></span></a>'; });
-		var any = best.length || R.egg;
-		box.innerHTML = any ? (best.length ? '<p class="sh">Suggested based on what you typed</p>' : '') + (R.hint ? '<p class="si' + (R.egg ? ' egg' : '') + '"></p>' : '') + '<div class="sl" role="listbox">' + h + '</div>'
-			: (b.empty ? '<p class="sh">' + b.empty + '</p>' : "");
-		if (R.hint) box.querySelector(".si").textContent = R.hint;
-		best.forEach(function (x, i) { var d = SD.d[x[1]], a = document.getElementById(pre + "-" + i); a.querySelector(".st").textContent = d[0]; a.querySelector(".ss").textContent = [d[2], KIND[d[3]]].filter(Boolean).join(" \u00b7 "); });
+		var r = rank(q), best = r.best, R = r.R, G = role(q), rows = [], h = "", n = 0;
+		// a role word shows that role's short list first, then a few pages whose titles match
+		if (G) {
+			var seen = {}; G.l.forEach(function (x) { seen[x[1]] = 1; rows.push({ t: x[0], u: x[1], s: /^https?:/.test(x[1]) ? "Opens uspa.org" : "" }); });
+			best = best.filter(function (x) { return !seen[SD.d[x[1]][1]]; }).slice(0, 4);
+		}
+		var more = best.map(function (x) { var d = SD.d[x[1]]; return { t: d[0], u: d[1], s: [d[2], KIND[d[3]]].filter(Boolean).join(" \u00b7 ") }; });
+		function list(items) {
+			var o = ""; items.forEach(function (x) { x.id = pre + "-" + (n++); o += '<a role="option" id="' + x.id + '" href="' + x.u + '"' + (/^https?:/.test(x.u) ? ' target="_blank" rel="noopener"' : '') + '><span class="st"></span><span class="ss"></span></a>'; });
+			return '<div class="sl" role="listbox">' + o + '</div>';
+		}
+		var any = rows.length || more.length || R.egg;
+		if (rows.length) h += '<p class="sh"></p>' + list(rows);
+		if (more.length) h += '<p class="sh">' + (rows.length ? 'Also matching what you typed' : 'Suggested based on what you typed') + '</p>' + (R.hint && !rows.length ? '<p class="si' + (R.egg ? ' egg' : '') + '"></p>' : '') + list(more);
+		else if (R.hint && !rows.length) h += '<p class="si' + (R.egg ? ' egg' : '') + '"></p>';
+		box.innerHTML = any ? h : (b.empty ? '<p class="sh">' + b.empty + '</p>' : "");
+		if (rows.length) box.querySelector(".sh").textContent = G.t;
+		if (R.hint && !rows.length) box.querySelector(".si").textContent = R.hint;
+		rows.concat(more).forEach(function (x) { var a = document.getElementById(x.id); a.querySelector(".st").textContent = x.t; a.querySelector(".ss").textContent = x.s; if (!x.s) a.querySelector(".ss").remove(); });
 		box.classList.toggle("show", !!(any || b.empty));
 	}
 	var TIPS = ["Search manuals, dropzones, winds and more", "Try: SIM", "Try: Skydive Phoenix", "Try: sigma owner", "Try: Arizona", "Try: javlin (typos are fine)", "Try: AAD", "Try: exit order"];
@@ -89,7 +106,7 @@ window.SMS = (function () {
 				if (b.act > -1) input.setAttribute("aria-activedescendant", it[b.act].id); else input.removeAttribute("aria-activedescendant");
 			}
 			else if (e.key === "Enter") {
-				if (b.act > -1 && it[b.act]) { e.preventDefault(); location.href = it[b.act].getAttribute("href"); }
+				if (b.act > -1 && it[b.act]) { e.preventDefault(); it[b.act].click(); }
 				else if (opts.enter && norm(input.value)) { e.preventDefault(); opts.enter(input.value, it); }
 			}
 			else if (e.key === "Escape") { box.classList.remove("show"); if (opts.escape) opts.escape(); }
@@ -111,7 +128,7 @@ window.SMS = (function () {
 		function close() { p.hidden = true; if (btn) { btn.setAttribute("aria-expanded", "false"); btn.focus(); } }
 		attach(input, p.querySelector("#hsugg"), {
 			empty: "Nothing matches yet. Press Enter to search the manuals list.",
-			enter: function (q, it) { location.href = it.length ? it[0].getAttribute("href") : "/?q=" + encodeURIComponent(q); },
+			enter: function (q, it) { if (it.length) it[0].click(); else location.href = "/?q=" + encodeURIComponent(q); },
 			escape: function () { if (!input.value) close(); }
 		});
 		p.querySelector(".hs-x").addEventListener("click", close);
