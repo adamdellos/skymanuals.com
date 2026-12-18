@@ -19,6 +19,9 @@ function sg_db() {
         id INTEGER PRIMARY KEY, created TEXT NOT NULL, topic TEXT NOT NULL, message TEXT NOT NULL,
         name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', page TEXT NOT NULL DEFAULT '',
         status TEXT NOT NULL DEFAULT 'new', updated TEXT)");
+    // when a "done, it's live" note went to the person (empty: never), so it is sent at most once
+    $cols = array_column($db->query('PRAGMA table_info(suggestions)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('emailed', $cols, true)) $db->exec("ALTER TABLE suggestions ADD COLUMN emailed TEXT NOT NULL DEFAULT ''");
     return $db;
 }
 
@@ -64,7 +67,33 @@ function sg_list($limit = 200) {
     return $st->fetchAll(PDO::FETCH_ASSOC);
 }
 
+// The note to someone whose suggestion is now on the site. Returns [subject, text, html].
+function sg_done_mail($g) {
+    $hi = 'Hi ' . ($g['name'] !== '' ? $g['name'] : 'there') . ',';
+    $q = trim($g['message']);
+    if (mb_strlen($q) > 400) $q = rtrim(mb_substr($q, 0, 400)) . '...';
+    $p1 = 'Thanks for taking the time to send in your suggestion for SkyManuals.com. It is done and live on the site now.';
+    $p2 = 'Every suggestion gets read, and this site gets better because people like you speak up. If you spot anything else, or have another idea, just reply to this email.';
+    $text = $hi . "\n\n" . $p1 . "\n\nYou wrote:\n\"" . $q . "\"\n\n" . $p2 . "\n\nBlue skies,\nSkyManuals.com\n" . RM_SITE . "/";
+    $html = rm_html_wrap('Your suggestion is live', '<p>' . rm_h($hi) . '</p><p>' . rm_h($p1) . '</p>'
+          . '<p style="margin:0 0 4px;">You wrote:</p><blockquote style="margin:0 0 16px;padding:8px 12px;border-left:3px solid #ccc;color:#555;">' . nl2br(rm_h($q)) . '</blockquote>'
+          . '<p>' . rm_h($p2) . '</p><p>Blue skies,<br>SkyManuals.com<br><a href="' . RM_SITE . '/">' . rm_h(preg_replace('#^https://#', '', RM_SITE)) . '</a></p>');
+    return ['Your SkyManuals.com suggestion is live', $text, $html];
+}
+
 function sg_set($id, $status) {
+    if ($status === 'done_mail') {
+        // mark done and tell the person, once; only the live site sends, and only to an address they gave
+        $st = sg_db()->prepare('SELECT * FROM suggestions WHERE id = ?'); $st->execute([(int)$id]); $g = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$g) return;
+        sg_set($id, 'done');
+        if ($g['email'] === '' || $g['emailed'] !== '' || !filter_var($g['email'], FILTER_VALIDATE_EMAIL)) return;
+        if (RM_SITE !== 'https://www.skymanuals.com') return;
+        [$subj, $text, $html] = sg_done_mail($g);
+        if (@rm_mail($g['email'], $subj, $text, $html, null, ['reply_to' => SG_TO]))
+            sg_db()->prepare('UPDATE suggestions SET emailed = ? WHERE id = ?')->execute([gmdate('c'), (int)$id]);
+        return;
+    }
     if ($status === 'delete') { sg_db()->prepare('DELETE FROM suggestions WHERE id = ?')->execute([(int)$id]); return; }
     if (!in_array($status, ['new', 'done'], true)) return;
     sg_db()->prepare('UPDATE suggestions SET status = ?, updated = ? WHERE id = ?')->execute([$status, gmdate('c'), (int)$id]);

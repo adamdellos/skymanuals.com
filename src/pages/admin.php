@@ -284,9 +284,9 @@ code{font-size:12px;}
 <?php foreach ($sgList ?: [] as $g): ?>
 <tr><td><?= h(date('M j, Y g:i a', strtotime($g['created']))) ?></td><td><?= h(SG_TOPICS[$g['topic']] ?? $g['topic']) ?><?= $g['page'] !== '' ? '<br><span class="meta">from ' . h($g['page']) . '</span>' : '' ?></td>
 <td><?= nl2br(h($g['message'])) ?></td><td><?= h($g['name'] !== '' ? $g['name'] : 'No name') ?><?= $g['email'] !== '' ? '<br><a href="mailto:' . h($g['email']) . '?subject=' . rawurlencode('Your SkyManuals.com suggestion') . '">' . h($g['email']) . '</a>' : '<br><span class="meta">no email</span>' ?></td>
-<td><?= $g['status'] === 'new' ? '<span class="warn">New</span>' : '<span class="ok">Done</span>' ?></td>
+<td><?= $g['status'] === 'new' ? '<span class="warn">New</span>' : '<span class="ok">Done</span>' ?><?= ($g['emailed'] ?? '') !== '' ? '<br><span class="meta">emailed ' . h(date('M j', strtotime($g['emailed']))) . '</span>' : '' ?></td>
 <td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="sid" value="<?= (int)$g['id'] ?>">
-<?php if ($g['status'] === 'new'): ?><button name="sg" value="done">Mark done</button><?php else: ?><button name="sg" value="new">Reopen</button><?php endif; ?> <button name="sg" value="delete">Delete</button></form></td></tr>
+<?php if ($g['status'] === 'new'): ?><button name="sg" value="done">Mark done</button><?php if ($g['email'] !== '' && ($g['emailed'] ?? '') === ''): ?> <button name="sg" value="done_mail" title="Marks it done and emails them once that it is live">Done, email them</button><?php endif; ?><?php else: ?><button name="sg" value="new">Reopen</button><?php endif; ?> <button name="sg" value="delete">Delete</button></form></td></tr>
 <?php endforeach; if ($sgList === null) echo '<tr><td colspan="6" class="meta">The suggestion form is not installed on this server yet.</td></tr>'; elseif (!$sgList) echo '<tr><td colspan="6" class="meta">No suggestions yet.</td></tr>'; ?>
 </table></div>
 
