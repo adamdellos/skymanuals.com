@@ -1,0 +1,291 @@
+{
+  "_about": "Shorthand people type in the search box. Each key (lowercase, no periods) also finds the titles in 'to'; 'hint' shows above the suggestions. Keys of more than one word are fine (\"ac 105\"). Only point at documents the library has. Easter eggs have \"egg\": true; their hint shows in a playful style even when nothing else matches.",
+  "aliases": {
+    "sim": {
+      "to": [
+        "skydiver information manual"
+      ],
+      "hint": "SIM = Skydiver Information Manual"
+    },
+    "irm": {
+      "to": [
+        "instructional rating manual"
+      ],
+      "hint": "IRM = Instructional Rating Manual"
+    },
+    "bsr": {
+      "to": [
+        "skydiver information manual"
+      ],
+      "hint": "The Basic Safety Requirements (BSRs) are in the SIM, Section 2"
+    },
+    "bsrs": {
+      "to": [
+        "skydiver information manual"
+      ],
+      "hint": "The Basic Safety Requirements (BSRs) are in the SIM, Section 2"
+    },
+    "isp": {
+      "to": [
+        "skydiver information manual",
+        "proficiency card"
+      ],
+      "hint": "The Integrated Student Program (ISP) is in the SIM, Section 4"
+    },
+    "gm": {
+      "to": [
+        "governance manual"
+      ],
+      "hint": "GM = USPA Governance Manual"
+    },
+    "scm": {
+      "to": [
+        "skydivers competition manual"
+      ],
+      "hint": "SCM = Skydivers Competition Manual"
+    },
+    "eem": {
+      "to": [
+        "examiner and evaluator manual"
+      ],
+      "hint": "Examiner and Evaluator Manual"
+    },
+    "sta": {
+      "to": [
+        "sta handbook"
+      ],
+      "hint": "S&TA = Safety and Training Advisor"
+    },
+    "prh": {
+      "to": [
+        "parachute rigger handbook"
+      ],
+      "hint": "FAA Parachute Rigger Handbook"
+    },
+    "rigger handbook": {
+      "to": [
+        "parachute rigger handbook"
+      ]
+    },
+    "ac 105": {
+      "to": [
+        "faa ac 105 2e"
+      ],
+      "hint": "FAA Advisory Circular 105-2E, Sport Parachuting"
+    },
+    "ac105": {
+      "to": [
+        "faa ac 105 2e"
+      ],
+      "hint": "FAA Advisory Circular 105-2E, Sport Parachuting"
+    },
+    "aad": {
+      "to": [
+        "cypres",
+        "vigil",
+        "mars",
+        "m2",
+        "aad"
+      ],
+      "hint": "AAD = automatic activation device"
+    },
+    "aads": {
+      "to": [
+        "cypres",
+        "vigil",
+        "mars",
+        "m2",
+        "aad"
+      ],
+      "hint": "AAD = automatic activation device"
+    },
+    "pc": {
+      "to": [
+        "pilot chute"
+      ],
+      "hint": "PC = pilot chute"
+    },
+    "pd": {
+      "to": [
+        "performance designs"
+      ],
+      "hint": "PD = Performance Designs"
+    },
+    "ri": {
+      "to": [
+        "rigging innovations"
+      ],
+      "hint": "RI = Rigging Innovations"
+    },
+    "fds": {
+      "to": [
+        "freefall data systems"
+      ],
+      "hint": "FDS = Freefall Data Systems"
+    },
+    "nz": {
+      "to": [
+        "nz aerosports",
+        "icarus",
+        "jyro"
+      ],
+      "hint": "NZ Aerosports is now JYRO and Icarus Canopies"
+    },
+    "nza": {
+      "to": [
+        "nz aerosports",
+        "icarus",
+        "jyro"
+      ],
+      "hint": "NZ Aerosports is now JYRO and Icarus Canopies"
+    },
+    "sb": {
+      "to": [
+        "bulletin"
+      ],
+      "hint": "SB = service bulletin"
+    },
+    "sbs": {
+      "to": [
+        "bulletin"
+      ],
+      "hint": "SB = service bulletin"
+    },
+    "psb": {
+      "to": [
+        "psb",
+        "bulletin"
+      ],
+      "hint": "PSB = product service bulletin"
+    },
+    "ad": {
+      "to": [
+        "airworthiness directive",
+        "bulletin"
+      ],
+      "hint": "AD = FAA airworthiness directive"
+    },
+    "trim": {
+      "to": [
+        "line trim"
+      ]
+    },
+    "trim chart": {
+      "to": [
+        "line trim"
+      ]
+    },
+    "wdi": {
+      "to": [
+        "winds",
+        "demo jump planner"
+      ],
+      "hint": "WDI = wind drift indicator"
+    },
+    "winds aloft": {
+      "to": [
+        "winds"
+      ]
+    },
+    "dz": {
+      "to": [
+        "dropzone"
+      ],
+      "hint": "DZ = dropzone"
+    },
+    "dzs": {
+      "to": [
+        "dropzone"
+      ],
+      "hint": "DZ = dropzone"
+    },
+    "blue skies": {
+      "to": [
+        "winds aloft"
+      ],
+      "hint": "Blue skies right back at you. Here's what the sky is doing today.",
+      "egg": true
+    },
+    "beer rule": {
+      "to": [],
+      "hint": "First jump, first cutaway, new license, new canopy... you know what you owe. Not in any manual we host, but strictly enforced.",
+      "egg": true
+    },
+    "beer": {
+      "to": [],
+      "hint": "Beer comes after the last load, not before. Ask the beer rule.",
+      "egg": true
+    },
+    "low pull": {
+      "to": [
+        "skydiver information manual"
+      ],
+      "hint": "We saw that. Minimum deployment altitudes are in the SIM, Section 2. Your S&TA says hi.",
+      "egg": true
+    },
+    "whuffo": {
+      "to": [
+        "start skydiving"
+      ],
+      "hint": "Whuffo you jump out of a perfectly good airplane? Start here and find out.",
+      "egg": true
+    },
+    "skygod": {
+      "to": [
+        "skydiver information manual"
+      ],
+      "hint": "Every skygod still reads the SIM. Humble pie is free.",
+      "egg": true
+    },
+    "sky god": {
+      "to": [
+        "skydiver information manual"
+      ],
+      "hint": "Every skygod still reads the SIM. Humble pie is free.",
+      "egg": true
+    },
+    "sunset load": {
+      "to": [
+        "winds aloft"
+      ],
+      "hint": "Best load of the day. Here's how the winds look for it.",
+      "egg": true
+    },
+    "wind hold": {
+      "to": [
+        "winds aloft"
+      ],
+      "hint": "Grounded again? Watch the next 12 hours and be first to the hangar when it clears.",
+      "egg": true
+    },
+    "reserve ride": {
+      "to": [
+        "find a rigger",
+        "my rig"
+      ],
+      "hint": "Welcome to the club. Your rigger needs to see that reserve, and yes, that's a beer rule too.",
+      "egg": true
+    },
+    "lost my main": {
+      "to": [
+        "cutaway finder"
+      ],
+      "hint": "It happens to the best of us. The cutaway finder shows where it likely landed.",
+      "egg": true
+    },
+    "boogie": {
+      "to": [
+        "dropzone map"
+      ],
+      "hint": "Find your next boogie. Pack your bags and your logbook.",
+      "egg": true
+    },
+    "hop and pop": {
+      "to": [
+        "winds aloft"
+      ],
+      "hint": "Short and sweet. Check the winds at your opening altitude first.",
+      "egg": true
+    }
+  }
+}

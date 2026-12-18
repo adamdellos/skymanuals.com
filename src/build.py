@@ -58,7 +58,27 @@ def ext_links(text):
     return _EXT_A.sub(lambda m: '<a ' + m.group(1) + (' target="_blank"' if 'rel=' in m.group(1) else ' target="_blank" rel="noopener"') + '>', text)
 
 
+SEARCH_PLACES = []     # dropzones and state pages for the search box
+SEARCH_SECTIONS = []   # [heading, url#anchor, page name, "p", keywords] for the search box
+SECTION_PAGES = {"start/index.html": ("/start/", "Start Skydiving"), "safety/index.html": ("/safety/", "Load organizing and DZ safety")}
+
+def _anchor_h2(rel, text):
+    # give each plain <h2> on a guide page an id, so the search box can link straight to that part
+    base, name = SECTION_PAGES[rel]
+    def one(m):
+        head = re.sub(r"<[^>]+>", "", m.group(1)).strip()
+        aid = re.sub(r"[^a-z0-9]+", "-", re.sub(r"^\d+\.\s*", "", head).lower()).strip("-")
+        SEARCH_SECTIONS.append([html.unescape(head), f"{base}#{aid}", name, "p", name])
+        return f'<h2 id="{aid}">{m.group(1)}</h2>'
+    text = re.sub(r"<h2>(.*?)</h2>", one, text)
+    for m in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', text):
+        if not any(x[1].endswith("#" + m.group(1)) for x in SEARCH_SECTIONS):
+            SEARCH_SECTIONS.append([html.unescape(re.sub(r"<[^>]+>", "", m.group(2)).strip()), f"{base}#{m.group(1)}", name, "p", name])
+    return text
+
 def write(rel, text):
+    if rel in SECTION_PAGES:
+        text = _anchor_h2(rel, text)
     # Links to other sites always open in a new tab, so people keep their place here.
     if rel.endswith((".html", ".php")) and not rel.startswith("_inc/"):
         text = ext_links(text)
@@ -1060,7 +1080,7 @@ if HAS_DZ:
         tc = ' <span class="dz-tc">USPA Training Center</span>' if d["training_center"] else ""
         name = f'<a href="#dz-map" class="dz-show">{E(d["name"])}</a>'
         name = f"<{heading}>{name}</{heading}>" if heading else f"<b>{name}</b>"
-        return (f'<li class="dz-row" data-i="{i}" data-state="{d["state"]}" data-search="{search}">'
+        return (f'<li class="dz-row" id="dz-{dz_slug(d)}" data-i="{i}" data-state="{d["state"]}" data-search="{search}">'
                 f'{name}{tc}{"" if heading else "<br>"}'
                 f'<span class="meta">{E(d["city"])}, {SN(d["state"])}{" · " + E(d["airport"]) if d["airport"] else ""}</span> · {dz_link(d)}'
                 f' · <a href="{dz_dir(d)}" rel="noopener" target="_blank" class="dz-dir">directions</a>'
@@ -1097,7 +1117,8 @@ if HAS_DZ:
 		#dz-map{{height:60vh;min-height:360px;border-radius:12px;margin-bottom:12px;z-index:0;}}
 		.dz-state h2{{font-size:30px;}}
 		.dz-state ul,.dz-list{{list-style:none;padding-left:0;}}
-		.dz-row{{margin-bottom:10px;}}
+		.dz-row{{margin-bottom:10px;scroll-margin-top:80px;}}
+		.dz-row:target{{outline:3px solid #0073e5;outline-offset:6px;border-radius:6px;}}
 		.dz-list .dz-row{{margin-bottom:18px;}}
 		.dz-list h2{{font-size:24px;margin-bottom:2px;}}
 		.dz-states{{columns:3 160px;list-style:none;padding-left:0;}}
@@ -1194,6 +1215,10 @@ if HAS_DZ:
         title = f"Skydiving in {name}: {n} {'Dropzone' if n == 1 else 'Dropzones'} (Map) | Sky Manuals"
         desc = (f"Where to skydive in {name}: " + (f"all {n} dropzones" if n > 1 else "the dropzone") + f" in {words(cities)}, with a map, nearby airports and links to each dropzone for tandem jumps, first-jump courses and fun jumping.")
         write(f"dropzones/{slug(c)}/index.html", dz_page(sp, title, desc, body, sub, True, head))
+        SEARCH_PLACES.append([f"Skydiving in {name}", sp, f"{n} dropzone{'s' if n != 1 else ''}", "s", f"{name} {c} state dropzones skydiving"])
+        for d in sub:
+            SEARCH_PLACES.append([d["name"], f"{sp}#dz-{dz_slug(d)}", f"{d['city']}, {c}", "z",
+                                  f"dropzone dz skydiving {d['city']} {name} {c} {d.get('airport', '')}"])
         DZ_STATE_PAGES.append((sp, max([DZD["retrieved"]] + [d.get("added", "") for d in sub])))
 
 # ---------- winds aloft ----------
@@ -2168,7 +2193,7 @@ if HAS_PRIVACY:
 NF_BODY = """<h1>We can't find that page</h1>
 <p>The address may be old, or the page may have moved. Search the library, or pick where you were headed.</p>
 <form action="/" method="get" class="nf-search" role="search"><label for="nf-q" class="nf-lab">Search manuals</label>
-<input type="search" id="nf-q" name="q" placeholder="e.g. Vector, CYPRES, SIM" autocomplete="off"><button type="submit" class="rm-btn">Search</button></form>
+<input type="search" id="nf-q" name="q" placeholder="Manuals, dropzones, winds... try SIM or Eloy" autocomplete="off"><button type="submit" class="rm-btn">Search</button></form>
 <ul class="nf-links">
 <li><a href="/">Manual library</a></li>
 <li><a href="/bulletins/">Service bulletins</a></li>
@@ -2328,6 +2353,34 @@ if HAS_SB:
     # Old /viewer/?file= links (bookmarks, My Rig) jump to the new page.
     _map = {"/download/" + f: d["url"] for f, d in DOCS.items()}
     write("manuals/catalog.json", json.dumps([{"file": f, "url": d["url"], "title": d["title"], "maker": d["maker_name"], "kind": d["kind"]} for f, d in DOCS.items()], ensure_ascii=False, indent=0))
+    # the search box's suggestions: every document, maker page and tool, plus the shorthand people type (SIM, IRM...)
+    _tools = [["Winds aloft", "/winds/", "Tool", "t", "wind forecast weather uppers jump run spot"],
+              ["Demo jump planner", "/winds/demo/", "Tool", "t", "demo wdi time on target landing area"],
+              ["Dropzone map", "/dropzones/", "Tool", "t", "dropzone dz map directions where to jump"],
+              ["Service bulletins", "/bulletins/", "Tool", "t", "bulletin sb psb ad airworthiness directive"],
+              ["My Rig: repack reminders", "/myrig/", "Tool", "t", "my rig repack reminder reserve gear"],
+              ["Find a rigger", "/riggers/find/", "Tool", "t", "rigger repack loft near me"],
+              ["Rigger portal", "/riggers/", "Tool", "t", "rigger portal data card pack log customers"],
+              ["Cutaway finder", "/cutaway/", "Tool", "t", "cutaway lost main freebag handles"],
+              ["Start Skydiving", "/start/", "Guide", "t", "tandem aff first jump a license student"],
+              ["Load organizing and DZ safety", "/safety/", "Guide", "t", "safety exit order load organizing separation"],
+              ["What's new", "/updates/", "Site", "t", "updates new changes"],
+              ["Skydiving news", "/news/", "Site", "t", "news headlines faa uspa"],
+              ["My SkyManuals", "/my/", "Tool", "t", "my dashboard ratings expiration uspa membership card reminders"],
+              ["Demo team briefings", "/winds/demo/team/", "Tool", "t", "demo team briefing time on target paperwork"],
+              ["List your rigging loft", "/riggers/find/add/", "For riggers", "t", "rigger loft listing add my loft"],
+              ["All manuals by maker", "/manuals/", "Library", "t", "manuals library makers index"],
+              ["Support the site", "/support/", "Site", "t", "donate support venmo paypal"],
+              ["Send a suggestion", "/suggest/", "Site", "t", "suggestion feedback idea contact"],
+              ["Get help", "/suggest/?topic=help", "Site", "t", "help sign in problem contact"],
+              ["Privacy", "/privacy/", "Site", "t", "privacy data cookies"]]
+    _alias = jload(read("search_aliases.json"))["aliases"]
+    _sd = {"d": [[d["title"], d["url"], d["maker_name"], "b" if d["kind"] == "bulletin" else "m",
+                  " ".join(filter(None, [d.get("maker", ""), d.get("group", ""), d.get("category", "")]))] for d in DOCS.values()]
+                + [[m["full"], f"/manuals/{s}/", "All manuals and bulletins", "k", m["name"]] for s, m in MAKERS.items()]
+                + _tools + SEARCH_PLACES + SEARCH_SECTIONS,
+           "a": _alias}
+    write("manuals/search.json", json.dumps(_sd, ensure_ascii=False, separators=(",", ":")))
     _redir = (f'<script nonce="{NONCE}">(function(){{var M=' + json.dumps(_map, ensure_ascii=False).replace("</", "<\\/")
               + ';var q=new URLSearchParams(location.search),k=q.get("file")||"",u=Object.prototype.hasOwnProperty.call(M,k)&&M[k];if(u){var p=q.get("page");location.replace(u+(p?"?page="+encodeURIComponent(p):"")+location.hash);}})();</script>')
     vh = open(os.path.join(OUT, "viewer/index.html"), encoding="utf-8").read()
