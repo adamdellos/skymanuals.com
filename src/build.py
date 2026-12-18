@@ -4,6 +4,7 @@
 Inputs (all in this folder):
   index.master.html   homepage source, with <!-- NAV --> and <!-- UPDATES --> markers
   updates.json        "Recently Updated" entries: [{"date": "YYYY-MM-DD", "text": "...", "url": "optional"}]
+                      An entry that lists several changes links each one in its text: "[Vigil Cuatro](/manuals/vigil/vigil-cuatro/)"
   news.json           news posts: [{"slug", "date", "title", "summary": [paragraphs], "why_it_matters",
                                      "sources": [{"name", "url"}], "related_manual": {"name", "query"} | null}]
   pages/start.html    body HTML of the Start Skydiving guide (first line may be <!-- title: ... | description: ... | updated: YYYY-MM-DD -->)
@@ -371,14 +372,27 @@ def roles_nav():
     return '<nav id="roles" aria-label="By role">' + "".join(out) + '</nav>'
 
 
+# One "Recently Updated" entry as HTML. Text may hold its own links, written [words](/path/): each change in a
+# bundled entry then links to its own page. Without them, the whole text links to the entry's url, as before.
+_UP_LINK = re.compile(r"\[([^\]]+)\]\((/[^)\s]*|https://[^)\s]+)\)")
+def update_html(u):
+    t = u["text"]
+    if _UP_LINK.search(t):
+        out, last = [], 0
+        for m in _UP_LINK.finditer(t):
+            out.append(E(t[last:m.start()]))
+            out.append(f'<a href="{E(m.group(2))}">{E(m.group(1))}</a>')
+            last = m.end()
+        out.append(E(t[last:]))
+        return "".join(out)
+    return f'<a href="{E(u["url"])}">{E(t)}</a>' if u.get("url") else E(t)
+
 def updates_box(limit=6):
     if not updates:
         return ""
     rows = []
     for u in sorted(updates, key=lambda x: x["date"], reverse=True)[:limit]:
-        text = E(u["text"])
-        if u.get("url"):
-            text = f'<a href="{E(u["url"])}">{text}</a>'
+        text = update_html(u)
         rows.append(f'<li><span class="d">{E(fmt_date(u["date"]))}:</span> {text}</li>')
     return ('<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n' + "\n".join(rows) + "\n</ul>\n"
             '<p class="more"><a href="/updates/">See all updates</a> &middot; <a href="/suggest/">Send us a suggestion</a></p>\n</section>')
@@ -1841,8 +1855,7 @@ if updates:
             if _months: _out.append("</ul>")
             _months.append(mk)
             _out.append(f'<h2>{datetime.date(int(mk[:4]), int(mk[5:7]), 1).strftime("%B %Y")}</h2>\n<ul class="up-list">')
-        t = E(u["text"])
-        if u.get("url"): t = f'<a href="{E(u["url"])}">{t}</a>'
+        t = update_html(u)
         _out.append(f'<li><span class="d">{E(fmt_date(u["date"]))}</span>{t}</li>')
     _out.append("</ul>")
     up_body = ('<h1>What\'s New on SkyManuals.com</h1>\n'
