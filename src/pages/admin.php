@@ -56,6 +56,54 @@ if (@is_file($home . '/reminders/suggest.php')) {
     $sgList = sg_list();
 }
 
+// Pinned items at the top of the homepage "Recently Updated" box (server/reminders/pins.php).
+$pnList = null; $pnErr = '';
+if (@is_file($home . '/reminders/pins.php')) {
+    require_once $home . '/reminders/pins.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pin_act'])) {
+        $from = parse_url((string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
+        $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin' || ($from && $from === preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+        $e = '';
+        if ($same) {
+            if ($_POST['pin_act'] === 'delete') pn_delete((int)($_POST['pid'] ?? 0));
+            else $e = pn_save((int)($_POST['pid'] ?? 0), $_POST['text'] ?? '', $_POST['url'] ?? '', (string)($_POST['until'] ?? ''));
+        }
+        header('Location: ?days=' . rawurlencode($_GET['days'] ?? '30') . ($e !== '' ? '&pinerr=' . rawurlencode($e) : '') . '#pins', true, 303);
+        exit;
+    }
+    pn_write();   // drops pins whose date has passed
+    $pnList = pn_list();
+    $pnErr = (string)($_GET['pinerr'] ?? '');
+}
+
+// Ideas board (/ideas/): write ideas, promote suggestions, publish, set status, approve "Yes, and" additions.
+$idList = null;
+if (@is_file($home . '/reminders/ideas.php')) {
+    require_once $home . '/reminders/ideas.php';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['id_act']) || isset($_POST['ya_act']) || isset($_POST['sg_idea']))) {
+        $from = parse_url((string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
+        $same = ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'same-origin' || ($from && $from === preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+        $jump = '#ideas';
+        if ($same) {
+            if (isset($_POST['sg_idea'])) { $nid = id_from_suggestion((int)$_POST['sg_idea']); $jump = '#idea-' . $nid; }
+            elseif (isset($_POST['ya_act'])) id_add_set((int)($_POST['aid'] ?? 0), (string)$_POST['ya_act'], $_POST['message'] ?? null);
+            else {
+                $act = (string)$_POST['id_act']; $iid = (int)($_POST['iid'] ?? 0);
+                if ($act === 'save' || $act === 'save_publish' || $act === 'save_publish_mail') {
+                    $iid = id_save($iid, $_POST['title'] ?? '', $_POST['body'] ?? '', (string)($_POST['status'] ?? 'open'), $_POST['link'] ?? '');
+                    if ($iid && $act !== 'save') id_set($iid, $act === 'save' ? '' : substr($act, 5));
+                } else id_set($iid, $act);
+                if ($iid && $act !== 'delete') $jump = '#idea-' . $iid;
+            }
+        }
+        header('Location: ?days=' . rawurlencode($_GET['days'] ?? '30') . $jump, true, 303);
+        exit;
+    }
+    $idList = id_all();
+    $yaNew = id_adds('new');
+    $yaShown = id_adds('shown');
+}
+
 // Rigger portal: approve or switch off riggers (POST from this page only).
 $rgList = null; $rgMsg = '';
 if (@is_file($home . '/reminders/riggers.php')) {
@@ -286,9 +334,63 @@ code{font-size:12px;}
 <td><?= nl2br(h($g['message'])) ?></td><td><?= h($g['name'] !== '' ? $g['name'] : 'No name') ?><?= $g['email'] !== '' ? '<br><a href="mailto:' . h($g['email']) . '?subject=' . rawurlencode('Your SkyManuals.com suggestion') . '">' . h($g['email']) . '</a>' : '<br><span class="meta">no email</span>' ?></td>
 <td><?= $g['status'] === 'new' ? '<span class="warn">New</span>' : '<span class="ok">Done</span>' ?><?= ($g['emailed'] ?? '') !== '' ? '<br><span class="meta">emailed ' . h(date('M j', strtotime($g['emailed']))) . '</span>' : '' ?></td>
 <td><form method="post" action="?days=<?= h($r) ?>"><input type="hidden" name="sid" value="<?= (int)$g['id'] ?>">
-<?php if ($g['status'] === 'new'): ?><button name="sg" value="done">Mark done</button><?php if ($g['email'] !== '' && ($g['emailed'] ?? '') === ''): ?> <button name="sg" value="done_mail" title="Marks it done and emails them once that it is live">Done, email them</button><?php endif; ?><?php else: ?><button name="sg" value="new">Reopen</button><?php endif; ?> <button name="sg" value="delete">Delete</button></form></td></tr>
+<?php if ($g['status'] === 'new'): ?><button name="sg" value="done">Mark done</button><?php if ($g['email'] !== '' && ($g['emailed'] ?? '') === ''): ?> <button name="sg" value="done_mail" title="Marks it done and emails them once that it is live">Done, email them</button><?php endif; ?><?php else: ?><button name="sg" value="new">Reopen</button><?php endif; ?> <button name="sg" value="delete">Delete</button></form><?php if ($idList !== null): ?><form method="post" action="?days=<?= h($r) ?>"><button name="sg_idea" value="<?= (int)$g['id'] ?>" title="Makes a draft card you can tidy, then publish">Put on ideas board</button></form><?php endif; ?></td></tr>
 <?php endforeach; if ($sgList === null) echo '<tr><td colspan="6" class="meta">The suggestion form is not installed on this server yet.</td></tr>'; elseif (!$sgList) echo '<tr><td colspan="6" class="meta">No suggestions yet.</td></tr>'; ?>
 </table></div>
+
+<h2 id="pins">Pinned on the homepage</h2>
+<p class="meta">Shows at the top of the homepage &ldquo;Recently Updated&rdquo; box, marked Pinned, until the date you pick (it drops off after that day). Shows the moment you save, no deploy needed. To link part of the text, write it like <code>[Vote on DZ gear management](/ideas/#idea-1)</code>; or put one link in the Link box to link the whole line.</p>
+<?php if ($pnList === null): ?><p class="meta">Pins are not installed on this server yet.</p><?php else: ?>
+<?php if ($pnErr !== ''): ?><p class="warn"><?= h($pnErr) ?></p><?php endif; ?>
+<div class="box"><table><tr><th>Text</th><th>Link (optional)</th><th>Pinned until</th><th></th></tr>
+<?php $today = pn_today(); foreach ($pnList as $p): ?>
+<tr><td><form method="post" action="?days=<?= h($r) ?>" id="pn<?= (int)$p['id'] ?>"><input type="hidden" name="pid" value="<?= (int)$p['id'] ?>"><textarea name="text" rows="2" cols="60" maxlength="400"><?= h($p['text']) ?></textarea></form></td>
+<td><input form="pn<?= (int)$p['id'] ?>" name="url" value="<?= h($p['url']) ?>" size="24"></td>
+<td><input form="pn<?= (int)$p['id'] ?>" type="date" name="until" value="<?= h($p['until']) ?>"><?= $p['until'] < $today ? '<br><span class="meta">ended, not shown</span>' : '<br><span class="ok">showing</span>' ?></td>
+<td><button form="pn<?= (int)$p['id'] ?>" name="pin_act" value="save">Save</button> <button form="pn<?= (int)$p['id'] ?>" name="pin_act" value="delete">Unpin</button></td></tr>
+<?php endforeach; ?>
+<tr><td><form method="post" action="?days=<?= h($r) ?>" id="pn0"><input type="hidden" name="pid" value="0"><textarea name="text" rows="2" cols="60" maxlength="400" placeholder="New: the ideas board. Vote on what we build next"></textarea></form></td>
+<td><input form="pn0" name="url" size="24" placeholder="/ideas/"></td>
+<td><input form="pn0" type="date" name="until" value="<?= h((new DateTime('+14 days', new DateTimeZone('America/Phoenix')))->format('Y-m-d')) ?>"></td>
+<td><button form="pn0" name="pin_act" value="save">Pin it</button></td></tr>
+</table></div>
+<?php endif; ?>
+
+<h2 id="ideas">Ideas board</h2>
+<p class="meta">Public at <a href="https://www.skymanuals.com/ideas/">/ideas/</a>. Only published cards and approved &ldquo;Yes, and&rdquo; additions show there. A card made from a suggestion starts as a draft: tidy the wording, then publish. &ldquo;Publish and email them&rdquo; tells the person who sent it (once; their name and email never show on the board).</p>
+<?php if ($idList === null): ?><p class="meta">The ideas board is not installed on this server yet.</p><?php else: ?>
+<?php if ($yaNew): ?><h3>&ldquo;Yes, and&rdquo; waiting for you</h3><div class="box"><table><tr><th>On</th><th>Addition (edit before showing if you like)</th><th>From</th><th></th></tr>
+<?php $titles = array_column($idList, 'title', 'id'); foreach ($yaNew as $ideaId => $list): foreach ($list as $a): ?>
+<tr><td><?= h($titles[$ideaId] ?? 'deleted idea') ?><br><span class="meta"><?= h(date('M j, g:i a', strtotime($a['created']))) ?></span></td>
+<td><form method="post" action="?days=<?= h($r) ?>" id="ya<?= (int)$a['id'] ?>"><input type="hidden" name="aid" value="<?= (int)$a['id'] ?>"><textarea name="message" rows="3" cols="50"><?= h($a['message']) ?></textarea></form></td>
+<td><?= h($a['name'] !== '' ? $a['name'] : 'No name') ?></td>
+<td><button form="ya<?= (int)$a['id'] ?>" name="ya_act" value="show">Approve and show</button> <button form="ya<?= (int)$a['id'] ?>" name="ya_act" value="delete">Delete</button></td></tr>
+<?php endforeach; endforeach; ?></table></div><?php endif; ?>
+<h3>New idea</h3>
+<div class="box"><form method="post" action="?days=<?= h($r) ?>" class="idf"><input type="hidden" name="iid" value="0">
+<label>Title <input name="title" maxlength="120" size="60" required></label><br>
+<label>Description<br><textarea name="body" rows="3" cols="70"></textarea></label><br>
+<label>Status <select name="status"><?php foreach (ID_STATUS as $k => $v): ?><option value="<?= h($k) ?>"><?= h($v) ?></option><?php endforeach; ?></select></label>
+<label>Link (optional) <input name="link" size="30" placeholder="/myrig/"></label><br>
+<button name="id_act" value="save">Save as draft</button> <button name="id_act" value="save_publish">Save and publish</button></form></div>
+<h3>Cards</h3>
+<div class="box"><table><tr><th>Card</th><th class="n">Votes</th><th></th></tr>
+<?php foreach ($idList as $i): $iid = (int)$i['id']; ?>
+<tr id="idea-<?= $iid ?>"><td><form method="post" action="?days=<?= h($r) ?>" id="if<?= $iid ?>"><input type="hidden" name="iid" value="<?= $iid ?>">
+<?= $i['visible'] ? '<span class="ok">Published</span>' : '<span class="warn">Draft (not public)</span>' ?><?= $i['sid'] ? ' <span class="meta">from suggestion #' . (int)$i['sid'] . ($i['emailed'] !== '' ? ', emailed ' . h(date('M j', strtotime($i['emailed']))) : '') . '</span>' : '' ?><br>
+<input name="title" value="<?= h($i['title']) ?>" maxlength="120" size="60"><br>
+<textarea name="body" rows="3" cols="70"><?= h($i['body']) ?></textarea><br>
+<select name="status"><?php foreach (ID_STATUS as $k => $v): ?><option value="<?= h($k) ?>"<?= $k === $i['status'] ? ' selected' : '' ?>><?= h($v) ?></option><?php endforeach; ?></select>
+<input name="link" value="<?= h($i['link']) ?>" size="30" placeholder="link (optional)">
+<?php $shown = $yaShown[$iid] ?? []; if ($shown): ?><br><span class="meta"><?= count($shown) ?> &ldquo;yes, and&rdquo; shown</span><?php foreach ($shown as $a): ?><br><span class="meta">&middot; <?= h(mb_strimwidth($a['message'], 0, 90, '...')) ?></span> <button name="ya_act" value="hide" form="yh<?= (int)$a['id'] ?>">Take down</button><?php endforeach; endif; ?>
+</form><?php foreach ($shown as $a): ?><form method="post" action="?days=<?= h($r) ?>" id="yh<?= (int)$a['id'] ?>"><input type="hidden" name="aid" value="<?= (int)$a['id'] ?>"></form><?php endforeach; ?></td>
+<td class="n"><?= (int)$i['votes'] ?></td>
+<td><button form="if<?= $iid ?>" name="id_act" value="save">Save</button>
+<?php if (!$i['visible']): ?> <button form="if<?= $iid ?>" name="id_act" value="save_publish">Save and publish</button><?php if (id_can_mail($i)): ?> <button form="if<?= $iid ?>" name="id_act" value="save_publish_mail" title="Publishes and emails the person who suggested it, once">Publish and email them</button><?php endif; ?><?php else: ?> <button form="if<?= $iid ?>" name="id_act" value="hide">Unpublish</button><?php endif; ?>
+ <button form="if<?= $iid ?>" name="id_act" value="delete">Delete</button></td></tr>
+<?php endforeach; if (!$idList) echo '<tr><td colspan="3" class="meta">No ideas yet. Add one above, or use &ldquo;Put on ideas board&rdquo; on a suggestion.</td></tr>'; ?>
+</table></div>
+<?php endif; ?>
 
 <h2>Behind the scenes</h2>
 <div class="box"><table>

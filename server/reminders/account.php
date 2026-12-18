@@ -128,9 +128,9 @@ function ac_rating_cron() {
             $li .= '<li><b>' . rm_h($r['label']) . '</b>: ' . rm_h($when) . ' (' . ($d === 0 ? 'today' : "in $d day" . ($d === 1 ? '' : 's')) . ')</li>';
         }
         $u = rm_link($s['token'], '', 0, '&go=my');   // a sign-in link: works once, within RM_LINK_HOURS
-        $text = 'Hi ' . $hi . ",\r\n\r\nComing up soon:\r\n" . $lines . "\r\nRenew at USPA (log in at https://www.uspa.org/me), then update the date on your dashboard:\r\n$u\r\n";
+        $text = 'Hi ' . $hi . ",\r\n\r\nComing up soon:\r\n" . $lines . "\r\nRenew at USPA (log in at https://www.uspa.org/me), then update the date on your dashboard:\r\n$u\r\n" . rm_ideas_text();
         $html = rm_html_wrap('Coming up soon', '<p>Hi ' . rm_h($hi) . ',</p><p>Coming up soon:</p><ul>' . $li . '</ul>'
-            . '<p>Renew at USPA (<a href="https://www.uspa.org/me">log in at USPA</a>), then update the date on your dashboard.</p>' . rm_button($u, 'Open my dashboard'));
+            . '<p>Renew at USPA (<a href="https://www.uspa.org/me">log in at USPA</a>), then update the date on your dashboard.</p>' . rm_button($u, 'Open my dashboard') . rm_ideas_html());
         if (rm_mail($s['email'], 'Expiring soon: ' . implode(', ', array_map(function ($x) { return $x[0]['label']; }, $list)), $text, $html)) {
             foreach ($list as [$r, $n]) {
                 $done = array_filter(explode(',', $r['sent'])); $done[] = (string)$n;

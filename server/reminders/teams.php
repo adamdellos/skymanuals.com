@@ -225,9 +225,9 @@ function tb_send_links($email, $id, $k, $title) {
     $view = RM_SITE . '/winds/demo/team/?b=' . $id;
     $edit = $view . '&k=' . $k;
     $text = "Your team briefing \"$title\" is ready.\r\n\r\nSend this link to your team (they can see it, not change it):\r\n$view\r\n\r\n"
-          . "Your private edit link (keep it to yourself):\r\n$edit\r\n\r\nBriefings are deleted " . TB_KEEP_DAYS . " days after the jump date.";
+          . "Your private edit link (keep it to yourself):\r\n$edit\r\n\r\nBriefings are deleted " . TB_KEEP_DAYS . " days after the jump date." . rm_ideas_text();
     $html = rm_html_wrap('Your team briefing is ready',
         '<p>Your team briefing <b>' . rm_h($title) . '</b> is ready.</p><p><b>Send this link to your team</b> (they can see it, not change it):<br><a href="' . rm_h($view) . '">' . rm_h($view) . '</a></p>'
-        . rm_button($edit, 'Edit the briefing') . '<p style="font-size:13px;color:#555;">The edit button is your private link: keep it to yourself. Briefings are deleted ' . TB_KEEP_DAYS . ' days after the jump date.</p>');
+        . rm_button($edit, 'Edit the briefing') . '<p style="font-size:13px;color:#555;">The edit button is your private link: keep it to yourself. Briefings are deleted ' . TB_KEEP_DAYS . ' days after the jump date.</p>' . rm_ideas_html());
     return rm_mail($email, 'Team briefing: ' . $title, $text, $html);
 }

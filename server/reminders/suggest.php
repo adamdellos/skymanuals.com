@@ -74,10 +74,10 @@ function sg_done_mail($g) {
     if (mb_strlen($q) > 400) $q = rtrim(mb_substr($q, 0, 400)) . '...';
     $p1 = 'Thanks for taking the time to send in your suggestion for SkyManuals.com. It is done and live on the site now.';
     $p2 = 'Every suggestion gets read, and this site gets better because people like you speak up. If you spot anything else, or have another idea, just reply to this email.';
-    $text = $hi . "\n\n" . $p1 . "\n\nYou wrote:\n\"" . $q . "\"\n\n" . $p2 . "\n\nBlue skies,\nSkyManuals.com\n" . RM_SITE . "/";
+    $text = $hi . "\n\n" . $p1 . "\n\nYou wrote:\n\"" . $q . "\"\n\n" . $p2 . "\n\nBlue skies,\nSkyManuals.com\n" . RM_SITE . "/" . rm_ideas_text("\n");
     $html = rm_html_wrap('Your suggestion is live', '<p>' . rm_h($hi) . '</p><p>' . rm_h($p1) . '</p>'
           . '<p style="margin:0 0 4px;">You wrote:</p><blockquote style="margin:0 0 16px;padding:8px 12px;border-left:3px solid #ccc;color:#555;">' . nl2br(rm_h($q)) . '</blockquote>'
-          . '<p>' . rm_h($p2) . '</p><p>Blue skies,<br>SkyManuals.com<br><a href="' . RM_SITE . '/">' . rm_h(preg_replace('#^https://#', '', RM_SITE)) . '</a></p>');
+          . '<p>' . rm_h($p2) . '</p><p>Blue skies,<br>SkyManuals.com<br><a href="' . RM_SITE . '/">' . rm_h(preg_replace('#^https://#', '', RM_SITE)) . '</a></p>' . rm_ideas_html());
     return ['Your SkyManuals.com suggestion is live', $text, $html];
 }
 

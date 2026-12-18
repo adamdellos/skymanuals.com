@@ -24,7 +24,7 @@ On the server:
 """
 import argparse, hashlib, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from deploy import api, uapi_ok, REPO  # noqa: E402
+from deploy import api, uapi_ok, zip_push, REPO  # noqa: E402
 
 HOME = "/home/skymanuals"
 ROOT = "public_html/dev.skymanuals.com"  # web root, relative to HOME (this host keeps every web root in public_html)
@@ -235,15 +235,19 @@ def main():
         return
 
     server_side()
-    by_dir, made = {}, set()
-    for k in changed:
-        d, n = os.path.split(k)
-        by_dir.setdefault(d, []).append((n, open(os.path.join(BUILD, k), "rb").read()))
-    for d in sorted(by_dir):
-        if d:
-            ensure_dirs(d, made)
-        upload(ROOT + ("/" + d if d else ""), by_dir[d])
-        print(f"  uploaded {len(by_dir[d])} file(s) to /{d}")
+    assert not any(k.split("/")[0] in SKIP_TOP for k in changed), "deploy_dev: refusing to write through the /download link"
+    sends = [(k, open(os.path.join(BUILD, k), "rb").read()) for k in changed]
+    # one zip for everything (fast); if cPanel will not unpack it, upload folder by folder as before
+    if not zip_push(ROOT, sends, "dev"):
+        by_dir, made = {}, set()
+        for k, content in sends:
+            d, n = os.path.split(k)
+            by_dir.setdefault(d, []).append((n, content))
+        for d in sorted(by_dir):
+            if d:
+                ensure_dirs(d, made)
+            upload(ROOT + ("/" + d if d else ""), by_dir[d])
+            print(f"  uploaded {len(by_dir[d])} file(s) to /{d}")
     for k in gone:
         api("/json-api/cpanel", {"cpanel_jsonapi_apiversion": 2, "cpanel_jsonapi_module": "Fileman",
                                  "cpanel_jsonapi_func": "fileop", "op": "unlink", "sourcefiles": ROOT + "/" + k})

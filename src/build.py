@@ -154,6 +154,24 @@ ACCT = (f'<style nonce="{SNONCE}">#acct{{display:flex;flex-wrap:wrap;justify-con
         f'var a=document.querySelectorAll("#nav a");for(var i=0;i<a.length;i++){{var h=a[i].getAttribute("href");'
         f'if(h===p||(h==="/news/"&&p.indexOf("/news/")===0))a[i].className="on";}}}});</script>')
 
+# Site search on every page: suggestions, shorthand, typos (src/search.js and src/search.css). Shared through /_inc/,
+# so a change to search uploads one small file. The header button that opens it is HSEARCH.
+SEARCH_PIECE = (f'<style nonce="{SNONCE}">\n' + read("search.css") + '</style>\n'
+                f'<script nonce="{_AN}">\n' + read("search.js") + '</script>')
+HSEARCH = ('<button type="button" id="hsearch" aria-label="Search the site" aria-expanded="false">'
+           '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'
+           '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Search</span></button>')
+
+
+def self_connect(c):
+    """Every page may fetch from this site (the search list at /manuals/search.json)."""
+    c = re.sub(r"connect-src\s*(?=[;\"])", "connect-src 'self'", c)  # private pages lose every analytics host
+    m = re.search(r"connect-src ([^;\"]*)", c)
+    if m and "'self'" not in m.group(1).split():
+        c = c[:m.start(1)] + "'self' " + c[m.start(1):]
+    return c
+
+
 EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		header{{flex-direction:column;align-items:center;}}
 		#nav{{display:flex;justify-content:center;flex-wrap:wrap;}}
@@ -176,6 +194,8 @@ EXTRA_CSS = f"""<style nonce="{SNONCE}">
 		#updates ul{{list-style:none;}}
 		#updates li,.article{{font-family:Verdana,sans-serif;line-height:1.55;}}
 		#updates .d{{color:var(--tx2);font-weight:bold;}}
+		#updates .pin{{border-left:4px solid #d6336c;padding-left:10px;margin:0 0 8px -14px;}}
+		#updates .pin .d{{color:#d6336c;}}
 		#updates .more{{font-family:Verdana,sans-serif;font-weight:bold;margin:12px 0 4px;}}
 		#updates a,.article a{{color:#004c9e;text-decoration:underline;}}
 		.dark #updates a,.dark .article a{{color:#8fc1ff;}}
@@ -383,6 +403,43 @@ ROLES = [
 ]
 
 
+# Typing a role ("instructor", "dzo", "rigger"...) in search shows that role's menu as one short group, so a
+# broad word gives the pages that role uses most instead of whichever titles happen to contain the word.
+ROLE_WORDS = {
+    "Jumper": ["jumper", "jumpers", "fun jumper", "fun jumpers", "skydiver", "skydivers", "licensed jumper"],
+    "Instructor": ["instructor", "instructors", "aff instructor", "aff i", "affi", "tandem instructor", "ti", "coach", "coaches", "instruction"],
+    "Examiner": ["examiner", "examiners", "evaluator", "evaluators", "course director"],
+    "Rigger": ["rigger", "riggers", "senior rigger", "master rigger", "rigging", "loft"],
+    "Pilot": ["pilot", "pilots", "jump pilot", "jump pilots"],
+    "DZO": ["dzo", "dzos", "dz owner", "dropzone owner", "drop zone owner", "dz operator", "dropzone operator", "manifest"],
+    "S&TA": ["s&ta", "sta", "stas", "s ta", "safety and training advisor", "safety advisor"],
+    "Demo": ["demo", "demos", "demo jump", "demo jumps", "demo jumper", "demo jumpers", "demo team", "pro rating"],
+}
+
+
+def _search_roles():
+    import unicodedata
+    def n(t):
+        t = unicodedata.normalize("NFD", t.lower())
+        t = re.sub(r"[\u0300-\u036f]", "", t)
+        t = re.sub(r"[.'\u2019&]", "", t)
+        return re.sub(r"[^a-z0-9]+", " ", t).strip()
+    groups, words = [], {}
+    for name, links in ROLES:
+        who = {"DZO": "DZOs", "S&TA": "S&TAs", "Demo": "demo jumpers"}.get(name, name.lower() + "s")
+        assert name in ROLE_WORDS, name
+        for w in ROLE_WORDS[name]:
+            words[n(w)] = len(groups)
+        groups.append({"t": f"For {who}", "l": [[t, u] for u, t in links]})
+    return {"w": words, "g": groups}
+
+
+# Every role menu ends with the ideas board: people find it where they already look, without a new header link.
+IDEAS_ROLE_LINK = ("/ideas/", "Vote on what we build next")
+for _rn, _rl in ROLES:
+    _rl.append(IDEAS_ROLE_LINK)
+
+
 def roles_nav():
     out = []
     for name, links in ROLES:
@@ -414,15 +471,17 @@ def updates_box(limit=6):
     for u in sorted(updates, key=lambda x: x["date"], reverse=True)[:limit]:
         text = update_html(u)
         rows.append(f'<li><span class="d">{E(fmt_date(u["date"]))}:</span> {text}</li>')
-    return ('<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n' + "\n".join(rows) + "\n</ul>\n"
-            '<p class="more"><a href="/updates/">See all updates</a> &middot; <a href="/suggest/">Send us a suggestion</a></p>\n</section>')
+    # Pinned items (set in admin, server/reminders/pins.php) come first. The server pulls the file in on every request;
+    # errmsg="" keeps the box clean when nothing has been pinned yet and the file does not exist.
+    return ('<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n<!--#config errmsg="" --><!--#include virtual="/_inc/pinned.html" -->\n' + "\n".join(rows) + "\n</ul>\n"
+            '<p class="more"><a href="/ideas/"><b>Vote on what we build next</b></a> &middot; <a href="/updates/">See all updates</a> &middot; <a href="/suggest/">Send us a suggestion</a></p>\n</section>')
 
 
 FOOTER = ('<footer id="site-footer"><p>SkyManuals.com is free, forever. Built and kept current by an active skydiving instructor.</p>'
-          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/suggest/?topic=help">Get help</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
+          '<p><a href="/support/">&#9829; Support the site</a> &middot; <a href="/riggers/">For riggers</a> &middot; <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> &middot; <a href="/suggest/?topic=help">Get help</a> &middot; <a href="/updates/">What\'s new</a> &middot; <a href="/ideas/">Vote on ideas</a> &middot; <a href="/suggest/">Send a suggestion</a></p></footer>')
 
 
-SHARED[:] = [("acct", ACCT), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
+SHARED[:] = [("base", STYLE), ("acct", ACCT), ("search", SEARCH_PIECE), ("css", EXTRA_CSS), ("nav", nav("")), ("foot", FOOTER)]
 for _n, _piece in SHARED:
     write("_inc/%s.html" % _n, ext_links(_piece))
 
@@ -463,7 +522,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <meta name="twitter:site" content="@dankswoops">
 <meta name="twitter:image" content="{SITE}/media/twitter.jpg">
 
-{no_analytics_csp(csp or CSP) if path in NO_ANALYTICS else (csp or CSP)}
+{self_connect(no_analytics_csp(csp or CSP) if path in NO_ANALYTICS else (csp or CSP))}
 
 {"" if path in NO_ANALYTICS else GA}
 
@@ -472,6 +531,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 
 {DARK.replace('media/moon.svg', '/media/moon.svg').replace('media/sun.svg', '/media/sun.svg')}
 {ACCT}
+{SEARCH_PIECE}
 </head>
 
 <body class="sub">
@@ -479,7 +539,7 @@ def page(path, title, description, body, og_type="website", csp=None, scripts=""
 <header id="header">
 <div class="header">
 <a href="/"><b class="title" draggable="false">SkyManuals.com</b></a>
-<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
+<div class="hdr-r">{HSEARCH}<a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a><button id="toggle" aria-label="Switch between light and dark mode"><img src="/media/sun.svg" alt=""></button></div>
 </div>
 {nav("")}
 </header>
@@ -915,7 +975,7 @@ home = home.replace(_bt, myrig_html() + "\n" + rigpick_html() + "\n" + _bt, 1)
 NONCE_HOME = re.search(r"script-src 'nonce-([^']+)'", CSP).group(1)
 _tg = '<button id="toggle" aria-label="Switch between light and dark mode"><img src="media/sun.svg" alt=""></button>'
 assert home.count(_tg) == 1 and home.count("</body>") == 1
-home = home.replace(_tg, '<div class="hdr-r"><a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
+home = home.replace(_tg, '<div class="hdr-r">' + HSEARCH + '<a href="/my/#signin" class="signin-link">Sign in</a><a href="/support/" class="support-pill">&#9829; Support</a>' + _tg + '</div>')
 home = home.replace("</body>", FOOTER + "\n</body>")
 # Remember the reader's place (scroll, collapsed sections, search) when they open a preview,
 # and put it back when they come back, even if the browser reloads the page.
@@ -943,7 +1003,9 @@ home = add_preview_buttons(add_library_meta(home)).replace("</style>", "</style>
 home = home.replace("</style>", "</style>\n" + PREVIEW_CSS, 1)
 home = home.replace("</style>", "</style>\n" + EXTRA_CSS, 1)
 home = home.replace("</style>", "</style>\n" + LIBRARY_CSS, 1)
-write("index.html", home.replace("</head>", ACCT + "\n</head>", 1))
+_hs = re.search(r'<style nonce="[^"]+">.*?</style>', home, re.S)
+home = home[:_hs.start()] + STYLE + home[_hs.end():]
+write("index.html", home.replace("</head>", ACCT + "\n" + SEARCH_PIECE + "\n</head>", 1))
 
 # ---------- start guide ----------
 start = read("pages/start.html") if HAS_START else ""
@@ -1871,6 +1933,8 @@ if updates:
 		.up-list li{{border-left:4px solid var(--bt1);padding:4px 0 4px 12px;margin:0 0 10px;}}
 		.up-list .d{{color:var(--tx2);font-weight:bold;font-size:0.9em;display:block;}}
 		.up-cta{{border:2px solid var(--bt1);border-radius:16px;padding:10px 16px;margin:1.2em 0;}}
+		.up-ideas{{border-color:#0073e5;}}.up-ideas p{{margin:.4em 0;}}
+		.up-go{{display:inline-block;background-color:#0073e5;color:#fff !important;font-weight:bold;text-decoration:none;border-radius:999px;padding:8px 18px;margin:4px 6px 4px 0;}}.up-go:hover{{background-color:#005bb5;}}
 	</style>"""
     _ups = sorted(updates, key=lambda x: x["date"], reverse=True)
     _months, _out = [], []
@@ -1885,7 +1949,8 @@ if updates:
     _out.append("</ul>")
     up_body = ('<h1>What\'s New on SkyManuals.com</h1>\n'
                f'<p>Every manual, tool and fix we have added, newest first. {len(_ups)} updates so far, and the library is checked for new editions every week.</p>\n'
-               '<p class="up-cta">Have an idea, or is a manual missing? <a href="/suggest/">Send us a suggestion</a>. Many of the tools below started as one.</p>\n'
+               '<div class="up-cta up-ideas"><p><b>Help pick what we build next.</b> Many of the tools below started as someone\'s idea. Vote on the ideas you want most, or add a &ldquo;yes, and&rdquo; to make one better.</p>'
+               '<p><a href="/ideas/" class="up-go">Vote on the ideas board</a> <span class="meta">or</span> <a href="/suggest/?topic=idea&amp;from=/updates/">send a new idea</a> &middot; Manual missing? <a href="/suggest/?topic=manual&amp;from=/updates/">Tell us</a>.</p></div>\n'
                + "\n".join(_out))
     write("updates/index.html", page("/updates/", "What's New: Every Update to SkyManuals.com | Sky Manuals",
                                      "Every manual, bulletin, tool and fix added to SkyManuals.com, newest first.", up_body).replace("</head>", UP_CSS + "\n</head>", 1))
@@ -2082,6 +2147,52 @@ if HAS_RIGGERS:
     write("suggest/index.php", sg_head.rstrip() + "\n" + page("/suggest/", "Send a Suggestion | Sky Manuals",
                                                               "Tell us about a missing manual, a tool you would like, or anything that is wrong on SkyManuals.com.",
                                                               "<?php echo $view; ?>", csp=RCSP).replace("</head>", SG_CSS + "\n</head>", 1))
+
+# ---------- ideas board (/ideas/: vote and "yes, and"; server code in server/reminders/ideas.php) ----------
+if HAS_RIGGERS and os.path.exists(os.path.join(HERE, "pages", "ideas.php")):
+    ID_CSS = SG_CSS.replace("</style>", """
+		.ideas{display:flex;flex-direction:column;gap:16px;margin:20px 0;}
+		.idea{display:flex;gap:16px;align-items:flex-start;border:2px solid var(--bt1);border-radius:14px;padding:16px;background-color:var(--bg2);scroll-margin-top:90px;}
+		.idea:target{border-color:#0073e5;}
+		.idea .ib{flex:1;min-width:0;}
+		.idea h2{margin:2px 0 8px;font-size:21px;}
+		.idea .ib>p{margin:0 0 10px;}
+		.iv-f{margin:0;flex:none;}
+		.iv,.iv-done{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;min-height:72px;box-sizing:border-box;border-radius:12px;font-family:Verdana,sans-serif;color:var(--tx1);}
+		.iv{border:2px solid var(--bt1);background-color:var(--bg1);cursor:pointer;padding:6px 4px;}
+		.iv:hover{border-color:#0073e5;}
+		.iv.on{border-color:#0073e5;background-color:#0073e5;color:#fff;}
+		.iv .ia{font-size:16px;line-height:1;}
+		.iv b,.iv-done b{font-size:20px;line-height:1.3;}
+		.iv .il,.iv-done span{font-size:12px;}
+		.iv-done{flex:none;border:2px dashed var(--bt1);}
+		.ist{display:inline-block;font:bold 12px Verdana,sans-serif;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:3px 10px;margin:0 0 6px !important;border:1px solid var(--bt1);color:var(--tx2);}
+		.ist.st-planned{border-color:#0073e5;color:#0073e5;}
+		.ist.st-building{border-color:#b26a00;color:#b26a00;}
+		.ist.st-done{border-color:#1e8e3e;color:#1e8e3e;}
+		.yes{list-style:none;padding:0;margin:10px 0;}
+		.yes li{border-left:3px solid #0073e5;padding:6px 10px;margin:0 0 8px;background-color:var(--bg1);border-radius:0 8px 8px 0;}
+		.ya summary{cursor:pointer;font-weight:bold;color:var(--lk1);display:inline-block;padding:4px 0;}
+		.ya-f label{display:block;font-weight:bold;margin:10px 0 4px;}
+		.article .ya-f textarea,.article .ya-f input{display:block;width:100%;max-width:640px;box-sizing:border-box;font-size:16px;padding:8px;border:2px solid var(--bt1);border-radius:8px;background-color:var(--bg1);color:var(--tx1);font-family:Verdana,sans-serif;}
+		.ya-f .rm-btn{display:block;margin-top:12px;border:0;}
+		.ya-ok{border:2px solid #1e8e3e;border-radius:10px;padding:8px 12px;font-weight:bold;}
+		.iv-msg{font-size:14px;color:#d93025;font-weight:bold;}
+		@media(max-width:600px){.idea{gap:12px;padding:12px;}.iv,.iv-done{width:54px;min-height:64px;}.idea h2{font-size:18px;}}
+	</style>""", 1)
+    # votes go through without a page reload when scripts run; the plain form still works without them
+    ID_JS = f'''<script nonce="{NONCE}">document.addEventListener("submit",function(e){{var f=e.target.closest&&e.target.closest(".iv-f");if(!f)return;e.preventDefault();
+var b=f.querySelector(".iv");b.disabled=true;
+fetch("/ideas/",{{method:"POST",body:new FormData(f),headers:{{"X-SM":"vote"}},credentials:"same-origin"}}).then(function(r){{return r.json();}}).then(function(d){{b.disabled=false;
+var card=f.closest(".idea"),m=card.querySelector(".iv-msg");if(m)m.remove();
+if(!d.ok){{m=document.createElement("p");m.className="iv-msg";m.setAttribute("role","alert");m.textContent=d.msg||"That vote did not go through.";card.querySelector(".ib").prepend(m);return;}}
+b.classList.toggle("on",d.voted);b.setAttribute("aria-pressed",d.voted?"true":"false");b.querySelector("b").textContent=d.votes;b.querySelector(".il").textContent=d.voted?"Voted":"Vote";
+b.setAttribute("aria-label","Vote for this idea, "+d.votes+(d.votes===1?" vote":" votes"));}}).catch(function(){{f.submit();}});}});</script>'''
+    id_head, _ = read("pages/ideas.php").split("<!-- IDEAS_BODY -->")
+    write("ideas/index.php", id_head.rstrip() + "\n" + page("/ideas/", "Ideas Board: Vote on What We Build Next | Sky Manuals",
+                                                            "Vote for the SkyManuals.com features you want next, and build on ideas with a yes, and. Free tools for skydivers, instructors, riggers and DZOs.",
+                                                            "<?php echo $view; ?>", csp=RCSP, scripts=ID_JS).replace("</head>", ID_CSS + "\n</head>", 1))
+
 
 # ---------- rigger locator (/riggers/find/ map, /riggers/find/add/ listings; server code in server/reminders/locator.php) ----------
 if HAS_RIGGERS and HAS_DZ and os.path.exists(os.path.join(HERE, "pages", "rigfind.php")):
@@ -2371,6 +2482,7 @@ if HAS_SB:
               ["List your rigging loft", "/riggers/find/add/", "For riggers", "t", "rigger loft listing add my loft"],
               ["All manuals by maker", "/manuals/", "Library", "t", "manuals library makers index"],
               ["Support the site", "/support/", "Site", "t", "donate support venmo paypal"],
+              ["Ideas board: vote on what we build next", "/ideas/", "Site", "t", "ideas vote voting feature request roadmap wishlist upvote"],
               ["Send a suggestion", "/suggest/", "Site", "t", "suggestion feedback idea contact"],
               ["Get help", "/suggest/?topic=help", "Site", "t", "help sign in problem contact"],
               ["Privacy", "/privacy/", "Site", "t", "privacy data cookies"]]
@@ -2379,7 +2491,8 @@ if HAS_SB:
                   " ".join(filter(None, [d.get("maker", ""), d.get("group", ""), d.get("category", "")]))] for d in DOCS.values()]
                 + [[m["full"], f"/manuals/{s}/", "All manuals and bulletins", "k", m["name"]] for s, m in MAKERS.items()]
                 + _tools + SEARCH_PLACES + SEARCH_SECTIONS,
-           "a": _alias}
+           "a": _alias,
+           "r": _search_roles()}
     write("manuals/search.json", json.dumps(_sd, ensure_ascii=False, separators=(",", ":")))
     _redir = (f'<script nonce="{NONCE}">(function(){{var M=' + json.dumps(_map, ensure_ascii=False).replace("</", "<\\/")
               + ';var q=new URLSearchParams(location.search),k=q.get("file")||"",u=Object.prototype.hasOwnProperty.call(M,k)&&M[k];if(u){var p=q.get("page");location.replace(u+(p?"?page="+encodeURIComponent(p):"")+location.hash);}})();</script>')
@@ -2483,6 +2596,7 @@ if HAS_SAFETY: urls.append(("/safety/", sf_updated))
 if HAS_SUPPORT: urls.append(("/support/", sp_updated))
 if updates: urls.append(("/updates/", max(u["date"] for u in updates)))
 if HAS_RIGGERS: urls.append(("/suggest/", today))
+if HAS_RIGGERS: urls.append(("/ideas/", today))
 if HAS_RIGGERS and HAS_DZ: urls.append(("/riggers/find/", today))
 if HAS_PRIVACY: urls.append(("/privacy/", pv_updated))
 if HAS_RIGGERS: urls.append(("/riggers/", today))

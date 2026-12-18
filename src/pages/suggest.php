@@ -26,7 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 function sel($a, $b) { return $a === $b ? ' selected' : ''; }
 if ($done) {
     $view = '<h1>Thank you!</h1><p>We got your message. Every one is read by a real person. If you left your email, we may write back.</p>'
-          . '<p><a href="/updates/">See what has changed lately</a> &middot; <a href="/suggest/">Send another</a> &middot; <a href="/">Back to the manuals</a></p>';
+          . '<p>Ideas we pick go on the <a href="/ideas/">ideas board</a>, where everyone can vote on them and add a &ldquo;yes, and&rdquo;.</p>'
+          . '<p><a href="/ideas/">Vote on ideas</a> &middot; <a href="/updates/">See what has changed lately</a> &middot; <a href="/suggest/">Send another</a> &middot; <a href="/">Back to the manuals</a></p>';
 } else {
     $opts = '';
     foreach (SG_TOPICS as $k => $label) $opts .= '<option value="' . rm_h($k) . '"' . sel($k, $f['topic']) . '>' . rm_h($label) . '</option>';
@@ -34,7 +35,8 @@ if ($done) {
     $view = ($help ? '<h1>Get help</h1><p>Tell us what you were trying to do and what happened instead. A real person reads every message. Leave your email so we can write back.</p>'
                    . '<p class="meta">Sign-in link not arriving? Check your spam folder first, and make sure it is the email you signed up with. Each link works once, within 24 hours.</p>'
                    : '<h1>Send us a suggestion</h1>'
-          . '<p>SkyManuals.com grows from what jumpers, instructors, riggers and DZOs ask for. Tell us about a manual we are missing, a tool you wish existed, or anything that is wrong. Need help with something? Pick &ldquo;I need help&rdquo; below.</p>')
+          . '<p>SkyManuals.com grows from what jumpers, instructors, riggers and DZOs ask for. Tell us about a manual we are missing, a tool you wish existed, or anything that is wrong. Need help with something? Pick &ldquo;I need help&rdquo; below.</p>'
+          . '<p>Feature ideas we pick go on the <a href="/ideas/">ideas board</a> for everyone to vote on. Your name and email are never shown there.</p>')
           . ($err !== '' ? '<p class="sg-err" role="alert">' . rm_h($err) . '</p>' : '')
           . '<form method="post" action="/suggest/" class="sg-form">'
           . '<label for="sg-topic">What is it about?</label><select id="sg-topic" name="topic">' . $opts . '</select>'

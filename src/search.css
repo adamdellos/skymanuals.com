@@ -1,0 +1,27 @@
+/* Search suggestions (homepage box and the header search on every page). Shared: built into /_inc/search.html. */
+.sugg{display:none;box-sizing:border-box;margin:-10px auto 18px;border:2px solid var(--bt1);border-radius:13px;background-color:var(--bg1);color:var(--tx1);font-family:Verdana,sans-serif;padding:8px 0;max-width:94vw;text-align:left;}
+.sugg.show{display:block;}
+.sugg .sh{margin:2px 16px 6px;font-size:13px;font-weight:bold;color:var(--tx2);}
+.sugg .sl+.sh{margin-top:14px;}
+.sugg .si{margin:0 16px 8px;font-size:14px;color:var(--tx1);}
+.sugg .si.egg{font-family:caveat,cursive;font-size:22px;font-weight:bold;color:var(--tx1);margin:4px 16px 10px;}
+.sugg a{display:block;padding:8px 16px;text-decoration:none;color:var(--tx1);border-top:1px solid var(--bt1);}
+.sugg a:hover,.sugg a.on{background-color:var(--bt1);}
+.sugg .st{display:block;font-size:16px;font-weight:bold;color:var(--lk1);}
+.sugg .ss{display:block;font-size:13px;color:var(--tx2);margin-top:2px;}
+#sugg{width:88.89vw;}
+/* header Search button */
+#hsearch{display:inline-flex;align-items:center;gap:6px;background:none;border:2px solid var(--bt1);border-radius:999px;color:var(--tx1);font:bold 16px Verdana,sans-serif;padding:6px 14px;cursor:pointer;white-space:nowrap;}
+#hsearch:hover,#hsearch[aria-expanded=true]{border-color:#0073e5;}
+#hsearch svg{width:18px;height:18px;flex:none;}
+/* the box that opens under the header */
+#hsrch{box-sizing:border-box;padding:14px 12px 4px;background-color:var(--bg2);border-bottom:1px solid var(--bt1);}
+#hsrch[hidden]{display:none;}
+#hsrch .hs-row{display:flex;gap:8px;max-width:800px;margin:0 auto 12px;}
+#hsrch input{flex:1;min-width:0;box-sizing:border-box;font:18px merienda,Verdana,sans-serif;padding:10px 14px;border-radius:13px;border:2px solid var(--bt1);background-color:var(--bg1);color:var(--tx1);outline:none;}
+#hsrch input:focus{border-color:#0073e5;}
+#hsrch input::placeholder{color:var(--tx2);}
+#hsrch .hs-x{flex:none;width:44px;border-radius:13px;border:2px solid var(--bt1);background-color:var(--bg1);color:var(--tx1);font-size:24px;line-height:1;cursor:pointer;}
+#hsrch .sugg{margin:0 auto 12px;width:100%;max-width:800px;}
+@media(max-width:600px){#hsearch{padding:5px 9px;font-size:3.2vw;}#hsearch span{display:none;}#hsearch svg{width:20px;height:20px;}}
+@media(min-width:901px){#sugg{width:800px;}}
