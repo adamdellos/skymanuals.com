@@ -110,8 +110,10 @@ def zip_push(dest_rel, items, tag="deploy"):
                 print(f"  (unpack placed {done} of {len(group)} files; falling back)", file=sys.stderr); return False
         finally:
             api2("fileop", op="unlink", sourcefiles=zpath)
-        # spot check: the first and last text files read back exactly as sent
-        texts = [it for it in group if it[0].endswith((".html", ".php", ".css", ".js", ".json", ".txt", ".xml", ".htaccess"))]
+        # spot check: the first and last text files read back exactly as sent (cPanel's file viewer rewrites a
+        # <meta charset> line when it shows a page, so pages with one are left out of this check)
+        texts = [it for it in group if it[0].endswith((".html", ".php", ".css", ".js", ".json", ".txt", ".xml", ".htaccess"))
+                 and b"charset" not in it[1].lower()]
         for rel, content in (texts[:1] + texts[-1:]) if texts else []:
             d, n = os.path.split(rel)
             got = api("/execute/Fileman/get_file_content", {"dir": dest_rel + ("/" + d if d else ""), "file": n})
