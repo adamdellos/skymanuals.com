@@ -66,7 +66,7 @@ if (@is_file($home . '/reminders/pins.php')) {
         $e = '';
         if ($same) {
             if ($_POST['pin_act'] === 'delete') pn_delete((int)($_POST['pid'] ?? 0));
-            else $e = pn_save((int)($_POST['pid'] ?? 0), $_POST['text'] ?? '', $_POST['url'] ?? '', (string)($_POST['until'] ?? ''));
+            else $e = pn_save((int)($_POST['pid'] ?? 0), $_POST['text'] ?? '', $_POST['url'] ?? '', (string)($_POST['until'] ?? ''), (string)($_POST['ukey'] ?? ''));
         }
         header('Location: ?days=' . rawurlencode($_GET['days'] ?? '30') . ($e !== '' ? '&pinerr=' . rawurlencode($e) : '') . '#pins', true, 303);
         exit;
@@ -348,10 +348,26 @@ code{font-size:12px;}
 <td><input form="pn<?= (int)$p['id'] ?>" name="url" value="<?= h($p['url']) ?>" size="24"></td>
 <td><input form="pn<?= (int)$p['id'] ?>" type="date" name="until" value="<?= h($p['until']) ?>"><?= $p['until'] < $today ? '<br><span class="meta">ended, not shown</span>' : '<br><span class="ok">showing</span>' ?></td>
 <td><button form="pn<?= (int)$p['id'] ?>" name="pin_act" value="save">Save</button> <button form="pn<?= (int)$p['id'] ?>" name="pin_act" value="delete">Unpin</button></td></tr>
+<?php endforeach; if (!$pnList) echo '<tr><td colspan="4" class="meta">Nothing pinned right now.</td></tr>'; ?>
+</table></div>
+<h3>Pin something from Recently Updated</h3>
+<p class="meta">The newest entries from the homepage box (src/updates.json). Pinning one moves it to the top: the homepage hides its own dated row while it is pinned, so it never shows twice.</p>
+<div class="box"><table><tr><th>Date</th><th>Entry</th><th>Pin until</th><th></th></tr>
+<?php $pnKeys = array_column(array_filter($pnList, function ($p) use ($today) { return $p['until'] >= $today; }), 'ukey');
+$pnUntil = (new DateTime('+14 days', new DateTimeZone('America/Phoenix')))->format('Y-m-d');
+foreach ($SM_UPDATES as $i => $u): ?>
+<tr><td><?= h($u['date']) ?></td><td><?= h(preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $u['text'])) ?></td>
+<?php if (in_array($u['k'], $pnKeys, true)): ?><td colspan="2"><span class="ok">pinned</span> (edit or unpin it above)</td>
+<?php else: ?><td><form method="post" action="?days=<?= h($r) ?>" id="pu<?= $i ?>"><input type="hidden" name="pid" value="0"><input type="hidden" name="ukey" value="<?= h($u['k']) ?>"><input type="hidden" name="text" value="<?= h($u['text']) ?>"><input type="hidden" name="url" value="<?= h($u['url']) ?>"><input type="date" name="until" value="<?= h($pnUntil) ?>"></form></td>
+<td><button form="pu<?= $i ?>" name="pin_act" value="save">Pin</button></td><?php endif; ?></tr>
 <?php endforeach; ?>
+</table></div>
+<h3>Or type your own</h3>
+<p class="meta">For a feature or note that is not in Recently Updated.</p>
+<div class="box"><table><tr><th>Text</th><th>Link (optional)</th><th>Pinned until</th><th></th></tr>
 <tr><td><form method="post" action="?days=<?= h($r) ?>" id="pn0"><input type="hidden" name="pid" value="0"><textarea name="text" rows="2" cols="60" maxlength="400" placeholder="New: the ideas board. Vote on what we build next"></textarea></form></td>
 <td><input form="pn0" name="url" size="24" placeholder="/ideas/"></td>
-<td><input form="pn0" type="date" name="until" value="<?= h((new DateTime('+14 days', new DateTimeZone('America/Phoenix')))->format('Y-m-d')) ?>"></td>
+<td><input form="pn0" type="date" name="until" value="<?= h($pnUntil) ?>"></td>
 <td><button form="pn0" name="pin_act" value="save">Pin it</button></td></tr>
 </table></div>
 <?php endif; ?>

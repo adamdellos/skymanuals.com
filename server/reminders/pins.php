@@ -9,6 +9,9 @@ function pn_db() {
     $db = rm_db();
     $db->exec("CREATE TABLE IF NOT EXISTS pins (id INTEGER PRIMARY KEY, created TEXT NOT NULL, text TEXT NOT NULL,
         url TEXT NOT NULL DEFAULT '', until TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0)");
+    // ukey: set when the pin was made from a "Recently Updated" entry, so the homepage hides that entry's own row.
+    $cols = array_column($db->query('PRAGMA table_info(pins)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('ukey', $cols, true)) $db->exec("ALTER TABLE pins ADD COLUMN ukey TEXT NOT NULL DEFAULT ''");
     return $db;
 }
 
@@ -51,7 +54,10 @@ function pn_html($p) {
 // Rewrite the include. An empty file when nothing is pinned, so the box looks exactly as before.
 function pn_write() {
     $h = '';
-    foreach (pn_list(true) as $p) $h .= '<li class="pin"><span class="d">Pinned:</span> ' . pn_html($p) . "</li>\n";
+    foreach (pn_list(true) as $p) {
+        $k = preg_match('/^[a-f0-9]{12}$/', (string)$p['ukey']) ? ' data-k="' . $p['ukey'] . '"' : '';
+        $h .= '<li class="pin"' . $k . '><span class="d">Pinned:</span> ' . pn_html($p) . "</li>\n";
+    }
     $f = pn_file();
     if (!is_dir(dirname($f))) return false;
     $tmp = $f . '.tmp' . getmypid();
@@ -60,16 +66,17 @@ function pn_write() {
     return @rename($tmp, $f);
 }
 
-function pn_save($id, $text, $url, $until) {
+function pn_save($id, $text, $url, $until, $ukey = '') {
     $text = trim(preg_replace('/\s+/u', ' ', preg_replace('/[^\P{C}]/u', ' ', (string)$text)));   // the owner's own words: escaped when shown
     if ($text === '') return 'Add the text to pin.';
     if (mb_strlen($text) > 400) return 'Please keep a pin under 400 characters.';
     $d = DateTime::createFromFormat('Y-m-d', (string)$until);
     if (!$d || $d->format('Y-m-d') !== $until) return 'Pick a date to pin it until.';
     $url = pn_link_ok($url);
+    $ukey = preg_match('/^[a-f0-9]{12}$/', (string)$ukey) ? $ukey : '';
     $db = pn_db();
     if ($id) $db->prepare('UPDATE pins SET text = ?, url = ?, until = ? WHERE id = ?')->execute([$text, $url, $until, (int)$id]);
-    else $db->prepare('INSERT INTO pins (created, text, url, until) VALUES (?, ?, ?, ?)')->execute([gmdate('c'), $text, $url, $until]);
+    else $db->prepare('INSERT INTO pins (created, text, url, until, ukey) VALUES (?, ?, ?, ?, ?)')->execute([gmdate('c'), $text, $url, $until, $ukey]);
     pn_write();
     return '';
 }

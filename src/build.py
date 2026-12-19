@@ -14,7 +14,7 @@ news/<slug>/index.html, sitemap.xml.
 
 Usage: python3 -I build.py   (run from this folder)
 """
-import html, json, os, re, sys, datetime
+import html, json, os, re, sys, datetime, hashlib, base64
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.environ.get("SM_OUT") or os.path.join(os.path.dirname(HERE), "public_html")  # SM_OUT: dev builds (tools/deploy_dev.py)
@@ -464,16 +464,24 @@ def update_html(u):
         return "".join(out)
     return f'<a href="{E(u["url"])}">{E(t)}</a>' if u.get("url") else E(t)
 
+def update_key(u):
+    """Ties a pin made in admin to its "Recently Updated" entry (pins.php ukey), so the homepage can hide the dated copy."""
+    return hashlib.sha1((u["date"] + "|" + u["text"]).encode()).hexdigest()[:12]
+
+
 def updates_box(limit=6):
     if not updates:
         return ""
     rows = []
     for u in sorted(updates, key=lambda x: x["date"], reverse=True)[:limit]:
         text = update_html(u)
-        rows.append(f'<li><span class="d">{E(fmt_date(u["date"]))}:</span> {text}</li>')
+        rows.append(f'<li data-u="{update_key(u)}"><span class="d">{E(fmt_date(u["date"]))}:</span> {text}</li>')
     # Pinned items (set in admin, server/reminders/pins.php) come first. The server pulls the file in on every request;
     # errmsg="" keeps the box clean when nothing has been pinned yet and the file does not exist.
     return ('<section id="updates">\n<h2>Recently Updated</h2>\n<ul>\n<!--#config errmsg="" --><!--#include virtual="/_inc/pinned.html" -->\n' + "\n".join(rows) + "\n</ul>\n"
+            # A pin made from one of these entries carries its key (data-k): drop the dated copy so it shows once.
+            '<script nonce="%s">document.querySelectorAll("#updates li.pin[data-k]").forEach(function(p){var d=document.querySelector(\'#updates li[data-u="\'+p.getAttribute("data-k")+\'"]\');if(d)d.remove();});</script>\n'
+            % re.search(r'<script nonce="([^"]+)"', master).group(1) +
             '<p class="more"><a href="/ideas/"><b>Vote on what we build next</b></a> &middot; <a href="/updates/">See all updates</a> &middot; <a href="/suggest/">Send us a suggestion</a></p>\n</section>')
 
 
@@ -2558,7 +2566,13 @@ ADMIN_AUTH = """AuthType Basic
 AuthName "SkyManuals admin"
 AuthUserFile "/home/skymanuals/.htpasswds/public_html/admin/passwd"
 """
-write("admin.skymanuals.com/index.php", read("pages/admin.php"))
+# Admin lists the newest "Recently Updated" entries so any of them can be pinned with one click.
+_adm_upd = [{"date": u["date"], "text": u["text"], "url": u.get("url", ""), "k": update_key(u)}
+            for u in sorted(updates, key=lambda x: x["date"], reverse=True)[:15]]
+_adm = read("pages/admin.php")
+assert _adm.startswith("<?php\n"), "admin.php must start with <?php"
+_adm = _adm.replace("<?php\n", "<?php\n$SM_UPDATES = json_decode(base64_decode('%s'), true);\n" % base64.b64encode(json.dumps(_adm_upd).encode()).decode(), 1)
+write("admin.skymanuals.com/index.php", _adm)
 write("admin.skymanuals.com/.htaccess", """# admin.skymanuals.com, written by src/build.py. Do not edit on the server.
 # With no password file the server refuses every request, so the page is never open.
 RewriteEngine On
